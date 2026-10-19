@@ -2,6 +2,24 @@
 
 Last updated: **2026-10-19**. Developer: Lokesh.
 
+## Follow-up: building from the M4 Mac
+
+On 2026-10-19, re-read README/status and rechecked official Chromium Android/Mac,
+Docker VMM and UTM guidance. Native Mac Chromium desktop builds are supported on
+Apple Silicon; Android Chromium still requires an x86-64 Linux build host.
+Emulation was explained as an unverified experimental option, not configured or
+represented as impossible. Android remains the primary target.
+
+Added [a beginner's step-by-step guide](START-HERE.md), linked it from README, and
+documented phone preparation, the supported Mac-controlled Linux workflow and the
+borrowed-machine versus rental decision. No build scripts/product patches changed.
+
+Executed `python3 scripts/device_probe.py` again: exit 1, `devices_seen: 0`,
+`ready: false`. This is a blocked device check, not a runtime pass. Documentation
+link and Git whitespace checks passed. Existing script-test results below are from
+the earlier foundation verification; no Linux or browser tests were added/run.
+No source/toolchain download, VM/software install, purchase or publication occurred.
+
 ## What works now
 
 The local control project runs on this Mac: environment inspection, configuration

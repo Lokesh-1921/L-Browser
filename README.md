@@ -8,6 +8,8 @@ simulation has been substituted.
 
 ## Start here
 
+New to the setup? Follow the [step-by-step M4 Mac guide](docs/START-HERE.md) first.
+
 1. Read [current progress](docs/STATUS.md) and [the architecture decision](docs/ARCHITECTURE.md).
 2. Review [Linux resources, costs, and setup](docs/INFRASTRUCTURE.md).
 3. Follow [the baseline build guide](docs/BUILD.md) only on an inspected Linux builder.
