@@ -35,7 +35,10 @@ A failed step stops the sequence. No product patch or GN/security bypass was add
 - Verified Xcode/SDK, native host, APFS, power, memory and storage. Preserved
   Lokesh's existing source download; no concurrent/duplicate sync was started.
 - Initial bootstrap exited before its success marker. Its original Terminal error
-  was not captured. The waiting controller stopped safely without starting a build.
+  was not captured at that time; Lokesh's subsequent screenshots confirm the
+  LiteRT checkout failed because `git-lfs` was missing. They also show an earlier
+  build attempt without `.gclient_entries`, before dependency sync had completed.
+  Both conditions are now resolved. The waiting controller stopped safely.
 - The first captured resume completed gclient sync but final tool cleanliness
   refused Finder `.DS_Store` files. Inspected all 151 Git checkouts. Added only
   `.DS_Store` to affected local `.git/info/exclude` files (tools and six dependencies),
@@ -70,6 +73,12 @@ A failed step stops the sequence. No product patch or GN/security bypass was add
 See [readiness/progress evidence](../reports/2026-10-19-xcode-ready.json) and
 [checkout recovery notes](BUILD.md#checkout-recovery-observed-on-this-mac).
 Local detailed logs/recovery copies remain outside Git.
+
+Screenshot follow-up checked at **15:56 UTC / 21:26 IST**: Git LFS 3.8.0 runs,
+`.gclient_entries` exists, and the native Siso build is active with two local jobs.
+The current attempt has completed more than 2600 steps with no failure reported
+at this observation. This remains partial compilation, not a completed app.
+No new sync, build, reset or download was started for this follow-up.
 
 ## Verification
 
