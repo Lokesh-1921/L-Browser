@@ -3,6 +3,10 @@
 First release: macOS Apple Silicon only. Checked 19 October 2026. No second
 computer, Docker, Rosetta or Android phone is needed for this native target.
 
+**For this Mac's current build, read [STATUS.md](STATUS.md) first.** Xcode is
+already installed and the pinned source/dependency sync has passed. The commands
+below are a reusable setup guide; do not repeat bootstrap alongside active work.
+
 ## 1. Install the full Xcode application
 
 Open the Mac App Store, search **Xcode**, verify Apple is the developer, and install
@@ -36,6 +40,7 @@ sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 sudo xcodebuild -runFirstLaunch
 xcodebuild -version
 xcrun --sdk macosx --show-sdk-version
+xcrun --sdk macosx metal --version
 cd /Users/human/Downloads/HumanBP
 python3 scripts/preflight.py --mode bootstrap
 ```
@@ -45,8 +50,19 @@ path. The sudo password is entered locally and is not displayed as you type;
 never send it here. A preflight exit code 1 means a prerequisite is still blocked.
 Warnings about 16 GiB and newer SDKs are not proof of a build failure or success.
 
-**This is the exact next action now: finish steps 1–3 and share the preflight output.**
-No source or toolchain checkout has started. The workspace remains small.
+Recent Xcode versions provide the Metal graphics compiler as an additional
+component. If its probe reports a missing Metal Toolchain, install it:
+
+```sh
+xcodebuild -downloadComponent MetalToolchain
+xcrun --sdk macosx metal --version
+```
+
+The matching component reported an **838.9 MB download** on this Mac. This is
+additional to Xcode and the Chromium source/toolchain budget. We found it missing
+during the first real graphics-shader compilation; preflight now checks it before
+starting work. [Apple's component instructions](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components).
+Check current status before repeating installation or starting a build.
 
 ## 4. Understand the download and storage cost
 

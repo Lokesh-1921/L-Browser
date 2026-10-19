@@ -1,8 +1,9 @@
 # Official sources checked — native Mac pivot
 
 Checked **19 October 2026, Asia/Kolkata**. Primary sources were read through web
-browsing and direct small HTTPS metadata/document requests. No source/toolchain
-checkout occurred. See [Mac source audit](../reports/2026-10-19-macos-source-audit.json).
+browsing and direct small HTTPS metadata/document requests for the initial audit.
+The subsequent Xcode follow-up performed the real pinned checkout/build attempts;
+those outcomes are recorded in current status. See [Mac source audit](../reports/2026-10-19-macos-source-audit.json).
 Earlier Android/Play source reports are historical, not current Mac requirements.
 
 ## Chromium build and stable pin
@@ -32,7 +33,7 @@ Earlier Android/Play source reports are historical, not current Mac requirements
 
 - [Xcode compatibility](https://developer.apple.com/xcode/system-requirements):
   Xcode 27.1 is a stable compatible choice for this macOS 27.0.1 host and includes
-  SDK 27. Full Xcode is not installed/selected yet. Compatibility with Chromium's
+  SDK 27. It is now installed/selected and first-launch setup passes. Compatibility with Chromium's
   chosen source must still be established through a build.
 - [Developer ID](https://developer.apple.com/developer-id/) and
   [account capabilities](https://developer.apple.com/help/account/basics/about-your-developer-account):
@@ -59,3 +60,25 @@ minimums or measured build sizes/times. Public Google APIs/DRM/codecs/services,
 third-party lists/frameworks, Chromium/dependency licenses and security updates
 remain separate reviews. Do not attribute proprietary Chrome capabilities to a
 public-source build. Recheck sources at pin updates and before public release.
+
+## Xcode follow-up: Git LFS recovery
+
+Checked again **19 October 2026** after actual dependency checkout errors:
+
+- [Git LFS installation](https://git-lfs.com/) and
+  [Homebrew formula](https://formulae.brew.sh/formula/git-lfs): verified the native
+  `brew install git-lfs` command and current 3.8.0 package; installed locally.
+- [Git LFS configuration](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-config.adoc)
+  and installed `git-lfs help config`: `lfs.url` supports a repository-local LFS
+  endpoint without modifying tracked `.lfsconfig` or global user configuration.
+- [Official LiteRT repository](https://github.com/google-ai-edge/LiteRT): same
+  project as the DEPS mirror. The mirror LFS endpoint returned HTTP 405 locally;
+  the official GitHub LFS endpoint allowed checkout of the unchanged pinned commit.
+- [Pinned depot_tools initialization](https://chromium.googlesource.com/chromium/tools/depot_tools/+/adc980f99321774eacdec2efe93308d7b23a6c12/ensure_bootstrap):
+  inspected the actual script/usage; initializes Python/CIPD without syncing the
+  tool Git repository. Probed the resulting Python and GN executables locally.
+- [Apple additional Xcode components](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)
+  plus installed `xcodebuild -help`: verified Metal Toolchain download/show commands
+  after actual shader compilation failed. `-showComponent` reported build 27A266a
+  uninstalled; the download command reported 838.9 MB. Installation outcome is
+  recorded separately in current status, not inferred from starting the command.
