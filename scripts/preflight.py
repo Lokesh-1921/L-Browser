@@ -49,6 +49,21 @@ def version_tuple(value):
     return parts + (0,) * max(0, 3 - len(parts))
 
 
+def git_lfs_check():
+    """A stale required Git filter can interrupt dependency checkout mid-write."""
+    configured = any(
+        "git-lfs" in command(["git", "config", "--get", key])["stdout"]
+        for key in ("filter.lfs.process", "filter.lfs.smudge")
+    )
+    executable = shutil.which("git-lfs")
+    version = command([executable, "version"]) if executable else None
+    errors = []
+    if configured and (not version or version["exit"]):
+        errors.append("Git has a git-lfs checkout filter configured, but git-lfs is missing or cannot run. Install/repair Git LFS before syncing; do not delete the partial checkout or disable the filter globally.")
+    return {"checkout_filter_configured": configured, "executable": executable,
+            "version": version}, errors
+
+
 def evaluate(system, machine, ram, free, mode, fs, xcode, sdk, sdk_min):
     errors, warnings = [], []
     if mode != "inspect":
@@ -103,6 +118,9 @@ def inspect(path, mode):
     for tool in ("git", "python3"):
         if not shutil.which(tool):
             errors.append(f"Missing prerequisite: {tool}")
+    lfs, lfs_errors = git_lfs_check()
+    if mode != "inspect":
+        errors.extend(lfs_errors)
     if mode != "inspect" and hasattr(os, "geteuid") and os.geteuid() == 0:
         errors.append("Run Chromium checkout/build as your normal user, not root.")
     return {"system": system, "machine": machine, "macos_version": platform.mac_ver()[0],
@@ -111,7 +129,8 @@ def inspect(path, mode):
             "free_gib": round(free / GIB, 1), "filesystem_checked": str(path), "filesystem_type": fs,
             "mode": mode, "xcode_ready": xcode_ready, "xcode": details,
             "sdk_policy_min": sdk_min, "recommended_jobs": 2,
-            "tools": {t: shutil.which(t) for t in ("git", "python3", "gn", "autoninja", "gclient", "clang", "codesign", "hdiutil")},
+            "git_lfs": lfs,
+            "tools": {t: shutil.which(t) for t in ("git", "git-lfs", "python3", "gn", "autoninja", "gclient", "clang", "codesign", "hdiutil")},
             "errors": errors, "warnings": warnings}
 
 

@@ -54,7 +54,52 @@ class HostTests(unittest.TestCase):
         self.assertEqual(self.evaluate(system="Linux", machine="aarch64", xcode=False, fs=None, mode="inspect")[0], [])
 
 
+class GitLfsTests(unittest.TestCase):
+    def check(self, configured=True, executable=None, version_exit=0):
+        def command(args):
+            if args[0] == "git":
+                return {"exit": 0 if configured else 1,
+                        "stdout": "git-lfs filter-process" if configured else "", "stderr": ""}
+            return {"exit": version_exit, "stdout": "git-lfs/test" if not version_exit else "", "stderr": ""}
+        with patch.object(preflight, "command", side_effect=command), patch.object(preflight.shutil, "which", return_value=executable):
+            return preflight.git_lfs_check()
+
+    def test_stale_filter_blocks_before_checkout(self):
+        details, errors = self.check()
+        self.assertTrue(details["checkout_filter_configured"])
+        self.assertTrue(any("partial checkout" in error for error in errors))
+
+    def test_unconfigured_lfs_is_not_required(self):
+        self.assertEqual(self.check(configured=False)[1], [])
+
+    def test_installed_filter_is_usable(self):
+        details, errors = self.check(executable="/tools/git-lfs")
+        self.assertEqual(errors, [])
+        self.assertEqual(details["version"]["exit"], 0)
+
+    def test_broken_lfs_binary_is_refused(self):
+        self.assertTrue(self.check(executable="/tools/git-lfs", version_exit=1)[1])
+
+
 class CheckoutTests(unittest.TestCase):
+    def test_pinned_tool_runtime_initialization(self):
+        work = Path("/tmp/project-l-work")
+        pins, env = browser.lock(), browser.environment(work)
+        with patch.object(browser, "validate_tools") as validate_tools, patch.object(browser, "run") as run:
+            browser.bootstrap_tools(work, pins, env)
+            self.assertEqual(run.call_args_list[0].args,
+                             ([str(work / "depot_tools/ensure_bootstrap")], work / "depot_tools", env))
+            self.assertEqual(run.call_args_list[1].args,
+                             ([str(work / "depot_tools/python-bin/python3"), "--version"], work / "depot_tools", env))
+            self.assertEqual(validate_tools.call_count, 2)
+
+    def test_failed_tool_runtime_initialization_stops(self):
+        import subprocess
+        with patch.object(browser, "validate_tools") as validate_tools, patch.object(browser, "run", side_effect=subprocess.CalledProcessError(1, "ensure_bootstrap")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                browser.bootstrap_tools(Path("/tmp/work"), browser.lock(), {})
+            self.assertEqual(validate_tools.call_count, 1)
+
     def test_product_repo_and_whitespace_paths_refused(self):
         for work in [ROOT / "work", Path("/tmp/project l")]:
             with self.assertRaises(ValueError):

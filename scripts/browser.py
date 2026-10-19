@@ -116,10 +116,19 @@ def validate_checkout(work, pins, env):
     return src
 
 
+def bootstrap_tools(work, pins, env):
+    # Auto-update is intentionally disabled; initialize the pinned revision's
+    # Python/CIPD runtimes explicitly before using gn/autoninja wrappers.
+    validate_tools(work, pins, env)
+    run([str(work / "depot_tools/ensure_bootstrap")], work / "depot_tools", env)
+    run([str(work / "depot_tools/python-bin/python3"), "--version"], work / "depot_tools", env)
+    validate_tools(work, pins, env)
+
+
 def sync_source(work, pins, env):
     checkout = work / "chromium"
     state = workspace_state(work, pins)
-    validate_tools(work, pins, env)
+    bootstrap_tools(work, pins, env)
     config = checkout / ".gclient"
     if not config.is_file():
         run([str(work / "depot_tools/gclient"), "config", "--spec", gclient_spec()], checkout, env)
@@ -165,6 +174,7 @@ def build(work, pins, jobs):
     env = environment(work)
     workspace_state(work, pins)
     src = validate_checkout(work, pins, env)
+    bootstrap_tools(work, pins, env)
     clean = ["gclient", "recurse", "--scm=git", "--no-progress", "python3", str(REPO / "scripts/check_checkout_clean.py")]
     run(clean, src, env)
     run(["gclient", "runhooks"], src, env)
