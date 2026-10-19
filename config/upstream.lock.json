@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-19",
+  "repository": "https://chromium.googlesource.com/chromium/src.git",
+  "channel": "android_stable_announced",
+  "chromium_version": "155.0.8059.84",
+  "chromium_commit": "5869fe313571d75152b77813cf0a4ee26a4e6df0",
+  "depot_tools_repository": "https://chromium.googlesource.com/chromium/tools/depot_tools.git",
+  "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+  "release_announcement": "https://chromereleases.googleblog.com/2026/10/chrome-for-android-update_01464551208.html",
+  "selection_note": "October 15 announced stable. VersionHistory also serves 156.0.8078.39 at fraction 0.0025; do not auto-select the numerically highest early rollout.",
+  "baseline_build_verified": false,
+  "baseline_device_launch_verified": false
+}

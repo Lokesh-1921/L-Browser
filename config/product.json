@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "developer": "Lokesh",
+  "display_name": "Project L Browser",
+  "short_name": "Project L",
+  "branding_status": "provisional_not_applied",
+  "android_package": "dev.lokesh.projectl.browser",
+  "android_development_package": "dev.lokesh.projectl.browser.dev",
+  "package_status": "proposed_confirm_before_first_public_release",
+  "product_version": "0.1.0-dev.1",
+  "android_version_code": 1,
+  "first_release_abi": "arm64-v8a",
+  "website_url": null,
+  "support_email": null,
+  "cloud_accounts": false,
+  "sync": false,
+  "telemetry": false
+}

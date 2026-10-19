@@ -1,0 +1,22 @@
+# Keep the product repository small. Chromium lives on the Linux builder.
+/work/
+/chromium/
+/depot_tools/
+/out/
+/artifacts/
+/reports/local/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+*.pem
+*.apk
+*.aab
+node_modules/
