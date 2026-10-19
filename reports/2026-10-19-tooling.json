@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-19",
+  "scope": "Mac control tooling only; no Chromium Linux build or browser runtime evidence",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "expectation_met": true,
+      "stdout": "Project configuration: PASS (browser build/runtime not tested)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "expectation_met": true,
+      "stdout": "",
+      "stderr": "test_credentials_are_not_passed_to_build (test_workflow.CheckoutSafetyTests.test_credentials_are_not_passed_to_build) ... ok\ntest_dirty_source_is_rejected (test_workflow.CheckoutSafetyTests.test_dirty_source_is_rejected) ... ok\ntest_existing_files_are_preserved (test_workflow.CheckoutSafetyTests.test_existing_files_are_preserved) ... ok\ntest_no_download_without_flag (test_workflow.CheckoutSafetyTests.test_no_download_without_flag) ... ok\ntest_product_tree_is_never_checkout_destination (test_workflow.CheckoutSafetyTests.test_product_tree_is_never_checkout_destination) ... ok\ntest_whitespace_path_is_rejected (test_workflow.CheckoutSafetyTests.test_whitespace_path_is_rejected) ... ok\ntest_wrong_revision_is_rejected (test_workflow.CheckoutSafetyTests.test_wrong_revision_is_rejected) ... ok\ntest_clean_dependency (test_workflow.DependencyAndDeviceTests.test_clean_dependency) ... ok\ntest_compatible_device_is_only_a_probe (test_workflow.DependencyAndDeviceTests.test_compatible_device_is_only_a_probe) ... ok\ntest_modified_dependency (test_workflow.DependencyAndDeviceTests.test_modified_dependency) ... ok\ntest_no_device_and_unauthorized_and_multiple_are_blocked (test_workflow.DependencyAndDeviceTests.test_no_device_and_unauthorized_and_multiple_are_blocked) ... ok\ntest_low_memory_and_inspect (test_workflow.HostPolicyTests.test_low_memory_and_inspect) ... ok\ntest_mac_and_arm_linux_are_rejected (test_workflow.HostPolicyTests.test_mac_and_arm_linux_are_rejected) ... ok\ntest_small_disk_is_blocked_before_fetch (test_workflow.HostPolicyTests.test_small_disk_is_blocked_before_fetch) ... ok\ntest_supported_builder (test_workflow.HostPolicyTests.test_supported_builder) ... ok\ntest_current_configuration (test_workflow.ProductTests.test_current_configuration) ... ok\ntest_streamed_artifact_hash (test_workflow.ProductTests.test_streamed_artifact_hash) ... ok\ntest_unfinished_ui_cannot_ship (test_workflow.ProductTests.test_unfinished_ui_cannot_ship) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.009s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/preflight.py",
+        "--mode",
+        "inspect"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "expectation_met": true,
+      "stdout": "{\n  \"system\": \"Darwin\",\n  \"machine\": \"arm64\",\n  \"ram_gib\": 16.0,\n  \"free_gib\": 270.9,\n  \"filesystem_checked\": \"/Users/human/Downloads/HumanBP\",\n  \"mode\": \"inspect\",\n  \"tools\": {\n    \"git\": \"/usr/bin/git\",\n    \"python3\": \"/Users/human/.pyenv/versions/3.14.3/bin/python3\",\n    \"ssh\": \"/usr/bin/ssh\",\n    \"adb\": \"/opt/homebrew/bin/adb\",\n    \"gn\": null,\n    \"autoninja\": null,\n    \"gclient\": null\n  },\n  \"errors\": [],\n  \"warnings\": [],\n  \"android_host_supported\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/browser.py",
+        "bootstrap"
+      ],
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "expectation_met": true,
+      "stdout": "{\n  \"system\": \"Darwin\",\n  \"machine\": \"arm64\",\n  \"ram_gib\": 16.0,\n  \"free_gib\": 270.9,\n  \"filesystem_checked\": \"/Users/human\",\n  \"mode\": \"bootstrap\",\n  \"tools\": {\n    \"git\": \"/usr/bin/git\",\n    \"python3\": \"/Users/human/.pyenv/versions/3.14.3/bin/python3\",\n    \"ssh\": \"/usr/bin/ssh\",\n    \"adb\": \"/opt/homebrew/bin/adb\",\n    \"gn\": null,\n    \"autoninja\": null,\n    \"gclient\": null\n  },\n  \"errors\": [\n    \"Android Chromium requires x86-64 Linux; this host is unsupported.\",\n    \"Project bootstrap policy requires 350 GiB free on the checkout filesystem.\"\n  ],\n  \"warnings\": [\n    \"Recommend 32\\u201364 GiB RAM; reduce jobs and arrange swap on smaller hosts.\"\n  ],\n  \"android_host_supported\": false\n}\n",
+      "stderr": "STOP: Preflight failed; no checkout/build started.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/browser.py",
+        "build-baseline"
+      ],
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "expectation_met": true,
+      "stdout": "{\n  \"system\": \"Darwin\",\n  \"machine\": \"arm64\",\n  \"ram_gib\": 16.0,\n  \"free_gib\": 270.9,\n  \"filesystem_checked\": \"/Users/human\",\n  \"mode\": \"build\",\n  \"tools\": {\n    \"git\": \"/usr/bin/git\",\n    \"python3\": \"/Users/human/.pyenv/versions/3.14.3/bin/python3\",\n    \"ssh\": \"/usr/bin/ssh\",\n    \"adb\": \"/opt/homebrew/bin/adb\",\n    \"gn\": null,\n    \"autoninja\": null,\n    \"gclient\": null\n  },\n  \"errors\": [\n    \"Android Chromium requires x86-64 Linux; this host is unsupported.\"\n  ],\n  \"warnings\": [\n    \"Recommend 32\\u201364 GiB RAM; reduce jobs and arrange swap on smaller hosts.\"\n  ],\n  \"android_host_supported\": false\n}\n",
+      "stderr": "STOP: Preflight failed; no checkout/build started.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/device_probe.py"
+      ],
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "expectation_met": true,
+      "stdout": "Connect exactly one USB device, unlock it, enable USB debugging, and approve this Mac's RSA prompt.\n{\"devices_seen\": 0, \"ready\": false}\n",
+      "stderr": ""
+    }
+  ],
+  "python_3_10_syntax_parse_pass": [
+    "scripts/check_checkout_clean.py",
+    "scripts/check_upstream.py",
+    "scripts/check_project.py",
+    "scripts/browser.py",
+    "scripts/device_probe.py",
+    "scripts/preflight.py",
+    "tests/test_workflow.py"
+  ],
+  "python_3_10_runtime": "Not installed/tested on this Mac; requires Linux builder validation",
+  "missing_local_markdown_links": []
+}
