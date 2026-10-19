@@ -5,6 +5,14 @@
 /out/
 /artifacts/
 /reports/local/
+/profiles/
+*.app/
+*.dmg
+*.zip
+*.dSYM/
+*.xcarchive/
+*.mobileprovision
+*.provisionprofile
 __pycache__/
 *.pyc
 .DS_Store

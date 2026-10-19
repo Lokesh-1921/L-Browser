@@ -1,4 +1,6 @@
+import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -8,53 +10,90 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import browser
 import check_checkout_clean
-import device_probe
-from preflight import GIB, evaluate
-from check_project import ROOT, validate
+import preflight
+import package_dmg
+import check_upstream
+from check_project import ROOT, validate, gn_values
 
 
-class HostPolicyTests(unittest.TestCase):
-    def test_mac_and_arm_linux_are_rejected(self):
-        for system, machine in [("Darwin", "arm64"), ("Linux", "aarch64")]:
-            self.assertTrue(evaluate(system, machine, 64 * GIB, 500 * GIB, "bootstrap")[0])
+class HostTests(unittest.TestCase):
+    def evaluate(self, system="Darwin", machine="arm64", ram=16, free=250, fs="apfs", xcode=True, sdk="26.5", mode="bootstrap"):
+        return preflight.evaluate(system, machine, ram * preflight.GIB, free * preflight.GIB,
+                                  mode, fs, xcode, sdk, "26.5")
 
-    def test_supported_builder(self):
-        self.assertEqual(evaluate("Linux", "x86_64", 32 * GIB, 400 * GIB, "bootstrap"), ([], []))
+    def test_native_16_gib_mac_is_supported(self):
+        errors, warnings = self.evaluate()
+        self.assertEqual(errors, [])
+        self.assertTrue(any("--jobs 2" in w for w in warnings))
 
-    def test_small_disk_is_blocked_before_fetch(self):
-        self.assertTrue(evaluate("Linux", "x86_64", 64 * GIB, 264 * GIB, "bootstrap")[0])
+    def test_remote_linux_is_rejected(self):
+        self.assertTrue(self.evaluate(system="Linux", machine="x86_64")[0])
 
-    def test_low_memory_and_inspect(self):
-        self.assertTrue(evaluate("Linux", "x86_64", 4 * GIB, 400 * GIB, "build")[0])
-        self.assertTrue(evaluate("Linux", "x86_64", 16 * GIB, 400 * GIB, "build")[1])
-        self.assertEqual(evaluate("Darwin", "arm64", 16 * GIB, 264 * GIB, "inspect")[0], [])
+    def test_intel_or_translated_process_is_rejected(self):
+        self.assertTrue(self.evaluate(machine="x86_64")[0])
+
+    def test_command_line_tools_only_is_blocked(self):
+        self.assertTrue(any("Full Xcode" in e for e in self.evaluate(xcode=False)[0]))
+
+    def test_insufficient_disk_is_blocked(self):
+        self.assertTrue(self.evaluate(free=199)[0])
+        self.assertEqual(self.evaluate(free=60, mode="build")[0], [])
+
+    def test_non_apfs_and_unknown_fs_are_blocked(self):
+        for fs in ["exfat", None]:
+            self.assertTrue(self.evaluate(fs=fs)[0])
+
+    def test_sdk_policy(self):
+        self.assertTrue(self.evaluate(sdk="15.0")[0])
+        self.assertEqual(self.evaluate(sdk="27.0")[0], [])
+        self.assertTrue(any("actual build" in w for w in self.evaluate(sdk="27.0")[1]))
+        self.assertTrue(self.evaluate(sdk=None)[0])
+        self.assertEqual(self.evaluate(sdk="26.5.0")[0], [])
+
+    def test_inspect_mode_does_not_claim_readiness(self):
+        self.assertEqual(self.evaluate(system="Linux", machine="aarch64", xcode=False, fs=None, mode="inspect")[0], [])
 
 
-class CheckoutSafetyTests(unittest.TestCase):
-    def test_product_tree_is_never_checkout_destination(self):
-        with self.assertRaises(ValueError):
-            browser.guard(ROOT / "work", "bootstrap")
+class CheckoutTests(unittest.TestCase):
+    def test_product_repo_and_whitespace_paths_refused(self):
+        for work in [ROOT / "work", Path("/tmp/project l")]:
+            with self.assertRaises(ValueError):
+                browser.guard(work, "bootstrap")
 
-    def test_whitespace_path_is_rejected(self):
-        with self.assertRaises(ValueError):
-            browser.guard(Path("/tmp/project l work"), "bootstrap")
-
-    def test_no_download_without_flag(self):
+    def test_download_requires_explicit_flag(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(browser, "guard"), patch.object(browser, "run") as run:
             with self.assertRaises(ValueError):
                 browser.bootstrap(Path(temp), browser.lock(), False)
             run.assert_not_called()
 
-    def test_existing_files_are_preserved(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(browser, "guard"), patch.object(browser, "run") as run:
-            existing = Path(temp) / "my-work.txt"
-            existing.write_text("preserve")
+    def test_preflight_failure_prevents_all_downloads(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(browser, "inspect", return_value={"errors": ["Xcode missing"]}), patch.object(browser, "run") as run, patch("builtins.print"):
             with self.assertRaises(ValueError):
                 browser.bootstrap(Path(temp), browser.lock(), True)
-            self.assertEqual(existing.read_text(), "preserve")
+            run.assert_not_called()
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
+    def test_existing_files_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(browser, "guard"), patch.object(browser, "run") as run:
+            existing = Path(temp) / "keep.txt"
+            existing.write_text("keep")
+            with self.assertRaises(ValueError):
+                browser.bootstrap(Path(temp), browser.lock(), True)
+            self.assertEqual(existing.read_text(), "keep")
             run.assert_not_called()
 
-    def test_wrong_revision_is_rejected(self):
+    def test_gclient_config_is_mac_without_android_deps(self):
+        self.assertIn("src.git", browser.gclient_spec())
+        self.assertNotIn("android", browser.gclient_spec())
+
+    def test_stale_workspace_pin_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            browser.write_json(work / ".project-l-workspace.json", {"target": "mac-arm64", "chromium_commit": "0" * 40})
+            with self.assertRaises(ValueError):
+                browser.workspace_state(work, browser.lock())
+
+    def test_wrong_source_revision_is_refused(self):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             (work / "chromium/src/.git").mkdir(parents=True)
@@ -62,7 +101,7 @@ class CheckoutSafetyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "exact pinned"):
                     browser.validate_checkout(work, browser.lock(), browser.environment(work))
 
-    def test_dirty_source_is_rejected(self):
+    def test_dirty_source_is_refused(self):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             (work / "chromium/src/.git").mkdir(parents=True)
@@ -70,57 +109,109 @@ class CheckoutSafetyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "clean source"):
                     browser.validate_checkout(work, browser.lock(), browser.environment(work))
 
-    def test_credentials_are_not_passed_to_build(self):
+    def test_credentials_not_embedded(self):
         with patch.dict("os.environ", {"GOOGLE_API_KEY": "test-only", "GOOGLE_DEFAULT_CLIENT_SECRET": "test-only"}):
-            env = browser.environment(Path("/tmp/builder"))
+            env = browser.environment(Path("/tmp/work"))
             self.assertNotIn("GOOGLE_API_KEY", env)
             self.assertNotIn("GOOGLE_DEFAULT_CLIENT_SECRET", env)
             self.assertEqual(env["DEPOT_TOOLS_UPDATE"], "0")
 
 
-class ProductTests(unittest.TestCase):
-    def test_streamed_artifact_hash(self):
+class ProfileTests(unittest.TestCase):
+    def test_separate_profile_marker_and_reuse(self):
         with tempfile.TemporaryDirectory() as temp:
-            artifact = Path(temp) / "test.bin"
-            artifact.write_bytes(b"abc")
-            self.assertEqual(browser.sha256_file(artifact), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+            work = Path(temp).resolve()
+            profile = browser.prepare_profile(work)
+            self.assertEqual(profile, work / "profiles/macos-baseline")
+            self.assertEqual(browser.prepare_profile(work), profile)
+            self.assertEqual(profile.stat().st_mode & 0o077, 0)
 
+    def test_unowned_existing_profile_is_preserved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp).resolve()
+            profile = work / "profiles/macos-baseline"
+            profile.mkdir(parents=True)
+            data = profile / "Preferences"
+            data.write_text("keep")
+            with self.assertRaises(ValueError):
+                browser.prepare_profile(work)
+            self.assertEqual(data.read_text(), "keep")
+
+    def test_profile_symlink_escape_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp, tempfile.TemporaryDirectory() as external:
+            work = Path(temp).resolve()
+            (work / "profiles").symlink_to(external, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                browser.prepare_profile(work)
+
+    def test_remote_launch_is_refused(self):
+        with patch.object(browser.platform, "system", return_value="Linux"):
+            with self.assertRaisesRegex(ValueError, "native Apple Silicon"):
+                browser.launch(Path("/tmp/work"), browser.lock())
+
+
+class ConfigAndDependencyTests(unittest.TestCase):
     def test_current_configuration(self):
         self.assertEqual(validate(ROOT), [])
 
-    def test_unfinished_ui_cannot_ship(self):
-        import shutil
+    def test_streamed_hash(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            for directory in ("config", "patches", "releases"):
-                shutil.copytree(ROOT / directory, root / directory)
-            path = root / "config/features.json"
-            data = json.loads(path.read_text())
-            data["features"][0]["release_visible"] = True
-            path.write_text(json.dumps(data))
-            self.assertIn("Unfinished feature visible in release", validate(root))
+            p = Path(temp) / "artifact"
+            p.write_bytes(b"abc")
+            self.assertEqual(browser.sha256_file(p), hashlib.sha256(b"abc").hexdigest())
 
+    def test_dirty_dependency_refused(self):
+        with patch.object(check_checkout_clean.subprocess, "check_output", return_value=" M source.cc"), patch("sys.stderr"):
+            self.assertEqual(check_checkout_clean.main(), 1)
 
-class DependencyAndDeviceTests(unittest.TestCase):
     def test_clean_dependency(self):
         with patch.object(check_checkout_clean.subprocess, "check_output", return_value=""):
             self.assertEqual(check_checkout_clean.main(), 0)
 
-    def test_modified_dependency(self):
-        with patch.object(check_checkout_clean.subprocess, "check_output", return_value=" M source.cc"), patch("sys.stderr"):
-            self.assertEqual(check_checkout_clean.main(), 1)
+    def test_duplicate_gn_args_rejected(self):
+        with self.assertRaises(ValueError):
+            gn_values('target_cpu = "arm64"\ntarget_cpu = "x64"')
 
-    def test_no_device_and_unauthorized_and_multiple_are_blocked(self):
-        for response in ["List of devices attached\n", "List of devices attached\ntest unauthorized\n",
-                         "List of devices attached\na device\nb device\n", "List of devices attached\nmalformed\n"]:
-            with patch.object(device_probe.shutil, "which", return_value="/test/adb"), patch.object(device_probe, "adb", return_value=response), patch("builtins.print"):
-                self.assertEqual(device_probe.main(), 1)
+    def test_unfinished_ui_and_insecure_gn_args_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for folder in ("config", "patches", "releases"):
+                shutil.copytree(ROOT / folder, root / folder)
+            p = root / "config/features.json"
+            data = json.loads(p.read_text())
+            data["features"][0]["release_visible"] = True
+            p.write_text(json.dumps(data))
+            p = root / "config/gn/macos-baseline.gn"
+            p.write_text(p.read_text() + "enable_print_preview = false\n")
+            errors = validate(root)
+            self.assertIn("Unfinished feature visible in release", errors)
+            self.assertTrue(any("Baseline GN args" in e for e in errors))
 
-    def test_compatible_device_is_only_a_probe(self):
-        responses = ["List of devices attached\ntest device\n", "Test Phone", "16", "36", "arm64-v8a", "4096"]
-        with patch.object(device_probe.shutil, "which", return_value="/test/adb"), patch.object(device_probe, "adb", side_effect=responses), patch("builtins.print") as output:
-            self.assertEqual(device_probe.main(), 0)
-            self.assertIn('"browser_installed_or_launched": false', output.call_args.args[0])
+
+class PackagingTests(unittest.TestCase):
+    def test_component_app_cannot_be_packaged(self):
+        with self.assertRaisesRegex(ValueError, "Component builds"):
+            package_dmg.validate_input(Path("/does-not-exist.app"), {"component_build": True}, {})
+
+    def test_unbranded_baseline_cannot_be_product_package(self):
+        with self.assertRaisesRegex(ValueError, "Independent bundle"):
+            package_dmg.validate_input(Path("/does-not-exist.app"), {"component_build": False, "branding_applied": False}, {})
+
+
+class UpstreamMetadataTests(unittest.TestCase):
+    def test_tag_fallback_stays_on_exact_official_ref(self):
+        from urllib.error import URLError
+        with patch.object(check_upstream, "read_json", side_effect=[URLError("503"), {"commit": "test"}]) as read:
+            self.assertEqual(check_upstream.read_tag("155.0.8059.85"), {"commit": "test"})
+            for call in read.call_args_list:
+                self.assertTrue(call.args[0].startswith("https://chromium.googlesource.com/chromium/src/+/"))
+                self.assertIn("155.0.8059.85?format=JSON", call.args[0])
+
+    def test_metadata_failure_does_not_invent_commit(self):
+        from urllib.error import URLError
+        with patch.object(check_upstream, "read_json", side_effect=URLError("unavailable")):
+            with self.assertRaises(URLError):
+                check_upstream.read_tag("155.0.8059.85")
 
 
 if __name__ == "__main__":

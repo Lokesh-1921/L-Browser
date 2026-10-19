@@ -2,17 +2,20 @@
   "schema_version": 1,
   "status": "specification_only_no_native_adapter_yet",
   "features": [
-    {"id": "appearance", "milestone": 4, "implemented": false, "release_visible": false},
-    {"id": "new_tab_customization", "milestone": 5, "implemented": false, "release_visible": false},
-    {"id": "toolbar_customization", "milestone": 5, "implemented": false, "release_visible": false},
-    {"id": "preferences_transfer", "milestone": 5, "implemented": false, "release_visible": false},
-    {"id": "content_blocking", "milestone": 5, "implemented": false, "release_visible": false}
+    {"id": "appearance", "milestone": 3, "implemented": false, "release_visible": false},
+    {"id": "new_tab_customization", "milestone": 3, "implemented": false, "release_visible": false},
+    {"id": "toolbar_customization", "milestone": 3, "implemented": false, "release_visible": false},
+    {"id": "preferences_transfer", "milestone": 4, "implemented": false, "release_visible": false},
+    {"id": "content_blocking", "milestone": 4, "implemented": false, "release_visible": false},
+    {"id": "vertical_tabs", "milestone": 4, "implemented": false, "release_visible": false},
+    {"id": "workspaces", "milestone": 4, "implemented": false, "release_visible": false},
+    {"id": "command_search", "milestone": 4, "implemented": false, "release_visible": false}
   ],
   "preferences": [
-    {"id": "appearance.theme", "type": "enum", "values": ["system", "light", "dark", "amoled"], "default": "system", "exportable": true},
+    {"id": "appearance.theme", "type": "enum", "values": ["system", "light", "dark", "black"], "default": "system", "exportable": true},
     {"id": "appearance.accent", "type": "enum", "values": ["indigo", "teal", "amber"], "default": "indigo", "exportable": true},
     {"id": "appearance.density", "type": "enum", "values": ["comfortable", "compact"], "default": "comfortable", "exportable": true},
-    {"id": "toolbar.position", "type": "enum", "values": ["top", "bottom"], "default": "top", "exportable": true},
+    {"id": "toolbar.bookmarks_bar", "type": "boolean", "default": false, "exportable": true},
     {"id": "new_tab.shortcuts", "type": "boolean", "default": true, "exportable": true}
   ],
   "transfer_contract": {

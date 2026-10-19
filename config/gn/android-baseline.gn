@@ -1,7 +1,0 @@
-# Unmodified upstream source, local arm64 development build. Not a release config.
-target_os = "android"
-target_cpu = "arm64"
-is_debug = true
-is_component_build = false
-use_remoteexec = false
-symbol_level = 1

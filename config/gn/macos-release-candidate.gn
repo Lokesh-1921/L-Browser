@@ -1,0 +1,7 @@
+# Separate non-component candidate; signing/notarization/branding still required.
+target_os = "mac"
+target_cpu = "arm64"
+is_debug = false
+is_component_build = false
+use_remoteexec = false
+symbol_level = 1

@@ -1,71 +1,132 @@
 #!/usr/bin/env python3
-"""Read-only host checks. Download/build policy is stricter than upstream minimums."""
+"""Read-only native macOS arm64 readiness checks; never installs or downloads."""
 import argparse
 import json
 import os
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 GIB = 1024**3
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def memory_bytes():
-    if platform.system() == "Darwin":
-        return int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True))
-    if Path("/proc/meminfo").exists():
-        for line in Path("/proc/meminfo").read_text().splitlines():
-            if line.startswith("MemTotal:"):
-                return int(line.split()[1]) * 1024
-    return 0
+def command(args):
+    try:
+        result = subprocess.run(args, text=True, capture_output=True, timeout=20,
+                                stdin=subprocess.DEVNULL)
+        return {"exit": result.returncode, "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"exit": 1, "stdout": "", "stderr": str(error)}
 
 
-def evaluate(system, machine, ram, free, mode):
+def existing_parent(path):
+    path = Path(path).expanduser().resolve()
+    while not path.exists():
+        path = path.parent
+    return path if path.is_dir() else path.parent
+
+
+def filesystem_type(path):
+    result = command(["df", "-P", str(path)])
+    lines = result["stdout"].splitlines()
+    if result["exit"] or len(lines) < 2:
+        return None
+    device = lines[-1].split()[0]
+    info = command(["diskutil", "info", "-plist", device])
+    try:
+        data = plistlib.loads(info["stdout"].encode())
+        return (data.get("FilesystemType") or data.get("FilesystemName") or "").lower() or None
+    except (ValueError, plistlib.InvalidFileException):
+        return None
+
+
+def version_tuple(value):
+    parts = tuple(int(x) for x in value.strip().split("."))
+    return parts + (0,) * max(0, 3 - len(parts))
+
+
+def evaluate(system, machine, ram, free, mode, fs, xcode, sdk, sdk_min):
     errors, warnings = [], []
     if mode != "inspect":
-        if (system, machine) != ("Linux", "x86_64"):
-            errors.append("Android Chromium requires x86-64 Linux; this host is unsupported.")
+        if (system, machine) != ("Darwin", "arm64"):
+            errors.append("This target requires a native macOS arm64 process on an Apple Silicon Mac. Linux/containers and translated Intel processes cannot run this supported workflow.")
         if ram < 8 * GIB:
-            errors.append("Below upstream's 8 GiB RAM minimum.")
+            errors.append("Project build policy needs at least 8 GiB RAM.")
         elif ram < 32 * GIB:
-            warnings.append("Recommend 32–64 GiB RAM; reduce jobs and arrange swap on smaller hosts.")
-        threshold = 350 if mode == "bootstrap" else 80
+            warnings.append("16 GiB is workable with memory pressure: start with --jobs 2, keep other large apps closed, and monitor swap. Full builds can take hours.")
+        threshold = 200 if mode == "bootstrap" else 40
         if free < threshold * GIB:
-            errors.append(f"Project {mode} policy requires {threshold} GiB free on the checkout filesystem.")
+            errors.append(f"Project {mode} policy needs {threshold} GiB free on the checkout volume, including working headroom; this is not an upstream minimum.")
+        if fs != "apfs":
+            errors.append("APFS checkout volume not verified; Chromium's Mac instructions require APFS.")
+        if not xcode:
+            errors.append("Full Xcode is not ready/selected. Install Xcode, open it once, select Contents/Developer, then rerun this check. Command Line Tools alone are not our verified baseline setup.")
+        try:
+            if version_tuple(sdk) < version_tuple(sdk_min):
+                errors.append(f"Selected SDK {sdk} is older than project policy {sdk_min}; inspect the pinned SDK requirements.")
+        except (ValueError, AttributeError):
+            errors.append("A usable selected macOS SDK version could not be verified.")
+    if sdk and sdk != sdk_min:
+        warnings.append(f"Selected SDK is {sdk}; pinned upstream official SDK is {sdk_min}. A newer SDK needs actual build verification, not an assumed compatibility pass.")
     return errors, warnings
 
 
 def inspect(path, mode):
-    path = Path(path).expanduser().resolve()
-    while not path.exists():
-        path = path.parent
-    ram, free = memory_bytes(), shutil.disk_usage(path).free
-    errors, warnings = evaluate(platform.system(), platform.machine(), ram, free, mode)
-    for tool in ("git", "python3", "ssh"):
+    path = existing_parent(path)
+    system, machine = platform.system(), platform.machine()
+    native = system == "Darwin" and machine == "arm64"
+    ram = 0
+    if system == "Darwin":
+        measured = command(["sysctl", "-n", "hw.memsize"])["stdout"]
+        ram = int(measured) if measured.isdigit() else 0
+    free = shutil.disk_usage(path).free
+    sdk_min = json.loads((ROOT / "config/upstream.lock.json").read_text())["local_sdk_policy_min"]
+    details = {}
+    fs, sdk, xcode_ready = None, None, False
+    if system == "Darwin":
+        details = {"selected_developer_directory": command(["xcode-select", "-p"]),
+                   "xcode_version": command(["xcodebuild", "-version"]),
+                   "first_launch": command(["xcodebuild", "-checkFirstLaunchStatus"]),
+                   "sdk_path": command(["xcrun", "--sdk", "macosx", "--show-sdk-path"]),
+                   "sdk_version": command(["xcrun", "--sdk", "macosx", "--show-sdk-version"])}
+        effective = os.environ.get("DEVELOPER_DIR") or details["selected_developer_directory"]["stdout"]
+        details["effective_developer_directory"] = effective
+        sdk = details["sdk_version"]["stdout"] or None
+        xcode_ready = (".app/Contents/Developer" in effective and
+                       all(details[key]["exit"] == 0 for key in ("xcode_version", "first_launch", "sdk_path", "sdk_version")))
+        fs = filesystem_type(path)
+    errors, warnings = evaluate(system, machine, ram, free, mode, fs, xcode_ready, sdk, sdk_min)
+    for tool in ("git", "python3"):
         if not shutil.which(tool):
             errors.append(f"Missing prerequisite: {tool}")
     if mode != "inspect" and hasattr(os, "geteuid") and os.geteuid() == 0:
-        errors.append("Run source checkout/build as a normal user, not root.")
-    return {
-        "system": platform.system(), "machine": platform.machine(),
-        "ram_gib": round(ram / GIB, 1), "free_gib": round(free / GIB, 1),
-        "filesystem_checked": str(path), "mode": mode,
-        "tools": {t: shutil.which(t) for t in ("git", "python3", "ssh", "adb", "gn", "autoninja", "gclient")},
-        "errors": errors, "warnings": warnings,
-        "android_host_supported": (platform.system(), platform.machine()) == ("Linux", "x86_64"),
-    }
+        errors.append("Run Chromium checkout/build as your normal user, not root.")
+    return {"system": system, "machine": machine, "macos_version": platform.mac_ver()[0],
+            "execution_environment": "native_macos_arm64" if native else "incompatible_for_native_macos_arm64",
+            "native_host_supported": native, "ram_gib": round(ram / GIB, 1),
+            "free_gib": round(free / GIB, 1), "filesystem_checked": str(path), "filesystem_type": fs,
+            "mode": mode, "xcode_ready": xcode_ready, "xcode": details,
+            "sdk_policy_min": sdk_min, "recommended_jobs": 2,
+            "tools": {t: shutil.which(t) for t in ("git", "python3", "gn", "autoninja", "gclient", "clang", "codesign", "hdiutil")},
+            "errors": errors, "warnings": warnings}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--path", default=".")
-    parser.add_argument("--mode", choices=["inspect", "bootstrap", "build"], default="inspect")
+    parser.add_argument("--path", default=str(Path.home() / "project-l-work"))
+    parser.add_argument("--mode", choices=["inspect", "bootstrap", "build"], default="bootstrap")
     args = parser.parse_args()
-    report = inspect(args.path, args.mode)
-    print(json.dumps(report, indent=2))
-    return 1 if report["errors"] else 0
+    try:
+        report = inspect(args.path, args.mode)
+        print(json.dumps(report, indent=2))
+        return 1 if report["errors"] else 0
+    except (OSError, ValueError, KeyError) as error:
+        print(f"Preflight could not verify this host: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

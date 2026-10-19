@@ -1,0 +1,7 @@
+# Native arm64, optimized component development build; not a distributable app.
+target_os = "mac"
+target_cpu = "arm64"
+is_debug = false
+is_component_build = true
+use_remoteexec = false
+symbol_level = 1
