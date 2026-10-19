@@ -17,9 +17,9 @@ from check_project import ROOT, validate, gn_values
 
 
 class HostTests(unittest.TestCase):
-    def evaluate(self, system="Darwin", machine="arm64", ram=16, free=250, fs="apfs", xcode=True, sdk="26.5", mode="bootstrap"):
+    def evaluate(self, system="Darwin", machine="arm64", ram=16, free=250, fs="apfs", xcode=True, sdk="26.5", mode="bootstrap", metal=True):
         return preflight.evaluate(system, machine, ram * preflight.GIB, free * preflight.GIB,
-                                  mode, fs, xcode, sdk, "26.5")
+                                  mode, fs, xcode, sdk, "26.5", metal_ready=metal)
 
     def test_native_16_gib_mac_is_supported(self):
         errors, warnings = self.evaluate()
@@ -34,6 +34,11 @@ class HostTests(unittest.TestCase):
 
     def test_command_line_tools_only_is_blocked(self):
         self.assertTrue(any("Full Xcode" in e for e in self.evaluate(xcode=False)[0]))
+
+    def test_missing_metal_component_is_blocked_with_actionable_command(self):
+        self.assertTrue(any("xcodebuild -downloadComponent MetalToolchain" in e
+                            for e in self.evaluate(metal=False)[0]))
+        self.assertFalse(any("Metal compiler" in e for e in self.evaluate(xcode=False, metal=False)[0]))
 
     def test_insufficient_disk_is_blocked(self):
         self.assertTrue(self.evaluate(free=199)[0])

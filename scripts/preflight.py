@@ -64,7 +64,7 @@ def git_lfs_check():
             "version": version}, errors
 
 
-def evaluate(system, machine, ram, free, mode, fs, xcode, sdk, sdk_min):
+def evaluate(system, machine, ram, free, mode, fs, xcode, sdk, sdk_min, metal_ready=True):
     errors, warnings = [], []
     if mode != "inspect":
         if (system, machine) != ("Darwin", "arm64"):
@@ -80,6 +80,8 @@ def evaluate(system, machine, ram, free, mode, fs, xcode, sdk, sdk_min):
             errors.append("APFS checkout volume not verified; Chromium's Mac instructions require APFS.")
         if not xcode:
             errors.append("Full Xcode is not ready/selected. Install Xcode, open it once, select Contents/Developer, then rerun this check. Command Line Tools alone are not our verified baseline setup.")
+        elif not metal_ready:
+            errors.append("Xcode's Metal compiler cannot run. Install its additional component with xcodebuild -downloadComponent MetalToolchain, then rerun preflight. Chromium's ANGLE shader compilation requires it.")
         try:
             if version_tuple(sdk) < version_tuple(sdk_min):
                 errors.append(f"Selected SDK {sdk} is older than project policy {sdk_min}; inspect the pinned SDK requirements.")
@@ -107,14 +109,16 @@ def inspect(path, mode):
                    "xcode_version": command(["xcodebuild", "-version"]),
                    "first_launch": command(["xcodebuild", "-checkFirstLaunchStatus"]),
                    "sdk_path": command(["xcrun", "--sdk", "macosx", "--show-sdk-path"]),
-                   "sdk_version": command(["xcrun", "--sdk", "macosx", "--show-sdk-version"])}
+                   "sdk_version": command(["xcrun", "--sdk", "macosx", "--show-sdk-version"]),
+                   "metal_version": command(["xcrun", "--sdk", "macosx", "metal", "--version"])}
         effective = os.environ.get("DEVELOPER_DIR") or details["selected_developer_directory"]["stdout"]
         details["effective_developer_directory"] = effective
         sdk = details["sdk_version"]["stdout"] or None
         xcode_ready = (".app/Contents/Developer" in effective and
                        all(details[key]["exit"] == 0 for key in ("xcode_version", "first_launch", "sdk_path", "sdk_version")))
         fs = filesystem_type(path)
-    errors, warnings = evaluate(system, machine, ram, free, mode, fs, xcode_ready, sdk, sdk_min)
+    errors, warnings = evaluate(system, machine, ram, free, mode, fs, xcode_ready, sdk, sdk_min,
+                                metal_ready=details.get("metal_version", {}).get("exit") == 0)
     for tool in ("git", "python3"):
         if not shutil.which(tool):
             errors.append(f"Missing prerequisite: {tool}")
