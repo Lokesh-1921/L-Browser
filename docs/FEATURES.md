@@ -1,119 +1,51 @@
-# Platform feature matrix
+# macOS arm64 feature matrix
 
-Recorded 2026-10-19. This describes the intended direct Chromium base and work
-required, **not features verified in Project L**. No APK has run. Upstream Android
-can differ from branded Chrome and from desktop; source presence does not prove
-shipping support. Every A/C entry still needs the pinned-build device checklist.
+Checked 2026-10-19. **No browser feature has been runtime-verified in Project L.**
+A = available in upstream desktop architecture, C = configuration/integration,
+D = development, E = external service/rights, F = deferred, U = unsupported in
+current scope. Every A/C row still needs tests on our pinned public Chromium build.
 
-Codes: **A** available upstream; **C** requires configuration/integration and
-verification; **D** requires development; **E** external service/agreement; **F**
-deferred; **U** unsupported in the selected release/base. Combinations describe
-different parts of the feature. Desktop is planning only until Android is stable.
+| Capability | Status | Implementation/verification boundary |
+|---|---|---|
+| Omnibox, navigation, redirects, home, search engines | A/C | Keep native behavior; inspect search/suggestion endpoints and provider terms |
+| Tabs, tab search/groups/pinning, recently closed | A/C | Preserve upstream; test keys, menus, drag/drop and restoration |
+| Bookmarks/folders/history/site-data settings | A/C | Local data and actual deletion/time-range semantics |
+| Downloads, cancel/progress/resume | A/C | Resume depends on server Range/validators; test interruptions and quarantine handling |
+| Private browsing and desktop profiles | A/C | Off-record isolation plus explicit separate profile testing; not anonymous networking |
+| Session/crash restoration and memory handling | A/C | Process/low-memory behavior and data-loss limits need measurement |
+| Find/share/print/PDF/file upload/desktop-site controls | A/C | Native macOS dialogs, file grants, destinations and compatibility |
+| Camera/mic/location/fullscreen media | A/C | Site permissions plus macOS TCC, gestures and fullscreen spaces |
+| Local autofill/password management | A/C | Public Chromium backend and native Keychain integration must pass actual credential tests |
+| Passkeys/WebAuthn | C/E | Device/provider/package/signature integration, not a promised Google service |
+| Custom system/light/dark/black themes | C/D | Native appearance preferences, persistence, reset and preview; black is a theme, not an OLED claim |
+| Accent, typography and density | D | Accessible constrained choices; native system type and readable controls |
+| Toolbar action/layout customization | C/D | Preserve origin/security UI, keyboard focus and upstream action models |
+| New-tab wallpaper/shortcuts/search | C/D | Local assets, bounded image parsing, no injected affiliate links |
+| Optional network widgets | F | No services/widgets in first release |
+| Settings search/reset/validated non-sensitive transfer | C/D | Reuse upstream where present; custom IDs/versioned schema need implementation |
+| Vertical tabs | C/D, after baseline | Inspect current native upstream capability before new work; do not assume branded Chrome feature ships identically |
+| Workspaces/split view | D/F, after baseline | Define lifetime/restore/profile/isolation rules; not just labels on tab groups |
+| Keyboard shortcuts/command search | A/C/D | Native menus/Command conventions first; add searchable commands after focus/accessibility design |
+| Trackpad gestures/native menus/Retina/appearance | A/C | Verify scroll, back/forward, full screen, multiple displays/scales and reduced motion |
+| Default-browser registration and external links | C | Own bundle/URL handlers, macOS consent, gesture/scheme safety and signed-app behavior |
+| Desktop extensions | A/C/E | Upstream infrastructure; test specific extension APIs/store installation/update policies before claims |
+| PWA install/offline behavior | C | User/site service workers and native app integration, not universal offline support |
+| Clear-now/site permissions/data controls | A/C | Profile-specific clearing, correct dialogs, site/OS revocation |
+| Clear-on-exit | D | Define force-quit/crash limits; never promise an exit callback always runs |
+| Secure DNS | C/E | Actual provider/network behavior and disclosure; no automatic provider agreement |
+| Tracker/content blocking | D/E | No blocker implemented; native matcher, maintained licensed lists and site exceptions required |
+| Sandbox/site isolation/certificate validation | A, preserve | Audit actual platform diagnostics and downstream flags; no disabling protections |
+| Phishing/malware protection | C/E/D | Authorized provider/current API/rights/quota/privacy and harmless-fixture tests; safety release blocker |
+| No hidden telemetry/redirection/history collection | C, audit pending | Product requirement; verify upstream background traffic and full endpoint inventory |
+| Reader mode/local memory-saving controls | C/F | Inspect public-build availability/flags first; test actual behavior |
+| Translation | E/F | API/model rights, downloads, cost and data handling need separate decision |
+| Chrome Sync/Google browser account integration | U/E | Restricted Google capabilities are not provided by compilation or a developer key |
+| Product cloud accounts/sync | F | Excluded from first release; no custom cryptography |
+| Widevine/DRM/proprietary codecs | E/F | Separate eligibility, patents/redistribution and technical tests |
+| Signed automatic updates | D/E, release blocker | Choose maintained updater, verify signed feed/artifact/rollback rules and full upgrade/recovery tests |
+| Android/Play/Windows/Linux desktop/Intel/universal | F | No build scripts or first-release promises for these targets |
 
-## Browsing
-
-| Capability | Android | macOS later | Evidence/limit and intended handling |
-|---|---|---|---|
-| Address/search bar | A | A | Keep native omnibox, origin and security indicators |
-| Selectable search engines | C | C | Review shipped engine list, suggestions, privacy disclosures and provider terms; no hidden redirection |
-| Back/forward/reload/stop | A | A | Test redirects and partial loads |
-| Home | C | C | Verify platform setting/visibility; preserve user choice |
-| Multiple tabs | A | A | Test normal/private separation and low-memory recovery |
-| Tab search | F | C | Do not assume desktop UI exists on Android; inspect pinned source before scope |
-| Tab groups | C | C | Verify public-build flags and tablet behavior; retain local groups without sync |
-| Pinned tabs | D/F | A | Android implementation deferred until native UX/source audit |
-| Recently closed tabs | C | A | Verify public Android menu/history behavior and restoration |
-| Session restoration/crash recovery | A | A | Does not guarantee OS/process-kill durability of the last unsaved action |
-| Bookmarks and folders | A | A | Local storage; no account/sync claim |
-| History and browsing-data controls | A | A | Test time ranges, cookies/site data and private-session limits |
-| Download progress/cancellation | A | A | Test notifications, permissions, destination and lifecycle |
-| Download resume | C | C | Server Range/validator support and interrupted state matter; never promise all files |
-| Find in page/sharing | A | A/C | Native sharing differs by platform |
-| Printing/Save as PDF | C | C | Depends on Android print service and pinned UI; no full PDF-editor promise |
-| Desktop-site mode | A | A | Test per-site persistence and layout |
-| File upload | A | A | Use system picker; test cancellation and MIME/URI grants |
-| Camera/microphone/location | C | C | Browser-site permission plus OS permission; deny/revoke must work |
-| Fullscreen media | C | C | Test rotation, system bars and exit behavior |
-| Default-browser role | C | C | Explicit system role flow; never auto-assign without user action |
-| External intents/deep links | C | C | Validate schemes, user gesture and fallback; do not send internal/file URLs to arbitrary apps |
-| Address/form autofill | C | C | Audit public build's local storage/integrations and sensitive-data handling |
-| Payment autofill/Google payment integrations | E/F | E/F | Not assumed available from Chromium source alone |
-| Local password management | C | C | Audit Android backend/UI and credential protection before claiming support |
-| Google Password Manager integration | E/F | E/F | Requires supported provider and eligibility; no promise |
-| Passkeys/WebAuthn | C/E | C/E | Android credential provider, package/cert association and devices need verification; site login differs from browser sync |
-| PWA offline pages | C | C | Depends on each site's service worker/cache; no general offline-web guarantee |
-| Add-to-home-screen shortcut | C | C | Test lifecycle and correct origin/icon; distinguish shortcut from installable PWA |
-| WebAPK/full PWA integration | E/D | C | Android WebAPK minting/service eligibility is separate from public APK compilation |
-
-## Customization
-
-| Capability | Android | macOS later | Handling |
-|---|---|---|---|
-| System/light/dark | C | C | Adapt existing native theme paths and preference storage |
-| AMOLED | D | F | First custom theme after baseline, with clear private-session distinction |
-| Accent colors | D | D | Curated accessible palette first; arbitrary color picker only after contrast validation |
-| Typography/text scaling | C/D | C/D | Respect OS font scaling first; no bundled proprietary font |
-| UI density | D | D | Compact never reduces Android hit targets below 48 dp |
-| Accessible contrast | C/D | C/D | Measure every theme/state, including disabled controls and focus |
-| Toolbar top/bottom | C/D | F | Inspect existing native features first; test IME, insets, fold/tablet and origin visibility |
-| Configurable action buttons | D | D | Stable layout with reachable essential actions and accessibility labels |
-| NTP wallpaper | D | D | Local system picker; constrained image size; controls readable over any image |
-| NTP shortcuts/search | C/D | C/D | Preserve local upstream capabilities; no affiliate inserts |
-| Optional NTP widgets | F | F | No network widgets/services in first release |
-| Phone/tablet tab presentation | C/D | F | Reuse responsive upstream surfaces before introducing new display modes |
-| Gestures | D/F | F | Preserve system back, TalkBack and one-handed reach; opt-in alternatives |
-| Keyboard shortcuts | C/D | C/D | Retain platform conventions; external-keyboard testing |
-| Per-site preferences | C/D | C/D | Keep existing permission/zoom/desktop-site settings; extend only needed controls |
-| Settings search | C/D | C/D | Verify upstream Android surface, index custom settings only once implemented |
-| Reset customization | D | D | Reset our appearance prefs; never silently delete site data/passwords |
-| Versioned non-sensitive import/export | D | D | Size limit, strict schema/allowlist, atomic validation and preview; no credentials/history export |
-| Preview before applying | D | D | Theme preview with explicit apply/cancel; security UI remains protected |
-
-## Privacy, safety and integrations
-
-| Capability | Android | macOS later | Handling |
-|---|---|---|---|
-| Isolated private browsing | A/C | A/C | Reuse upstream off-the-record profiles; verify no normal-profile writes |
-| Clear data on exit | D | D | Android can kill process without exit callback; offer reliable clear-now and defined next-start policy, never a guarantee on force-stop |
-| Site-data/permission management | A/C | A/C | Test revoke, normal/private separation, OS settings links |
-| Secure DNS | C/E | C/E | Verify public UI/network behavior; provider choice/terms/network disclosures |
-| Tracker/content blocking | D/E | D/E | No custom blocker implemented. Native request matching, maintained licensed lists, update integrity, site exceptions and compatibility testing needed |
-| Sandboxing/site isolation/certificate checks | A | A | Preserve actual platform/upstream defaults; audit that downstream introduces no disabling flags |
-| Phishing/malware protection | E/D | E/D | Keep upstream integration paths; provider eligibility, current API, terms/quota and functional tests are release blockers |
-| No hidden telemetry/history collection | C | C | Product intent, not an audited claim yet; inventory upstream network requests before release |
-| Network/service transparency | D | D | Maintain endpoint inventory and privacy policy from real captures/build flags |
-| Browser cloud accounts/sync | F | F | Excluded from first release; no home-grown cryptography |
-| Google Chrome Sync | U/E | U/E | Restricted Google APIs; not included or promised |
-| Google API access | E | E | Per-API credentials/quotas and terms review; developer keys alone do not grant Chrome capabilities |
-| Widevine/DRM | E/F | E/F | Android device DRM APIs do not establish browser certification or redistribution rights |
-| Proprietary codecs | E/F | E/F | Build availability, distribution rights and patent obligations are separate; do not flip branding/codec flags blindly |
-| Paid external services | F | F | No purchase/integration without explicit cost decision |
-
-## Advanced features
-
-| Capability | Android | macOS later | Assessment |
-|---|---|---|---|
-| Reader mode | D/F | C/F | Evaluate local readability and public-source UI; no hosted distillation assumed |
-| Translation | E/F | E/F | API/model distribution, download size, licenses and privacy require independent decision |
-| Workspaces | D/F | D/F | Substantial lifecycle/restore/product work; not just named tab groups |
-| Split view | D/F | C/D/F | Audit current platform source first; accessibility, process lifecycle and navigation need tests |
-| Vertical tabs | F | C/D/F | Desktop-only exploration after Android stabilization; don't assume a specific Chrome UI ships in public build |
-| Multiple user profiles | U/F | A/C/F | Desktop profiles exist; Android normal/private is not equivalent to desktop profile management |
-| Memory-saving controls | C/D/F | C/F | Preserve upstream memory handling; do not promise desktop controls on Android |
-| Extensions | U/F | C/E/F | Desktop extension system ≠ Android extension support; store distribution and APIs need separate review |
-
-## Evidence rule
-
-An A/C row cannot appear as a product marketing claim until it has a build hash,
-device/OS, test date and observed result. D/F/E/U rows stay hidden in release UI
-unless the dependency is resolved and tested. The native feature flags will default
-off until implementation; the current JSON only describes those future contracts.
-
-Primary references: [Chromium public Android targets](https://chromium.googlesource.com/chromium/src/+/155.0.8059.84/docs/android_build_instructions.md),
-[Chromium source](https://chromium.googlesource.com/chromium/src/+/155.0.8059.84/),
-[Google API restrictions](https://www.chromium.org/developers/how-tos/api-keys/),
-[Android Credential Manager](https://developer.android.com/identity/sign-in/credential-manager),
-[Safe Browsing](https://developers.google.com/safe-browsing/), and
-[Web Risk](https://cloud.google.com/web-risk/docs). This matrix intentionally leaves
-conditional integrations unresolved instead of attributing proprietary Chrome
-behavior to an untested public Chromium build.
+Retain working upstream capabilities. Do not rebuild them just to create settings.
+Config flags currently all mark new features unimplemented/hidden. A feature is
+marketable only after recording app/build hash, device/macOS, date and actual result.
+Source architecture is not evidence of provider rights or branded Chrome parity.

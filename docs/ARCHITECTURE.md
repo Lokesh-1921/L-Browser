@@ -1,85 +1,66 @@
-# ADR 001: Android Chromium with a small downstream patch set
+# ADR 002: native macOS Apple Silicon first
 
-Decision recorded **2026-10-19**. Status: selected for the local foundation; no
-browser build verified. Owner: Lokesh.
+Accepted by Lokesh's explicit 2026-10-19 instruction. This supersedes Android-first
+ADR 001; historical material remains in Git at `ec78e09` and in dated old reports.
+First release: native macOS arm64, website distribution. Android/Play, Windows,
+Linux desktop, Intel and universal builds are deferred.
 
-## Route comparison
+## Selected architecture
 
-| Route | Feature access and Android support | Maintenance and licensing | Build and customization |
-|---|---|---|---|
-| Direct Chromium fork (selected) | Full browser architecture, native Android app, engine and browser UI access | We own timely security integration; Chromium BSD-style plus many third-party obligations | Large Linux build; strongest fit for native UI/preferences; small patches reduce update conflicts |
-| Maintained Chromium-derived browser | Can reuse its Android integrations if it actually ships Android | Must audit exact release freshness, Chromium SHA/lag, licenses, trademark removal and source obligations; inherits extra patches and service choices | May accelerate a particular feature but increases integration surface and dependencies |
-| Embedded Chromium engine | Embedder provides engine APIs; full tabs, profiles, downloads, permissions and browser UI need integration | Embedder and engine updates remain our responsibility; license varies by engine distribution | CEF is a desktop-oriented example, not an Android browser foundation; content_shell is a testing shell, not the complete browser |
-| Android System WebView | Android rendering component; app manages its UI and state; access differs from the complete Chromium browser | Device/provider updates engine; app still owns security and integration; system component notices plus app dependencies | Easiest small app, but cannot meet the requested full Chromium-fork architecture |
+A small downstream patch set on current stable Chromium's complete desktop browser.
+Pinned Mac stable: 155.0.8059.85, SHA
+`0e66b94549a8bd85f03fbdf189b752d6e7b63c32`. Official October 15 announcement and
+Mac arm64 VersionHistory agree; inspected higher 156 entries had zero serving
+fraction. Pin depot_tools and DEPS too. Inputs are pinned, not claimed byte-identical.
 
-These are engineering judgments, not benchmark results. [Chromium Android docs](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md),
-[CEF's own project](https://github.com/chromiumembedded/cef),
-[Android WebView documentation](https://developer.android.com/develop/ui/views/layout/webapps/webview),
-and [Chromium license](https://chromium.googlesource.com/chromium/src/+/main/LICENSE)
-support the platform/licensing distinctions.
+Use Chromium's native C++/Objective-C++/Views/Cocoa, profiles/preferences, GN and
+platform integrations. Preserve Blink/V8/content, browser UI and process architecture.
+No Electron, System WebView, Safari/WebKit shell or mock browser. A prebuilt Chrome
+binary with renamed files would not establish our maintainable source fork.
 
-We are **not recommending another fork as the base**. No unverified claim about
-Brave, Vivaldi, Cromite, or another fork's current lag or redistribution rights is
-needed to justify the selection. If that decision changes, record a fresh audit
-of its latest release, actual Chromium SHA, security lag, license files, notices,
-build instructions, patch count, and redistribution conditions first.
+This is a local Darwin arm64 execution environment, not remote Linux. The M4 is a
+supported native host; no Rosetta or x86 build machine is required. Full Xcode and
+APFS/SDK readiness are the actual prerequisites. Scripts must refuse a remote Linux
+session for native Mac builds while still allowing local project-file preparation.
 
-## Chosen foundation
+First source remains unmodified. Native `chrome` target → component development
+Chromium.app → isolated dev profile → real launch/browsing evidence → small product
+commits. Component builds stay in their output tree. A separate non-component
+candidate is needed for packaging/signing. Baseline source/tool cleanliness and
+output provenance are guarded; runtime correctness still requires real tests.
 
-Use the public complete-browser `chrome_public_apk` baseline. Pin announced Android
-stable 155.0.8059.84 to SHA `5869fe313571d75152b77813cf0a4ee26a4e6df0`.
-The lock also pins depot_tools. Never build a release from moving `main`, an
-unreviewed maximum version number, or a floating toolchain. DEPS pins dependencies;
-hooks fetch upstream's matching tools. This is reproducible input selection, not
-a claim of byte-identical APK reproducibility across hosts.
+## Product boundaries
 
-The announcement and version API differ because early rollouts overlap stable.
-The 2026-10-19 API sample includes 156.0.8078.39 at 0.0025 fraction; choose the
-October 15 announced stable for initial evidence. Recheck freshness before any
-first download or public build. [Announcement](https://chromereleases.googleblog.com/2026/10/chrome-for-android-update_01464551208.html).
+Central provisional identity: `dev.lokesh.projectl.browser`, separate dev suffix,
+`Project L Browser.app`, and `~/Library/Application Support/Project L Browser` for
+future stable data. None is applied yet. The baseline retains org.chromium.Chromium
+and a dedicated explicit profile in the external workspace. Never rename an app
+bundle by hand and call its embedded framework/helpers/provider IDs branded.
 
-## Native boundaries
+After baseline, audit app/framework/helper bundle IDs, icons, About/menu strings,
+URL/file handlers, default-browser registration, profile and crash-report paths,
+Keychain item names/access control and signed update identity. Keep real Chromium
+notices. Keychain namespace/identity changes need migration and upgrade tests; do
+not share or overwrite regular Chrome's credentials. Keep non-sensitive appearance
+prefs distinct from browsing/profile data. No accounts/cloud sync in first release.
 
-```text
-Mac: product repository → SSH / file transfer → x86-64 Linux builder
-                                              depot_tools (pinned)
-                                              Chromium src (pinned) + DEPS
-                                              GN → autoninja / Siso
-Mac ← development APK + build provenance ←    chrome_public_apk
- ↓ USB ADB
-Galaxy S25 Ultra: install, launch, browsing and regression evidence
-```
+Proposed configuration JSON is a specification until a tested native adapter consumes
+it. Use existing preference registries and native resource conventions; hidden
+feature flags default off. Never implement customization as webpage content over
+the origin/security UI. Vertical tabs/workspaces come after baseline and need real
+lifecycle, restoration, keyboard and accessibility engineering.
 
-Keep browser UI and lifecycle in existing Android Java/C++/resource code. Use
-upstream preference and feature-flag conventions, native settings screens, and
-existing unit/instrumentation tests. A product config adapter may later generate
-resources/constants; never implement a parallel browser engine or a JavaScript
-toolbar overlay above web content. The website is a separate distribution surface.
+## Maintenance
 
-Upstream areas to inspect at the pinned SHA before editing: `chrome/android`,
-`chrome/browser/ui/android`, `chrome/browser/preferences`, `chrome/app`,
-`components`, `content`, and `build/config/android`. These are orientation points,
-not promises that a particular resource identifier or GN package knob exists.
+This small repository manages pins, scripts, config, docs and an ordered patch
+series. Large source/toolchains/output/profiles live outside it. After baseline,
+create a downstream branch in the source repository; separate commits for identity,
+appearance, toolbar/NTP and each feature; export reviewed patches here. Rebase onto
+fresh stable pins, resolving upstream security changes carefully. Test at least
+one real security-update/rebase drill before public release.
 
-## Downstream strategy
-
-Keep this management repo small. After baseline launch, use a downstream branch
-in the real Chromium repository. One concern per commit. Export reviewed commits
-with `git format-patch`; store the ordered patch series here. No wholesale history
-vendoring or search-and-replace of Chromium's namespaces. A native package rename
-must audit manifest authorities, services, intents, providers, native loading,
-shortcuts, resources, generated code, WebAPK integrations, and tests.
-
-Proposed package: `dev.lokesh.projectl.browser`; separate development variant
-`dev.lokesh.projectl.browser.dev`. Neither is implemented yet. Confirm permanent
-identity before public distribution because changing it creates a different app.
-Baseline retains upstream's identity and must coexist with Chrome; after patching,
-verify the new package in the built manifest and on the phone.
-
-## Consequences
-
-Native integration gives extensive control and brings a serious security-update
-obligation. Public release waits for a repeatable baseline, small tested patches,
-third-party/service audits, and funded build capacity for emergency updates. A
-solo developer should ship a narrow, stable first release, expanding customization
-only after the update pipeline works. No accounts or cloud sync in version one.
+Extension infrastructure is upstream desktop functionality; test compatibility
+before claiming support or store availability. Chrome Sync, restricted APIs, DRM
+and proprietary codecs are separate eligibility/licensing/integration questions.
+The native Keychain is retained, not replaced with custom crypto. Secure updates,
+Developer ID/notarization, privacy and source/license obligations are release gates.

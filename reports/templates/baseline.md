@@ -1,22 +1,20 @@
-# Baseline evidence — fill only from real observations
+# Native Mac baseline evidence — fill only from observations
 
-- Test date/time and operator:
-- Linux distro/architecture/CPU/RAM/free disk:
-- Chromium version and full commit:
-- depot_tools commit:
-- Product control repository commit:
-- GN args, jobs, build log location, duration, peak RAM:
-- APK SHA-256 and build JSON location:
-- Source tree clean before/after build? Dependency revisions captured?:
-- Phone model, Android/API, ABI, memory page size (no serial):
-- Manifest package/minSdk/targetSdk inspected?:
-- Installed alongside Chrome? Chrome still opens independently?:
-- Launcher opened? `https://example.com` rendered?:
-- `chrome://version` agrees with pin?:
-- Native crash/ANR observed?:
-- Test checklist result IDs and evidence paths:
-- Failure/blocked/skipped checks:
-- Decision: baseline accepted / still blocked (reason):
+- Operator/date/time:
+- Host macOS/arm64/RAM/APFS/free disk before/after:
+- Xcode version/developer directory/SDK, compiler tool versions:
+- Control repository commit / Chromium version/full SHA / depot_tools SHA:
+- Clean source/dependency status and captured actual revisions:
+- GN args/output/build jobs/log path/duration/peak memory/swap:
+- Chromium.app path/plist bundle ID/minimum OS/main executable architecture/hash:
+- Isolated profile path (never personal Chrome data):
+- Actual window visible and HTTPS page rendered?:
+- chrome://version matches pin/profile? chrome://sandbox observed diagnostics?:
+- Native crash/ANR/failure/Keychain/macOS prompts?:
+- NAV/TAB/PRIVATE/DATA smoke results and evidence paths:
+- Launch/request logs versus independently verified behavior:
+- Pass/fail/blocked/skipped cases:
+- Decision: baseline accepted / blocked (reason):
 
-Do not put personal URLs, device identifiers, tokens, credentials, or real
-browsing profiles into tracked reports. Build success is not launch evidence.
+No app has built or launched yet. A launch process/request or generated JSON is
+not browsing evidence. Remove personal URLs/tokens/credentials from shared reports.

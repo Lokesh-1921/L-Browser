@@ -1,110 +1,90 @@
-# Progress and continuation
+# Current progress — macOS Apple Silicon
 
-Last updated: **2026-10-19**. Developer: Lokesh.
-
-## Follow-up: building from the M4 Mac
-
-On 2026-10-19, re-read README/status and rechecked official Chromium Android/Mac,
-Docker VMM and UTM guidance. Native Mac Chromium desktop builds are supported on
-Apple Silicon; Android Chromium still requires an x86-64 Linux build host.
-Emulation was explained as an unverified experimental option, not configured or
-represented as impossible. Android remains the primary target.
-
-Added [a beginner's step-by-step guide](START-HERE.md), linked it from README, and
-documented phone preparation, the supported Mac-controlled Linux workflow and the
-borrowed-machine versus rental decision. No build scripts/product patches changed.
-
-Executed `python3 scripts/device_probe.py` again: exit 1, `devices_seen: 0`,
-`ready: false`. This is a blocked device check, not a runtime pass. Documentation
-link and Git whitespace checks passed. Existing script-test results below are from
-the earlier foundation verification; no Linux or browser tests were added/run.
-No source/toolchain download, VM/software install, purchase or publication occurred.
+Updated **2026-10-19** after Lokesh explicitly changed the first release to native
+macOS arm64 only. This supersedes all previous Android-first continuation steps.
+Android/Play, Windows, Linux desktop, Intel and universal builds are deferred.
+The earlier foundation/history remains in Git at ec78e09 and dated old reports;
+it is not evidence of a native Mac build.
 
 ## What works now
 
-The local control project runs on this Mac: environment inspection, configuration
-validation, focused workflow tests, online official-version/tag verification and
-a USB device probe. Linux checkout/build orchestration is implemented with host,
-disk, explicit-download, clean-source and exact-revision guards. Its actual Linux
-fetch/build path remains untested. No browser source has been modified.
+Executed local Mac environment/preflight checks, project validation and focused
+workflow tests. Implemented pinned native checkout/sync/build, independent baseline
+profile launch and provenance capture; prepared separate non-component candidate
+config and guarded local development-DMG packaging. Real download/build/launch and
+DMG creation paths remain UNRUN because Xcode is not ready and no app exists.
 
-Milestone 1's **local feasibility/foundation work is verified** by environment
-observations, official metadata checks and executed tooling tests. Milestone 2 is
-blocked on infrastructure and device availability. No browser build, device launch,
-customization feature, security audit, release artifact or website is complete.
+The first executable tooling milestone is locally verified. **The Chromium baseline
+milestone is BLOCKED, not complete.** No product patches, native customization,
+signed app, working updater, DMG, website or public release exists.
+
+## Actual host and blocker
+
+- Execution is directly on the Mac: Darwin arm64, macOS 27.0.1, 10 logical CPUs,
+  16 GiB unified memory; not a remote Linux/container environment.
+- About 272 GiB free on the APFS Data volume at inspection; remeasure after Xcode.
+- Git 2.54.0 and Python 3.14.3, Command Line Tools/SDK 27.0 are present.
+- Full Xcode is not found at standard Applications locations. Active developer
+  directory is /Library/Developer/CommandLineTools; xcodebuild version/first-launch
+  checks fail for that reason. GN/autoninja/gclient are absent until bootstrap.
+- Selected stable Mac Chromium 155.0.8059.85 SHA
+  0e66b94549a8bd85f03fbdf189b752d6e7b63c32; depot_tools separately pinned.
+  Source official SDK 26.5/build 25F70, declared SDK minimum 15. Current newer SDK
+  has not been tested in Chromium. No x86 machine is needed/requested for this target.
 
 ## Changes this session
 
-- Inspected the initially empty workspace and Mac tools/resources; preserved all
-  unrelated work by creating only this project inside the empty directory.
-- Selected direct announced stable Chromium with a small downstream patch strategy.
-  Pinned Chromium 155.0.8059.84 and depot_tools; verified tag SHA online.
-- Added centralized provisional identity, design tokens, future feature/preference
-  definitions and baseline GN args. Config inputs are not implemented native UI.
-- Implemented host preflight, guarded baseline workflow, dependency-cleanliness
-  check, device probe, project validator, and read-only upstream checker.
-- Added architecture/resources/cost/build guides, platform matrix, design spec,
-  milestone acceptance, tests/checklists, update/emergency procedures, release
-  gates and draft store/privacy/notices/network/website requirements.
-- Kept patch series and release catalog empty. No signing secrets, source history,
-  downloaded toolchain or generated browser output is committed.
+Replaced Android-only rules/scripts/config and active docs with Mac native scope.
+Added APFS/Xcode/SDK/native-host guards, two-job defaults, pinned gclient sync and
+resume markers/config hashing, clean dependency checks, native .app version/arch
+provenance, isolated profile protection, release candidate config and guarded dev
+DMG packager. Central proposed bundle/profile/Keychain identity stays unapplied
+until baseline. Rewrote feature/design/testing/update/release/privacy/website docs.
+Retired Android device tooling. Kept the patch series and release catalog empty.
 
 ## Verification
 
-See [local tooling results](../reports/2026-10-19-tooling.json),
-[environment](../reports/2026-10-19-environment.md) and
-[official retrieval evidence](../reports/2026-10-19-source-audit.json).
+See [Mac tooling evidence](../reports/2026-10-19-macos-tooling.json),
+[Mac environment](../reports/2026-10-19-macos-environment.json) and
+[source audit](../reports/2026-10-19-macos-source-audit.json).
 
 | Check | Result |
 |---|---|
-| Environment/tool inspection | PASS; Mac arm64/16 GiB, roughly 264–271 GiB free |
-| Project config validation | PASS; provisional independent packages, fixed baseline args, hidden unfinished features, no release entries |
-| Focused workflow tests | PASS; 18 focused tests, see actual output in tooling report |
-| Python source parsing | PASS for scripts and tests |
-| Local Markdown link check | PASS after final documentation completion |
-| Online stable metadata and tag | PASS; locked SHA matches, version in active release sample |
-| Actual baseline CLI on Mac | Correctly refuses bootstrap/build before creating a checkout |
-| USB phone probe | BLOCKED as expected: no connected device |
-| Official document fetches | Reviewed current sources; some Gitiles 503/one Git transport failure recorded, successful official alternatives used |
-| Linux source fetch/build | NOT RUN: no Linux machine |
-| APK install/launch/browsing | NOT RUN: no APK and no connected phone |
-| AAB/signing/Play/page-size/performance | NOT RUN |
-| Website/Play publishing or infrastructure purchase | NOT PERFORMED |
+| Native host/APFS/resources | Measured locally; host/volume are suitable in architecture/filesystem |
+| Real prerequisite CLI | BLOCKED exit 1 on full Xcode; SDK/memory warnings explicit |
+| Project validator/focused tests | PASS; 31 focused tests, actual output in tooling report |
+| Pinned Mac serving/tag verification | PASS against official API/tag; transient Gitiles 503 handled using an alternate exact-tag URL |
+| Unsupported host/disk/download/source/profile/packaging safety guards | Focused tests pass; not browser tests |
+| Documentation links/whitespace/Python parsing | Checked in final local tooling pass |
+| Real bootstrap/build CLI on this host | Refuses at Xcode preflight, before creating workspace or downloading |
+| Native source download/compile/window/rendering | NOT RUN |
+| Product identity/Keychain/extensions/TCC/default handler/runtime tests | NOT RUN |
+| DMG signing/notarization/stapling/updater/website | NOT IMPLEMENTED/NOT RUN as applicable |
 
-## Known blockers and decisions
+No Xcode/SDK installation, license acceptance, source/toolchain checkout, Apple
+credential/key creation, paid service, upload or publication was performed.
+No runtime failure/skipped check has been turned into a pass.
 
-1. Lokesh confirmed no x86-64 Linux build machine. Obtain access to one; recommended
-   Ubuntu x86-64, 32–64 GiB RAM, 1 TB SSD, at least 350 GiB free. Review actual
-   provider quote and billing before purchase. No cloud account or billable service
-   was created. [Resources/setup](INFRASTRUCTURE.md).
-2. S25 Ultra not USB-connected/authorized. ADB is installed and its local daemon
-   works. Device ABI/OS/page size are still unmeasured.
-3. Proposed package/name are not frozen or applied; confirmation and native source
-   work belong after baseline. Public licensing, key custody, support/domain,
-   safety-provider eligibility and blocker-list choices remain release decisions.
-4. All upstream browser capabilities in the matrix still need public-build/device
-   verification. Do not attribute branded Chrome services to this product.
+## Exact next local action
 
-## Exact next actions
-
-**Mac + phone now:** connect the S25 Ultra, enable USB debugging, approve this Mac,
-then run:
+1. Install Apple's free full Xcode from the Mac App Store; open once and review
+   license/components yourself. [Beginner guide](START-HERE.md).
+2. After it exists at /Applications/Xcode.app, run in Mac Terminal:
 
 ```sh
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -runFirstLaunch
 cd /Users/human/Downloads/HumanBP
-python3 scripts/device_probe.py
+python3 scripts/preflight.py --mode bootstrap
 ```
 
-**Build blocker:** obtain access to the Linux machine described above. Follow
-[INFRASTRUCTURE.md](INFRASTRUCTURE.md) to install basic tools, copy this small
-repository and run the Linux preflight. Share its output (no passwords/private
-keys), before starting the large download. Then follow [BUILD.md](BUILD.md) in order.
+3. Share the preflight output; it rechecks space after Xcode. Do not start a large
+   download on failed prerequisites. Once ready and transfer/storage are understood,
+   follow [BUILD.md](BUILD.md) for bootstrap, build with two jobs and isolated launch.
+4. Record real baseline window/rendering/version/smoke evidence. Then implement
+   separate native identity/customization patch commits; do not brand generated
+   output or call a preflight/test result a browser build.
 
-Next engineering session: inspect Linux preflight and current stable/security
-status, resolve infrastructure/tool issues, perform the pinned clean fetch/build,
-transfer the development APK, install/launch and record baseline evidence. Only
-after that acceptance should we create native identity/customization patch commits.
-
-If cloning/bootstrap fails, preserve the checkout and log. Resume the failed step
-after diagnosis; do not delete work or disable protections. No browser milestone
-can be accepted based only on these generated documents or script unit tests.
+Planning budget: 30–60 GB network (possibly more), roughly 150–220 GiB working space
+for one lean output, plus Xcode and 40 GiB free headroom. Estimates are not measured
+requirements/guarantees. No external drive/rental purchase is recommended now.

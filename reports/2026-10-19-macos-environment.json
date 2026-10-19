@@ -1,0 +1,67 @@
+{
+  "checked_on": "2026-10-19",
+  "observation": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "macos_version": "27.0.1",
+    "execution_environment": "native_macos_arm64",
+    "native_host_supported": true,
+    "ram_gib": 16.0,
+    "free_gib": 269.3,
+    "filesystem_checked": "/Users/human",
+    "filesystem_type": "apfs",
+    "mode": "bootstrap",
+    "xcode_ready": false,
+    "xcode": {
+      "selected_developer_directory": {
+        "exit": 0,
+        "stdout": "/Library/Developer/CommandLineTools",
+        "stderr": ""
+      },
+      "xcode_version": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance"
+      },
+      "first_launch": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance"
+      },
+      "sdk_path": {
+        "exit": 0,
+        "stdout": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+        "stderr": ""
+      },
+      "sdk_version": {
+        "exit": 0,
+        "stdout": "27.0",
+        "stderr": ""
+      },
+      "effective_developer_directory": "/Library/Developer/CommandLineTools"
+    },
+    "sdk_policy_min": "26.5",
+    "recommended_jobs": 2,
+    "tools": {
+      "git": "/usr/bin/git",
+      "python3": "/Users/human/.pyenv/versions/3.14.3/bin/python3",
+      "gn": null,
+      "autoninja": null,
+      "gclient": null,
+      "clang": "/usr/bin/clang",
+      "codesign": "/usr/bin/codesign",
+      "hdiutil": "/usr/bin/hdiutil"
+    },
+    "errors": [
+      "Full Xcode is not ready/selected. Install Xcode, open it once, select Contents/Developer, then rerun this check. Command Line Tools alone are not our verified baseline setup."
+    ],
+    "warnings": [
+      "16 GiB is workable with memory pressure: start with --jobs 2, keep other large apps closed, and monitor swap. Full builds can take hours.",
+      "Selected SDK is 27.0; pinned upstream official SDK is 26.5. A newer SDK needs actual build verification, not an assumed compatibility pass."
+    ]
+  },
+  "xcode_applications_found": [
+    "/Applications/Xcode.app"
+  ],
+  "source_workspace_exists": false
+}

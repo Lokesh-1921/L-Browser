@@ -1,86 +1,73 @@
-# Start here: Android development from an M4 Mac
+# Your next steps on the M4 Mac
 
-Checked 19 October 2026. Android is still the first release target; no platform
-change or experimental VM setup has been selected.
+First release: macOS Apple Silicon only. Checked 19 October 2026. No second
+computer, Docker, Rosetta or Android phone is needed for this native target.
 
-## Can this Mac compile the browser?
+## 1. Install the full Xcode application
 
-**A macOS Chromium browser: yes, through Chromium's native Mac build process.**
-Apple Silicon is supported; Xcode and sufficient build storage are needed. That
-produces a Mac app, not the Android APK for the Samsung phone. Starting there
-would change our milestone order and would not remove the later Android build
-requirement. [Official Mac instructions](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md).
+Open the Mac App Store, search **Xcode**, verify Apple is the developer, and install
+it. You can open the listing from Terminal:
 
-**The Android Chromium APK: there is no supported native macOS build route.**
-The official Android host is x86-64 Linux. This is a host/toolchain requirement,
-not a judgment that the M4 is a weak processor. A phone's arm64 output architecture
-and the computer's build-host architecture are different requirements.
-[Official Android instructions](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
+```sh
+open 'macappstore://itunes.apple.com/app/id497799835'
+```
 
-Android Studio supports ordinary Android development on Macs, but it does not
-replace the full Chromium build system or remove its host requirement.
-[Android Studio installation](https://developer.android.com/studio/install).
-Xcode serves the native macOS target. Neither is a one-click Android Chromium
-compiler. Do not install large SDK/emulator packages solely to solve this blocker.
+Use a stable Xcode version compatible with your macOS, not a beta by default.
+Apple currently lists Xcode 27.1 with SDK 27 for macOS 26.6 or later; your Mac is
+27.0.1. The pinned Chromium official SDK is 26.5; newer SDK compatibility still
+needs the actual build. [Apple compatibility table](https://developer.apple.com/xcode/system-requirements).
+Xcode is free to install; paid Developer Program membership is not needed to build
+and run a local development browser. The installed app/additional components can
+consume tens of GB. Avoid downloading mobile simulator platforms for this Mac-only
+project. Don't remove existing files to make room without reviewing them.
 
-Docker on M4 does not automatically provide a supported x86-64 Linux machine.
-UTM/QEMU can emulate another CPU architecture, but a Chromium build inside it would
-be an experimental setup we have not validated. My recommendation for this
-16 GiB Mac is to avoid full emulation as the product's build pipeline: macOS and
-the guest compete for memory, and CPU translation adds overhead. No build-time
-estimate or guarantee is available. An external SSD would add storage, not solve
-the host/toolchain requirement. [Docker VMM documentation](https://docs.docker.com/desktop/features/vmm/),
-[UTM architecture settings](https://docs.getutm.app/settings-qemu/system/).
+## 2. Open Xcode once
 
-## Do these steps now
+Open `/Applications/Xcode.app`, review and accept Apple's license yourself if you
+agree, and let the required Mac components finish. No project needs to be created
+in Xcode; Chromium is built through Terminal using GN and autoninja.
 
-1. Open **Terminal** on the Mac: press Command+Space, type Terminal, press Return.
-   ADB, Git and Python are already installed; no installation is needed for this step.
-2. On the S25 Ultra, open **Settings → About phone → Software information**.
-   Tap **Build number** seven times and enter the phone PIN if requested.
-   Return to Settings, open **Developer options**, enable **USB debugging**.
-3. Connect the phone directly to the Mac with a USB cable that carries data.
-   Unlock the phone and approve the USB-debugging RSA prompt for this Mac.
-4. In Mac Terminal paste:
+## 3. Select it and check readiness
 
-   ```sh
-   cd /Users/human/Downloads/HumanBP
-   python3 scripts/device_probe.py
-   ```
+In **Mac Terminal**:
 
-   This reads the model, Android version, ABI and page size. It installs nothing.
-   A ready phone should produce JSON containing `arm64_baseline_compatible: true`.
-   The `browser_installed_or_launched: false` field is expected at this stage.
-   If it says zero devices, check the cable, unlocked screen and debugging prompt.
-   Do not disable Play Protect, APK verification or device protections to fix it.
-   Share this probe output rather than device serials or full personal logs.
-5. Arrange access to a build machine. First try a borrowed/spare **Intel or AMD
-   x86-64 computer running Ubuntu Linux**. Our practical target is 32–64 GiB RAM
-   and a 1 TB SSD, with at least 350 GiB free before download. These are recommended
-   project resources, not Chromium's official minimum. A borrowed machine may
-   avoid rental fees; get its owner's permission before OS changes or large downloads.
-   Do not erase an existing operating system to follow this guide.
-6. If borrowing is unavailable, set a maximum rental budget before choosing a
-   cloud server. No purchase is required now. A remote server is simply another
-   computer reached from Mac Terminal using SSH; code editing and phone testing
-   can remain on the Mac. See [costs and Linux setup](INFRASTRUCTURE.md).
+```sh
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -runFirstLaunch
+xcodebuild -version
+xcrun --sdk macosx --show-sdk-version
+cd /Users/human/Downloads/HumanBP
+python3 scripts/preflight.py --mode bootstrap
+```
 
-## Once a Linux machine is available
+If Xcode is installed under another name/path, use that actual `Contents/Developer`
+path. The sudo password is entered locally and is not displayed as you type;
+never send it here. A preflight exit code 1 means a prerequisite is still blocked.
+Warnings about 16 GiB and newer SDKs are not proof of a build failure or success.
 
-Follow [INFRASTRUCTURE.md](INFRASTRUCTURE.md) to inspect its architecture/RAM/disk,
-copy this small control project and run the Linux preflight. Stop before the large
-download if the machine fails the checks. We then follow [BUILD.md](BUILD.md):
-fetch pinned clean source → build development APK on Linux → transfer APK to Mac
-→ install on phone → verify actual browsing/version → begin native branding patches.
+**This is the exact next action now: finish steps 1–3 and share the preflight output.**
+No source or toolchain checkout has started. The workspace remains small.
 
-Do not run the Linux bootstrap command on the Mac. Do not download the Chromium
-source yet. If you choose to develop the Mac desktop version first instead, make
-that decision explicitly; it is a different output and does not produce an Android
-release. We would inspect Xcode/storage and establish a separate Mac baseline first.
+## 4. Understand the download and storage cost
 
-## Current result
+Budget roughly 30–60 GB of network downloads, possibly more after dependencies or
+retries, and around 150–220 GiB working storage for a shallow checkout and one lean
+development output. Xcode is additional. These are planning estimates, not measured
+sizes or Chromium guarantees. Keep at least 40 GiB of free headroom for swap/temp
+files. The bootstrap policy requires 200 GiB free after Xcode installation.
 
-The Mac control project works. The phone probe currently reports zero devices.
-No Linux build, VM experiment, Mac desktop build, APK installation or browser
-launch has run. The next immediate action is step 2–4 above; the next compilation
-decision is access to a borrowed machine or an explicitly budgeted rental.
+We measured about 272 GiB free before Xcode; a single lean build may fit, but
+remeasure afterward. Keep one output initially, not debug/release/universal copies.
+Do not buy an external drive yet. If space is insufficient, review usage first;
+a future external checkout would need a suitably fast APFS volume.
+
+## 5. Fetch/build only after preflight passes
+
+Follow [BUILD.md](BUILD.md). It gives exact commands for pinned source sync,
+compilation with two jobs, isolated-profile launch and a real browsing/version
+smoke test. Allow an overnight window; full builds may take hours and stress this
+16 GiB Mac. We will measure rather than promise quick builds.
+
+Local development builds are not signed/notarized public releases. No paid Apple
+membership or signing key is needed now. We will handle Developer ID, notarization,
+DMG and secure updates after a clean baseline, identity and browser testing work.

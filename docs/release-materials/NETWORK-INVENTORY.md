@@ -1,30 +1,27 @@
-# Network inventory — all browser rows pending measurement
+# Mac network inventory — pending actual captures
 
-No release build has been captured. Product intention alone is not evidence.
-Never ship 'no tracking' or 'zero telemetry' claims based on this empty inventory.
+No Mac browser build has run. Product requirements are not measured absence of
+traffic. Use disposable profiles and sanitize URLs/headers/tokens before sharing.
 
-| Flow to inspect | Required record | State |
+| Flow | Required evidence | State |
 |---|---|---|
-| First start / idle / experiments / component updater | Domains, trigger, payload categories, settings, binaries, purpose, terms | Not measured |
-| Navigation / default search / suggestions | User request vs background processing, provider terms, redirection audit | Not measured |
-| DNS / secure DNS / connectivity/captive portal | System vs app endpoints, provider, failure/enterprise behavior | Not measured |
-| Safe Browsing / download safety | Authorized provider/API, URL/hash data, retention, quota, warnings | Not configured/verified |
-| Metrics / crash reporting / diagnostic hooks | Compile flags, endpoints, consent, transmission; absence verified by audit | Not measured |
-| Geolocation / credential provider / PWA minting | OS or external service, package/certificate eligibility, privacy terms | Not verified |
-| Blocker lists / translation / widgets | List/model license, update origin/integrity, consent and data exposure | Not implemented |
-| Website hosting / support | Access logs, retention, contact handling, third parties | Hosting/contact not chosen |
+| First start/idle/experiments/component updater | Compile flags, endpoints, triggers, payload categories and consent | Not measured |
+| Navigation/search/suggestions/DNS/secure DNS | User-directed traffic versus background/provider processing/terms | Not measured |
+| Phishing/download protection | Authorized current provider/API, URL/hash data, quotas/privacy, warning/failure behavior | Not integrated/verified |
+| Metrics/crash diagnostics | Actual flags/config/runtime/conditional transmissions and retention | Not measured |
+| Keychain/TCC/geolocation/passkeys/PWAs | On-device OS versus remote provider behavior/eligibility | Not verified |
+| Extensions/list updates/optional models | Ownership, licensing/update integrity, URL/data exposure | Not measured/implemented |
+| Product update checks/downloads | Signed feed/artifact verification, data/logs and user controls | Not implemented |
+| Website/CDN/support | Access logs, retention, support request handling, providers | Host/contact not chosen |
 
-For each actual endpoint add owner, source code/config reference, default state,
-data type, TLS/auth, consent/control, retention, legal/contract basis and a capture
-reference. Use test profiles and sanitize logs; network logs can contain sensitive
-URLs, headers and tokens. Do not intercept personal traffic or weaken TLS in the
-release binary to inspect it. Mark unobserved conditional flows as unresolved,
-not absent. Review again whenever upstream or services change.
+Record each actual domain/owner/purpose, source/config reference, default state,
+trigger/data categories, TLS/auth, user controls, retention, provider contract and
+capture reference. Do not weaken release TLS or intercept personal traffic to
+inspect it. Conditional unobserved flows are unresolved, not absent. Re-audit
+whenever Chromium, added frameworks or service configuration changes.
 
-Safe Browsing's public API terms distinguish noncommercial use from commercial
-use (Web Risk is the commercial product); API keys do not by themselves establish
-browser integration rights. The older v4 overview is deprecated. Review the
-current supported API, terms, quotas and whether upstream can integrate it; a
-server-side URL API is not a ready-made private Chromium client. No provider or
-billable integration is selected. If adequate protection cannot be legally and
-technically supplied, explicitly resolve that safety/release blocker before launch.
+Google API keys do not grant restricted Chrome APIs. Safe Browsing commercial-use
+terms/current API and Chromium compatibility require a separate review; Web Risk
+is a separate service, not a drop-in private client. No credentials/provider or
+paid integration selected. Adequate legally/technically authorized protection must
+be resolved and tested before claiming it or passing the safety release gate.

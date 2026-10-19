@@ -9,7 +9,7 @@ process: https://www.chromium.org/Home/chromium-security/reporting-security-bugs
 Preserve the browser sandbox, platform isolation, certificate validation,
 permission boundaries, safe URL/intent handling, upstream mitigations and static
 analysis. No insecure flags to make tests or features work. Customization cannot
-disguise origins, warnings, permissions or private mode. Review new native/JNI code
+disguise origins, warnings, permissions or private mode. Review new native C++/Objective-C++ code
 and dependencies carefully; delegate parsing to existing vetted components.
 
 Lokesh owns upstream update triage and release readiness. The operational target
@@ -29,3 +29,9 @@ from feature work and use the smallest patch set possible.
 See [the update and emergency procedure](docs/UPDATES.md) and
 [release gates](docs/RELEASE.md). No audit, penetration test, malware-protection
 integration, or security superiority is claimed by this repository.
+
+Mac public releases additionally require real Developer ID/hardened runtime,
+notarization/stapling/Gatekeeper evidence and an authenticated signed update path.
+Preserve native Keychain/TCC boundaries; no credential/profile sharing with Chrome.
+Local development does not require public signing, but is never advertised as a
+public-ready release. No macOS system protection is disabled for development.

@@ -1,144 +1,127 @@
-# Pinned upstream baseline build
+# Pinned native macOS arm64 baseline
 
-Status: scripts locally checked; **Linux download/build/install/launch not run**.
-Control scripts target Python 3.10+ (Ubuntu 22.04 system Python is sufficient);
-Chromium's own tools manage their required Python/runtime dependencies.
-Do not skip the unmodified baseline. Do not run these build commands on macOS.
-Read [resource and transfer costs](INFRASTRUCTURE.md) first. Commands below assume
-the small repository was copied to `~/project-l-control` on the Linux builder.
+Status: control scripts tested locally; **no Chromium checkout, compilation or
+launch yet**. Full Xcode must be installed/selected first. See [START-HERE.md](START-HERE.md).
+Commands are for Mac Terminal. A Linux/container session must stop at preflight.
+No Android SDK, x86 host, Rosetta, cross-build or universal output is involved.
 
-## 1. Inspect and check the lock — Linux
+## Resource assessment before download
+
+Plan 30–60 GB network transfer (more is possible) and 150–220 GiB working space for
+one lean source/build, plus Xcode separately. Policy: 200 GiB free before bootstrap,
+40 GiB headroom for further work. Estimates are not measured guarantees. Recheck
+free disk after Xcode installation. Use an unmetered connection/power and two build
+jobs initially on 16 GiB RAM; allow hours, potentially an overnight session.
+
+## 1. Verify prerequisites and source pin
 
 ```sh
-cd "$HOME/project-l-control"
-python3 scripts/preflight.py --mode bootstrap --path "$HOME/project-l-work"
+cd /Users/human/Downloads/HumanBP
+python3 scripts/preflight.py --mode bootstrap
 python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
 python3 scripts/check_upstream.py --online
 ```
 
-Stop on failed preflight or stale/unverified pins. The online tool lists release
-metadata and checks the tag SHA; it does not decide whether a security update is
-needed. Review the newest Android stable announcement before the initial fetch.
-Pin changes must be reviewable commits, never an unattended upgrade.
+Current pin: stable Mac 155.0.8059.85 at
+`0e66b94549a8bd85f03fbdf189b752d6e7b63c32`. Locked depot_tools revision is separate.
+Source SDK minimum is 15, official SDK is 26.5/build 25F70; our local baseline policy
+uses at least 26.5. SDK 27 is newer and requires real build validation. Do not force
+an old incompatible Xcode or claim the local SDK is upstream's exact tested SDK.
+Keep the compiler/tool dependencies selected by DEPS/hooks. No arbitrary SDK flags.
 
-## 2. Fetch source and tools — Linux, only after requirements are understood
-
-```sh
-cd "$HOME/project-l-control"
-tmux new -s project-l
-python3 scripts/browser.py bootstrap --work "$HOME/project-l-work" --allow-downloads
-```
-
-This explicit command permits a large source/toolchain download. It checks host
-and disk first, requires an empty workspace, pins depot_tools, uses upstream's
-Android fetch configuration, and then syncs the exact Chromium revision. Initial
-`fetch` briefly retrieves current upstream before we select stable; this can cost
-extra transfer. Dependencies are then synced at the stable DEPS. No custom code is
-applied. depot_tools auto-update is disabled for this build, not ignored forever.
-
-Detach tmux with **Ctrl+B, then D**; reconnect with `tmux attach -t project-l`.
-If a command fails, retain its output and checkout. The bootstrap script deliberately
-does not delete or overwrite a partial workspace. Do not repeatedly re-run it or
-delete many GB of work: inspect the failure and resume the specific failed upstream
-step with us. A transient Gitiles 503 is not a reason to choose a random revision.
-
-## 3. Install dependencies — Linux
+## 2. Explicitly start the large download, only after checks pass
 
 ```sh
-cd "$HOME/project-l-work/chromium/src"
-build/install-build-deps.sh
+cd /Users/human/Downloads/HumanBP
+caffeinate -i python3 scripts/browser.py bootstrap --allow-downloads
 ```
 
-Upstream may ask for sudo and download/install OS packages. Review its output.
-No separate Android SDK/NDK/JDK is manually substituted; Chromium's DEPS/hooks
-manage the matching toolchain. Android Studio is optional for later analysis.
+Default large workspace: `~/project-l-work`, outside this repository. Bootstrap
+requires it to be empty, pins depot_tools and uses the native upstream Chromium
+solution configuration via gclient. `gclient sync --nohooks --no-history --revision
+src@<locked SHA>` fetches the pinned source directly, rather than fetching today's
+main and then replacing it. This adapts the standard depot_tools fetch configuration;
+it does not change Chromium source. Scripts and commands are inspected/prepared,
+but actual sync on this host remains untested until Xcode is ready.
 
-## 4. Build — Linux
+If interrupted, preserve the workspace and log. For a partially completed source
+sync with pinned tools and the workspace marker already present:
 
 ```sh
-cd "$HOME/project-l-control"
-python3 scripts/browser.py build-baseline --work "$HOME/project-l-work" --jobs 8
+cd /Users/human/Downloads/HumanBP
+caffeinate -i python3 scripts/browser.py resume-sync --allow-downloads
 ```
 
-The script checks exact clean source and pinned tools, refuses modified Git
-dependencies using gclient recurse before and after hooks, generates GN
-files with unused-argument checking, and builds the documented `chrome_public_apk`
-target. We use `use_remoteexec=false` because no remote compiler service exists.
-This is a debug development build, not a Play candidate. GN's defaults retain
-upstream safety/static-analysis behavior. We do not add flags that disable security.
+A depot_tools clone failure before checkout/configuration may need targeted recovery;
+share the error. Do not delete GB of work, reset local changes or repeatedly
+bootstrap a nonempty directory. Resume never uses force/reset flags.
 
-Expected outputs:
-
-```text
-~/project-l-work/chromium/src/out/ProjectLBaseline/apks/ChromePublic.apk
-~/project-l-work/chromium/src/out/ProjectLBaseline/project-l-build.json
-~/project-l-work/chromium/src/out/ProjectLBaseline/project-l-dependency-revisions.json
-```
-
-The JSON records source/tool revisions, GN args, DEPS and APK hashes after a
-successful build, with device launch still false. It captures actual dependency
-revisions and checks Git worktree cleanliness. This does not cryptographically verify
-every downloaded tool/CIPD file or prove byte-identical APK reproducibility. Before
-release, archive full logs, toolchain versions, symbols and license evidence too.
-
-For a recorded build log in the Linux tmux session, use this instead of the
-plain build command (the first line preserves failures through the log pipe):
+## 3. Build clean upstream
 
 ```sh
+cd /Users/human/Downloads/HumanBP
 set -o pipefail
-python3 scripts/browser.py build-baseline --work "$HOME/project-l-work" --jobs 8 2>&1 | tee "$HOME/project-l-baseline-build.log"
+caffeinate -i python3 scripts/browser.py build-baseline --jobs 2 2>&1 | tee "$HOME/project-l-baseline-build.log"
 ```
 
-## 5. Transfer — Mac
+The script checks exact source/tool revisions and Git worktree cleanliness,
+runs hooks, records actual dependency revisions, generates GN files with unused-
+argument checking, and invokes `autoninja -C out/ProjectLArm64Dev -j2 chrome`.
+The prepared configuration uses native mac/arm64, `is_debug=false`,
+`is_component_build=true`, symbol level 1 and no remote execution. This optimized
+component **development build is not a distributable release**. It retains upstream
+security architecture. Keep it in its output tree because component libraries can
+be referenced outside the .app. No warnings/static-analysis/security bypasses.
 
-In the same Mac Terminal where `project_l_ssh` was set (or enter it again):
+Expected outputs inside `~/project-l-work/chromium/src/out/ProjectLArm64Dev/`:
+
+- `Chromium.app`
+- `project-l-build.json` after successful compilation/version/arm64 checks
+- `project-l-dependency-revisions.json`
+
+The build JSON records source/tool/DEPS, SDK/Xcode details, job count, plist identity,
+main executable architecture/hash and false launch/browsing flags. It is provenance,
+not a full cryptographic audit of every helper/library/tool or byte-identical-build
+proof. Keep logs. Release verification checks every shipped executable separately.
+
+## 4. Launch with a separate development profile
 
 ```sh
 cd /Users/human/Downloads/HumanBP
-mkdir -p artifacts/baseline
-scp "$project_l_ssh:project-l-work/chromium/src/out/ProjectLBaseline/apks/ChromePublic.apk" artifacts/baseline/
-scp "$project_l_ssh:project-l-work/chromium/src/out/ProjectLBaseline/project-l-build.json" artifacts/baseline/
-scp "$project_l_ssh:project-l-work/chromium/src/out/ProjectLBaseline/project-l-dependency-revisions.json" artifacts/baseline/
-shasum -a 256 artifacts/baseline/ChromePublic.apk
+python3 scripts/browser.py launch-baseline
 ```
 
-Compare the printed hash with `apk_sha256` in the transferred JSON. Keep development
-artifacts private; the ignored artifacts directory is not a download website.
+Uses `~/project-l-work/profiles/macos-baseline`, with an ownership marker. It refuses
+unowned existing profiles and symlink escapes. It never uses your regular Chrome,
+Chromium or future product profile. It opens `https://example.com` with the local
+upstream binary. Keychain/macOS prompts can appear; inspect them normally. We do
+not mock the Keychain or suppress permission/security systems. Terminal launches
+can affect TCC attribution; public signed-app permission testing is separate.
 
-## 6. Authorize the S25 Ultra — Mac and phone
+The separate user-data directory isolates browser files, not the app's identity or
+Keychain service name. This unbranded baseline can still use Chromium's existing
+Safe Storage item. Use disposable browsing/credentials; a product-specific Keychain
+namespace and its migration tests come with native branding after this baseline.
 
-On Samsung, enable developer options by tapping **Settings → About phone →
-Software information → Build number** seven times. Enable **USB debugging** in
-Developer options, connect by USB, unlock the phone, and approve this Mac's RSA
-fingerprint. Samsung security settings may require user action to allow USB
-debugging or APK installs; follow the actual prompt. Do not disable Play Protect,
-APK verification, certificate checks, or browser security to work around failures.
+A launch request is recorded, with window/browsing verification still false. Process
+creation alone does not mean the browser works. In the real window:
 
-```sh
-cd /Users/human/Downloads/HumanBP
-python3 scripts/device_probe.py
-adb install -r artifacts/baseline/ChromePublic.apk
-```
+1. Confirm the HTTPS page actually renders and navigation/tabs work.
+2. Open `chrome://version`; verify 155.0.8059.85 and the isolated profile path.
+3. Inspect `chrome://sandbox` and record actual platform sandbox diagnostics; do not
+   equate a screenshot or UI label with a complete security audit.
+4. Check normal/private isolation, bookmarks, a harmless download and persistence.
+5. Close/reopen and confirm restoration behavior. Keep your ordinary browser separate.
 
-No device, unauthorized device, or several devices causes the probe to stop.
-The expected ABI is `arm64-v8a`; the probe measures it rather than trusting the
-phone model. A page size of `4096` means this phone test is not a 16 KiB test.
-The baseline's launcher name is **Chromium**. Tap it, open `https://example.com`,
-then `chrome://version`; record revision/version and successful rendering. Verify
-Chrome remains installed and independently opens. Never uninstall Chrome to make
-installation work. If an older independently installed Chromium conflicts, inspect
-package/signing information first; uninstalling it could destroy its profile.
+Fill [the baseline evidence template](../reports/templates/baseline.md) under ignored
+`reports/local/`. Baseline acceptance requires observed window/rendering/version
+and smoke-test results, not just a script exit status. We cannot mark it passed yet.
 
-Record results in a copy of [the evidence template](../reports/templates/baseline.md)
-under `reports/local/`; remove serials, URLs with tokens and private browsing data
-before sharing. Building an APK alone does not complete milestone 2.
+## After baseline acceptance
 
-## Upstream commands and future AAB
-
-The documented upstream targets are `chrome_public_apk` and `chrome_public_bundle`.
-Our baseline uses the APK first. Use `gn ls out/ProjectLBaseline` to inspect targets
-on the pinned source before extending scripts. `ChromePublic.aab` is not evidence
-of Play acceptance: manifest/API, signing, package identity, module delivery,
-size/alignment and device-generated APK testing remain release gates.
-[Official baseline instructions](https://chromium.googlesource.com/chromium/src/+/155.0.8059.84/docs/android_build_instructions.md).
+Only then introduce identity and customization patches. The separate
+`config/gn/macos-release-candidate.gn` uses a non-component build; it is prepared,
+not compiled, signed or approved for public distribution. The current build command
+intentionally builds clean upstream only. Add a reviewed downstream build command
+once actual baseline evidence and patches exist. See [release workflow](RELEASE.md).

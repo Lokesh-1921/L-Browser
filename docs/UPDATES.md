@@ -1,72 +1,72 @@
-# Upstream updates and emergency releases
+# Chromium security updates and Mac application updates
 
-## Version tracking
+No public version/updater exists. The Chromium lock is the build-input authority.
+Track product version, monotonic CFBundleVersion, bundled Chromium version/SHA,
+control commit, depot_tools, ordered patch series, GN/SDK/toolchain/DEPS/dependency
+revisions, signed artifact hashes, Developer ID identity and actual test evidence.
+Keep About/version UI truthful. A pin selects inputs; it does not maintain itself.
 
-`config/upstream.lock.json` is the build-input authority. Record the control-repo
-commit, Chromium version/SHA, depot_tools SHA, patch series, GN args, DEPS and
-dependency revisions, toolchain versions, artifact hashes, signing certificate
-fingerprint, and test evidence for every candidate. Future About/version UI must
-expose both product version and bundled Chromium version, without leaking secrets.
+## Engine maintenance
 
-Product version proposal: `0.1.0-dev.1`, then `0.1.0-beta.1`, then `0.1.0` after
-gates pass. Keep Chromium's engine version tracking intact. Android versionCode
-must be monotonically increasing across website and Play channels for the same
-package; reserve/record every used code, including failed submissions. The initial
-value in product.json is only a proposal, not a tested manifest value.
+While supporting a public release, review official desktop releases/security news
+daily, triage known-exploited/critical fixes the same day, and prepare urgent tested
+updates as soon as practical. These are internal operating targets, not an SLA.
+No automation/monitor was silently created. Use `python3 scripts/check_upstream.py
+--online` and review desktop announcements/actual nonzero Mac serving fractions.
+Never select numerically highest early/zero-rollout versions automatically.
 
-## Routine update procedure
+For each update: assess applicable public advisories, resolve the new stable tag,
+read that revision's Mac/Arm/SDK requirements, propose a reviewed lock/tool update,
+preserve old branches/evidence and create a new integration branch from the pin.
+Sync DEPS/hooks; build/launch clean new upstream first, then apply ordered product
+patches with git am. Resolve conflicts by understanding upstream changes, not
+blanket replacement. Run focused regressions and appropriate full release gates.
+A different SDK/config gets its own output; budget disk before retaining two.
 
-1. Check [official Chrome releases](https://chromereleases.googleblog.com/),
-   [VersionHistory](https://developer.chrome.com/docs/web-platform/versionhistory),
-   and [Chromium security](https://www.chromium.org/Home/chromium-security/).
-   Run `python3 scripts/check_upstream.py --online` from this control repository.
-   This is a manual tool, not a scheduled monitor. Review Android announcements
-   and rollout notes; do not choose the largest version number automatically.
-2. Determine which published fixes affect the current bundled revision. Record
-   upstream announcement, CVEs/advisories where public, assessment and deadline.
-   Unknown security applicability blocks a public release until resolved.
-3. Resolve the new official tag to an immutable SHA; read that revision's build
-   instructions and DEPS changes. Propose a reviewed lock update and compatible
-   depot_tools pin in their own commit. Pins must advance deliberately, including
-   build-tool security/compatibility updates; freezing forever is unsafe.
-4. Preserve the old branch/patch series/evidence. Fetch only the required new tag
-   into the Linux repo, create a new integration branch from that SHA, sync DEPS
-   and run hooks. Never casually pull moving `main` into the product branch.
-5. Build/launch clean new upstream first. Native build failures are diagnosed
-   before reapplying product patches. Use a separate output if GN/toolchain
-   settings changed; old outputs consume storage and must be archived intentionally.
-6. Apply the ordered product patches with `git am` on the new branch. Resolve each
-   conflict by reading the new upstream behavior, preserving security fixes. Run
-   focused regression tests and inspect diff/stat/security-sensitive areas.
-7. Rebuild, verify version/identity, run device smoke/security/data-migration cases,
-   then full appropriate release gates. Exercise at least one actual engine update
-   before first public release so this process is proven, not aspirational.
-8. Increment Android versionCode, sign through the approved private-key workflow,
-   verify both APK/AAB-generated APKs, archive symbols and provenance, prepare
-   factual release notes. Publish/submit only under Lokesh's explicit authorization.
+Increment product/bundle versions; archive symbols/logs/license/source evidence.
+Complete one real engine-update/patch-rebase drill before first public release.
+Current browser.py intentionally builds exact clean baseline only; a downstream
+build command comes after baseline acceptance and actual patches.
 
-The current browser.py intentionally handles clean baseline only. A downstream
-integration build command will be added after the baseline and patch process are
-tested; do not loosen its exact-HEAD check to pretend a modified build is baseline.
+## Secure Mac updater design gate
 
-## Emergency path
+Evaluate a maintained native framework such as current Sparkle after the baseline,
+with an exact reviewed release/license/security pin. Its current publishing docs
+support cryptographically signed archives and opt-in signed feeds/release notes
+(`SURequireSignedFeed`). This is a candidate integration design, not installed code
+or proof that every Sparkle version authenticates all metadata. Verify the exact
+chosen version/API and threat model before implementing.
+[Primary publishing documentation](https://sparkle-project.org/documentation/publishing/).
 
-For a known-exploited/critical applicable issue: freeze feature merges, identify
-the smallest current stable security update, advance the pin on a dedicated
-security branch, rebase only necessary patches, and run clean build plus focused
-navigation/private/permissions/TLS/install-upgrade smoke and required artifact
-checks. Never ship a feature workaround that disables a mitigation. If a custom
-feature blocks a security update, remove/disable that feature through a tested
-patch instead of delaying the engine fix without a safety decision.
+Requirements: own embedded public update key, authenticated feed/release notes and
+artifact signatures, TLS, independently verified Developer ID/team/bundle identity,
+arm64/macOS/version constraints, strict parsing and size bounds, rejection of
+unsigned/modified/replayed/downgrade metadata/artifacts, interruption recovery and
+key rotation/revocation. Assess freeze/expiry guarantees explicitly; signed content
+alone does not prove freshness. Use established framework/protocol/cryptography,
+never home-grown signing or a shell script trusting a remote JSON download URL.
+An SHA-256 checksum alone is not an authenticated update source.
 
-Document any reduced test scope and risk. Prioritize the fixed direct APK and
-Play update through their respective controlled processes after authorization;
-Play review is outside our timing control. Update release/support notices and
-checksums from actual artifacts. Stop advertising affected downloads where safe
-updates cannot be provided, preserving required source/license access.
+Keep update signing private keys in Keychain/a vetted secret store, separately
+from website hosting and Developer ID private keys. Never pass secret material as
+CLI arguments or commit it. Test signature failures, hostile redirects/feed data,
+safe extraction, rollback prevention, copied app permissions, running instances,
+profile migration and Keychain continuity. The release must fail closed if these
+controls cannot be demonstrated. No public 'automatic updates' claim until tested.
 
-Rollback means backing out a faulty product patch **on a safe current engine**,
-then increasing versionCode. It does not mean reissuing an older vulnerable
-Chromium build or bypassing Android's update/signing protections. Retain signing
-continuity and data-migration compatibility. Conduct a short post-incident review
-and add a focused regression test where valuable.
+## Emergency releases
+
+Freeze feature changes for applicable critical/known-exploited issues; advance to
+the safe stable engine and reapply the smallest necessary patch set. Disable a
+faulty custom feature through a reviewed patch if it blocks the security update,
+never disable the sandbox/site isolation/TLS validation. Build and run focused
+navigation/private/Keychain/permissions/install-upgrade smoke plus required signing
+and artifact gates. Document any reduced test scope honestly.
+
+Prepare signed/notarized/stapled update artifacts and authenticated update metadata,
+release notes and support notice. Publication/upload still needs Lokesh's explicit
+authorization. Keep recovery build capacity/credentials available. Rollback means
+removing a faulty product patch on a safe current engine with a higher bundle
+version, not reissuing an older vulnerable engine. If safe maintenance cannot be
+sustained, stop advertising affected downloads and inform users while preserving
+required license/source access. Review the incident and add useful regressions.

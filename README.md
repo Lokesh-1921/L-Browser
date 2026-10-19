@@ -1,63 +1,49 @@
-# Project L Browser
+# Project L Browser — macOS Apple Silicon
 
-Lokesh's Android-first Chromium browser product. Provisional name; independent
-branding lives in `config/product.json`. **There is no compiled browser or release
-yet.** This is an executable build-management foundation for a genuine Chromium
-fork. No WebView wrapper, Custom Tabs application, Electron application, or browser
-simulation has been substituted.
+Lokesh's first release is exclusively a **native macOS arm64 Chromium-derived
+browser**, distributed through his own website. Android/Play, Windows, Linux
+desktop, Intel Mac and universal builds are deferred by the 2026-10-19 decision.
+The older Android-first roadmap is superseded. No browser has compiled or launched yet.
 
-## Start here
-
-New to the setup? Follow the [step-by-step M4 Mac guide](docs/START-HERE.md) first.
-
-1. Read [current progress](docs/STATUS.md) and [the architecture decision](docs/ARCHITECTURE.md).
-2. Review [Linux resources, costs, and setup](docs/INFRASTRUCTURE.md).
-3. Follow [the baseline build guide](docs/BUILD.md) only on an inspected Linux builder.
-4. Use [the feature matrix](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), and
-   [device checklist](docs/TESTING.md) to evaluate each milestone.
-
-On the **Mac**, in Terminal:
+Start with [the beginner guide](docs/START-HERE.md), [current status](docs/STATUS.md)
+and [build instructions](docs/BUILD.md). This session runs directly on the M4 Mac;
+there is no remote Linux build requirement for this target.
 
 ```sh
 cd /Users/human/Downloads/HumanBP
-python3 scripts/preflight.py --mode inspect
+python3 scripts/preflight.py --mode bootstrap
 python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
-python3 scripts/check_upstream.py --online
-python3 scripts/device_probe.py
 ```
 
-The final command needs one USB-debugging-authorized Android device. It installs
-nothing. The online check makes small official metadata requests, never a source
-checkout and never an automatic update.
+Preflight currently stops because full Xcode is missing/unselected. Command Line
+Tools and SDK 27.0 exist, but they are not the verified baseline tool setup.
+Install/select compatible stable Xcode as described in the beginner guide before
+any Chromium source download. Tools do not install Xcode or accept licenses for you.
 
-## What is in this repository
+## Working implementation
 
-| Directory | Purpose |
-|---|---|
-| `config/` | Exact upstream/tool pins, proposed branding, native design/settings inputs, baseline GN args |
-| `scripts/` | Host preflight, guarded Linux checkout/build, device probe, metadata/config checks |
-| `tests/` | Focused build-workflow safety checks; no simulated browser tests |
-| `patches/` | Ordered, reviewable downstream patches after baseline verification |
-| `docs/` | Architecture, setup, design, maintenance, release, and continuation guides |
-| `reports/` | Dated evidence and limitations, without device identifiers or credentials |
-| `releases/` | Release catalog, currently empty because no release exists |
+- Native Mac/APFS/Xcode/SDK/memory/storage preflight, with no downloads.
+- Exact stable Chromium/tool pins and a native gclient checkout workflow.
+- Guarded baseline build of the upstream `chrome` target, two jobs by default.
+- Separate development/release-candidate GN configurations.
+- Isolated baseline launch profile and build/launch provenance records.
+- Focused workflow tests, hidden unfinished features and empty release catalog.
 
-The real browser source will live in `~/project-l-work/chromium/src` **on Linux**,
-outside this repository. Preserve the native C++/Java/Android resource architecture,
-Blink/V8/content components, GN/DEPS, and upstream tooling. Product JSON is a
-specification until tested native code consumes it; changing JSON alone does not
-change Chromium.
+These control scripts are implemented; the real source-sync/build/launch path has
+not run. Tests exercise tooling, not browser functionality. No WebView, Electron,
+WebKit app or simulated browser substitutes for Chromium.
 
-The Mac is the editor, SSH controller, APK receiver, and USB testing station.
-Android compilation requires an x86-64 Linux machine. Docker on an M4 does not
-turn it into that supported host. Desktop Apple Silicon work comes later.
+The large checkout will live outside this repository at `~/project-l-work/chromium/src`.
+Its native C++/Objective-C++/Views/Cocoa/GN/DEPS architecture stays intact. First
+compile and launch clean upstream. Then create small reviewable native patches for
+bundle identity, profile/Keychain namespaces, themes, toolbar and new-tab UI.
+Central JSON contains design inputs until a native adapter actually consumes them.
 
-## Maintenance and release
-
-Read [the update procedure](docs/UPDATES.md), [security policy](SECURITY.md),
-[release checklist](docs/RELEASE.md), and [sources checked on 2026-10-19](docs/SOURCES.md).
-All browser behavior remains unverified until an actual APK is tested. No public
-publishing, infrastructure purchase, signing-key creation, or Play submission has
-been performed. The project code's public license and permanent package identity
-must be decided before redistribution; upstream licenses always remain applicable.
+See [architecture](docs/ARCHITECTURE.md), [feature matrix](docs/FEATURES.md),
+[design](docs/DESIGN.md), [tests](docs/TESTING.md), [updates](docs/UPDATES.md),
+[release signing/DMG/notarization](docs/RELEASE.md), [website](docs/WEBSITE.md), and
+[dated official sources](docs/SOURCES.md). No public release, signing credential,
+DMG, updater or website exists. Public publishing/submission still needs Lokesh's
+explicit instruction. Original-work licensing remains a pre-release decision;
+all upstream/third-party copyright and license obligations remain in force.

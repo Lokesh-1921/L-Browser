@@ -1,27 +1,20 @@
-# Milestones and acceptance
+# macOS Apple Silicon milestones
 
-No deadline is promised before the first measured build and upstream-update drill.
-Progress means evidence, not generated files. Keep one concern per commit.
+The 2026-10-19 macOS-only instruction replaces the Android-first sequence. No
+Android/Play, other desktop OS, Intel or universal build is an active dependency.
 
-| Milestone | Acceptance evidence | Current state |
+| Milestone | Required evidence | State |
 |---|---|---|
-| 1. Feasibility/foundation | Inspected workspace/tools/storage, current official source checks, architecture/resources, platform matrix, runnable guards and tests | Local foundation verified; Linux provisioning is next |
-| 2. Upstream baseline | Inspected supported Linux builder; exact clean pin; successful APK build and provenance; install alongside Chrome; render HTTPS page and verify version on S25 Ultra | BLOCKED: no Linux machine; no connected phone |
-| 3. Independent identity | Native patch commits; confirmed permanent package and dev suffix; own launcher/adaptive icon/name; manifest/provider audit; install/update/coexistence evidence | Not started; waits for milestone 2 |
-| 4. Core browsing + first customization | Browsing checklist passes; theme choice visibly works, persists, resets and respects accessibility; release hides unfinished features | Not started |
-| 5. Broader customization/privacy | Tested toolbar/NTP/prefs transfer; blocker design/list licenses/update path/exceptions; network inventory and privacy audit | Not started; phase smaller slices |
-| 6. Hardening | Automated relevant upstream tests; manual compatibility/accessibility; measured performance; 4/16 KiB testing; successful security-update drill | Not started |
-| 7. Android candidate + website | Signed APK/AAB verified on devices/generated splits; source/licenses; truthful store materials; private website QA; explicit publishing authorization | Not started; no public artifact exists |
-| 8. Desktop | Android stable and update maintenance sustainable; native Apple Silicon baseline, UI adaptation, signing/notarization/updater design | Deferred |
+| 1. Native host and executable foundation | Detect actual Darwin/arm64/APFS/tools/SDK, pin stable Mac, run preflight/tool tests, implement guarded checkout/build/isolated launch | Local checks run; Xcode prerequisite blocked |
+| 2. Unmodified baseline | Exact clean source/tools, successful native `chrome` build, real window/HTTPS rendering/version/isolated profile/smoke results | NOT BUILT/LAUNCHED |
+| 3. Independent identity and first customization | Separate source commits for app/helper/framework IDs, launcher/icon/name/profile/Keychain namespaces; native persisted themes/toolbar/NTP slices; coexistence/upgrade tests | Not started; baseline first |
+| 4. Advanced customization/privacy | Native vertical tabs/workspaces/command search after source audit; preferences transfer, blocking, per-site controls and service/licensing review | Not started |
+| 5. Hardening | Browser/extension/Keychain/TCC/default-handler/session/URL tests, accessibility/Retina/trackpad, measured performance and real security-update drill | Not started |
+| 6. Mac release candidate | Non-component branded arm64 app, DMG, Developer ID/entitlements/notarization/stapling, working verified signed updater, notices/privacy/evidence | Not started |
+| 7. Website and distribution | Real screenshots, actual signed/notarized downloads/checksums/version/source/notes/support; private QA then explicit public authorization | No website/release exists |
 
-First public scope: dependable essential browsing, original identity, a small set
-of persisted accessible appearance options, clear data/permissions, and actual
-security maintenance. Extensive customization remains the product direction;
-release only tested slices. Cloud accounts, sync, Android extensions, workspaces
-and translation are out of the first release unless we make a separate decision.
-
-Before each milestone: record acceptance scope and unresolved dependencies.
-After each change: run relevant checks; record pass/fail/blocked and actual artifact
-hashes, then update STATUS. A single-phone smoke test does not replace compatibility
-or security testing. No website, store submission or release becomes public without
-Lokesh's explicit instruction.
+Public release can be narrow but must be safe and maintainable. No promise of all
+customizations at once. No accounts/sync, unverified proprietary services or Android
+extensions. Existing native browser features are preserved and tested first.
+Files generated, unit tests passing or a process starting do not complete milestone 2.
+No deadline until the first actual build/performance/update measurements exist.

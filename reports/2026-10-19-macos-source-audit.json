@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-19",
+  "scope": "Small official source/document requests for Mac-only pivot; no Chromium checkout",
+  "sources": [
+    {
+      "id": "tag",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85?format=JSON",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 1498,
+      "sha256": "b633b5e812544b20e0f3f2f2ef7cb2f693d5d73afd8149b012b8c59648af9cf8",
+      "final_url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85?format=JSON",
+      "commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32"
+    },
+    {
+      "id": "mac_build",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/docs/mac_build_instructions.md?format=TEXT",
+      "checked_on": "2026-10-19",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "mac_arm",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/docs/mac_arm64.md?format=TEXT",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 4612,
+      "sha256": "f0b96cb1cd795fefd060e0a79f7d37966992ad0ca9eb34754634cb6681fb83f3",
+      "final_url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/docs/mac_arm64.md?format=TEXT"
+    },
+    {
+      "id": "mac_sdk",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/build/config/mac/mac_sdk.gni?format=TEXT",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 8712,
+      "sha256": "52b702b4f661f8ef17631696f04eb05e40fd43925bc339882c2341983ecc5cb8",
+      "final_url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/build/config/mac/mac_sdk.gni?format=TEXT",
+      "observed_assignments": {
+        "mac_deployment_target": "13.0",
+        "mac_min_system_version": "13.0",
+        "mac_sdk_official_version": "26.5",
+        "mac_sdk_official_build_version": "25F70"
+      }
+    },
+    {
+      "id": "mac_sdk_min",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/build/config/mac/mac_sdk_overrides.gni?format=TEXT",
+      "checked_on": "2026-10-19",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "mac_signing",
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/chrome/installer/mac/signing/README.md?format=TEXT",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 9168,
+      "sha256": "5dda6d9192f247722ad0b5284b5ef4577831ba758846d6374019f72bfc067b3b",
+      "final_url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/155.0.8059.85/chrome/installer/mac/signing/README.md?format=TEXT"
+    },
+    {
+      "id": "version_history",
+      "url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 3467,
+      "sha256": "017e139eb82cbe9a185e8193a6d239a0464bd2a650d83137accf91b44f854d2f",
+      "final_url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20",
+      "release_sample": [
+        {
+          "version": "156.0.8078.36",
+          "fraction": 0,
+          "pinnable": false
+        },
+        {
+          "version": "156.0.8078.35",
+          "fraction": 0,
+          "pinnable": false
+        },
+        {
+          "version": "155.0.8059.85",
+          "fraction": 1,
+          "pinnable": true
+        },
+        {
+          "version": "155.0.8059.84",
+          "fraction": 0.25,
+          "pinnable": false
+        },
+        {
+          "version": "155.0.8059.82",
+          "fraction": 0.25,
+          "pinnable": false
+        },
+        {
+          "version": "155.0.8059.81",
+          "fraction": 0,
+          "pinnable": false
+        },
+        {
+          "version": "155.0.8059.80",
+          "fraction": 0.5,
+          "pinnable": false
+        },
+        {
+          "version": "154.0.8037.100",
+          "fraction": 0,
+          "pinnable": false
+        }
+      ]
+    },
+    {
+      "id": "apple_notarize",
+      "url": "https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution.md",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 14308,
+      "sha256": "377f5f9c8be9316d91a730b89de88054d8a91936cbc7b7df182858543c48302b",
+      "final_url": "https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution.md"
+    },
+    {
+      "id": "apple_notary_workflow",
+      "url": "https://developer.apple.com/documentation/security/customizing-the-notarization-workflow.md",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 13158,
+      "sha256": "a03ed26c032a8eddbf18c51c0601f7e8a9ac7ab96c4575718296af3edfbcb512",
+      "final_url": "https://developer.apple.com/documentation/security/customizing-the-notarization-workflow.md"
+    },
+    {
+      "id": "apple_xcode",
+      "url": "https://developer.apple.com/xcode/system-requirements",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 143012,
+      "sha256": "01faf8daa3675d719dca4e8e302af039eb282d141bc679a6a6effb3e63e9da4e",
+      "final_url": "https://developer.apple.com/xcode/system-requirements"
+    },
+    {
+      "id": "sparkle_publishing",
+      "url": "https://sparkle-project.org/documentation/publishing/",
+      "checked_on": "2026-10-19",
+      "http_status": 200,
+      "bytes": 65111,
+      "sha256": "39aab586edb0fb974a1c5ce14f202aeb8eb598a8155ee2ceeb7e570790a2c8c5",
+      "final_url": "https://sparkle-project.org/documentation/publishing/"
+    }
+  ],
+  "observed_before_audit": {
+    "mac_sdk_min": "15",
+    "mac_sdk_official_version": "26.5",
+    "mac_sdk_official_build_version": "25F70",
+    "source_minimum_macos": "13.0",
+    "note": "The pinned build guide and SDK override file were successfully read earlier; individual repeat retrievals below record their own transient 503 results."
+  },
+  "upstream_checker_observation": {
+    "command": "python3 scripts/check_upstream.py --online",
+    "initial_result": "HTTP 503, no lock change",
+    "after_official_exact_tag_fallback": "exit 0; pin_tag_matches true; pinned_version_seen_in_sample true",
+    "checked_on": "2026-10-19"
+  }
+}

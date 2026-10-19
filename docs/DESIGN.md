@@ -1,46 +1,36 @@
-# Native design specification
+# Native Mac design requirements
 
-Proposal only, not browser UI implementation. Central inputs:
-`config/product.json`, `config/design-tokens.json`, `config/features.json`.
+Design inputs only: product identity, appearance tokens and future preference
+contracts in config/. None has changed Chromium UI yet. First build/launch a clean
+baseline, then implement each setting using the native preference/resource system.
 
-Use an original restrained identity: indigo/ink surfaces, a simple future L mark,
-system typography, 4 dp spacing scale, 16 dp surface corners, clear hierarchy and
-short transitions. No Chrome logo, Google affiliation, imitation screenshots,
-proprietary font bundle or third-party icon artwork has been added. Produce an
-adaptive Android launcher icon and themed monochrome layer in milestone 3, then
-verify launcher masks and sizes on-device. Product name is still provisional.
+Use an original restrained indigo/ink identity, system typography, coherent point-
+based spacing and unobtrusive animation. Respect macOS appearance, reduced motion,
+increased contrast, full keyboard access and VoiceOver. Mac controls should follow
+native desktop conventions, including clear focus, meaningful labels/tooltips,
+Command-key shortcuts, proper menu validation, toolbar customization and fullscreen.
+No copied Chrome logo, Google affiliation or protected artwork. An original app
+icon/.icns and native bundle branding belong after baseline verification.
 
-First customization slice: native system/light/dark/AMOLED selection, persisted
-in the existing appropriate preference store, with preview, apply/cancel and reset
-for appearance only. Use upstream theme machinery; no global resource rewriting.
-The config definitions must be adapted into real resource/native preference code
-with migration/version handling and tests. Do not show a setting just because it
-is listed in JSON. Every visible setting must change behavior and persist across
-process restart.
+Prioritize browsing space, readable tabs and omnibox, reliable drag/drop and
+trackpad scrolling/navigation. Test Retina and mixed-DPI external displays, window
+resizing, multiple spaces, fullscreen, zoom, keyboard layouts/IME and accessibility.
+No touch-phone toolbar assumptions or Android dp/sp resources in Mac code.
 
-The actual origin, security interstitials, permission prompts and private state
-remain recognizable and protected from user themes, wallpapers and custom action
-buttons. Never hide the address bar with a fake page-origin bar. Private browsing
-must be distinguished by text/icon as well as color. Keep security-critical UI in
-the trusted browser layer, outside web content.
+Theme controls must preserve the actual origin, certificate interstitials, permission
+prompts and private-profile state. Private mode needs a text/icon distinction as
+well as color. Preview changes with apply/cancel, persist them across restart and
+provide an appearance-only reset. Never let NTP wallpaper or custom toolbar actions
+replace trusted browser security surfaces with webpage content. Measure contrast;
+configuration values alone are not accessibility verification.
 
-Android constraints: at least 48 dp touch targets even in compact mode, OS font
-scale up to 200%, TalkBack labels/focus order, switch access, visible focus, and
-WCAG AA contrast targets (4.5:1 normal text; 3:1 large text and meaningful controls).
-These are design targets, not verified accessibility compliance. Respect reduced
-motion; use no essential animation. Each theme/accent combination needs measurement.
+Plan non-sensitive preference export schema v1 with 64 KiB bound, strict allowlist,
+validated enum/boolean values, duplicate/unknown-key rejection, future-version
+handling, full-document validation and atomic application with a preview. Exclude
+cookies/history, passwords/passkeys, permissions, certificates, accounts, scripts
+and remote widget HTML. No implementation or migration is claimed yet.
 
-Prioritize reachable actions on the large phone, keep the viewport spacious, and
-test edge-to-edge insets, keyboard opening, IME composition, landscape, split-screen,
-tablet widths, gesture navigation and external keyboards. The toolbar-position
-feature may reuse an upstream option only after source/runtime verification. It
-must never conflict with system back or TalkBack. Orientation changes should not
-discard input, active permission dialogs or tab state.
-
-Preferences transfer: bounded 64 KiB JSON with schema_version=1, explicitly
-allowlisted non-sensitive IDs and enum/boolean values. Reject unknown versions,
-duplicate/unknown keys, wrong types, excessive size and unsafe resource paths.
-Never import executable code, remote widget HTML, permissions, browsing history,
-cookies, certificates, accounts, passkeys or passwords. Validate the entire file
-before an atomic commit; preview a human-readable diff and support cancel. Future
-migrations must have real tests. JSON config here is not that implementation.
+Vertical tabs/workspaces/command search are later native slices. Model tab/profile
+ownership and restoration before UI work; preserve keyboard, accessibility and
+extension behavior. Every visible control must work and persist; unfinished features
+stay off/hidden in release builds.

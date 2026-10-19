@@ -1,130 +1,117 @@
-# Android and desktop release gates
+# Mac application, DMG and public release gates
 
-Official rules checked **2026-10-19**; recheck at candidate time and in Lokesh's
-actual Play Console. There is no APK/AAB/signing key or store account inspection
-yet. Everything below is preparation, not submission or legal certification.
+Scope: website-distributed native macOS arm64 only. No build/app/DMG/signature/notary
+result exists. Local development remains possible without a paid distribution
+account once prerequisites work. An unsigned/ad-hoc development build is not a
+public release. No Gatekeeper/SIP/certificate/sandbox bypass is an install method.
 
-## Current Android requirements
+## Identity and configurations
 
-| Area | Verified rule / project gate | Remaining evidence |
-|---|---|---|
-| Target API | New phone/tablet submissions and updates require Android 16/API 36+ from August 31, 2026 | Inspect final manifest target, target platform stability and current Console checks; minSdk is separate |
-| 64-bit / native code | Our first target is arm64; preserve applicable Play 64-bit support | Inspect every native dependency and delivered ABI |
-| Memory page size | Current Android guidance requires 16 KiB support for API 35+ Play apps; page states updates without it are blocked from February 1, 2027 | Inspect ELF LOAD/RELRO and ZIP alignment; test real 4/16 KiB runtimes before our first release regardless of deadline |
-| Play format | New apps use AAB; APK is the direct website install artifact | Verify `chrome_public_bundle` at the chosen pin, delivery modules, APK sizes and Play-generated splits |
-| Signing | App signing protects installed APK updates; upload key authenticates uploads to Play | Approve key ownership strategy, protect backups, verify certificate continuity |
-| Testing track | Personal accounts created after November 13, 2023 require 12 testers continuously opted in for at least 14 days before applying for production access | Lokesh's account type/date, tester activity/feedback and production-access answers; acceptance not automatic |
-| Account | Play registration has a US$25 one-time fee plus verification requirements | Lokesh completes payments, identity/contact and applicable physical Android-device verification |
-| Permissions/policies | Request only necessary permissions, comply with sensitive-permission and user-data rules | Audit merged manifest, runtime prompts, package visibility declarations, user-facing disclosure and actual network behavior |
-| Public website APK | Android developer verification rollout also affects off-Play distribution | Recheck current rollout/regions, Console registration and package/certificate ownership requirements before public distribution |
+Before product patches: clean baseline build + actual launch/smoke evidence.
+Then independently brand app/framework/helpers, icon/menus/About, bundle ID,
+URL/file handlers, profile and Keychain namespaces. Proposed stable ID:
+`dev.lokesh.projectl.browser`; dev suffix `.dev`. Stable profile proposal:
+`~/Library/Application Support/Project L Browser`. Confirm permanent identity before
+publication; changing it later affects updates, handlers, Keychain and user data.
 
-Sources: [Target API](https://support.google.com/googleplay/android-developer/answer/11926878),
-[64-bit](https://developer.android.com/google/play/requirements/64-bit),
-[16 KiB](https://developer.android.com/guide/practices/page-sizes),
-[AAB](https://developer.android.com/guide/app-bundle),
-[signing](https://developer.android.com/studio/publish/app-signing),
-[testing](https://support.google.com/googleplay/android-developer/answer/14151465),
-[registration](https://support.google.com/googleplay/android-developer/answer/6112435),
-[permissions](https://support.google.com/googleplay/android-developer/answer/9888170),
-[developer verification](https://developer.android.com/developer-verification).
+`macos-baseline.gn` is an optimized component development configuration. It stays
+inside its output tree and is not packaged. `macos-release-candidate.gn` is separate,
+non-component, with public Chromium defaults; it is prepared but not built or signed.
+No Google Chrome branding/credentials/restricted entitlements are used. A product
+release build command will be reviewed after baseline/identity patches exist.
 
-The current page-size page has a later update-blocking date than older policy
-summaries commonly repeat. We recorded the actual retrieved wording; do not use
-that date as an excuse to ship incompatible native code. Chromium uses GN, so
-generic Gradle/AGP advice is not a reason to replace its packaging pipeline.
+Human-facing product version starts provisionally at 0.1.0-dev.1; mac_short_version
+is 0.1.0 for CFBundleShortVersionString and CFBundleVersion is a monotonically
+increasing numeric build value. Preserve/expose bundled Chromium version separately.
+Verify actual plist minimum OS and all executable/framework/helper slices. The
+source's current minimum 13.0 is a starting point, not a tested compatibility claim.
 
-The pinned source's build docs describe a minimum API 29 development target; final
-manifest inspection decides the supported OS range. A source constant alone is
-not proof of Play eligibility. Target SDK, minimum SDK, ABI, page size and supported
-Android versions are different properties. Verify them in both website APK and
-Play-generated APKs, including any preview-platform restrictions.
+## Signing and Apple account responsibilities
 
-## Signing decision before generating a key
+Public website distribution requires Lokesh's Apple Developer Program/account,
+Developer ID Application certificate/private key and team identity, accepted
+agreements and notarization credentials. Review current membership pricing before
+enrolling; no membership purchase or credential creation now. Xcode installation
+and the local baseline do not require public-distribution signing setup.
+[Apple Developer ID](https://developer.apple.com/developer-id/).
 
-A development/debug certificate is suitable for local testing and must never be
-the production identity. A production app-signing key authorizes updates users
-install; an upload key is a separate credential used for Play uploads. An APK signed
-with the upload key normally cannot update a Play APK signed with the app key.
+Store private keys/certificates in Keychain with controlled export/backup; use a
+separate secured recovery copy and verify recovery. Public identity/fingerprint may
+be recorded; passwords/API private keys must not appear in source/logs/CLI arguments.
+Notary authentication can use a supported API-key or Apple-ID/app-specific-password
+workflow; let official tools prompt/store credentials in Keychain. Do not paste
+credentials into this chat. Domain hosting and update-signing keys are separate.
 
-For seamless updates between website and Play, proposed strategy: Lokesh owns and
-securely backs up a production app-signing key, provides that key when enrolling
-in Play App Signing, and retains it for website APK signing. Use a separate upload
-key for AAB uploads. Before choosing, review operational risk and current Play
-enrollment/rotation rules. A Google-generated app key cannot simply be exported
-later for arbitrary local signing. Alternatively, different package identities
-would be different apps with separate data and update paths.
+Use the selected revision's `chrome/installer/mac/signing` tooling and actual
+`sign_chrome.py --help`, auditing nested components and native Chromium entitlements.
+The documented packaging build target is `chrome/installer/mac` alongside `chrome`;
+inspect it in our actual source/output before running. Apply correct Developer ID,
+hardened runtime, timestamping and necessary JIT/helper entitlements in proper order.
+Do not replace this with blanket `codesign --deep`, strip entitlements or pretend
+self-signing grants Apple's Developer ID/library-validation rights. `--development`
+is not the public signing mode; Google/internal identities are not usable by us.
+[Upstream signing guide at pin](https://chromium.googlesource.com/chromium/src/+/155.0.8059.85/chrome/installer/mac/signing/README.md).
 
-Do not generate keys until this decision and permanent package identity are
-confirmed. Keep passwords in a password manager, not command arguments, logs or
-environment dumps. Back up encrypted key material and recovery instructions in at
-least two separately secured locations; test recovery without exposing secrets.
-Keep only public certificate fingerprints in release metadata. Use OS keychain or
-a properly configured secret store for later automation. Ignore rules are a backup
-guard, not secret management. Upload-key reset and app-signing-key recovery/upgrade
-are different procedures; a lost private app key can destroy direct-update continuity.
+## Documented notarization/stapling sequence — do not run yet
 
-## Candidate sequence
+Once a branded non-component app is correctly Developer-ID-signed, verify it, archive
+it preserving symlinks, submit to Apple, wait for Accepted and inspect the log on
+failure. Staple/validate the app, create/sign the DMG, notarize/staple/validate that
+final DMG, then test a real quarantined download under normal Gatekeeper on a clean
+supported Mac. No public release with a pending/failed notary job.
+[Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution),
+[workflow details](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
 
-1. Build development APK, then complete identity/core/customization and hardening
-   milestones. Do not produce a signed release from the current debug GN config.
-2. Create a separately reviewed release build configuration using supported args
-   from that pin, retain security defenses, archive symbols/toolchain metadata.
-3. Build native APK and AAB targets. Inspect manifests, permissions/authorities,
-   exported components, versionCode/versionName, debug status, engines and notices.
-   Verify ABI/ELF/ZIP alignment; use `zipalign -c -P 16 -v 4` against the actual APK
-   with SDK build-tools, and the official ELF checks linked in the Android guide.
-4. Sign with the approved workflow and verify using Android `apksigner verify`
-   and the approved public certificate fingerprint. Do not invent tool paths:
-   discover the actual pinned SDK tools and read their help at that milestone.
-   Native bundle signing is a separate step; APK signing commands are not AAB signing.
-5. Use the verified official bundletool/Play path to validate the AAB and install
-   device-generated APKs. Test install/upgrade and cross-channel continuity with
-   the actual production certificate/versionCode strategy. Test on minimum OS,
-   current OS, 4/16 KiB and tablet configurations, beyond the S25 Ultra.
-6. Run applicable TESTING cases, audit release services/data safety, gather real
-   screenshots, source/license artifacts and checksums, finalize store text.
-7. Lokesh completes account/content rating/target audience, developer verification,
-   testing/production access, and any permission declarations. Prepare a staged
-   rollout/emergency release plan. Explicit publication/submission authorization
-   remains required; preparing materials does not grant it.
+The following are exact command forms for a **later approved candidate**, not
+commands to run against the current nonexistent app. They prompt for artifact paths
+and the Keychain profile name rather than embedding credentials:
 
-## Data safety, permissions, services and licenses
+```sh
+read 'project_l_app?Absolute path to the signed candidate .app: '
+read 'project_l_notary_profile?Notary Keychain profile name: '
+codesign --verify --deep --strict --verbose=2 "$project_l_app"
+xcrun notarytool store-credentials "$project_l_notary_profile"
+ditto -c -k --sequesterRsrc --keepParent "$project_l_app" "$HOME/project-l-notary.zip"
+xcrun notarytool submit "$HOME/project-l-notary.zip" --keychain-profile "$project_l_notary_profile" --wait
+xcrun stapler staple "$project_l_app"
+xcrun stapler validate "$project_l_app"
+spctl --assess --type execute --verbose=2 "$project_l_app"
+```
 
-Never answer 'no data collected' just because product telemetry is off. Inspect
-upstream features, search suggestions, DNS, Safe Browsing, crash/metrics hooks,
-component updates, translation/geolocation and all third-party code. Distinguish
-on-device data, developer-controlled transmission, user-directed site traffic,
-ephemeral processing and provider retention using Play's exact definitions. A
-browser's unrestricted user browsing is not accurately summarized by a blanket
-collection declaration. Complete the form from real behavior and current rules.
-[Data safety instructions](https://support.google.com/googleplay/android-developer/answer/10787469).
+Review/approve Apple uploads and inspect the actual result before continuing each
+step. Never script past a rejected job. `store-credentials` is configured by Lokesh
+with the official prompts; no existing profile or credentials are assumed. A notary
+submission does not publish a website. Public distribution is still separately gated.
 
-Prefer system file/media pickers and scoped access. Do not add SMS/call logs,
-background location, all-files access or broad package visibility as shortcuts.
-Some browser integrations can trigger policy declarations; review actual need
-and permitted use before keeping a manifest permission. Permission presence and
-actual data transmission are distinct facts.
+## Disk image preparation
 
-Preserve Chromium and all bundled third-party notices in-app and in distribution.
-Chromium's top-level BSD-style license does not replace licenses of dependencies,
-blocking lists, codecs or added artwork. Maintain a component/license register,
-generate notices using the selected revision's actual supported licensing tooling,
-review reciprocal/source-disclosure obligations, and provide corresponding source
-where required. Choose our own patch/repository license before public distribution;
-no license has been assigned on Lokesh's behalf yet. No Google affiliation or
-protected Chrome branding. See [license preparation](release-materials/NOTICES.md).
+`python3 scripts/package_dmg.py --help` provides a guarded **local development image**
+packager for a future branded non-component candidate with matching provenance. It
+refuses today's unbranded/component baseline, uses ditto to preserve the bundle,
+stages an Applications shortcut and writes an ignored DEVELOPMENT.dmg + checksum.
+It never signs/notarizes/uploads. On this macOS 27 host, `hdiutil create` reports
+it is deprecated; `diskutil image create from --help` was inspected and the script
+uses its supported folder/volumeName/format syntax. No image has been generated.
 
-## Desktop later
+Public packaging will require a separately reviewed signed-candidate path; never
+rename DEVELOPMENT.dmg and call it a release. The final signed/stapled DMG hash is
+calculated after all mutations, not copied from an earlier unsigned artifact.
+Validate volume mount/install/drag-to-Applications, bundle signatures and actual
+Gatekeeper behavior. Website/CDN must preserve exact bytes; no quarantine-removal
+instructions, `spctl --master-disable`, SIP changes or misleading 'damaged app' workarounds.
 
-After Android is stable, establish a **separate** native macOS arm64 baseline using
-Chromium's current Mac build instructions; Android's Linux restriction is not a
-blanket restriction on desktop Mac builds. Check disk/RAM/Xcode requirements on the
-M4 before downloading. Plan native desktop UI/preferences/profile migration,
-Developer ID signing, hardened runtime/entitlements, notarization and stapling,
-distribution disk image, signature verification and a maintained secure updater.
+## Public release blockers
 
-Investigate an established signed-update framework/protocol appropriate to the
-native Chromium app; never roll custom cryptography or trust only an unsigned
-version JSON. Review key custody, TLS, rollback prevention, update signing and
-recovery. Recheck Apple's current program fees/terms before any purchase. No iOS
-work is in scope. No desktop binaries, updater, signing or notarization are present.
+- App/Chromium build, launch, native browsing, extensions, profiles and Keychain/TCC tests.
+- Independent identity/profile/helper IDs and correct native default-handler behavior.
+- Actual minimum macOS and arm64-only app/helper/library inventory verified.
+- No unpatched applicable critical/known-exploited Chromium issue; tested update/rebase drill.
+- Working authenticated signed update metadata/artifacts and upgrade/recovery tests.
+- Developer ID/hardened runtime/notarization/stapling/Gatekeeper/clean-Mac evidence.
+- Truthful privacy/network/service inventory, licensing/notices/source availability,
+  real screenshots and measured claims only; original-work license chosen.
+- Final release catalog with versions, CFBundleVersion, sizes/checksums/HTTPS paths,
+  release notes/support details and explicit authorization to publish.
+
+See TESTING.md, UPDATES.md and WEBSITE.md. No result is accepted merely because a
+script, archive, signature command, checklist or screenshot was generated.
