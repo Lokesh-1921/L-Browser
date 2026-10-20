@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root { color-scheme: light dark; font: 18px system-ui; }
+  body { max-width: 48rem; margin: 3rem auto; padding: 1rem; }
+  button, a { display: inline-block; margin: .4rem; padding: .6rem; }
+  pre { white-space: pre-wrap; padding: 1rem; border: 1px solid GrayText; }
+</style>
+<h1>{{TITLE}}</h1>
+<p>This is a disposable local test page, not browser product UI.</p>
+<p id="origin"></p>
+<pre id="state" aria-live="polite"></pre>
+<button id="normal">Write normal marker</button>
+<button id="private">Write private marker</button>
+<button id="clear">Clear fixture markers</button>
+<nav>
+  <a href="/page-two">Go to page two</a>
+  <a href="/">Go to first page</a>
+  <a href="/redirect">Follow test redirect</a>
+  <a href="/page-two" target="_blank" rel="noopener">Open a test tab</a>
+  <a href="/download">Download test text file</a>
+</nav>
+<label>Disposable form input <input id="sample" autocomplete="off"></label>
+<p id="echo" aria-live="polite"></p>
+<script>
+  const key = 'project_l_baseline_smoke';
+  function render() {
+    const cookie = document.cookie.split('; ').find(x => x.startsWith(key + '='));
+    document.getElementById('origin').textContent = 'Test origin: ' + location.origin;
+    document.getElementById('state').textContent =
+      'Storage marker: ' + (localStorage.getItem(key) || 'empty') + '\n' +
+      'Cookie marker: ' + (cookie ? cookie.slice(key.length + 1) : 'empty');
+  }
+  function write(value) {
+    localStorage.setItem(key, value);
+    document.cookie = key + '=' + value + '; Path=/; Max-Age=86400; SameSite=Lax';
+    render();
+  }
+  document.getElementById('normal').onclick = () => write('normal');
+  document.getElementById('private').onclick = () => write('private');
+  document.getElementById('clear').onclick = () => {
+    localStorage.removeItem(key);
+    document.cookie = key + '=; Path=/; Max-Age=0; SameSite=Lax';
+    render();
+  };
+  document.getElementById('sample').oninput = event => {
+    document.getElementById('echo').textContent = 'Input received: ' + event.target.value;
+  };
+  render();
+</script>
+</html>

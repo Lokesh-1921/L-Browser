@@ -255,7 +255,7 @@ def launch(work, pins):
     write_json(output / "project-l-launch-request.json", {
         "requested_utc": now(), "pid": process.pid, "isolated_profile": str(profile),
         "command": command, "window_verified": False, "browsing_smoke_verified": False})
-    print("Launch requested. Inspect the real window, rendered page, chrome://version and chrome://sandbox; process creation alone is not acceptance.")
+    print("Launch requested. Inspect the real window, rendered page, chrome://version, chrome://gpu and chrome://process-internals; process creation alone is not acceptance.")
 
 
 def main():
