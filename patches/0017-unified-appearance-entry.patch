@@ -1,0 +1,180 @@
+From 02221874320fa91f6a38641fdc4345643abf48b2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 22:49:57 +0530
+Subject: [PATCH] Open the unified appearance studio directly from the native
+ rail
+
+---
+ .../ui/views/frame/l_browser_rail_view.cc     | 111 +-----------------
+ 1 file changed, 6 insertions(+), 105 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index c9aa41eda4..30c2a13fc7 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -13,25 +13,20 @@
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/profiles/profile.h"
+-#include "chrome/browser/themes/theme_service.h"
+-#include "chrome/browser/themes/theme_service_factory.h"
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+-#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+ #include "components/vector_icons/vector_icons.h"
+ #include "project_l/design_tokens.h"
+ #include "ui/base/accelerators/accelerator.h"
+-#include "ui/base/models/simple_combobox_model.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/events/event.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+ #include "ui/views/controls/button/md_text_button.h"
+-#include "ui/views/controls/combobox/combobox.h"
+ #include "ui/views/controls/label.h"
+ #include "ui/views/controls/textfield/textfield.h"
+ #include "ui/views/controls/textfield/textfield_controller.h"
+@@ -123,88 +118,6 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   std::vector<raw_ptr<views::MdTextButton>> buttons_;
+ };
+ 
+-class AppearanceBubble : public views::BubbleDialogDelegate {
+- public:
+-  AppearanceBubble(views::View* anchor, BrowserView* browser)
+-      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_BOTTOM),
+-        browser_(browser) {
+-    SetTitle(u"L Browser appearance");
+-    set_close_on_deactivate(false);
+-    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-    SetShowCloseButton(true);
+-    set_margins(gfx::Insets(20));
+-    contents_ = SetContentsView(std::make_unique<views::View>());
+-    contents_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 10));
+-    auto* note = contents_->AddChildView(std::make_unique<views::Label>(u"Changes apply immediately and are saved."));
+-    note->SetMultiLine(true);
+-    contents_->AddChildView(std::make_unique<views::Label>(u"Appearance"));
+-    using Item = ui::SimpleComboboxModel::Item;
+-    scheme_ = contents_->AddChildView(std::make_unique<views::Combobox>(
+-        std::make_unique<ui::SimpleComboboxModel>(
+-            std::vector<Item>{Item(u"System"), Item(u"Light"), Item(u"Dark")})));
+-    scheme_->SetTooltipTextAndAccessibleName(u"Browser appearance");
+-    scheme_->SetSelectedIndex(static_cast<size_t>(Theme()->GetBrowserColorScheme()));
+-    scheme_->SetCallback(base::BindRepeating(&AppearanceBubble::SetScheme, base::Unretained(this)));
+-    contents_->AddChildView(std::make_unique<views::Label>(u"Accent palette"));
+-    const std::array<std::pair<const char16_t*, SkColor>, 3> palette = {{
+-      {u"Indigo", l_browser::design::kIndigo},
+-      {u"Forest", l_browser::design::kForest},
+-      {u"Clay", l_browser::design::kClay}}};
+-    for (const auto& [name, color] : palette) {
+-      contents_->AddChildView(std::make_unique<views::MdTextButton>(
+-          base::BindRepeating([](AppearanceBubble* view, SkColor c) {
+-              view->Theme()->SetUserColor(c);
+-          }, base::Unretained(this), color), name));
+-    }
+-    contents_->AddChildView(std::make_unique<views::Label>(u"Sidebar width"));
+-    width_ = contents_->AddChildView(std::make_unique<views::Combobox>(
+-        std::make_unique<ui::SimpleComboboxModel>(
+-            std::vector<Item>{Item(u"Narrow · 248 pt"), Item(u"Balanced · 288 pt"), Item(u"Wide · 336 pt")})));
+-    width_->SetTooltipTextAndAccessibleName(u"Sidebar width");
+-    const int width = Controller()->GetUncollapsedWidth();
+-    width_->SetSelectedIndex(width < 268 ? 0 : width > 312 ? 2 : 1);
+-    width_->SetCallback(base::BindRepeating(&AppearanceBubble::SetWidth, base::Unretained(this)));
+-    contents_->AddChildView(std::make_unique<views::MdTextButton>(
+-        base::BindRepeating([](AppearanceBubble* view) {
+-          NavigateParams params = GetSingletonTabNavigateParams(
+-              view->browser_->browser(),
+-              GURL("chrome://new-tab-page-third-party/#appearance"));
+-          params.path_behavior = NavigateParams::IGNORE_AND_NAVIGATE;
+-          Navigate(&params);
+-          view->GetWidget()->Close();
+-        }, base::Unretained(this)), u"Full appearance studio…"));
+-    contents_->AddChildView(std::make_unique<views::MdTextButton>(
+-        base::BindRepeating(&AppearanceBubble::Reset, base::Unretained(this)),
+-        u"Reset appearance"));
+-  }
+- private:
+-  ThemeService* Theme() { return ThemeServiceFactory::GetForProfile(browser_->GetProfile()); }
+-  tabs::VerticalTabStripStateController* Controller() {
+-    return tabs::VerticalTabStripStateController::From(browser_->browser());
+-  }
+-  void SetScheme() {
+-    Theme()->SetBrowserColorScheme(static_cast<ThemeService::BrowserColorScheme>(scheme_->GetSelectedIndex().value()));
+-  }
+-  void SetWidth() {
+-    constexpr std::array<int, 3> widths = {248, 288, 336};
+-    Controller()->SetUncollapsedWidth(widths[width_->GetSelectedIndex().value()]);
+-    browser_->InvalidateLayout();
+-  }
+-  void Reset() {
+-    Theme()->UseDefaultTheme();
+-    Theme()->SetUserColor(std::nullopt);
+-    Theme()->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kSystem);
+-    scheme_->SetSelectedIndex(0);
+-    width_->SetSelectedIndex(1);
+-    SetWidth();
+-  }
+-  raw_ptr<views::View> contents_ = nullptr;
+-  raw_ptr<BrowserView> browser_;
+-  raw_ptr<views::Combobox> scheme_ = nullptr;
+-  raw_ptr<views::Combobox> width_ = nullptr;
+-};
+-
+ class LBrowserRail : public views::View {
+  public:
+   explicit LBrowserRail(BrowserView* browser) : browser_(browser) {
+@@ -225,7 +138,7 @@ class LBrowserRail : public views::View {
+     // private and guest profiles. Do not offer an action that cannot open.
+     if (!browser_->GetProfile()->IsOffTheRecord() &&
+         !browser_->GetProfile()->IsGuestSession()) {
+-      appearance_ = AddButton(u"Appearance studio", kSettingsIcon,
++      AddButton(u"Appearance studio", kSettingsIcon,
+           base::BindRepeating(&LBrowserRail::ShowAppearance, base::Unretained(this)));
+     }
+     AddAccelerator(ui::Accelerator(ui::VKEY_P, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN));
+@@ -268,33 +181,21 @@ class LBrowserRail : public views::View {
+     commands_widget_->Show();
+   }
+   void ShowAppearance() {
+-    if (appearance_widget_) {
+-      appearance_widget_->Activate();
+-      return;
+-    }
+-    appearance_delegate_ = std::make_unique<AppearanceBubble>(appearance_, browser_);
+-    appearance_widget_ = views::BubbleDialogDelegate::CreateBubble(
+-        appearance_delegate_.get(),
+-        base::BindOnce(&LBrowserRail::OnAppearanceClosed, weak_factory_.GetWeakPtr()));
+-    appearance_widget_->Show();
++    NavigateParams params = GetSingletonTabNavigateParams(
++        browser_->browser(),
++        GURL("chrome://new-tab-page-third-party/#appearance"));
++    params.path_behavior = NavigateParams::IGNORE_AND_NAVIGATE;
++    Navigate(&params);
+   }
+   void OnCommandsClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+     runner->DeleteSoon(FROM_HERE, std::move(commands_widget_));
+     runner->DeleteSoon(FROM_HERE, std::move(commands_delegate_));
+   }
+-  void OnAppearanceClosed(views::Widget::ClosedReason) {
+-    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+-    runner->DeleteSoon(FROM_HERE, std::move(appearance_widget_));
+-    runner->DeleteSoon(FROM_HERE, std::move(appearance_delegate_));
+-  }
+   raw_ptr<BrowserView> browser_;
+   raw_ptr<ToolbarButton> commands_ = nullptr;
+-  raw_ptr<ToolbarButton> appearance_ = nullptr;
+   std::unique_ptr<CommandsBubble> commands_delegate_;
+   std::unique_ptr<views::Widget> commands_widget_;
+-  std::unique_ptr<AppearanceBubble> appearance_delegate_;
+-  std::unique_ptr<views::Widget> appearance_widget_;
+   base::WeakPtrFactory<LBrowserRail> weak_factory_{this};
+ };
+ }  // namespace
+-- 
+2.54.0 (Apple Git-157)
+

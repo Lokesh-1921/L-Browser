@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- Portions Copyright 2021 The Chromium Authors. BSD-style license in LICENSE. -->
+<!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>New Tab · L Browser</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <style>
+    :root { --ink:#232633; --surface:#fcfcfe; --edge:#c7cbd7; --accent:#575dc5;
+      --ntp-theme-text-color:var(--ink); background:var(--surface); color:var(--ink); }
+    :root[dark] { --ink:#eceef5; --surface:#252832; --edge:#697084; --accent:#bbc0ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px -apple-system,BlinkMacSystemFont,sans-serif; }
+    [hidden] { display:none!important; }
+    #wallpaper { position:fixed; inset:0; background:center/cover no-repeat; opacity:.22; pointer-events:none; }
+    main { position:relative; width:min(760px,calc(100% - 64px)); margin:clamp(40px,12vh,140px) auto 48px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:32px; }
+    h1 { font-size:28px; font-weight:600; letter-spacing:-.8px; margin:0; }
+    #clock { font-variant-numeric:tabular-nums; text-align:end; }
+    #clock strong { display:block; font-size:20px; font-weight:500; }
+    #clock span { display:block; margin-top:4px; }
+    form { display:flex; gap:8px; }
+    input,select,button { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:8px; }
+    button { padding:9px 14px; cursor:pointer; min-height:34px; }
+    button:hover { border-color:var(--accent); }
+    input:focus-visible,select:focus-visible,button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    #query { min-width:0; width:100%; height:50px; padding:0 16px; }
+    #navigate { border-color:var(--accent); padding-inline:22px; }
+    .hint { margin:12px 0 28px; font-size:12px; }
+    #destinations { margin-top:34px; }
+    h2 { font-size:13px; font-weight:600; margin:0 0 14px; }
+    cr-most-visited { --most-visited-text-color:var(--ink); --most-visited-focus-shadow:0 0 0 2px var(--accent); --most-visited-text-shadow:none; }
+    footer { display:flex; justify-content:space-between; align-items:center; margin-top:32px; gap:12px; }
+    #message { min-height:1.4em; margin-top:16px; }
+    dialog { color:var(--ink); background:var(--surface); width:min(500px,calc(100vw - 40px)); border:1px solid var(--edge); border-radius:12px; padding:24px; max-height:calc(100vh - 40px); overflow:auto; }
+    dialog::backdrop { background:rgb(0 0 0 / 30%); }
+    dialog h2 { font-size:20px; margin-bottom:8px; }
+    dialog p { line-height:1.5; }
+    .field { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-top:18px; }
+    .schemes { display:flex; gap:20px; border:0; padding:0; margin:22px 0 0; }
+    .schemes legend { margin-bottom:12px; }
+    .schemes label { display:flex; align-items:center; gap:6px; min-height:34px; }
+    input[type=color] { width:48px; height:34px; padding:2px; }
+    input[type=range] { width:160px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+    .notice { font-size:12px; }
+    @media (max-width:560px) { main { width:calc(100% - 32px); margin-top:36px; } .field { gap:10px; } }
+    @media (prefers-contrast:more) { input,button,select,dialog { border-width:2px; } }
+    @media (forced-colors:active) { :root { --ink:CanvasText; --surface:Canvas; --edge:ButtonText; --accent:Highlight; } #wallpaper { display:none; } }
+    @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div id="wallpaper"></div>
+  <main>
+    <header><h1>L Browser</h1><time id="clock" hidden><strong></strong><span></span></time></header>
+    <form id="navigation" role="search"><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search or enter a web address"><button id="navigate" type="submit">Go</button></form>
+    <p class="hint">⌘L · Address bar &nbsp; ⇧⌘P · Browser commands</p>
+    <section id="destinations" aria-label="Destinations"><h2>Destinations</h2><cr-most-visited></cr-most-visited></section>
+    <footer><span class="notice">A clear place to begin.</span><button id="customize">Appearance studio</button></footer>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="studio" aria-labelledby="studio-title">
+    <h2 id="studio-title">Appearance studio</h2><p>Appearance changes save immediately. Cancel restores the opening settings.</p>
+    <fieldset class="schemes"><legend>Appearance</legend><label><input id="scheme-system" type="radio" name="scheme" value="0">System</label><label><input id="scheme-light" type="radio" name="scheme" value="1">Light</label><label><input id="scheme-dark" type="radio" name="scheme" value="2">Dark</label></fieldset>
+    <label class="field">Accent<input id="accent" type="color" value="#575dc5"></label>
+    <div class="actions"><button id="neutral">Neutral palette</button></div>
+    <label class="field">Sidebar width<input id="width" type="range" min="224" max="400" step="1"><output id="width-value"></output></label>
+    <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
+    <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
+    <div class="actions"><button id="wallpaper-choose">Local wallpaper…</button><button id="wallpaper-clear">Remove wallpaper</button></div>
+    <p class="notice">PNG, JPEG or WebP up to 2 MiB and 4096 × 4096 pixels. Kept in this browser profile, excluded from appearance exports.</p>
+    <div class="actions"><button id="export">Export appearance</button><button id="import">Import appearance…</button><button id="reset">Reset defaults</button></div>
+    <p class="notice">Version 1 exports contain only appearance, sidebar width, clock and destination visibility. No browsing data or credentials.</p>
+    <p id="studio-message" role="status" aria-live="polite"></p>
+    <div class="actions"><button id="cancel">Cancel</button><button id="apply">Keep changes</button></div>
+  </dialog>
+  <input id="appearance-file" type="file" hidden>
+  <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="new_tab_page_third_party.js"></script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+From 836589e88f91893ab0bd0d67e5f3a517c64ec9c0 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:28:36 +0530
+Subject: [PATCH] Integrate local L Browser start page and validated appearance
+ studio
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |   1 +
+ .../appearance_schema.ts                      |  54 +++++
+ .../new_tab_page_third_party.html             | 136 +++++++-----
+ .../new_tab_page_third_party.ts               | 193 ++++++++++++++++--
+ chrome/browser/search/search.cc               |   5 +-
+ chrome/browser/ui/tabs/BUILD.gn               |   1 +
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   2 +
+ .../vertical_tab_strip_state_controller.cc    |   7 +
+ .../ui/views/frame/l_browser_rail_view.cc     |   8 +
+ .../webui/new_tab_page_third_party/BUILD.gn   |   4 +
+ .../new_tab_page_third_party.mojom            |  13 ++
+ .../new_tab_page_third_party_handler.cc       |  80 ++++++++
+ .../new_tab_page_third_party_handler.h        |   4 +
+ .../new_tab_page_third_party_ui.cc            |  33 ++-
+ project_l/BUILD.gn                            |   1 +
+ project_l/preference_names.h                  |   7 +
+ 16 files changed, 452 insertions(+), 97 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+ create mode 100644 project_l/preference_names.h
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 0c145046f3..e8ab2e39ac 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -11,6 +11,7 @@ build_webui("build") {
+   grd_prefix = "new_tab_page_third_party"
+   static_files = [ "new_tab_page_third_party.html" ]
+   ts_files = [
++    "appearance_schema.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+new file mode 100644
+index 0000000000..50055eb790
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+@@ -0,0 +1,54 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++export interface Appearance {
++  version: number;
++  colorScheme: number;
++  accentColor: string;
++  sidebarWidth: number;
++  showClock: boolean;
++  showShortcuts: boolean;
++}
++const keys = ['version', 'colorScheme', 'accentColor', 'sidebarWidth',
++              'showClock', 'showShortcuts'];
++
++// Flat appearance-only schema. No URLs, paths, scripts or browser data.
++export function parseAppearance(text: string): Appearance {
++  if (new TextEncoder().encode(text).byteLength > 65536) {
++    throw new Error('Appearance files must be at most 64 KiB.');
++  }
++  const value: unknown = JSON.parse(text);
++  if (!value || typeof value !== 'object' || Array.isArray(value)) {
++    throw new Error('Expected an appearance object.');
++  }
++  const data = value as Record<string, unknown>;
++  if (Object.keys(data).length !== keys.length ||
++      !keys.every(key => Object.prototype.hasOwnProperty.call(data, key))) {
++    throw new Error('Unknown or missing appearance fields.');
++  }
++  // JSON.parse normalizes escaped keys and accepts duplicates. This schema has
++  // only scalar values, so each colon outside a string must identify one member.
++  // A duplicate key therefore increases the count beyond the parsed key count.
++  let quoted = false;
++  let escaped = false;
++  let members = 0;
++  for (const c of text) {
++    if (quoted) {
++      if (escaped) { escaped = false; }
++      else if (c === '\\') { escaped = true; }
++      else if (c === '"') { quoted = false; }
++    } else if (c === '"') { quoted = true; }
++    else if (c === ':') { ++members; }
++  }
++  if (members !== keys.length || data.version !== 1 ||
++      !Number.isInteger(data.colorScheme) ||
++      ![0, 1, 2].includes(data.colorScheme as number) ||
++      typeof data.accentColor !== 'string' ||
++      !/^(#[0-9a-fA-F]{6})?$/.test(data.accentColor) ||
++      !Number.isInteger(data.sidebarWidth) ||
++      (data.sidebarWidth as number) < 224 ||
++      (data.sidebarWidth as number) > 400 ||
++      typeof data.showClock !== 'boolean' ||
++      typeof data.showShortcuts !== 'boolean') {
++    throw new Error('Invalid, duplicate or unsupported appearance values.');
++  }
++  return data as unknown as Appearance;
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 1044c32c43..cda5d47199 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -1,57 +1,83 @@
+ <!doctype html>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}"
+-    $i18n{hascustombackground} $i18n{isdark} $i18n{webuiRoundedIconsAttribute}>
+-  <head>
+-    <meta charset="utf-8">
+-    <title>$i18n{title}</title>
+-    <style>
+-      html {
+-        --ntp-focus-shadow-color: rgba(var(--google-blue-600-rgb), .4);
+-        --ntp-theme-text-color: var(--google-grey-800);
+-        background-attachment: fixed;
+-        background-color: $i18n{colorBackground};
+-        background-position: $i18n{backgroundPosition};
+-        background-repeat: $i18n{backgroundTiling};
+-        height: 100%;
+-        overflow: auto;
+-      }
+-
+-      @media (prefers-color-scheme: dark) {
+-        html {
+-          --ntp-focus-shadow-color: rgba(var(--google-blue-300-rgb), .5);
+-          --ntp-theme-text-color: white;
+-        }
+-      }
+-
+-      html[has-custom-background] {
+-        background-image: image-set(
+-            url(chrome://theme/IDR_THEME_NTP_BACKGROUND?$i18n{themeId}) 1x,
+-            url(chrome://theme/IDR_THEME_NTP_BACKGROUND@2x?$i18n{themeId}) 2x);
+-      }
+-
+-      body {
+-        align-items: center;
+-        display: flex;
+-        height: 100vh;
+-        justify-content: center;
+-        margin: 0;
+-      }
+-
+-      cr-most-visited {
+-        --most-visited-focus-shadow: 0 0 0 2px var(--ntp-focus-shadow-color);
+-        --most-visited-text-color: var(--ntp-theme-text-color);
+-        --most-visited-text-shadow: none;
+-      }
+-
+-      html[has-custom-background] cr-most-visited {
+-        --most-visited-text-shadow: 0 0 16px rgba(0, 0, 0, .3);
+-      }
+-    </style>
+-  </head>
+-  <body>
+-    <script type="module" src="strings.m.js"></script>
+-    <cr-most-visited></cr-most-visited>
+-    <script type="module" src="new_tab_page_third_party.js"></script>
+-    <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+-  </body>
++<!-- Portions Copyright 2021 The Chromium Authors. BSD-style license in LICENSE. -->
++<!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
++<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
++<head>
++  <meta charset="utf-8">
++  <meta name="color-scheme" content="light dark">
++  <title>New Tab · L Browser</title>
++  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
++  <style>
++    :root { --ink:#232633; --surface:#fcfcfe; --edge:#c7cbd7; --accent:#575dc5;
++      --ntp-theme-text-color:var(--ink); background:var(--surface); color:var(--ink); }
++    :root[dark] { --ink:#eceef5; --surface:#252832; --edge:#697084; --accent:#bbc0ff; }
++    * { box-sizing:border-box; }
++    body { margin:0; font:14px -apple-system,BlinkMacSystemFont,sans-serif; }
++    [hidden] { display:none!important; }
++    #wallpaper { position:fixed; inset:0; background:center/cover no-repeat; opacity:.22; pointer-events:none; }
++    main { position:relative; width:min(760px,calc(100% - 64px)); margin:clamp(40px,12vh,140px) auto 48px; }
++    header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:32px; }
++    h1 { font-size:28px; font-weight:600; letter-spacing:-.8px; margin:0; }
++    #clock { font-variant-numeric:tabular-nums; text-align:end; }
++    #clock strong { display:block; font-size:20px; font-weight:500; }
++    #clock span { display:block; margin-top:4px; }
++    form { display:flex; gap:8px; }
++    input,select,button { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:8px; }
++    button { padding:9px 14px; cursor:pointer; min-height:34px; }
++    button:hover { border-color:var(--accent); }
++    input:focus-visible,select:focus-visible,button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
++    #query { min-width:0; width:100%; height:50px; padding:0 16px; }
++    #navigate { border-color:var(--accent); padding-inline:22px; }
++    .hint { margin:12px 0 28px; font-size:12px; }
++    #destinations { margin-top:34px; }
++    h2 { font-size:13px; font-weight:600; margin:0 0 14px; }
++    cr-most-visited { --most-visited-text-color:var(--ink); --most-visited-focus-shadow:0 0 0 2px var(--accent); --most-visited-text-shadow:none; }
++    footer { display:flex; justify-content:space-between; align-items:center; margin-top:32px; gap:12px; }
++    #message { min-height:1.4em; margin-top:16px; }
++    dialog { color:var(--ink); background:var(--surface); width:min(500px,calc(100vw - 40px)); border:1px solid var(--edge); border-radius:12px; padding:24px; max-height:calc(100vh - 40px); overflow:auto; }
++    dialog::backdrop { background:rgb(0 0 0 / 30%); }
++    dialog h2 { font-size:20px; margin-bottom:8px; }
++    dialog p { line-height:1.5; }
++    .field { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-top:18px; }
++    select { padding:8px; min-width:140px; }
++    input[type=color] { width:48px; height:34px; padding:2px; }
++    input[type=range] { width:160px; }
++    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
++    .notice { font-size:12px; }
++    @media (max-width:560px) { main { width:calc(100% - 32px); margin-top:36px; } .field { gap:10px; } }
++    @media (prefers-contrast:more) { input,button,select,dialog { border-width:2px; } }
++    @media (forced-colors:active) { :root { --ink:CanvasText; --surface:Canvas; --edge:ButtonText; --accent:Highlight; } #wallpaper { display:none; } }
++    @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
++  </style>
++</head>
++<body>
++  <div id="wallpaper"></div>
++  <main>
++    <header><h1>L Browser</h1><time id="clock" hidden><strong></strong><span></span></time></header>
++    <form id="navigation" role="search"><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search or enter a web address"><button id="navigate" type="submit">Go</button></form>
++    <p class="hint">⌘L · Address bar &nbsp; ⇧⌘P · Browser commands</p>
++    <section id="destinations" aria-label="Destinations"><h2>Destinations</h2><cr-most-visited></cr-most-visited></section>
++    <footer><span class="notice">A clear place to begin.</span><button id="customize">Appearance studio</button></footer>
++    <p id="message" role="status" aria-live="polite"></p>
++  </main>
++  <dialog id="studio" aria-labelledby="studio-title">
++    <h2 id="studio-title">Appearance studio</h2><p>Appearance changes save immediately. Cancel restores the opening settings.</p>
++    <label class="field">Appearance<select id="scheme"><option value="0">System</option><option value="1">Light</option><option value="2">Dark</option></select></label>
++    <label class="field">Accent<input id="accent" type="color" value="#575dc5"></label>
++    <div class="actions"><button id="neutral">Neutral palette</button></div>
++    <label class="field">Sidebar width<input id="width" type="range" min="224" max="400" step="1"><output id="width-value"></output></label>
++    <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
++    <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
++    <div class="actions"><button id="wallpaper-choose">Local wallpaper…</button><button id="wallpaper-clear">Remove wallpaper</button></div>
++    <p class="notice">PNG, JPEG or WebP up to 2 MiB and 4096 × 4096 pixels. Kept in this browser profile, excluded from appearance exports.</p>
++    <div class="actions"><button id="export">Export appearance</button><button id="import">Import appearance…</button><button id="reset">Reset defaults</button></div>
++    <p class="notice">Version 1 exports contain only appearance, sidebar width, clock and destination visibility. No browsing data or credentials.</p>
++    <p id="studio-message" role="status" aria-live="polite"></p>
++    <div class="actions"><button id="cancel">Cancel</button><button id="apply">Keep changes</button></div>
++  </dialog>
++  <input id="appearance-file" type="file" accept="application/json,.json" hidden>
++  <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
++  <script type="module" src="strings.m.js"></script>
++  <script type="module" src="new_tab_page_third_party.js"></script>
++</body>
+ </html>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 47cdc104bb..188c4c2f46 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -1,32 +1,181 @@
+-// Copyright 2021 The Chromium Authors
+-// Use of this source code is governed by a BSD-style license that can be
+-// found in the LICENSE file.
+-
++// Portions Copyright 2021 The Chromium Authors. BSD-style license in LICENSE.
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ import 'chrome://resources/cr_components/most_visited/most_visited.js';
+-
+ import {assert} from 'chrome://resources/js/assert.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+-
++import {parseAppearance, type Appearance} from './appearance_schema.js';
+ import {BrowserProxy} from './browser_proxy.js';
+ 
+-
+ const {callbackRouter, handler} = BrowserProxy.getInstance();
+-
++function element<T extends HTMLElement>(id: string): T {
++  const value = document.getElementById(id);
++  assert(value);
++  return value as T;
++}
++const studio = element<HTMLDialogElement>('studio');
++const query = element<HTMLInputElement>('query');
++let current: Appearance;
++let original: Appearance|null = null;
++const wallpaperKey = 'l-browser-start-wallpaper-v1';
++let wallpaper: string|null = null;
++let originalWallpaper: string|null = null;
++let previewQueue = Promise.resolve();
++function announce(text: string) { element('studio-message').textContent = text; }
++function displayWallpaper(value: string|null) {
++  if (value && (value.length > 2900000 ||
++      !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))) {
++    value = null;
++  }
++  wallpaper = value;
++  element('wallpaper').style.backgroundImage = value ? `url("${value}")` : 'none';
++}
++try { displayWallpaper(localStorage.getItem(wallpaperKey)); } catch {}
++function saveWallpaper() {
++  try {
++    if (wallpaper) { localStorage.setItem(wallpaperKey, wallpaper); }
++    else { localStorage.removeItem(wallpaperKey); }
++  } catch { announce('Wallpaper storage is unavailable. Appearance preferences are still saved.'); }
++}
++function render(state: Appearance) {
++  current = {...state};
++  element<HTMLSelectElement>('scheme').value = String(state.colorScheme);
++  element<HTMLInputElement>('accent').value = state.accentColor || '#575dc5';
++  element<HTMLInputElement>('width').value = String(state.sidebarWidth);
++  element<HTMLOutputElement>('width-value').value = `${state.sidebarWidth} pt`;
++  element<HTMLInputElement>('show-clock').checked = state.showClock;
++  element<HTMLInputElement>('show-shortcuts').checked = state.showShortcuts;
++  element('clock').hidden = !state.showClock;
++  element('destinations').hidden = !state.showShortcuts;
++  updateClock();
++}
++function preview(state: Appearance) {
++  const valid = parseAppearance(JSON.stringify(state));
++  render(valid);
++  previewQueue = previewQueue.then(async () => {
++    const result = await handler.setAppearance(valid);
++    if (!result.accepted) { announce('Appearance values were refused. No changes were applied.'); }
++  }).catch(() => announce('Appearance could not be saved. Try again.'));
++  return previewQueue;
++}
++async function openStudio() {
++  const result = await handler.getAppearance();
++  render(result.appearance);
++  original = {...current};
++  originalWallpaper = wallpaper;
++  announce('');
++  studio.showModal();
++  element('scheme').focus();
++}
++async function cancel() {
++  if (original) { await preview(original); }
++  displayWallpaper(originalWallpaper);
++  studio.close();
++  element('customize').focus();
++}
++element('customize').addEventListener('click', openStudio);
++element('cancel').addEventListener('click', cancel);
++studio.addEventListener('cancel', event => { event.preventDefault(); void cancel(); });
++element('apply').addEventListener('click', async () => {
++  await previewQueue;
++  saveWallpaper();
++  studio.close();
++  element('customize').focus();
++});
++element('scheme').addEventListener('change', () => void preview({...current,
++  colorScheme: Number(element<HTMLSelectElement>('scheme').value)}));
++element('accent').addEventListener('change', () => void preview({...current,
++  accentColor: element<HTMLInputElement>('accent').value}));
++element('neutral').addEventListener('click', () => void preview({...current, accentColor: ''}));
++element('width').addEventListener('input', () => void preview({...current,
++  sidebarWidth: Number(element<HTMLInputElement>('width').value)}));
++element('show-clock').addEventListener('change', () => void preview({...current,
++  showClock: element<HTMLInputElement>('show-clock').checked}));
++element('show-shortcuts').addEventListener('change', () => void preview({...current,
++  showShortcuts: element<HTMLInputElement>('show-shortcuts').checked}));
++element('reset').addEventListener('click', () => {
++  displayWallpaper(null);
++  void preview({version:1, colorScheme:0, accentColor:'', sidebarWidth:288,
++    showClock:false, showShortcuts:true});
++});
++element('export').addEventListener('click', () => {
++  const state = parseAppearance(JSON.stringify(current));
++  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2) + '\n'],
++      {type:'application/json'}));
++  const link = document.createElement('a');
++  link.href = url;
++  link.download = 'l-browser-appearance-v1.json';
++  link.click();
++  setTimeout(() => URL.revokeObjectURL(url), 1000);
++  announce('Export contains appearance only. Wallpaper and browsing data are excluded.');
++});
++element('import').addEventListener('click', () => element<HTMLInputElement>('appearance-file').click());
++element('appearance-file').addEventListener('change', async () => {
++  const input = element<HTMLInputElement>('appearance-file');
++  const file = input.files?.[0];
++  input.value = '';
++  if (!file) { return; }
++  try {
++    if (file.size > 65536) { throw new Error('Appearance files must be at most 64 KiB.'); }
++    await preview(parseAppearance(await file.text()));
++    announce('Imported appearance is previewed. Keep changes to accept it, or cancel.');
++  } catch (error) { announce(error instanceof Error ? error.message : 'Invalid appearance file.'); }
++});
++element('wallpaper-choose').addEventListener('click', () => element<HTMLInputElement>('wallpaper-file').click());
++element('wallpaper-clear').addEventListener('click', () => displayWallpaper(null));
++element('wallpaper-file').addEventListener('change', async () => {
++  const input = element<HTMLInputElement>('wallpaper-file');
++  const file = input.files?.[0];
++  input.value = '';
++  if (!file) { return; }
++  try {
++    if (file.size > 2 * 1024 * 1024 ||
++        !['image/png','image/jpeg','image/webp'].includes(file.type)) {
++      throw new Error('Choose a PNG, JPEG or WebP file up to 2 MiB.');
++    }
++    const bitmap = await createImageBitmap(file);
++    const valid = bitmap.width <= 4096 && bitmap.height <= 4096 &&
++        bitmap.width * bitmap.height <= 16777216;
++    bitmap.close();
++    if (!valid) { throw new Error('Wallpaper dimensions must not exceed 4096 × 4096.'); }
++    const data = await new Promise<string>((resolve, reject) => {
++      const reader = new FileReader();
++      reader.onload = () => resolve(String(reader.result));
++      reader.onerror = () => reject(new Error('The image could not be read.'));
++      reader.readAsDataURL(file);
++    });
++    displayWallpaper(data);
++    announce('Local wallpaper is previewed. Keep changes to save it.');
++  } catch (error) { announce(error instanceof Error ? error.message : 'Invalid image.'); }
++});
++element('navigation').addEventListener('submit', async event => {
++  event.preventDefault();
++  const result = await handler.navigate(query.value);
++  if (!result.accepted) {
++    element('message').textContent = 'Enter a web address or search. Use the address bar for internal pages and other schemes.';
++    query.focus();
++  }
++});
++function updateClock() {
++  if (element('clock').hidden) { return; }
++  const now = new Date();
++  element('clock').querySelector('strong')!.textContent =
++      new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now);
++  element('clock').querySelector('span')!.textContent =
++      new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(now);
++}
++updateClock();
++setInterval(updateClock, 30000);
+ callbackRouter.setTheme.addListener(theme => {
+   const html = document.documentElement;
+-  html.toggleAttribute('has-custom-background', theme.hasCustomBackground);
+-  const style = html.style;
+-  style.backgroundColor = theme.colorBackground;
+-  const backgroundImage = `image-set(
+-      url(chrome://theme/IDR_THEME_NTP_BACKGROUND?${theme.id}) 1x,
+-      url(chrome://theme/IDR_THEME_NTP_BACKGROUND@2x?${theme.id}) 2x)`;
+-  style.backgroundImage = theme.hasCustomBackground ? backgroundImage : 'unset';
+-  style.backgroundRepeat = theme.backgroundTiling;
+-  style.backgroundPosition = theme.backgroundPosition;
+-  style.setProperty('--ntp-theme-text-color', skColorToRgba(theme.textColor));
+-
+-  const mostVisitedElement = document.querySelector('cr-most-visited');
+-  assert(mostVisitedElement);
+-  mostVisitedElement.theme = theme.mostVisited;
++  html.toggleAttribute('dark', theme.mostVisited.isDark);
++  html.style.backgroundColor = theme.colorBackground;
++  html.style.setProperty('--ink', skColorToRgba(theme.textColor));
++  const tiles = document.querySelector('cr-most-visited');
++  assert(tiles);
++  tiles.theme = theme.mostVisited;
+ });
+ handler.updateTheme();
++void handler.getAppearance().then(result => {
++  render(result.appearance);
++  if (location.hash === '#appearance') { void openStudio(); }
++});
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 6d3e318b62..2ef6a47090 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -191,9 +191,8 @@ struct NewTabURLDetails {
+       }
+     }
+ #else
+-    const GURL local_url(default_is_google
+-                             ? chrome::ChromeUINewTabPageURLAsGURL()
+-                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
++    // The local L Browser start page retains the native omnibox/search provider.
++    const GURL local_url(chrome::kChromeUINewTabPageThirdPartyURL);
+     if (default_is_google) {
+       return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
+     }
+diff --git a/chrome/browser/ui/tabs/BUILD.gn b/chrome/browser/ui/tabs/BUILD.gn
+index 3396b27000..b7245260ea 100644
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -401,6 +401,7 @@ if (!is_android) {
+       "//components/tab_groups",
+       "//components/web_modal",
+       "//components/webapps/common",
++      "//project_l:identity",
+     ]
+ 
+     # TODO(crbug.com/40031409): Fix code that adds exit-time destructors and
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index ce4370390a..99427d13f2 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -15,11 +15,13 @@
+ #include "chrome/common/pref_names.h"
+ #include "components/pref_registry/pref_registry_syncable.h"
+ #include "components/prefs/pref_service.h"
++#include "project_l/preference_names.h"
+ #include "ui/actions/actions.h"
+ 
+ namespace tabs {
+ 
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
++  registry->RegisterBooleanPref(l_browser::prefs::kStartShowClock, false);
+   registry->RegisterBooleanPref(prefs::kTabSearchPinnedToTabstrip, true);
+   registry->RegisterBooleanPref(prefs::kOrganizerPanelPinnedToTabstrip, true);
+   registry->RegisterBooleanPref(prefs::kEverythingMenuPinnedToTabstrip, true);
+diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller.cc b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller.cc
+index 22ece00a8c..acf34a4959 100644
+--- a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller.cc
++++ b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller.cc
+@@ -79,6 +79,13 @@ VerticalTabStripStateController::VerticalTabStripStateController(
+             base::Unretained(this)));
+   }
+ 
++  pref_change_registrar_.Add(
++      prefs::kVerticalTabsUncollapsedWidth,
++      base::BindRepeating([](VerticalTabStripStateController* controller) {
++        controller->SetUncollapsedWidth(controller->pref_service_->GetInteger(
++            prefs::kVerticalTabsUncollapsedWidth));
++      }, base::Unretained(this)));
++
+   if (restored_state_collapsed.has_value()) {
+     SetCollapsed(restored_state_collapsed.value());
+   }
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 6836ee0dd9..33cab939bf 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -17,6 +17,7 @@
+ #include "chrome/browser/themes/theme_service_factory.h"
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+@@ -127,6 +128,7 @@ class AppearanceBubble : public views::BubbleDialogDelegate {
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_BOTTOM),
+         browser_(browser) {
+     SetTitle(u"L Browser appearance");
++    set_close_on_deactivate(false);
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+     set_margins(gfx::Insets(20));
+@@ -162,6 +164,12 @@ class AppearanceBubble : public views::BubbleDialogDelegate {
+     const int width = Controller()->GetUncollapsedWidth();
+     width_->SetSelectedIndex(width < 268 ? 0 : width > 312 ? 2 : 1);
+     width_->SetCallback(base::BindRepeating(&AppearanceBubble::SetWidth, base::Unretained(this)));
++    contents_->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating([](AppearanceBubble* view) {
++          chrome::ShowSingletonTab(view->browser_->browser(),
++              GURL("chrome://new-tab-page-third-party/#appearance"));
++          view->GetWidget()->Close();
++        }, base::Unretained(this)), u"Full appearance studio…"));
+     contents_->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&AppearanceBubble::Reset, base::Unretained(this)),
+         u"Reset appearance"));
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn b/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
+index f9e2c12d86..daba7907d7 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
+@@ -47,6 +47,8 @@ if (!is_android) {
+       ":mojo_bindings",
+       ":new_tab_page_third_party",
+       "//base",
++      "//chrome/browser/autocomplete",
++      "//chrome/browser/new_tab_page/prefs",
+       "//chrome/browser/profiles:profile",
+       "//chrome/browser/resources/new_tab_page_third_party:resources",
+       "//chrome/browser/themes",
+@@ -60,9 +62,11 @@ if (!is_android) {
+       "//chrome/browser/ui/webui/util",
+       "//chrome/common",
+       "//components/favicon_base",
++      "//components/omnibox/browser",
+       "//components/prefs",
+       "//components/search",
+       "//content/public/browser",
++      "//project_l:identity",
+       "//ui/color",
+       "//ui/gfx:color_utils",
+       "//ui/native_theme",
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+index 807082e0c3..b4ea3719b1 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+@@ -35,10 +35,23 @@ interface PageHandlerFactory {
+                     pending_receiver<PageHandler> handler);
+ };
+ 
++// Non-sensitive, versioned L Browser appearance values. No profile data.
++struct Appearance {
++  uint32 version;
++  int32 color_scheme;
++  string accent_color;
++  int32 sidebar_width;
++  bool show_clock;
++  bool show_shortcuts;
++};
++
+ // Browser-side handler for requests from WebUI page.
+ interface PageHandler {
+   // Called to update the theme.
+   UpdateTheme();
++  GetAppearance() => (Appearance appearance);
++  SetAppearance(Appearance appearance) => (bool accepted);
++  Navigate(string text) => (bool accepted);
+ };
+ 
+ // WebUI-side handler for requests from the browser.
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 8061f2f6ef..ad85330fc8 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -4,7 +4,22 @@
+ 
+ #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h"
+ 
++#include <algorithm>
++
+ #include "base/feature_list.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/stringprintf.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/autocomplete/autocomplete_classifier_factory.h"
++#include "chrome/browser/new_tab_page/prefs/ntp_pref_names.h"
++#include "components/omnibox/browser/autocomplete_classifier.h"
++#include "components/omnibox/browser/autocomplete_input.h"
++#include "components/omnibox/browser/autocomplete_match.h"
++#include "content/public/browser/navigation_controller.h"
++#include "content/public/common/referrer.h"
++#include "project_l/preference_names.h"
++#include "ui/base/page_transition_types.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/themes/theme_properties.h"
+ #include "chrome/browser/themes/theme_service.h"
+@@ -42,6 +57,71 @@ void NewTabPageThirdPartyHandler::UpdateTheme() {
+   NotifyAboutTheme();
+ }
+ 
++void NewTabPageThirdPartyHandler::GetAppearance(GetAppearanceCallback callback) {
++  auto value = new_tab_page_third_party::mojom::Appearance::New();
++  auto* theme = ThemeServiceFactory::GetForProfile(profile_);
++  auto* prefs = profile_->GetPrefs();
++  value->version = 1;
++  value->color_scheme = static_cast<int>(theme->GetBrowserColorScheme());
++  if (auto color = theme->GetUserColor()) {
++    value->accent_color = base::StringPrintf("#%06x", *color & 0x00ffffff);
++  }
++  value->sidebar_width = std::clamp(
++      prefs->GetInteger(prefs::kVerticalTabsUncollapsedWidth), 224, 400);
++  value->show_clock = prefs->GetBoolean(l_browser::prefs::kStartShowClock);
++  value->show_shortcuts = prefs->GetBoolean(ntp_prefs::kNtpShortcutsVisible);
++  std::move(callback).Run(std::move(value));
++}
++
++void NewTabPageThirdPartyHandler::SetAppearance(
++    new_tab_page_third_party::mojom::AppearancePtr value,
++    SetAppearanceCallback callback) {
++  // Validate the entire document again across the privileged Mojo boundary.
++  uint32_t rgb = 0;
++  const bool valid_color = value->accent_color.empty() ||
++      (value->accent_color.size() == 7 && value->accent_color.front() == '#' &&
++       value->accent_color.substr(1).find_first_not_of("0123456789abcdefABCDEF") ==
++           std::string::npos &&
++       base::HexStringToUInt(value->accent_color.substr(1), &rgb));
++  if (value->version != 1 || value->color_scheme < 0 || value->color_scheme > 2 ||
++      value->sidebar_width < 224 || value->sidebar_width > 400 || !valid_color) {
++    std::move(callback).Run(false);
++    return;
++  }
++  auto* theme = ThemeServiceFactory::GetForProfile(profile_);
++  theme->SetBrowserColorScheme(
++      static_cast<ThemeService::BrowserColorScheme>(value->color_scheme));
++  theme->SetUserColor(value->accent_color.empty() ? std::nullopt :
++                     std::make_optional<SkColor>(0xff000000 | rgb));
++  auto* prefs = profile_->GetPrefs();
++  prefs->SetInteger(prefs::kVerticalTabsUncollapsedWidth, value->sidebar_width);
++  prefs->SetBoolean(l_browser::prefs::kStartShowClock, value->show_clock);
++  prefs->SetBoolean(ntp_prefs::kNtpShortcutsVisible, value->show_shortcuts);
++  std::move(callback).Run(true);
++}
++
++void NewTabPageThirdPartyHandler::Navigate(const std::string& text,
++                                         NavigateCallback callback) {
++  if (text.empty() || text.size() > 8192 || !base::IsStringUTF8(text)) {
++    std::move(callback).Run(false);
++    return;
++  }
++  AutocompleteMatch match;
++  AutocompleteClassifierFactory::GetForProfile(profile_)->Classify(
++      AutocompleteInput::SanitizeString(base::UTF8ToUTF16(text)), false, false,
++      metrics::OmniboxEventProto::INVALID_SPEC, &match, nullptr);
++  // Renderer input can navigate only to a web URL. The native address bar
++  // remains the entry point for privileged pages and external protocols.
++  if (!match.destination_url.is_valid() ||
++      !match.destination_url.SchemeIsHTTPOrHTTPS()) {
++    std::move(callback).Run(false);
++    return;
++  }
++  std::move(callback).Run(true);
++  web_contents_->GetController().LoadURL(match.destination_url, content::Referrer(),
++                                       ui::PAGE_TRANSITION_TYPED, std::string());
++}
++
+ void NewTabPageThirdPartyHandler::OnThemeChanged() {
+   NotifyAboutTheme();
+ }
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
+index 39773e46f0..b5f158bf64 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
+@@ -43,6 +43,10 @@ class NewTabPageThirdPartyHandler
+ 
+   // new_tab_page_third_party::mojom::PageHandler:
+   void UpdateTheme() override;
++  void GetAppearance(GetAppearanceCallback callback) override;
++  void SetAppearance(new_tab_page_third_party::mojom::AppearancePtr appearance,
++                     SetAppearanceCallback callback) override;
++  void Navigate(const std::string& text, NavigateCallback callback) override;
+ 
+  private:
+   // ThemeServiceObserver:
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+index 151c14c9ab..c3629c1409 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+@@ -138,22 +138,21 @@ void CreateAndAddNewTabPageThirdPartyUiHtmlSource(Profile* profile,
+                      base::FeatureList::IsEnabled(
+                          ntp_features::kNtpMostVisitedHighDpiFavicons));
+ 
+-  // Needed by <cr-most-visited> but not used in
+-  // chrome://new-tab-page-third-party/.
+-  source->AddString("addLinkTitle", "");
+-  source->AddString("editLinkTitle", "");
+-  source->AddString("invalidUrl", "");
+-  source->AddString("linkAddedMsg", "");
+-  source->AddString("linkCancel", "");
+-  source->AddString("linkCantCreate", "");
+-  source->AddString("linkCantEdit", "");
+-  source->AddString("linkDone", "");
+-  source->AddString("linkEditedMsg", "");
+-  source->AddString("shortcutMoreActions", "");
+-  source->AddString("nameField", "");
+-  source->AddString("restoreDefaultLinks", "");
+-  source->AddString("shortcutAlreadyExists", "");
+-  source->AddString("urlField", "");
++  // Reuse native shortcut editing, reordering and validation.
++  source->AddString("addLinkTitle", "Add destination");
++  source->AddString("editLinkTitle", "Edit destination");
++  source->AddString("invalidUrl", "Enter a valid web address");
++  source->AddString("linkAddedMsg", "Destination added");
++  source->AddString("linkCancel", "Cancel");
++  source->AddString("linkCantCreate", "Could not add destination");
++  source->AddString("linkCantEdit", "Could not edit destination");
++  source->AddString("linkDone", "Done");
++  source->AddString("linkEditedMsg", "Destination updated");
++  source->AddString("shortcutMoreActions", "More actions");
++  source->AddString("nameField", "Name");
++  source->AddString("restoreDefaultLinks", "Restore default destinations");
++  source->AddString("shortcutAlreadyExists", "This destination already exists");
++  source->AddString("urlField", "URL");
+ 
+   webui::SetupWebUIDataSource(
+       source, kNewTabPageThirdPartyResources,
+@@ -233,6 +232,6 @@ void NewTabPageThirdPartyUI::CreatePageHandler(
+           navigation_start_time_ticks_),
+       navigation_start_time_);
+   most_visited_page_handler_->EnableTileTypes(
+-      ntp_tiles::MostVisitedSites::EnableTileTypesOptions().with_top_sites(
++      ntp_tiles::MostVisitedSites::EnableTileTypesOptions().with_custom_links(
+           true));
+ }
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index a0d7406037..d41f48e1b1 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -2,5 +2,6 @@ source_set("identity") {
+   sources = [
+     "design_tokens.h",
+     "identity.h",
++    "preference_names.h",
+   ]
+ }
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+new file mode 100644
+index 0000000000..46bc732cf2
+--- /dev/null
++++ b/project_l/preference_names.h
+@@ -0,0 +1,7 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_PREFERENCE_NAMES_H_
++#define PROJECT_L_PREFERENCE_NAMES_H_
++namespace l_browser::prefs {
++inline constexpr char kStartShowClock[] = "l_browser.start.show_clock";
++}  // namespace l_browser::prefs
++#endif  // PROJECT_L_PREFERENCE_NAMES_H_
+-- 
+2.54.0 (Apple Git-157)
+

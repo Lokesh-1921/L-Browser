@@ -40,5 +40,89 @@
     "tree": "4bcedbc1def369a688f58c7df86848f547d48367",
     "sha256": "c8ef7f5b8e07632c7f19adc9d174a8a3666458a570265e4c366e83dfb171aa72",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0007-native-bubble-ownership.patch",
+    "commit": "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+    "tree": "3b805364d3bb200b33ee9500a1481b1e7921aecf",
+    "sha256": "2e1fa522db7ea108e5a7e8bc8927816fa52c20b006296cb8cdf5fc57f8060a8a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0008-bounded-native-command-containers.patch",
+    "commit": "0ad10222609ff5ab234d01a058596b7f59b0e561",
+    "tree": "dc6449c88ac370de65842e0fba5f9e6291fbc304",
+    "sha256": "e3c8d61554a7ea450e989588fccfeb87ae5784692c724827f48526e580e8b1c1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0009-local-start-and-appearance-studio.patch",
+    "commit": "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+    "tree": "3c90a21ae1a914e2103a0bdca670fcdf6e9baf9b",
+    "sha256": "c97ae9824a8a61e0ba75500e96ab90bbe68ea04e220ccdf5523de93c8d8742ea",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0010-strict-appearance-record-access.patch",
+    "commit": "1572c96833a21f9455fcf6fe71054da7d52a629f",
+    "tree": "85a6a3ccca0ed62a803344c27b17e5d917ce7801",
+    "sha256": "7b09ad2ef686c6b510660bd6e0a031c508c80aa211f814706b2ae757fe297226",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0011-native-webui-type-imports.patch",
+    "commit": "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+    "tree": "3b86e276d2d0d7f30a7e095331ed65dfcfa233e5",
+    "sha256": "9c768d82194738d97c82c204c49e3403c0f2b4ecf576bd226fa175d78476069b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0012-native-studio-tab-api.patch",
+    "commit": "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+    "tree": "68b8dc2d0e8ba17f69a87e35a656943526db24d6",
+    "sha256": "f7a7e573c75198561a0c9bc4cf6f81c3e6039cb562c203333e9eb2fd2c133635",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0013-theme-popup-lifecycle.patch",
+    "commit": "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+    "tree": "bf33fa5ccda22ef99a76f0bb177db6439e155890",
+    "sha256": "50aaa236e351eed87583747ba7a097495ce661b755f2c8b979b902523418d4a5",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0014-studio-route-and-file-selection.patch",
+    "commit": "667bb322004adedf9ae8b68e562bce587ba95800",
+    "tree": "bb1dd922ee9c24e0bd5135d23e07b91e98242bbc",
+    "sha256": "e0de4661168c6cf42e7e6bdecf937bfd8ed9d1a5aeaeaab442c052adc1a3144a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0015-accessible-appearance-choices.patch",
+    "commit": "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+    "tree": "063d62cfa4eb2bb8b953921ccb093b14fe4ab791",
+    "sha256": "4faa231b4ff96fc74e8b7d9a3b32731155c524d3fefb32db6636ec1b8c57b367",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0016-private-studio-boundary.patch",
+    "commit": "652be67af41a5946100521f06581fc0da6d9cc24",
+    "tree": "f7bc92b1abd65ee3757484705d9a7221041be6fd",
+    "sha256": "d378a53adc88293ae2308b4a259538527a20e49c99f274863b5e5369093b066f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0017-unified-appearance-entry.patch",
+    "commit": "02221874320fa91f6a38641fdc4345643abf48b2",
+    "tree": "60884b201c710625d92b233bdc00720115e2edc1",
+    "sha256": "3eb46378cc218d24694b1fcecc604ec4e435e5fb80a79dd5eb7cba0ee4f7e977",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0018-studio-keyboard-focus.patch",
+    "commit": "cdc16c15be97949e1b15243c1dde9eca60f4beb6",
+    "tree": "c14b2126eaeb78b63fc150d0f2c722e91693d7c9",
+    "sha256": "07398de6e8f665358b126586bd0732d7a98da4a04b6a8712cd710a3995192bdf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
