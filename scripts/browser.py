@@ -19,6 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://chromium.googlesource.com/chromium/src.git"
 DEPOT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
 OUTPUT = "out/ProjectLArm64Dev"
+BASELINE_ARCHIVE = "out/ProjectLUpstreamBaseline"
 
 
 def now():
@@ -237,6 +238,13 @@ def launch(work, pins):
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         raise ValueError("Launch requires this native Apple Silicon Mac, not Linux or a container.")
     output = work / "chromium/src" / OUTPUT
+    archive = work / "chromium/src" / BASELINE_ARCHIVE
+    if archive.exists():
+        preserved = json.loads((archive / "project-l-baseline-preservation.json").read_text())
+        if (preserved.get("chromium_commit") != pins["chromium_commit"] or
+                preserved.get("build_record_sha256") != sha256_file(archive / "project-l-build.json")):
+            raise ValueError("Preserved baseline record differs; investigate instead of launching stale output")
+        output = archive
     app = output / "Chromium.app"
     executable = app / "Contents/MacOS/Chromium"
     evidence = json.loads((output / "project-l-build.json").read_text())

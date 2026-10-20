@@ -227,6 +227,9 @@ class ConfigAndDependencyTests(unittest.TestCase):
             root = Path(temp)
             for folder in ("config", "patches", "releases"):
                 shutil.copytree(ROOT / folder, root / folder)
+            report = browser.lock()["baseline_verification_report"]
+            (root / report).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / report, root / report)
             p = root / "config/features.json"
             data = json.loads(p.read_text())
             data["features"][0]["release_visible"] = True

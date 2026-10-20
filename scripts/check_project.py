@@ -5,6 +5,9 @@ import re
 import sys
 from pathlib import Path
 
+from branding import baseline_gate, identity_hash
+from browser import sha256_file
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -60,12 +63,22 @@ def validate(root):
         require(design["platform"] == "macos" and design["min_control_height_pt"] >= 28, "Native Mac design metrics required")
         require(design["reduced_motion_ms"] == 0, "Respect reduced motion")
         require(set(design["protected_ui"]) >= {"origin", "certificate_interstitial", "permissions", "private_session_indicator"}, "Protected security UI missing")
-        require(series == [], "No product patches before baseline launch")
+        if series:
+            baseline_gate(pins, root)
+            for entry in series:
+                path = root / "patches" / entry["file"]
+                require(path.parent == root / "patches", "Patch path escapes the series directory")
+                require(bool(re.fullmatch(r"[0-9a-f]{40}", entry["commit"])), "Invalid downstream commit")
+                require(sha256_file(path) == entry["sha256"], "Patch hash differs from recorded series")
+                require(entry["identity_inputs_sha256"] == identity_hash(product), "Native branding inputs changed without reviewed patches")
         require(releases["releases"] == [], "No verified release exists at this stage")
         base = {"target_os": '"mac"', "target_cpu": '"arm64"', "is_debug": "false",
                 "is_component_build": "true", "use_remoteexec": "false", "symbol_level": "1"}
         require(gn_values((root / "config/gn/macos-baseline.gn").read_text()) == base,
                 "Baseline GN args changed; review explicitly, no security overrides")
+        native = dict(base, branding_file_path='"//project_l/BRANDING"')
+        require(gn_values((root / "config/gn/macos-product-dev.gn").read_text()) == native,
+                "Product GN args changed; review explicitly, no security overrides")
         release = dict(base, is_component_build="false")
         require(gn_values((root / "config/gn/macos-release-candidate.gn").read_text()) == release,
                 "Release candidate GN args changed; review explicitly")

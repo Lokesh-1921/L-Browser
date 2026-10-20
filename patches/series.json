@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "file": "0001-native-macos-identity.patch",
+    "commit": "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+    "sha256": "a41b6dee2d53b72ae29a517966be5ad68ac3f3f97cd8aa0de489ac7cd46bcb5f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0002-original-project-l-icons.patch",
+    "commit": "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+    "sha256": "bfcb6d313ef27cd141a9409b8f1e6924b3b3720a97475c50b331bac7eeb989b9",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0003-native-vector-and-component-branding.patch",
+    "commit": "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+    "sha256": "740e67771d9164b7df038f6676d82b6ce171f80e0c33f950ea3b2cefb7486b2c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0004-version-page-wordmarks.patch",
+    "commit": "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+    "sha256": "f09842760da56cfb7f76fccec3fb80af8f641675f1e1864641e2a4d80e48e11f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  }
+]

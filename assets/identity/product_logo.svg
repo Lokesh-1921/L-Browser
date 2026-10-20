@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Original Project L Browser monogram, 2026; no third-party logo artwork. -->
+  <defs><linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292f5c"/><stop offset="1" stop-color="#0e1224"/></linearGradient></defs>
+  <rect x="88" y="88" width="848" height="848" rx="190" fill="url(#ink)" stroke="#777fff" stroke-opacity=".25" stroke-width="3"/>
+  <path d="M354 308V680Q354 712 386 712H678" fill="none" stroke="#e8edff" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="576" y="308" width="134" height="90" rx="45" fill="#858fff"/>
+</svg>

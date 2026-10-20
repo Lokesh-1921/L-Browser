@@ -1,0 +1,8 @@
+# Native Project L development identity; local component app, no public signing.
+target_os = "mac"
+target_cpu = "arm64"
+is_debug = false
+is_component_build = true
+use_remoteexec = false
+symbol_level = 1
+branding_file_path = "//project_l/BRANDING"

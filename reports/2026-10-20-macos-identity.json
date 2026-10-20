@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_project_l_identity_verification",
+  "recorded_utc": "2026-10-20T07:08:25.127921+00:00",
+  "checked_on": "2026-10-20",
+  "identity_basic_gate_accepted": true,
+  "milestone": "3a: native development identity; remaining customization is separate",
+  "public_release": false,
+  "component_build": true,
+  "host": {
+    "hardware": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1 (26A434)",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0",
+    "free_disk_gib_approx": 193
+  },
+  "build": {
+    "schema_version": 1,
+    "kind": "native_project_l_macos_development_build",
+    "started_utc": "2026-10-20T07:02:55.654177+00:00",
+    "finished_utc": "2026-10-20T07:03:16.360187+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "chromium_version": "155.0.8059.85",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "downstream_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0"
+    ],
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
+    "gn_args": "# Native Project L development identity; local component app, no public signing.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\nbranding_file_path = \"//project_l/BRANDING\"\n",
+    "jobs": 2,
+    "target": "mac-arm64",
+    "component_build": true,
+    "public_release": false,
+    "branding_applied": true,
+    "product_version": "0.1.0-dev.1",
+    "app_path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Project L Browser.app",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "plist_identity": {
+      "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
+      "CFBundleShortVersionString": "0.1.0",
+      "CFBundleVersion": "1",
+      "ProjectLChromiumVersion": "155.0.8059.85",
+      "CrProductDirName": "Project L Browser Dev"
+    },
+    "xcode": {
+      "selected_developer_directory": {
+        "exit": 0,
+        "stdout": "/Applications/Xcode.app/Contents/Developer",
+        "stderr": ""
+      },
+      "xcode_version": {
+        "exit": 0,
+        "stdout": "Xcode 27.1\nBuild version 27A9275",
+        "stderr": ""
+      },
+      "first_launch": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sdk_path": {
+        "exit": 0,
+        "stdout": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "stderr": ""
+      },
+      "sdk_version": {
+        "exit": 0,
+        "stdout": "27.0",
+        "stderr": ""
+      },
+      "metal_version": {
+        "exit": 0,
+        "stdout": "Apple metal version 32023.921 (metalfe-32023.921.6)\nTarget: air64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.FTRiPU/Metal.xctoolchain/usr/metal/current/bin",
+        "stderr": ""
+      },
+      "effective_developer_directory": "/Applications/Xcode.app/Contents/Developer"
+    },
+    "launch_verified": false,
+    "keychain_runtime_verified": false
+  },
+  "build_record_sha256": "86cc39981c36b6944f3d4929f2147d94003fb66758732daf7707a504e54038dd",
+  "series": [
+    {
+      "file": "0001-native-macos-identity.patch",
+      "commit": "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "sha256": "a41b6dee2d53b72ae29a517966be5ad68ac3f3f97cd8aa0de489ac7cd46bcb5f",
+      "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+    },
+    {
+      "file": "0002-original-project-l-icons.patch",
+      "commit": "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "sha256": "bfcb6d313ef27cd141a9409b8f1e6924b3b3720a97475c50b331bac7eeb989b9",
+      "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+    },
+    {
+      "file": "0003-native-vector-and-component-branding.patch",
+      "commit": "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "sha256": "740e67771d9164b7df038f6676d82b6ce171f80e0c33f950ea3b2cefb7486b2c",
+      "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+    },
+    {
+      "file": "0004-version-page-wordmarks.patch",
+      "commit": "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "sha256": "f09842760da56cfb7f76fccec3fb80af8f641675f1e1864641e2a4d80e48e11f",
+      "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+    }
+  ],
+  "actual_builds": [
+    {
+      "log": "product-identity-build.log",
+      "result": "INTERRUPTED deliberately after successful GN generation; changing output cwd invalidated most cached actions; partial output preserved"
+    },
+    {
+      "log": "product-identity-incremental.log",
+      "result": "PASS",
+      "siso_duration": "5m21.69s",
+      "steps": 946
+    },
+    {
+      "log": "product-identity-final-build.log",
+      "result": "PASS",
+      "siso_duration": "36.55s",
+      "steps": 466
+    },
+    {
+      "log": "product-identity-wordmark-build.log",
+      "result": "PASS",
+      "siso_duration": "7.72s",
+      "steps": 10
+    }
+  ],
+  "launch_request": {
+    "requested_utc": "2026-10-20T07:04:22.178796+00:00",
+    "pid": 96181,
+    "expected_native_profile": "/Users/human/Library/Application Support/Project L Browser Dev",
+    "command": [
+      "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Project L Browser.app/Contents/MacOS/Project L Browser",
+      "--no-default-browser-check",
+      "https://example.com"
+    ],
+    "window_verified": false
+  },
+  "observed_profile_path": "/Users/human/Library/Application Support/Project L Browser Dev/Default",
+  "keychain": {
+    "service": "Project L Browser Dev Safe Storage",
+    "account": "Project L Browser Dev",
+    "metadata_query_found": true,
+    "created_utc": "2026-10-20T06:48:18Z",
+    "modified_timestamp_unchanged_across_restarts": true,
+    "secret_requested_or_printed": false,
+    "mock_or_password_store_fallback_used": false
+  },
+  "storage_and_download_evidence": {
+    "cookie_database": "/Users/human/Library/Application Support/Project L Browser Dev/Default/Cookies",
+    "cookie_name": "project_l_baseline_smoke",
+    "plaintext_bytes": 0,
+    "encrypted_bytes": 51,
+    "format_prefix": "v10",
+    "own_cookie_encrypted": true,
+    "download": {
+      "filename": "project-l-baseline-smoke-50073138.txt",
+      "bytes": 61,
+      "sha256": "8d8609bdbda3c7b564971604fd3d6138cc9b00a7c84c67db3edf0813a81f6abb",
+      "matches_fixture": true
+    }
+  },
+  "bundle_audit": {
+    "bundles": [
+      {
+        "plist": "Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev",
+        "executable": "Project L Browser",
+        "architecture": "arm64",
+        "short_version": "0.1.0",
+        "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Resources/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.framework",
+        "executable": "Project L Browser Framework",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "0a982c856abacb64b32acb58371a053c4260a4b28829ed457a0e0bab568f4028"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Aperitif Renderer).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper.renderer",
+        "executable": "Project L Browser Helper (Aperitif Renderer)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "121ad498dcd5722fd1a2f7f7c05de5f11a3dc08195bf2ce3b0bb5173907a7017"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Aperitif).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper",
+        "executable": "Project L Browser Helper (Aperitif)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "4cf2f7dbeea886ee91015d0486e0c5263c1079fece52531e10329fd837dff040"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Alerts).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.framework.AlertNotificationService",
+        "executable": "Project L Browser Helper (Alerts)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "919ddeb77e7e8a08cefa7aa348550616e135e980816a8fa57b1a9fc6a2f41d6a"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (GPU).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper",
+        "executable": "Project L Browser Helper (GPU)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "685e9e73bdad8a38f919f69676da74d57299b5408afa4f04de8e9e0e2002b470"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Renderer).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper.renderer",
+        "executable": "Project L Browser Helper (Renderer)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "8f5538693d0cd74b534582fcba3067b89ee4c12e68ffddafc735b113509c6e3e"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper.app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper",
+        "executable": "Project L Browser Helper",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "16ca01c81c5c5cf016ee45924ac09fb5b0c30a98b327997797f5869e5319a4cc"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Aperitif GPU).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.helper",
+        "executable": "Project L Browser Helper (Aperitif GPU)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "61eeb6f75162d1d5807a5ae4c6b46f1cbabb4c9bb66350b7280d1a957b2dadd8"
+      },
+      {
+        "plist": "Contents/Frameworks/Project L Browser Framework.framework/Helpers/Project L Browser Helper (Aperitif Alerts).app/Contents/Info.plist",
+        "bundle_id": "dev.lokesh.projectl.browser.dev.framework.AlertNotificationService",
+        "executable": "Project L Browser Helper (Aperitif Alerts)",
+        "architecture": "arm64",
+        "short_version": "155.0.8059.85",
+        "executable_sha256": "577bd2d16db65fcf45f9237e0bd5f3bf55eb117923bd12fabd3d42b8636e4af9"
+      }
+    ],
+    "checked_bundles": 10,
+    "all_bundle_ids_independent": true,
+    "all_checked_executables_arm64": true
+  },
+  "baseline_preservation": {
+    "created_utc": "2026-10-20T06:41:19.526310+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "build_record_sha256": "2bd46c469efbc2704a193d7c469cc499b0b92cd25d1c6d04cb74316ea851e60f",
+    "original_output": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev",
+    "preserved_output": "/Users/human/project-l-work/chromium/src/out/ProjectLUpstreamBaseline",
+    "method": "Whole-tree APFS copy-on-write; original build record retained unchanged",
+    "main_executable_sha256_matches": true,
+    "cli_launch_requested_and_process_seen": true,
+    "gui_after_relocation": "NOT VERIFIED: native UI binding timed out/selected extra instance; original pre-relocation baseline GUI gate remains independently documented"
+  },
+  "checks": [
+    {
+      "id": "native-build-and-identity",
+      "status": "PASS",
+      "actual": "Final arm64 product build; root app ID dev.lokesh.projectl.browser.dev, product short version 0.1.0/build 1; 10 root/framework/helper plist prefixes and arm64 executables checked."
+    },
+    {
+      "id": "original-artwork-and-names",
+      "status": "PASS",
+      "actual": "Native app/menu/About names reflect Project L Browser/Project L. Original L SVG visible in intro, own favicon and Project L wordmark visible on final version page; bundled .icns bytes match generated original. Chromium author/copyright text retained."
+    },
+    {
+      "id": "native-profile-hook",
+      "status": "PASS",
+      "actual": "Real version UI showed own Default path without any --user-data-dir argument. No automatic profile/Keychain migration was added."
+    },
+    {
+      "id": "https-browsing",
+      "status": "PASS",
+      "actual": "Example Domain HTTPS rendered in final native app. Multiple tabs, JavaScript input echo, HTTP 302 redirect and Back navigation worked."
+    },
+    {
+      "id": "bookmark-download",
+      "status": "PASS",
+      "actual": "Named Project L identity smoke 2026-10-20 bookmark persisted across restart. Native download showed 61 B Done and file SHA-256 matched the disposable fixture."
+    },
+    {
+      "id": "private-separation",
+      "status": "PASS",
+      "actual": "Private cookies/localStorage were empty while normal was normal. Private values could be written; after closing the private window normal stayed normal. This is a bounded first-party storage smoke test."
+    },
+    {
+      "id": "certificate-warning",
+      "status": "PASS",
+      "actual": "Expired HTTPS fixture produced native Your connection is not private/Not Secure warning with correct origin. No bypass or protection-setting change."
+    },
+    {
+      "id": "sandbox-isolation-diagnostics",
+      "status": "PASS",
+      "actual": "GPU page reported Sandboxed=true and Apple M4 Metal hardware acceleration. Process Internals reported Site Per Process. No security-bypass flags in version-page command line.",
+      "limit": "Diagnostic evidence, not a complete sandbox/enforcement audit."
+    },
+    {
+      "id": "keychain-encrypted-persistence",
+      "status": "PASS",
+      "actual": "Real native Keychain item found with new service/account. After clean menu Quit, cookie database held zero plaintext bytes and a 51-byte v10 encrypted value. Fresh app read normal cookie/localStorage again; same item timestamps after restart. Final resource-only artifact was relaunched and its cookie/bookmark markers rechecked."
+    },
+    {
+      "id": "session-smoke",
+      "status": "PASS",
+      "actual": "Command-Shift-T manually restored prior normal two-tab window after clean restart; no forced-crash/low-memory claim."
+    },
+    {
+      "id": "tooling",
+      "status": "PASS",
+      "actual": "Project validator and 49 focused tooling tests pass; source/tool/dependency checks and ordered commit/patch/config hash guards pass. No native Chromium browser_tests/unit_tests executed."
+    }
+  ],
+  "known_limits": [
+    "Development component app stays in complete output tree; no Developer ID, notarization, DMG, public update channel or distribution release.",
+    "Upstream Google sign-in/sync/search/AI and protection-service entry points remain visible in this development build. Keys/accounts/eligibility are not configured or verified. These are not Project L service promises; remove or integrate truthfully before release.",
+    "Changed branded messages use upstream English fallback; localized copy is not release-qualified.",
+    "Component duplicate Objective-C class warnings remain (ANGLESwapCGLLayer and CrashpadHTTPBodyStreamTransport); no crash observed in these smoke tests.",
+    "Keychain lock/deny, saved-password/passkey lifecycle, signed upgrades/access control, stable channel and profile migrations remain NOT RUN.",
+    "No complete background network inventory, performance benchmark, full privacy/cache forensic test, full extension/TCC/default-browser test or security audit.",
+    "Only macOS 27.0.1 run-tested; declared minimum macOS 13.0 remains unqualified.",
+    "Non-official engine revision is upstream LASTCHANGE.dummy; exact source/patch hashes identify this build. User-agent retains upstream Intel Mac convention.",
+    "UI selector ambiguity for copied upstream app created temporary bare Chromium instances; stopped those exact test instances without login/import or deleting profiles. Two generated duplicate app registrations were removed; regular Chrome registration was not changed."
+  ],
+  "evidence_method": "Real native CUA accessibility observations/screenshots in conversation, Git/process/plist/lipo/hash/build-log checks, exact Keychain metadata-only query, filtered read-only disposable cookie inspection. No screenshots/profile contents committed.",
+  "end_state": {
+    "product_pid": 96181,
+    "active_page": "https://example.com/",
+    "other_tab": "chrome://version/",
+    "private_windows_open": 0,
+    "fixture_server_running": false,
+    "test_bookmark_and_download_retained": true
+  },
+  "next": "Native appearance/customization slice, with Google/service entry point cleanup and broader release tests tracked separately."
+}
