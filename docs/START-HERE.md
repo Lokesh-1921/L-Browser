@@ -3,6 +3,18 @@
 First release: macOS Apple Silicon only. Checked 19 October 2026. No second
 computer, Docker, Rosetta or Android phone is needed for this native target.
 
+**Update, 20 October:** the clean native baseline has built and passed basic
+browsing checks. Chromium is available with its isolated development profile.
+To reopen it, run only:
+
+```sh
+cd /Users/human/Downloads/HumanBP
+python3 scripts/browser.py launch-baseline
+```
+
+Keep its component app in the build output folder. The setup steps below are for
+reference; Xcode, Metal and source download do not need to be repeated on this Mac.
+
 **For this Mac's current build, read [STATUS.md](STATUS.md) first.** Xcode is
 already installed and the pinned source/dependency sync has passed. The commands
 below are a reusable setup guide; do not repeat bootstrap alongside active work.
@@ -18,8 +30,9 @@ open 'macappstore://itunes.apple.com/app/id497799835'
 
 Use a stable Xcode version compatible with your macOS, not a beta by default.
 Apple currently lists Xcode 27.1 with SDK 27 for macOS 26.6 or later; your Mac is
-27.0.1. The pinned Chromium official SDK is 26.5; newer SDK compatibility still
-needs the actual build. [Apple compatibility table](https://developer.apple.com/xcode/system-requirements).
+27.0.1. The pinned Chromium official SDK is 26.5; the actual SDK 27 baseline build
+and basic smoke checks have now passed on this Mac. Other configurations still
+need their own verification. [Apple compatibility table](https://developer.apple.com/xcode/system-requirements).
 Xcode is free to install; paid Developer Program membership is not needed to build
 and run a local development browser. The installed app/additional components can
 consume tens of GB. Avoid downloading mobile simulator platforms for this Mac-only

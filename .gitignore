@@ -1,4 +1,4 @@
-# Keep the product repository small. Chromium lives on the Linux builder.
+# Keep the product repository small. Chromium lives in the external Mac workspace.
 /work/
 /chromium/
 /depot_tools/

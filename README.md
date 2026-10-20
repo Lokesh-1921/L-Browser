@@ -3,7 +3,8 @@
 Lokesh's first release is exclusively a **native macOS arm64 Chromium-derived
 browser**, distributed through his own website. Android/Play, Windows, Linux
 desktop, Intel Mac and universal builds are deferred by the 2026-10-19 decision.
-The older Android-first roadmap is superseded. No completed browser build or launch has been verified yet.
+The older Android-first roadmap is superseded. The clean native Chromium baseline
+has built and passed a basic real-window browsing smoke test on 20 October 2026.
 
 Start with [the beginner guide](docs/START-HERE.md), [current status](docs/STATUS.md)
 and [build instructions](docs/BUILD.md). This session runs directly on the M4 Mac;
@@ -16,12 +17,19 @@ python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
 ```
 
-Xcode 27.1 is now installed/selected and first-launch setup is complete. Native
-preflight passes with SDK 27.0 and APFS. The pinned source/dependency sync has
-passed. Git LFS and the additional Metal compiler are installed; enhanced native
-preflight passes. The two-job baseline build has resumed after a successful shader
-probe. No completed build/launch is verified. Check current status before any command.
-See current status before running a command. Tools do not accept licenses for you.
+Xcode 27.1, SDK 27.0, Git LFS and Metal are ready. The two-job native arm64 build
+succeeded; Chromium 155.0.8059.85 renders HTTPS and works with the separate
+development profile. See [the dated verification report](reports/2026-10-20-macos-baseline.json).
+To open the existing baseline again (no rebuild/download):
+
+```sh
+cd /Users/human/Downloads/HumanBP
+python3 scripts/browser.py launch-baseline
+```
+
+Keep the component development app in its build output tree. It still has upstream
+Chromium branding and identity. Independent product branding and customization
+come next; this is not a signed/notarized public release.
 
 ## Working implementation
 
@@ -32,14 +40,15 @@ See current status before running a command. Tools do not accept licenses for yo
 - Isolated baseline launch profile and build/launch provenance records.
 - Focused workflow tests, hidden unfinished features and empty release catalog.
 
-These control scripts are implemented; source sync has passed and native arm64
-objects have compiled. The repaired graphics shader command passes and the full
-build has resumed. A completed browser build and launch remain unverified. Tests exercise tooling, not browser functionality. No WebView, Electron,
-WebKit app or simulated browser substitutes for Chromium.
+The control scripts and basic native runtime are verified separately: 38 focused
+tests cover tooling; observed browser checks cover navigation, tabs, bookmarks,
+history, downloads, private storage separation, certificate warnings and persistence
+after a clean restart. Broader release/security tests remain open. No WebView,
+Electron, WebKit app or simulated browser substitutes for Chromium.
 
 The large checkout lives outside this repository at `~/project-l-work/chromium/src`.
-Its native C++/Objective-C++/Views/Cocoa/GN/DEPS architecture stays intact. First
-compile and launch clean upstream. Then create small reviewable native patches for
+Its native C++/Objective-C++/Views/Cocoa/GN/DEPS architecture stays intact. The clean
+upstream baseline is now accepted. Next create small reviewable native patches for
 bundle identity, profile/Keychain namespaces, themes, toolbar and new-tab UI.
 Central JSON contains design inputs until a native adapter actually consumes them.
 

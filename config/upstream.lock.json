@@ -17,6 +17,8 @@
   "local_sdk_policy_min": "26.5",
   "source_minimum_macos": "13.0",
   "sdk_note": "Values read from this tag's mac_sdk.gni and mac_sdk_overrides.gni. Local SDK >=26.5 is our conservative policy; newer SDK compatibility requires a real build. Final deployment minimum must be inspected in the app.",
-  "baseline_build_verified": false,
-  "baseline_launch_verified": false
+  "baseline_build_verified": true,
+  "baseline_launch_verified": true,
+  "baseline_verified_on": "2026-10-20",
+  "baseline_verification_report": "reports/2026-10-20-macos-baseline.json"
 }

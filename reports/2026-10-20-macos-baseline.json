@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_macos_baseline_verification",
+  "recorded_utc": "2026-10-20T06:16:20.368451+00:00",
+  "checked_on": "2026-10-20",
+  "timezone": "Asia/Kolkata",
+  "baseline_basic_gate_accepted": true,
+  "public_release": false,
+  "branding_applied": false,
+  "product_patches": [],
+  "scope": "One clean pinned component development build; observed native-window smoke tests, not full release/security qualification.",
+  "host": {
+    "machine": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1",
+    "macos_build": "26A434",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0",
+    "metal_toolchain_build": "27A266a",
+    "free_disk_gib_approx_at_verification": 203
+  },
+  "build": {
+    "started_utc": "2026-10-19T15:53:01.478316+00:00",
+    "finished_utc": "2026-10-20T00:35:36.886596+00:00",
+    "target": "mac-arm64",
+    "chromium_version": "155.0.8059.85",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "gn_args": "# Native arm64, optimized component development build; not a distributable app.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\n",
+    "jobs": 2,
+    "component_build": true,
+    "app_path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app",
+    "executable_sha256": "eeb0198e12ad8a760a32b7501df6d8c1fc1004397e063aafa3f708ebeda3b50f",
+    "bundle_identifier": "org.chromium.Chromium",
+    "minimum_macos_from_app": "13.0",
+    "executable_architecture": "arm64",
+    "deps_sha256": "23ef1ed90785da130901961e4f4179b4fc10adac957eee5622d7e67fe4b82ec5",
+    "dependency_revisions_sha256": "04eb765558d6be34ee3f28096413e56247f34bd74b2646b6c7d8896a38ed4e99"
+  },
+  "build_result": {
+    "status": "PASS",
+    "siso_reported_duration": "8h33m58.84s",
+    "siso_reported_steps": 55669,
+    "remote_executions": 0,
+    "finished_local": "2026-10-20T06:05:36+05:30"
+  },
+  "build_record": {
+    "path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/project-l-build.json",
+    "sha256": "2bd46c469efbc2704a193d7c469cc499b0b92cd25d1c6d04cb74316ea851e60f",
+    "note": "Immutable build-time launch/browsing flags remain false. This later report supplies separately observed runtime evidence."
+  },
+  "fresh_launch": {
+    "requested_utc": "2026-10-20T06:06:04.425912+00:00",
+    "pid": 82941,
+    "isolated_profile": "/Users/human/project-l-work/profiles/macos-baseline",
+    "command": [
+      "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app/Contents/MacOS/Chromium",
+      "--user-data-dir=/Users/human/project-l-work/profiles/macos-baseline",
+      "--no-default-browser-check",
+      "https://example.com"
+    ],
+    "window_verified": false,
+    "browsing_smoke_verified": false,
+    "request_record_sha256": "c2ddddc0c07b33a62b74f1c50d5a5e666ff036a2faf2e2bfd305e0a317bf297c",
+    "note": "False flags in the launch request describe request-time evidence. The checks below independently verified the actual window and browsing."
+  },
+  "observed_profile_path": "/Users/human/project-l-work/profiles/macos-baseline/Default",
+  "evidence_method": [
+    "Real native Chromium accessibility state via CUA",
+    "Screenshots inspected in the working conversation; no screenshot files committed",
+    "Local process, Git, plist, architecture, file-hash and build-log inspection",
+    "Disposable loopback HTML/JavaScript fixtures; no personal accounts or credentials"
+  ],
+  "checks": [
+    {
+      "id": "pin-and-cleanliness",
+      "status": "PASS",
+      "actual": "Exact Chromium/depot_tools pins and clean root/tool/dependency worktrees after the build. Main executable, DEPS and dependency-revision hashes match the build record."
+    },
+    {
+      "id": "BASE-01",
+      "status": "PASS",
+      "actual": "Native arm64 executable; real Example Domain HTTPS rendering; site info says Connection is secure. chrome://version matches 155.0.8059.85 and the separate Default profile path, including after relaunch."
+    },
+    {
+      "id": "navigation-smoke",
+      "parent_case": "NAV-01",
+      "status": "PASS",
+      "actual": "Real page navigation, toolbar Back/Forward, Reload, local HTTP 302 redirect to /page-two and live JavaScript form echo observed."
+    },
+    {
+      "id": "tabs-smoke",
+      "parent_case": "TAB-01",
+      "status": "PASS",
+      "actual": "Multiple tabs, a target=_blank test tab, close with Command-W and reopen with Command-Shift-T observed."
+    },
+    {
+      "id": "bookmark-smoke",
+      "parent_case": "DATA-01",
+      "status": "PASS",
+      "actual": "Created Project L baseline smoke 2026-10-20 in Other Bookmarks; exact name persisted after clean quit and fresh guarded launch."
+    },
+    {
+      "id": "history-smoke",
+      "parent_case": "DATA-01",
+      "status": "PASS",
+      "actual": "chrome://history showed disposable normal fixture visits/page two and Example Domain in the development profile."
+    },
+    {
+      "id": "download-smoke",
+      "parent_case": "DATA-01",
+      "status": "PASS",
+      "actual": "Native download bubble showed 61 B, Done; downloaded file bytes and SHA-256 match the fixture.",
+      "file": {
+        "filename": "project-l-baseline-smoke-39ae3dab.txt",
+        "bytes": 61,
+        "sha256": "8d8609bdbda3c7b564971604fd3d6138cc9b00a7c84c67db3edf0813a81f6abb",
+        "matches_fixture": true
+      }
+    },
+    {
+      "id": "private-storage-smoke",
+      "parent_case": "PRIVATE-01",
+      "status": "PASS",
+      "actual": "Normal cookies/localStorage were normal. First private window saw both empty, wrote private, then closed. Normal values stayed normal. A new private window saw both empty again; both private windows were closed."
+    },
+    {
+      "id": "certificate-warning-smoke",
+      "parent_case": "TLS-01",
+      "status": "PASS",
+      "actual": "https://expired.badssl.com/ produced Your connection is not private and accurate Not secure origin indication. No bypass/proceed action or insecure flag was used; the test tab was closed."
+    },
+    {
+      "id": "security-diagnostics",
+      "status": "PASS",
+      "actual": "chrome://gpu reported Sandboxed=true, hardware-accelerated compositing and ANGLE Metal Renderer Apple M4. chrome://process-internals/#site-isolation reported SitePerProcess. Command line contained no security-bypass flags.",
+      "limit": "Diagnostic observations, not a full sandbox, process-enforcement or security audit."
+    },
+    {
+      "id": "restart-persistence-smoke",
+      "parent_case": "REST-01",
+      "status": "PASS",
+      "actual": "Quit through native Chromium menu; confirmed prior main process stopped. Ran guarded launch-baseline to start PID 82941 with isolated profile. Command-Shift-T restored previous normal five-tab window; normal cookie/localStorage values and named bookmark persisted. No forced crash or low-memory test."
+    },
+    {
+      "id": "fixture-http-checks",
+      "status": "PASS",
+      "actual": "Loopback root returned 200, /redirect returned 302 to /page-two, /download returned expected disposition/bytes/hash and arbitrary /../../.env path returned 404."
+    },
+    {
+      "id": "tooling",
+      "status": "PASS",
+      "actual": "python3 scripts/check_project.py and python3 -m unittest discover -s tests -v passed; 38 focused tooling tests, not native Chromium browser_tests/unit_tests."
+    }
+  ],
+  "partial_cases": [
+    "NAV-01",
+    "TAB-01",
+    "REST-01",
+    "DATA-01",
+    "PRIVATE-01",
+    "TLS-01"
+  ],
+  "not_run": [
+    "Full navigation/login/popup/malformed-URL/external-scheme coverage",
+    "Forced crash, low-memory and automatic crash recovery",
+    "Cache/disk forensics, complete private history/site-data clearing",
+    "Download cancellation/interruption/Range resume",
+    "Multiple product profiles and migrations",
+    "Keychain credential consent/save/read/lock/deny/migration",
+    "Camera/microphone/location and signed-app TCC attribution",
+    "Default-browser registration, external links and file-upload dialogs",
+    "Extension compatibility and update/remove/permissions",
+    "Full accessibility/VoiceOver/IME/Retina/fullscreen/trackpad coverage",
+    "Product customization and preference import/export (not implemented)",
+    "Full HTTPS error matrix and protection-provider eligibility",
+    "Complete background network/service inventory",
+    "Performance benchmarks or comparisons",
+    "Chromium native unit_tests/browser_tests",
+    "Non-component standalone app, Developer ID signing/notarization/stapling/DMG",
+    "Secure updater and emergency update drill",
+    "Older macOS versions; plist minimum 13.0 is not runtime qualification"
+  ],
+  "known_observations": [
+    "chrome://sandbox is not registered for macOS in this source pin; use the observed GPU/site-isolation diagnostic pages. See chrome/browser/ui/webui/chrome_web_ui_configs.cc:458.",
+    "chrome://version Revision uses the upstream non-official LASTCHANGE.dummy value. build/util/lastchange.gni sets use_dummy_lastchange = !is_official_build. Exact Git pin and artifact hashes identify the build.",
+    "The macOS user-agent Intel Mac string is an upstream constant in components/embedder_support/user_agent_utils.cc; executable architecture and version UI independently confirm arm64.",
+    "Logs contain duplicate Objective-C class warnings for ANGLESwapCGLLayer and CrashpadHTTPBodyStreamTransport. No crash observed in these checks; review on the future non-component release candidate.",
+    "Upstream background Google GCM registration attempts logged PHONE_REGISTRATION_ERROR, AuthenticationFailed/wrong_secret and DEPRECATED_ENDPOINT. No service keys/accounts configured. This is not a zero-network/telemetry claim; service eligibility/network inventory remains a public-release gate.",
+    "Separate profile isolates browser files; baseline still uses org.chromium.Chromium and Chromium Safe Storage namespace. Independent branding/profile/Keychain adapter is the next milestone."
+  ],
+  "end_state": {
+    "browser_running_pid": 82941,
+    "active_page": "https://example.com/",
+    "other_tab": "chrome://version/",
+    "private_windows_open": 0,
+    "fixture_server_running": false,
+    "fixture_origin": "http://127.0.0.1:52997",
+    "test_bookmark_retained": true,
+    "test_download_retained": true
+  },
+  "next_milestone": "Independent native app/helper/framework identity, profile and Keychain namespace, then incremental customization; release hardening remains separate."
+}

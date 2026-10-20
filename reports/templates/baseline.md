@@ -9,12 +9,13 @@
 - Chromium.app path/plist bundle ID/minimum OS/main executable architecture/hash:
 - Isolated profile path (never personal Chrome data):
 - Actual window visible and HTTPS page rendered?:
-- chrome://version matches pin/profile? chrome://sandbox observed diagnostics?:
+- chrome://version matches version/profile? Git/hash match the pin? Mac GPU sandbox/site-isolation diagnostics?:
 - Native crash/ANR/failure/Keychain/macOS prompts?:
 - NAV/TAB/PRIVATE/DATA smoke results and evidence paths:
 - Launch/request logs versus independently verified behavior:
 - Pass/fail/blocked/skipped cases:
 - Decision: baseline accepted / blocked (reason):
 
-No app has built or launched yet. A launch process/request or generated JSON is
-not browsing evidence. Remove personal URLs/tokens/credentials from shared reports.
+A launch process/request or generated JSON is not browsing evidence. Record the
+actual observations for this specific artifact; do not copy passes from an older
+build. Remove personal URLs/tokens/credentials from shared reports.

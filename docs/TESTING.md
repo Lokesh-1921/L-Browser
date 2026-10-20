@@ -1,6 +1,10 @@
 # Native Mac browser verification
 
-All browser cases are NOT RUN. Tool safety tests are separate evidence. For each
+The pinned baseline passed the basic native launch/browsing gate on 20 October
+2026: see [actual results and limits](../reports/2026-10-20-macos-baseline.json).
+BASE-01 passed within the recorded diagnostic scope. NAV/TAB/REST/DATA/PRIVATE/TLS
+have partial smoke coverage, not full-case passes. Other cases below remain NOT RUN.
+Tool safety tests (38 passing) are separate evidence. For each
 case record product/Chromium version/SHA, app/artifact hashes, macOS/hardware/RAM,
 SDK/build type, profile, settings, steps, expected/actual, pass/fail/blocked and
 sanitized logs/screenshots. Use disposable accounts/files; keep private captures in
@@ -30,6 +34,20 @@ ignored reports/local/. No personal profiles or credentials in Git.
 | NET-01 | Clean start/idle/search/browse/private/permissions/extension/component/list/update traffic inventory; sanitized captures, no speculative 'zero telemetry' claim |
 | UPDATE-01 | Signed old→new branded app, profile migration, Keychain continuity, metadata/artifact signature failures, replay/downgrade/expired feed, interrupted update and recovery on safe engine |
 | RELEASE-01 | Non-component app works outside build tree; all shipped Mach-O slices arm64, plist/minimum OS, identifiers/entitlements/permissions; DMG mount/install/signature/notary/staple/Gatekeeper on clean machine |
+
+The baseline used the real native app and disposable loopback fixtures in
+`tests/fixtures/browser-smoke.html`, served by `scripts/serve_smoke.py`. Native
+accessibility state and screenshots in the working conversation supplied runtime
+evidence; generated fixtures or process creation alone did not count as passes.
+Checks included first-party normal/private cookies/localStorage, a completed
+download verified by SHA-256, a certificate warning without proceeding, and manually
+restoring the prior normal window after a clean quit/relaunch. Crash recovery,
+private-cache forensics, interrupted downloads and full security testing remain open.
+
+On this Mac pin use `chrome://gpu` and `chrome://process-internals/#site-isolation`
+for diagnostic observations. `chrome://sandbox` is not implemented for macOS.
+The observed Sandboxed=true and SitePerProcess labels do not establish a full
+sandbox/site-isolation audit.
 
 ## Automation and performance
 

@@ -1,9 +1,10 @@
 # Pinned native macOS arm64 baseline
 
-Status on 2026-10-19: Xcode 27.1 is installed/selected, native preflight passes,
-and the pinned source/dependency sync has passed. The native baseline build is
-running. **Successful compilation and launch are not verified.** See [STATUS.md](STATUS.md) before starting work;
-do not run a second sync/build alongside the active workflow.
+Status on 2026-10-20: the pinned, clean arm64 baseline built successfully and passed
+basic real-window smoke tests, including a fresh isolated-profile launch.
+See [STATUS.md](STATUS.md) and [the evidence](../reports/2026-10-20-macos-baseline.json).
+The commands below are reusable instructions; do not repeat bootstrap or rebuild
+just to open the existing app. No build is currently running.
 Commands are for Mac Terminal. A Linux/container session must stop at preflight.
 No Android SDK, x86 host, Rosetta, cross-build or universal output is involved.
 
@@ -28,7 +29,9 @@ python3 scripts/check_upstream.py --online
 Current pin: stable Mac 155.0.8059.85 at
 `0e66b94549a8bd85f03fbdf189b752d6e7b63c32`. Locked depot_tools revision is separate.
 Source SDK minimum is 15, official SDK is 26.5/build 25F70; our local baseline policy
-uses at least 26.5. SDK 27 is newer and requires real build validation. Do not force
+uses at least 26.5. SDK 27 is newer; this baseline compiled and passed basic smoke
+tests with SDK 27/Xcode 27.1 on macOS 27.0.1. Other configurations still require
+their own validation. Do not force
 an old incompatible Xcode or claim the local SDK is upstream's exact tested SDK.
 Keep the compiler/tool dependencies selected by DEPS/hooks. No arbitrary SDK flags.
 
@@ -110,8 +113,9 @@ enhanced preflight now executes `xcrun --sdk macosx metal --version`, rather tha
 assuming first-launch/SDK checks prove every compiler is ready. The native
 `xcodebuild -downloadComponent MetalToolchain` reports 838.9 MB for this install.
 Preserve the output directory and resume after the compiler probe passes; the
-completed objects can be reused. See current status for the installation/build
-result; this observation is not a successful full browser build.
+completed objects can be reused. The matching component was installed and its
+compiler/shader probes passed; the subsequent full build succeeded. Earlier failed
+attempts remain in the append-only logs and dated readiness report.
 
 ## 3. Build clean upstream
 
@@ -137,7 +141,11 @@ Expected outputs inside `~/project-l-work/chromium/src/out/ProjectLArm64Dev/`:
 - `project-l-dependency-revisions.json`
 
 The build JSON records source/tool/DEPS, SDK/Xcode details, job count, plist identity,
-main executable architecture/hash and false launch/browsing flags. It is provenance,
+main executable architecture/hash and false launch/browsing flags at build time.
+`project-l-launch-request.json` similarly records a request, not a test result.
+Do not rewrite those records to imply the scripts observed a window. The separate
+`project-l-runtime-verification.json` and dated repository report record subsequent
+runtime observations and reference the build record's hash. This is provenance,
 not a full cryptographic audit of every helper/library/tool or byte-identical-build
 proof. Keep logs. Release verification checks every shipped executable separately.
 
@@ -165,14 +173,34 @@ creation alone does not mean the browser works. In the real window:
 
 1. Confirm the HTTPS page actually renders and navigation/tabs work.
 2. Open `chrome://version`; verify 155.0.8059.85 and the isolated profile path.
-3. Inspect `chrome://sandbox` and record actual platform sandbox diagnostics; do not
-   equate a screenshot or UI label with a complete security audit.
+3. Inspect `chrome://gpu` (Sandboxed) and `chrome://process-internals/#site-isolation`
+   (isolation mode). `chrome://sandbox` is not registered for macOS at this pin;
+   see `chrome/browser/ui/webui/chrome_web_ui_configs.cc`. Diagnostic labels and
+   command-line inspection are useful evidence, not a complete security audit.
 4. Check normal/private isolation, bookmarks, a harmless download and persistence.
 5. Close/reopen and confirm restoration behavior. Keep your ordinary browser separate.
 
 Fill [the baseline evidence template](../reports/templates/baseline.md) under ignored
 `reports/local/`. Baseline acceptance requires observed window/rendering/version
-and smoke-test results, not just a script exit status. We cannot mark it passed yet.
+and smoke-test results, not just a script exit status. The 20 October baseline
+passed this basic gate; every new artifact needs its own evidence.
+
+### Repeat the disposable browsing fixtures
+
+In a separate **Mac Terminal**, from the control repository:
+
+```sh
+cd /Users/human/Downloads/HumanBP
+python3 scripts/serve_smoke.py --state reports/local/smoke-server.json
+```
+
+Open the printed `http://127.0.0.1:<port>/` URL in the baseline browser. Test normal
+and private markers, links/redirects, input, a new tab and the small text download.
+The server listens only on loopback and exposes fixed test routes; it is not a
+product website. Press Control-C in that Terminal when finished. The random port
+changes the test origin; reuse a known free port via `--port` for persistence tests.
+The 20 October run used port 52997 and left a named test bookmark and 61-byte text
+download for inspection. Its server has been stopped. No personal credentials were used.
 
 ## After baseline acceptance
 

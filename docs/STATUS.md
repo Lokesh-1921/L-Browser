@@ -1,143 +1,134 @@
 # Current progress — macOS Apple Silicon
 
-Updated **2026-10-19**. First release is native macOS arm64 only; Android/Play,
-Windows, Linux desktop, Intel and universal builds are deferred. Previous
-Android/Xcode-missing reports are historical snapshots, not current blockers.
+Updated **2026-10-20**. First release is native macOS arm64 only. Android/Play,
+Windows, Linux desktop, Intel and universal builds are deferred. Older readiness
+reports are historical snapshots; Xcode, Git LFS and Metal are no longer blockers.
 
 ## What works now
 
-**Pinned source/dependency sync has passed. Metal is installed and its previously
-failed shader command passes. The full native baseline build has resumed.**
-The Chromium baseline milestone is not complete: a successful build and real
-window/rendering/smoke evidence are still required before product patches.
+**The clean pinned native baseline built successfully and passed the basic
+real-window browsing gate. Chromium is open with the separate development profile.**
+Milestone 2 is accepted within the documented smoke-test scope. No product patches
+have been applied. This is upstream Chromium, not yet a branded Project L release.
 
-This session runs directly on Lokesh's M4 Mac, macOS 27.0.1, arm64/APFS, 16 GiB RAM.
-Xcode 27.1 (27A9275) is selected at `/Applications/Xcode.app/Contents/Developer`,
-first-launch check exits 0, SDK 27.0 is available. Bootstrap/build preflights pass.
-About 264 GiB was initially free after Xcode; about 224 GiB remained after checkout,
-packages, recovery copies, partial compilation and Metal installation. The Mac
-is on AC power. Two build jobs are selected.
+This session runs directly on Lokesh's M4 Mac, macOS 27.0.1 (26A434), arm64/APFS,
+16 GiB RAM. Xcode 27.1 (27A9275), SDK 27.0 and Metal Toolchain 27A266a were used.
+About 203 GiB free remained at verification. There is no active build or download.
 
-The source is clean at stable 155.0.8059.85,
-`0e66b94549a8bd85f03fbdf189b752d6e7b63c32`, with pinned depot_tools. Final guarded
-`resume-sync` exited 0 at 15:38 UTC and recorded `source_synced_no_hooks`.
-The pipeline immediately started `build-baseline --jobs 2`; the first attempt
-completed hooks, then stopped before compilation on a missing
-depot_tools Python runtime. After that repair, GN generation succeeded and native
-compilation completed 1081 steps before stopping on the missing Metal Toolchain.
-The current retry has passed the Metal shader/library actions and is compiling
-further native code. It requests a separate-profile launch only after a successful
-full build.
-A failed step stops the sequence. No product patch or GN/security bypass was added.
+The source remains clean at Chromium **155.0.8059.85**,
+`0e66b94549a8bd85f03fbdf189b752d6e7b63c32`; depot_tools remains pinned at
+`adc980f99321774eacdec2efe93308d7b23a6c12`. The build used two local jobs,
+`target_cpu="arm64"`, `is_debug=false`, `is_component_build=true`, symbol level 1
+and no remote execution. Siso reported **8h33m58.84s, Build Succeeded: 55669 steps**.
+The build record finished at **06:05:36 IST on 20 October**. This duration is the
+successful Siso attempt, not a promise for future builds or the total setup time.
 
-## Changes and actual recovery
+## Actual evidence
 
-- Verified Xcode/SDK, native host, APFS, power, memory and storage. Preserved
-  Lokesh's existing source download; no concurrent/duplicate sync was started.
-- Initial bootstrap exited before its success marker. Its original Terminal error
-  was not captured at that time; Lokesh's subsequent screenshots confirm the
-  LiteRT checkout failed because `git-lfs` was missing. They also show an earlier
-  build attempt without `.gclient_entries`, before dependency sync had completed.
-  Both conditions are now resolved. The waiting controller stopped safely.
-- The first captured resume completed gclient sync but final tool cleanliness
-  refused Finder `.DS_Store` files. Inspected all 151 Git checkouts. Added only
-  `.DS_Store` to affected local `.git/info/exclude` files (tools and six dependencies),
-  preserving every file and leaving tracked-source checks intact.
-- LiteRT had the correct commit object but an unborn HEAD/empty index and partial
-  working files. Preserved those files under `~/project-l-work/recovery/`; no reset
-  or deletion. The exact-commit checkout exposed a missing `git-lfs` executable
-  despite globally configured LFS filters. Installed free native Git LFS 3.8.0
-  through the existing Homebrew setup (15 MB installed package).
-- The mirror LFS endpoint returned HTTP 405. Configured only LiteRT's local
-  `lfs.url` to the same project's official GitHub endpoint. Its required commit
-  `e0dbf4d47f2e50652496479bd3bca678231b2062` then checked out successfully, with
-  empty Git status. Source and DEPS pins are unchanged; global Git config unchanged.
-- Added a preflight check for configured-but-missing/broken Git LFS and four
-  focused regression tests. Dependency refusal messages now identify their path.
-  Updated setup/status/source docs. No browser customization has been implemented.
-- The first build stopped at GN with `python3_bin_reldir.txt not found`. Added
-  explicit native `ensure_bootstrap` plus an executable Python probe before sync/
-  build, retaining tool pin/cleanliness checks. Verified Python 3.11.8 and GN
-  `2562 (cfcd774b98f3)` with the proper tool PATH. A preliminary direct invocation
-  printed a background helper PATH error; its output was preserved, then corrected.
-  Two additional tooling regression tests pass. Code saved in commit `4d44051`.
-- The next attempt generated 35953 GN targets, compiled native arm64 objects and
-  linked initial libraries. It stopped on missing Metal Toolchain at ANGLE shader
-  compilation, with 1081 steps completed. Added a real Metal compiler preflight
-  probe and regression coverage (38 tooling tests total). Started Apple's matching
-  838.9 MB component download, which exited 0. Build 27A266a is installed; Metal
-  version 32023.921 runs. The exact previously failed shader command then exited 0
-  and produced a 150672-byte AIR file. Enhanced build preflight passes. The full
-  build resumed with its existing output. Metal check code is commit `5d4821f`.
-
-See [readiness/progress evidence](../reports/2026-10-19-xcode-ready.json) and
-[checkout recovery notes](BUILD.md#checkout-recovery-observed-on-this-mac).
-Local detailed logs/recovery copies remain outside Git.
-
-Screenshot follow-up checked at **15:56 UTC / 21:26 IST**: Git LFS 3.8.0 runs,
-`.gclient_entries` exists, and the native Siso build is active with two local jobs.
-The current attempt has completed more than 2600 steps with no failure reported
-at this observation. This remains partial compilation, not a completed app.
-No new sync, build, reset or download was started for this follow-up.
-
-## Verification
+See [the dated baseline report](../reports/2026-10-20-macos-baseline.json) for
+checks, hashes, conditions and unrun cases. Tests used the actual native Chromium
+window, disposable loopback fixtures and file/process inspection. Native
+accessibility state and screenshots were inspected in the working conversation;
+no personal browser data or screenshot files were committed.
 
 | Command/check | Actual result |
 |---|---|
-| Xcode selection/version/first-launch/SDK queries | PASS: Xcode 27.1, SDK 27.0, first launch exit 0 |
-| `python3 scripts/preflight.py --mode bootstrap` and `--mode build` | PASS; memory/newer-SDK warnings retained; current build preflight includes usable Git LFS |
+| Native bootstrap/build preflights; Xcode/SDK/Metal/Git LFS probes | PASS; 16 GiB/newer-SDK warnings retained |
 | `python3 scripts/check_project.py` | PASS |
-| `python3 -m unittest discover -s tests -v` | PASS: 38 tooling tests after fixes; not browser tests |
-| Captured initial resume | FAILED final depot_tools cleanliness on Finder metadata; preserved files |
-| Exact LiteRT checkout before Git LFS repair | FAILED: missing executable, then mirror HTTP 405; preserved partial files |
-| Exact LiteRT checkout with official LFS endpoint | PASS: required HEAD, empty Git status |
-| Final guarded `resume-sync --allow-downloads` | PASS exit 0; clean-dependency check and pinned sync |
-| First `build-baseline --jobs 2` | FAILED before compilation: missing depot Python runtime at GN; hooks/clean checks had passed |
-| Native depot runtime bootstrap/probes | PASS with correct tool PATH; pinned tool tree remains clean |
-| Guarded `build-baseline --jobs 2` retry | FAILED at ANGLE shader compilation: missing Metal Toolchain; 1081 steps completed, no app |
-| Partial native compile/parallelism | PASS for observed object: `xcrun lipo -archs` returned arm64; actual Siso driver was offline with `-local_jobs=2`; two compiler processes observed |
-| Enhanced Metal preflight | Correctly blocked missing component; PASS after actual installation |
-| `xcodebuild -downloadComponent MetalToolchain` | PASS exit 0; 838.9 MB; build 27A266a installed, real compiler version probe succeeds |
-| Previously failed Metal shader command after installation | PASS exit 0; output AIR file 150672 bytes |
-| Full native baseline build after Metal repair | RUNNING: actual compilation, existing objects reused, Metal shader/library actions finished; completed app not verified |
-| Real Chromium window/rendering/version/profile/browsing tests | NOT RUN |
-| Branding/Keychain/extensions/TCC/default handler/product tests | NOT RUN |
-| Signing/notarization/DMG/secure updater/website/publication | NOT IMPLEMENTED/NOT RUN as applicable |
+| `python3 -m unittest discover -s tests -v` | PASS: 38 focused tooling tests; not native Chromium tests |
+| `browser.validate_checkout(...)` and `gclient recurse --scm=git --no-progress python3 .../scripts/check_checkout_clean.py` | PASS: exact source/tools pins and clean root/tool/dependency worktrees after build |
+| Guarded `python3 scripts/browser.py build-baseline --jobs 2` after prerequisite repairs | PASS: full native `chrome` build; arm64 executable, plist version and artifact record |
+| Build/executable/DEPS/dependency-revision records | PASS: SHA-256 values match; main executable `eeb0198e12ad8a760a32b7501df6d8c1fc1004397e063aafa3f708ebeda3b50f` |
+| Guarded `python3 scripts/browser.py launch-baseline` | PASS: fresh launch after native-menu quit, followed by observed window and browsing checks |
+| HTTPS and identity | PASS: Example Domain rendered, site info said Connection is secure; version UI showed 155.0.8059.85 (arm64) and isolated `Default` path before/after restart |
+| Navigation/input/tabs | PASS smoke: Back/Forward/Reload, local 302 redirect, live form echo, multiple tabs, close/reopen tab |
+| Bookmarks/history/download | PASS smoke: named bookmark and normal fixture history observed; native 61-byte download completed and SHA-256 matched |
+| Normal/private storage | PASS smoke: cookies/localStorage separated; normal values unchanged; a new private window had empty markers after closing the previous last private window |
+| HTTPS error handling | PASS smoke: expired.badssl.com produced the native certificate warning; no bypass/proceed action taken |
+| Mac security diagnostics | Observed `chrome://gpu`: Sandboxed=true; `chrome://process-internals/#site-isolation`: SitePerProcess. Command line had no security-bypass flags. This is not a full security audit |
+| Clean quit/relaunch and persistence | PASS smoke: prior normal five-tab window manually restored with Command-Shift-T after fresh launch; normal markers and bookmark persisted |
+| Disposable fixture server | PASS: root/302/download/hash and unknown-path 404 checks; loopback-only server stopped after use |
+| Branding/Keychain/extensions/TCC/default handler/full browser regression suite | NOT RUN/NOT IMPLEMENTED as applicable |
+| Performance/crash recovery/low-memory/interrupted downloads/full privacy/network/security qualification | NOT RUN |
+| Non-component release/signing/notarization/DMG/updater/website/publication | NOT IMPLEMENTED/NOT RUN as applicable |
 
-Official Mac/arm64 build guides and SDK config were read in the exact checkout.
-SDK 27 is newer than upstream's official 26.5/build 25F70. A successful full build
-must establish compatibility; preflight cannot prove it. Earlier source checking
-is recorded in [the dated source audit](../reports/2026-10-19-macos-source-audit.json).
-No browser performance/security superiority claim or public-release claim is made.
+The main executable hash is not a complete bundle/toolchain audit or proof of a
+byte-identical rebuild. The plist declares macOS 13.0 minimum, but only macOS 27.0.1
+has been run-tested. SDK 27/Xcode 27.1 passed this baseline; they differ from the
+pin's official SDK 26.5/build 25F70. Other configurations still need validation.
 
-## Current process, logs and continuation
+## Changes made this session
 
-Active pipeline: tool session **60187**, guarded build then separate-profile launch
-request on success. Metal installation and shader probe completed successfully.
-Earlier build/controller attempts stopped on failures; their output remains in
-the append-only build log. Source and dependency sync already passed. Do not run
-another bootstrap/sync/build alongside this one.
+- Verified the completed build rather than starting another expensive build.
+- Launched through the existing guarded script into the owned isolated profile;
+  observed real browsing, native menus and clean-restart persistence.
+- Added `scripts/serve_smoke.py` and `tests/fixtures/browser-smoke.html` for
+  repeatable local browser checks. These are test fixtures, not browser UI.
+- Corrected the Mac diagnostic instructions: `chrome://sandbox` is not registered
+  on macOS at this pin. Use GPU and process-internals diagnostics with stated limits.
+- Saved dated runtime evidence and linked it from the baseline verification flags.
+  Updated README, build/testing/roadmap and beginner continuation instructions.
+- Kept source/toolchains, logs, app, profiles and test download outside Git. No
+  downstream browser patch, security bypass, key creation or publication occurred.
 
-Mac Terminal, read-only progress:
+## Known observations and remaining limits
+
+The component app still uses `org.chromium.Chromium`, upstream branding and
+Chromium's Safe Storage namespace. The separate profile isolates browser files,
+not the Keychain service identity. No credential/Keychain test was performed.
+Independent app/helper/framework identity, profile and Keychain namespaces are next.
+
+`chrome://version` uses upstream's dummy revision for non-official builds:
+`build/util/lastchange.gni` selects `LASTCHANGE.dummy`. The exact Git pin, real
+LASTCHANGE and artifact hashes identify this build. The upstream macOS user-agent
+also contains an Intel Mac string; `lipo` and the version page confirm arm64.
+Neither behavior was changed to make the smoke pass.
+
+Runtime logs contain duplicate Objective-C class warnings for ANGLESwapCGLLayer
+and CrashpadHTTPBodyStreamTransport. No crash was observed in these checks; review
+them on the future non-component release candidate. Logs also show upstream Google
+GCM registration attempts failing without configured service keys/accounts.
+Full service eligibility and background network inventory remain public-release
+gates. Do not describe this baseline as making zero background connections.
+
+The private-window check covered first-party cookies/localStorage and closing the
+last private window, not all caches or disk forensics. Restoration covered manual
+previous-window recovery after a clean quit, not forced crashes or memory pressure.
+Broader cases remain open in [TESTING.md](TESTING.md). No performance superiority
+or public-release claim is made.
+
+## Files, logs and exact continuation
+
+App (keep in its output tree):
+`~/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app`.
+Owned user-data directory: `~/project-l-work/profiles/macos-baseline`;
+the version page confirms its `Default` subdirectory. Chromium is left open on
+Example Domain with a version tab available; test/private windows and the fixture
+server are closed. A named smoke bookmark and harmless text download are retained.
+
+Output records: `project-l-build.json`, `project-l-dependency-revisions.json`,
+`project-l-launch-request.json` and `project-l-runtime-verification.json`.
+Build/request records retain false runtime flags from their creation time; the
+separate runtime record supplies subsequent observed passes and hashes the build
+record. They are different evidence, not contradictory outcomes.
+
+Logs: `~/project-l-work/logs/baseline-build.log`, `baseline-controller.log`,
+`baseline-launch-driver.log`, `baseline-launch.log`. Historical failed sync/runtime/
+Metal attempts are retained in the logs, [19 October readiness report](../reports/2026-10-19-xcode-ready.json),
+Git history and [checkout recovery notes](BUILD.md#checkout-recovery-observed-on-this-mac).
+No prior failure has been relabeled as a pass.
+
+**Next local action:** use the open Chromium window for inspection. An old Terminal
+`tail -f` can be stopped with Control-C; it only watches a finished log. To reopen
+this baseline later, in **Mac Terminal**:
 
 ```sh
-tail -n 30 "$HOME/project-l-work/logs/baseline-controller.log"
-tail -n 40 "$HOME/project-l-work/logs/baseline-build.log"
+cd /Users/human/Downloads/HumanBP
+python3 scripts/browser.py launch-baseline
 ```
 
-Detailed recovery/sync logs: `baseline-sync-resume.log`,
-`baseline-sync-resume-2.log`, `baseline-sync-final.log`,
-`finder-metadata-recovery.json`, `litert-checkout-recovery.json` in the same folder.
-Expected output: `~/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app`.
-`project-l-build.json` is written only after actual build/version/arm64 checks pass.
-The component development app must stay in its output tree and is not public-ready.
-
-The known setup blockers have been resolved. The enhanced overall preflight passes
-with actual Metal/Git LFS probes. Full compilation and runtime acceptance are
-pending; the milestone remains incomplete while the build runs. Keep power/network
-connected and lid open; caffeinate prevents idle
-sleep, not every form of suspension. Full builds may take hours on 16 GiB RAM.
-After a successful build, inspect the real isolated browser, HTTPS rendering and
-`chrome://version` profile/version, then complete the baseline checks from
-[BUILD.md](BUILD.md) and [TESTING.md](TESTING.md). Only then introduce separate
-native identity/customization patches. No purchase or public account is needed now.
+No setup command or rebuild is needed now. Next implementation milestone is native
+independent identity before customization. The component app is not a distributable
+release; signing/notarization, standalone packaging, secure updates and full release
+qualification remain ahead. No account, purchase or user decision blocks this
+baseline milestone.
