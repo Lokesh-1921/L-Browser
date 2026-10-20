@@ -1,9 +1,9 @@
 # Mac product/download copy worksheet — not approved marketing
 
-Provisional product: Project L Browser; developer Lokesh; website-distributed
+Product: L Browser; current development app: Project L Browser; developer Lokesh; website-distributed
 native macOS Apple Silicon browser. No Mac App Store/Play listing is in scope.
-Final name, bundle identity, license, domain/support/security contacts remain
-pre-publication decisions. Current product status is pre-build/in development.
+Final name, bundle identity, domain/support/security contacts remain
+pre-publication decisions. Current status: a locally built and smoke-tested component development app; no public release.
 
 Describe only actual verified capabilities once native UI/browser tests pass.
 Do not claim privacy, ad blocking, speed, battery improvements, extension parity,

@@ -20,5 +20,5 @@
   "baseline_build_verified": true,
   "baseline_launch_verified": true,
   "baseline_verified_on": "2026-10-20",
-  "baseline_verification_report": "reports/2026-10-20-macos-baseline.json"
+  "baseline_verification_report": "reports/verified/2026-10-20-macos-baseline.json"
 }

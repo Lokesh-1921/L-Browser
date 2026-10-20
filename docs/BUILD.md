@@ -2,7 +2,7 @@
 
 Status on 2026-10-20: the pinned, clean arm64 baseline built successfully and passed
 basic real-window smoke tests, including a fresh isolated-profile launch.
-See [STATUS.md](STATUS.md) and [the evidence](../reports/2026-10-20-macos-baseline.json).
+See [STATUS.md](STATUS.md) and [the evidence](../reports/verified/2026-10-20-macos-baseline.json).
 The commands below are reusable instructions; do not repeat bootstrap or rebuild
 just to open the existing app. No build is currently running.
 The native product identity has since passed too: use `python3 scripts/product.py launch`
@@ -26,7 +26,7 @@ jobs initially on 16 GiB RAM; allow hours, potentially an overnight session.
 ## 1. Verify prerequisites and source pin
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/preflight.py --mode bootstrap
 python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
@@ -45,7 +45,7 @@ Keep the compiler/tool dependencies selected by DEPS/hooks. No arbitrary SDK fla
 ## 2. Explicitly start the large download, only after checks pass
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 caffeinate -i python3 scripts/browser.py bootstrap --allow-downloads
 ```
 
@@ -62,7 +62,7 @@ If interrupted, preserve the workspace and log. For a partially completed source
 sync with pinned tools and the workspace marker already present:
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 caffeinate -i python3 scripts/browser.py resume-sync --allow-downloads
 ```
 
@@ -122,12 +122,12 @@ assuming first-launch/SDK checks prove every compiler is ready. The native
 Preserve the output directory and resume after the compiler probe passes; the
 completed objects can be reused. The matching component was installed and its
 compiler/shader probes passed; the subsequent full build succeeded. Earlier failed
-attempts remain in the append-only logs and dated readiness report.
+attempts remain in the append-only logs and local dated readiness reports.
 
 ## 3. Build clean upstream
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 set -o pipefail
 caffeinate -i python3 scripts/browser.py build-baseline --jobs 2 2>&1 | tee "$HOME/project-l-baseline-build.log"
 ```
@@ -159,7 +159,7 @@ proof. Keep logs. Release verification checks every shipped executable separatel
 ## 4. Launch with a separate development profile
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/browser.py launch-baseline
 ```
 
@@ -197,7 +197,7 @@ passed this basic gate; every new artifact needs its own evidence.
 In a separate **Mac Terminal**, from the control repository:
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/serve_smoke.py --state reports/local/smoke-server.json
 ```
 
@@ -215,5 +215,4 @@ Native identity/artwork patches are now implemented and verified; customization 
 next. Follow [the product build/launch workflow](IDENTITY.md). The separate
 `config/gn/macos-release-candidate.gn` uses a non-component build; it is prepared,
 not compiled, signed or approved for public distribution. The current build command
-intentionally builds clean upstream only. Add a reviewed downstream build command
-once actual baseline evidence and patches exist. See [release workflow](RELEASE.md).
+intentionally builds clean upstream only. Use `product.py apply-patches` on a fresh baseline, then `product.py build` as documented in [IDENTITY.md](IDENTITY.md). See [release workflow](RELEASE.md).

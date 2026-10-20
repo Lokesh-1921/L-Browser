@@ -1,4 +1,5 @@
 {
+  "project_name": "L Browser",
   "schema_version": 1,
   "developer": "Lokesh",
   "display_name": "Project L Browser",
@@ -6,11 +7,18 @@
   "branding_status": "macos_development_applied_and_smoke_verified",
   "platform": "macos",
   "architecture": "arm64",
-  "deferred_platforms": ["android", "google_play", "windows", "linux_desktop", "macos_intel", "universal"],
+  "deferred_platforms": [
+    "android",
+    "google_play",
+    "windows",
+    "linux_desktop",
+    "macos_intel",
+    "universal"
+  ],
   "mac_bundle_id": "dev.lokesh.projectl.browser",
   "mac_development_bundle_id": "dev.lokesh.projectl.browser.dev",
   "bundle_identity_status": "development_applied_stable_identity_provisional",
-  "mac_identity_verification_report": "reports/2026-10-20-macos-identity.json",
+  "mac_identity_verification_report": "reports/verified/2026-10-20-macos-identity.json",
   "mac_app_name": "Project L Browser.app",
   "mac_profile_directory_name": "Project L Browser",
   "mac_development_profile_directory_name": "Project L Browser Dev",

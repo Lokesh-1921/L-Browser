@@ -49,6 +49,37 @@ English fallback when translations no longer match. Localized product copy is no
 qualified for release yet. Automatic updates are explicitly described as unconfigured.
 This work does not enable Google Sync/APIs, DRM, proprietary codecs or public services.
 
+## Reproduce from a fresh clone
+
+Examples assume the control repository is at `~/L-Browser`; use its actual directory
+if different. First follow [BUILD.md](BUILD.md): check storage/Xcode, fetch the exact
+pins, compile unmodified upstream, launch it and record your own observed baseline
+smoke results under ignored `reports/local/`. Historical project acceptance does
+not prove that a new machine's build works. Quit the baseline before product work.
+
+Set your Git author name/email through your normal local Git configuration before
+applying patches. Then, from the control repository in Mac Terminal:
+
+```sh
+cd "$HOME/L-Browser"
+python3 scripts/product.py apply-patches
+caffeinate -i python3 scripts/product.py build --reuse-baseline --jobs 2
+python3 scripts/product.py launch
+```
+
+`apply-patches` requires clean pinned upstream, matching tools/workspace and a local
+baseline build whose executable hash matches its record. It creates a new native
+branch and applies the four exported patches with `git am`. It does not regenerate
+artwork, discard files or replay preparation on an already patched checkout.
+The build preserves the complete baseline first. Do not use `prepare` for ordinary
+reproduction: it is the original identity-generation path and refuses an existing series.
+
+Original patch commit IDs remain provenance; replayed IDs can differ with committer
+metadata. The guard checks every exact full source-tree hash and linear parent/order
+from the pinned ancestor, plus patch/config hashes. New build records retain both
+the actual IDs and original series IDs. A failed patch application stops for review;
+preserve its state and inspect `git status`, without reset or blind retry.
+
 ## Build and preserve the baseline
 
 The first separate-output attempt regenerated GN successfully but invalidated Siso
@@ -67,7 +98,7 @@ together. Each app must remain in its own complete output tree.
 Initial commands already executed in this workspace (do not repeat prepare):
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/product.py prepare
 caffeinate -i python3 scripts/product.py build --reuse-baseline --jobs 2
 ```
@@ -80,7 +111,7 @@ resetting source or discarding work. The focused regression covers this spelling
 For subsequent builds on the recorded downstream branch:
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
 caffeinate -i python3 scripts/product.py build --jobs 2
@@ -88,7 +119,7 @@ python3 scripts/product.py launch
 ```
 
 The builder requires clean source/tools/dependencies, exact ordered downstream
-commits, patch hashes and matching identity inputs. Unreviewed GN argument changes
+source trees, patch hashes and matching identity inputs. Unreviewed GN argument changes
 fail project checks. The baseline build command still requires clean pinned upstream;
 it intentionally refuses the downstream branch. No fresh source download is needed.
 
@@ -111,7 +142,7 @@ Keychain, he enters his password locally; do not request or capture that passwor
 
 The identity gate passed on 20 October: native build, actual names/icon/wordmarks,
 10 bundle IDs/arm64 executables, native profile, real Keychain metadata and encrypted
-cookie persistence after clean restart. See [the evidence](../reports/2026-10-20-macos-identity.json)
+cookie persistence after clean restart. See [the evidence](../reports/verified/2026-10-20-macos-identity.json)
 and [STATUS.md](STATUS.md). Google service entry points are still upstream development
 UI; remove/integrate them truthfully before any public release. The copied baseline's
 post-relocation GUI check was blocked by UI-selector ambiguity; its original build

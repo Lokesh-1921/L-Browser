@@ -13,8 +13,7 @@
     "memory_gib": 16,
     "macos": "27.0.1 (26A434)",
     "xcode": "27.1 (27A9275)",
-    "sdk": "27.0",
-    "free_disk_gib_approx": 193
+    "sdk": "27.0"
   },
   "build": {
     "schema_version": 1,
@@ -38,7 +37,6 @@
     "public_release": false,
     "branding_applied": true,
     "product_version": "0.1.0-dev.1",
-    "app_path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Project L Browser.app",
     "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
     "plist_identity": {
       "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
@@ -47,41 +45,9 @@
       "ProjectLChromiumVersion": "155.0.8059.85",
       "CrProductDirName": "Project L Browser Dev"
     },
-    "xcode": {
-      "selected_developer_directory": {
-        "exit": 0,
-        "stdout": "/Applications/Xcode.app/Contents/Developer",
-        "stderr": ""
-      },
-      "xcode_version": {
-        "exit": 0,
-        "stdout": "Xcode 27.1\nBuild version 27A9275",
-        "stderr": ""
-      },
-      "first_launch": {
-        "exit": 0,
-        "stdout": "",
-        "stderr": ""
-      },
-      "sdk_path": {
-        "exit": 0,
-        "stdout": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
-        "stderr": ""
-      },
-      "sdk_version": {
-        "exit": 0,
-        "stdout": "27.0",
-        "stderr": ""
-      },
-      "metal_version": {
-        "exit": 0,
-        "stdout": "Apple metal version 32023.921 (metalfe-32023.921.6)\nTarget: air64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.FTRiPU/Metal.xctoolchain/usr/metal/current/bin",
-        "stderr": ""
-      },
-      "effective_developer_directory": "/Applications/Xcode.app/Contents/Developer"
-    },
     "launch_verified": false,
-    "keychain_runtime_verified": false
+    "keychain_runtime_verified": false,
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app"
   },
   "build_record_sha256": "86cc39981c36b6944f3d4929f2147d94003fb66758732daf7707a504e54038dd",
   "series": [
@@ -134,18 +100,7 @@
       "steps": 10
     }
   ],
-  "launch_request": {
-    "requested_utc": "2026-10-20T07:04:22.178796+00:00",
-    "pid": 96181,
-    "expected_native_profile": "/Users/human/Library/Application Support/Project L Browser Dev",
-    "command": [
-      "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Project L Browser.app/Contents/MacOS/Project L Browser",
-      "--no-default-browser-check",
-      "https://example.com"
-    ],
-    "window_verified": false
-  },
-  "observed_profile_path": "/Users/human/Library/Application Support/Project L Browser Dev/Default",
+  "observed_profile_path": "~/Library/Application Support/Project L Browser Dev/Default",
   "keychain": {
     "service": "Project L Browser Dev Safe Storage",
     "account": "Project L Browser Dev",
@@ -156,7 +111,7 @@
     "mock_or_password_store_fallback_used": false
   },
   "storage_and_download_evidence": {
-    "cookie_database": "/Users/human/Library/Application Support/Project L Browser Dev/Default/Cookies",
+    "cookie_database": "~/Library/Application Support/Project L Browser Dev/Default/Cookies",
     "cookie_name": "project_l_baseline_smoke",
     "plaintext_bytes": 0,
     "encrypted_bytes": 51,
@@ -260,8 +215,8 @@
     "created_utc": "2026-10-20T06:41:19.526310+00:00",
     "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
     "build_record_sha256": "2bd46c469efbc2704a193d7c469cc499b0b92cd25d1c6d04cb74316ea851e60f",
-    "original_output": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev",
-    "preserved_output": "/Users/human/project-l-work/chromium/src/out/ProjectLUpstreamBaseline",
+    "original_output": "out/ProjectLArm64Dev",
+    "preserved_output": "out/ProjectLUpstreamBaseline",
     "method": "Whole-tree APFS copy-on-write; original build record retained unchanged",
     "main_executable_sha256_matches": true,
     "cli_launch_requested_and_process_seen": true,
@@ -337,13 +292,7 @@
     "UI selector ambiguity for copied upstream app created temporary bare Chromium instances; stopped those exact test instances without login/import or deleting profiles. Two generated duplicate app registrations were removed; regular Chrome registration was not changed."
   ],
   "evidence_method": "Real native CUA accessibility observations/screenshots in conversation, Git/process/plist/lipo/hash/build-log checks, exact Keychain metadata-only query, filtered read-only disposable cookie inspection. No screenshots/profile contents committed.",
-  "end_state": {
-    "product_pid": 96181,
-    "active_page": "https://example.com/",
-    "other_tab": "chrome://version/",
-    "private_windows_open": 0,
-    "fixture_server_running": false,
-    "test_bookmark_and_download_retained": true
-  },
-  "next": "Native appearance/customization slice, with Google/service entry point cleanup and broader release tests tracked separately."
+  "next": "Native appearance/customization slice, with Google/service entry point cleanup and broader release tests tracked separately.",
+  "publication_note": "Sanitized summary of the original observed build/runtime evidence; no new build or runtime test was performed for repository publication.",
+  "original_local_report_sha256": "f248cc0205f2816fccbb20771e839db7a7c63d457e6adf3f831561da30f41326"
 }

@@ -69,6 +69,7 @@ def validate(root):
                 path = root / "patches" / entry["file"]
                 require(path.parent == root / "patches", "Patch path escapes the series directory")
                 require(bool(re.fullmatch(r"[0-9a-f]{40}", entry["commit"])), "Invalid downstream commit")
+                require(bool(re.fullmatch(r"[0-9a-f]{40}", entry["tree"])), "Invalid reviewed downstream tree")
                 require(sha256_file(path) == entry["sha256"], "Patch hash differs from recorded series")
                 require(entry["identity_inputs_sha256"] == identity_hash(product), "Native branding inputs changed without reviewed patches")
         require(releases["releases"] == [], "No verified release exists at this stage")

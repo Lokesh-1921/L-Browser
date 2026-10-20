@@ -17,8 +17,7 @@
     "macos_build": "26A434",
     "xcode": "27.1 (27A9275)",
     "sdk": "27.0",
-    "metal_toolchain_build": "27A266a",
-    "free_disk_gib_approx_at_verification": 203
+    "metal_toolchain_build": "27A266a"
   },
   "build": {
     "started_utc": "2026-10-19T15:53:01.478316+00:00",
@@ -30,13 +29,13 @@
     "gn_args": "# Native arm64, optimized component development build; not a distributable app.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\n",
     "jobs": 2,
     "component_build": true,
-    "app_path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app",
     "executable_sha256": "eeb0198e12ad8a760a32b7501df6d8c1fc1004397e063aafa3f708ebeda3b50f",
     "bundle_identifier": "org.chromium.Chromium",
     "minimum_macos_from_app": "13.0",
     "executable_architecture": "arm64",
     "deps_sha256": "23ef1ed90785da130901961e4f4179b4fc10adac957eee5622d7e67fe4b82ec5",
-    "dependency_revisions_sha256": "04eb765558d6be34ee3f28096413e56247f34bd74b2646b6c7d8896a38ed4e99"
+    "dependency_revisions_sha256": "04eb765558d6be34ee3f28096413e56247f34bd74b2646b6c7d8896a38ed4e99",
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Chromium.app"
   },
   "build_result": {
     "status": "PASS",
@@ -46,26 +45,18 @@
     "finished_local": "2026-10-20T06:05:36+05:30"
   },
   "build_record": {
-    "path": "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/project-l-build.json",
     "sha256": "2bd46c469efbc2704a193d7c469cc499b0b92cd25d1c6d04cb74316ea851e60f",
     "note": "Immutable build-time launch/browsing flags remain false. This later report supplies separately observed runtime evidence."
   },
   "fresh_launch": {
     "requested_utc": "2026-10-20T06:06:04.425912+00:00",
-    "pid": 82941,
-    "isolated_profile": "/Users/human/project-l-work/profiles/macos-baseline",
-    "command": [
-      "/Users/human/project-l-work/chromium/src/out/ProjectLArm64Dev/Chromium.app/Contents/MacOS/Chromium",
-      "--user-data-dir=/Users/human/project-l-work/profiles/macos-baseline",
-      "--no-default-browser-check",
-      "https://example.com"
-    ],
+    "isolated_profile": "~/project-l-work/profiles/macos-baseline",
     "window_verified": false,
     "browsing_smoke_verified": false,
     "request_record_sha256": "c2ddddc0c07b33a62b74f1c50d5a5e666ff036a2faf2e2bfd305e0a317bf297c",
     "note": "False flags in the launch request describe request-time evidence. The checks below independently verified the actual window and browsing."
   },
-  "observed_profile_path": "/Users/human/project-l-work/profiles/macos-baseline/Default",
+  "observed_profile_path": "~/project-l-work/profiles/macos-baseline/Default",
   "evidence_method": [
     "Real native Chromium accessibility state via CUA",
     "Screenshots inspected in the working conversation; no screenshot files committed",
@@ -190,15 +181,7 @@
     "Upstream background Google GCM registration attempts logged PHONE_REGISTRATION_ERROR, AuthenticationFailed/wrong_secret and DEPRECATED_ENDPOINT. No service keys/accounts configured. This is not a zero-network/telemetry claim; service eligibility/network inventory remains a public-release gate.",
     "Separate profile isolates browser files; baseline still uses org.chromium.Chromium and Chromium Safe Storage namespace. Independent branding/profile/Keychain adapter is the next milestone."
   ],
-  "end_state": {
-    "browser_running_pid": 82941,
-    "active_page": "https://example.com/",
-    "other_tab": "chrome://version/",
-    "private_windows_open": 0,
-    "fixture_server_running": false,
-    "fixture_origin": "http://127.0.0.1:52997",
-    "test_bookmark_retained": true,
-    "test_download_retained": true
-  },
-  "next_milestone": "Independent native app/helper/framework identity, profile and Keychain namespace, then incremental customization; release hardening remains separate."
+  "next_milestone": "Independent native app/helper/framework identity, profile and Keychain namespace, then incremental customization; release hardening remains separate.",
+  "publication_note": "Sanitized summary of the original observed build/runtime evidence; no new build or runtime test was performed for repository publication.",
+  "original_local_report_sha256": "957e6ecc03feab828314f7351b8bba44d613fc08b8dd36f5802a7cc01a393250"
 }

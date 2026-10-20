@@ -1,4 +1,8 @@
-# Your next steps on the M4 Mac
+# Native Mac setup
+
+Clone the private repository as shown in [README.md](../README.md). Commands here
+use `~/L-Browser`; substitute your actual clone directory. The historical host
+observations below refer to Lokesh's M4, not a new contributor's setup.
 
 First release: macOS Apple Silicon only. Checked 19 October 2026. No second
 computer, Docker, Rosetta or Android phone is needed for this native target.
@@ -8,7 +12,7 @@ and passed basic browsing checks. Project L Browser has its own default developm
 profile, icon, bundle ID and Keychain storage. To open it, run only:
 
 ```sh
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/product.py launch
 ```
 
@@ -54,7 +58,7 @@ sudo xcodebuild -runFirstLaunch
 xcodebuild -version
 xcrun --sdk macosx --show-sdk-version
 xcrun --sdk macosx metal --version
-cd /Users/human/Downloads/HumanBP
+cd "$HOME/L-Browser"
 python3 scripts/preflight.py --mode bootstrap
 ```
 

@@ -1,7 +1,8 @@
 # Security and maintenance policy
 
-Project L is pre-build and has no supported public releases. No public vulnerability
-contact has been configured yet; establish and verify one before distribution.
+L Browser has a locally tested development build and no supported public releases.
+No public vulnerability contact has been configured yet; establish and verify one
+before distribution.
 Never publish credentials, private browsing data, or unpatched exploit details in
 public issues. For Chromium upstream vulnerabilities, use its official reporting
 process: https://www.chromium.org/Home/chromium-security/reporting-security-bugs/.

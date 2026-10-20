@@ -3,7 +3,7 @@
 Checked **19 October 2026, Asia/Kolkata**. Primary sources were read through web
 browsing and direct small HTTPS metadata/document requests for the initial audit.
 The subsequent Xcode follow-up performed the real pinned checkout/build attempts;
-those outcomes are recorded in current status. See [Mac source audit](../reports/2026-10-19-macos-source-audit.json).
+those outcomes are recorded in current status. The original machine-specific audit is retained locally, outside the tracked file set.
 Earlier Android/Play source reports are historical, not current Mac requirements.
 
 ## Chromium build and stable pin
@@ -17,7 +17,7 @@ Earlier Android/Play source reports are historical, not current Mac requirements
   and [SDK minimum](https://chromium.googlesource.com/chromium/src/+/155.0.8059.85/build/config/mac/mac_sdk_overrides.gni):
   official SDK 26.5/build 25F70, declared minimum SDK 15, source deployment/launch
   minimum 13.0. Our >=26.5 local policy is conservative project policy; a newer
-  SDK is not claimed build-verified, and source minimum is not a runtime test.
+  SDK needs separate build verification, and source minimum is not a runtime test. SDK 27 was subsequently build/smoke-tested on the recorded host.
 - [Desktop stable announcement, October 15](https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_01886704284.html):
   desktop stable .84/.85; [Mac arm64 serving data](https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20)
   shows .85 at fraction 1 in the checked sample and higher 156 rows at zero fraction.
@@ -27,14 +27,14 @@ Earlier Android/Play source reports are historical, not current Mac requirements
 - [depot_tools pin](https://chromium.googlesource.com/chromium/tools/depot_tools/+/adc980f99321774eacdec2efe93308d7b23a6c12),
   [Chromium fetch configuration](https://chromium.googlesource.com/chromium/tools/depot_tools/+/adc980f99321774eacdec2efe93308d7b23a6c12/fetch_configs/chromium.py)
   and gclient source: inspected native solution/config/sync flags. Our direct pinned
-  gclient sync avoids first retrieving moving main; actual checkout still unrun.
+  gclient sync avoids first retrieving moving main; the pinned checkout and dependency sync subsequently passed.
 
 ## Apple distribution and native updates
 
 - [Xcode compatibility](https://developer.apple.com/xcode/system-requirements):
   Xcode 27.1 is a stable compatible choice for this macOS 27.0.1 host and includes
   SDK 27. It is now installed/selected and first-launch setup passes. Compatibility with Chromium's
-  chosen source must still be established through a build.
+  chosen source was subsequently established for this host by the recorded build and smoke checks.
 - [Developer ID](https://developer.apple.com/developer-id/) and
   [account capabilities](https://developer.apple.com/help/account/basics/about-your-developer-account):
   local development versus public signing/account responsibilities; no enrollment

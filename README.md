@@ -1,67 +1,83 @@
-# Project L Browser — macOS Apple Silicon
+# L Browser
 
-Lokesh's first release is exclusively a **native macOS arm64 Chromium-derived
-browser**, distributed through his own website. Android/Play, Windows, Linux
-desktop, Intel Mac and universal builds are deferred by the 2026-10-19 decision.
-The older Android-first roadmap is superseded. The clean Chromium baseline passed;
-**Project L Browser 0.1.0-dev.1 now builds and runs with its own native name, original
-icon, app/helper/framework IDs, default profile and Keychain storage.** The identity
-smoke milestone passed on 20 October 2026; customization settings are next.
+**Authored and maintained by Lokesh.** A native macOS Apple Silicon browser built
+from Chromium with a small, reviewable downstream patch set. Android, Windows,
+Linux desktop, Intel Mac and universal builds are deferred.
 
-Start with [the beginner guide](docs/START-HERE.md), [current status](docs/STATUS.md)
-and [build instructions](docs/BUILD.md). This session runs directly on the M4 Mac;
-there is no remote Linux build requirement for this target.
+The unmodified Chromium baseline and branded development browser have compiled
+and passed bounded native browsing checks. The current application still uses the
+provisional name **Project L Browser 0.1.0-dev.1** and its existing profile/Keychain
+names. Repository preparation does not rename installed data or alter the tested
+native identity. Extensive customization and a new native interface remain planned.
+
+**Development stage:** no signed/notarized public app, installer, automatic updater
+or download website is available. See [current results and limits](docs/STATUS.md).
+
+## Start here
+
+For an authorized contributor, in Mac Terminal:
 
 ```sh
-cd /Users/human/Downloads/HumanBP
-python3 scripts/preflight.py --mode build
+git clone https://github.com/Lokesh-1921/L-Browser.git "$HOME/L-Browser"
+cd "$HOME/L-Browser"
 python3 scripts/check_project.py
 python3 -m unittest discover -s tests -v
+python3 scripts/preflight.py --mode bootstrap
 ```
 
-Xcode 27.1, SDK 27.0, Git LFS and Metal are ready. The two-job native arm64 product
-build succeeded on Chromium 155.0.8059.85. See [identity evidence](reports/2026-10-20-macos-identity.json)
-and the [native implementation](docs/IDENTITY.md). To open the product (no rebuild/download):
+The repository is private and requires access from Lokesh. These checks do not
+fetch Chromium. Follow [setup](docs/START-HERE.md), [baseline build](docs/BUILD.md),
+then [native patch replay](docs/IDENTITY.md#reproduce-from-a-fresh-clone).
+First build and launch clean upstream with a separate development profile; only
+then apply product patches. Budget 30–60 GB of network transfer and 150–220 GiB
+working space plus Xcode, with two compilation jobs initially on a 16 GiB Mac.
+These are planning estimates; full builds can take hours. Preflight checks the host.
 
-```sh
-cd /Users/human/Downloads/HumanBP
-python3 scripts/product.py launch
-```
+For Lokesh's existing checkout, change to its actual repository directory and run
+`python3 scripts/product.py launch` to open the existing app. Do not repeat bootstrap
+merely to launch it. Keep component apps inside their complete output tree.
 
-Keep the component development app in its complete build output tree. Its default
-data directory is `~/Library/Application Support/Project L Browser Dev`; launch
-uses the real native default path. The preserved upstream baseline remains available
-through `python3 scripts/browser.py launch-baseline`. This is not a signed/notarized
-public release; Google service entry points still require cleanup/eligibility review.
+## Implemented and observed
 
-## Working implementation
+- Native macOS arm64 Chromium using C++/Objective-C++/Views/Cocoa, GN and DEPS.
+- Original L artwork, independent app/helper/framework IDs and native product name.
+- Own default development profile and Keychain namespace; no automatic migration
+  of Chrome/Chromium profiles or credentials.
+- Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
+- Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
+  normal/private storage separation, certificate warnings and clean restart.
 
-- Native Mac/APFS/Xcode/SDK/memory/storage preflight, with no downloads.
-- Exact stable Chromium/tool pins and a native gclient checkout workflow.
-- Guarded baseline build of the upstream `chrome` target, two jobs by default.
-- Separate development/release-candidate GN configurations.
-- Isolated baseline launch profile and build/launch provenance records.
-- Reviewed native identity/artwork patch series, guarded product build/launch,
-  independent default data/Keychain names and original .icns/asset catalog.
-- Focused workflow tests, hidden unfinished features and empty release catalog.
+[Baseline evidence](reports/verified/2026-10-20-macos-baseline.json) and
+[identity evidence](reports/verified/2026-10-20-macos-identity.json) describe dated
+observations on one M4 Mac. They are not full security or compatibility qualification.
+Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
+accessibility, performance, signed upgrades and minimum macOS support need broader
+verification. Restricted Google services, Sync, DRM and proprietary codecs are not
+configured or promised. Background connections still require an inventory.
+Sandboxing, site isolation, certificate validation and native encryption are retained.
 
-The control scripts and basic native runtime are verified separately: 49 focused
-tests cover tooling; observed browser checks cover navigation, tabs, bookmarks,
-history, downloads, private storage separation, certificate warnings and persistence
-after a clean restart. Broader release/security tests remain open. No WebView,
-Electron, WebKit app or simulated browser substitutes for Chromium.
+## Repository structure
 
-The large checkout lives outside this repository at `~/project-l-work/chromium/src`.
-Its native C++/Objective-C++/Views/Cocoa/GN/DEPS architecture stays intact. The clean
-upstream baseline is preserved in `out/ProjectLUpstreamBaseline`; the original output
-path supports incremental product builds. Four source commits implement identity
-and artwork. The identity adapter consumes selected branding JSON fields; appearance,
-toolbar and new-tab JSON remain design inputs until their native implementation.
+| Path | Purpose |
+|---|---|
+| `config/` | Chromium/depot_tools pins, native identity/GN inputs and future customization specifications |
+| `patches/` | Four ordered native changes, binary resource inputs, patch hashes and full source-tree hashes |
+| `assets/identity/` | Original editable vector artwork, PNGs and Apple asset-catalog sources |
+| `scripts/`, `tests/` | Build/launch/branding/packaging tools, checks and disposable browsing fixtures |
+| `docs/` | Setup, architecture, testing, updates, release gates and roadmap |
+| `reports/verified/` | Sanitized verification summaries; private raw reports remain local |
+| `LICENSE.md`, `LICENSES/` | Original-contribution rights notice and upstream Chromium license |
+| `releases/catalog.json` | Empty until actual releases pass verification |
 
-See [architecture](docs/ARCHITECTURE.md), [feature matrix](docs/FEATURES.md),
-[design](docs/DESIGN.md), [tests](docs/TESTING.md), [updates](docs/UPDATES.md),
-[release signing/DMG/notarization](docs/RELEASE.md), [website](docs/WEBSITE.md), and
-[dated official sources](docs/SOURCES.md). No public release, signing credential,
-DMG, updater or website exists. Public publishing/submission still needs Lokesh's
-explicit instruction. Original-work licensing remains a pre-release decision;
-all upstream/third-party copyright and license obligations remain in force.
+Chromium, depot_tools, toolchains, builds and profiles remain outside this repository,
+normally under `~/project-l-work`. All existing native product changes are captured
+in the patch series. Pinning inputs does not promise byte-identical builds or keep
+an engine secure indefinitely; follow [security updates](docs/UPDATES.md).
+
+[Architecture](docs/ARCHITECTURE.md) · [Features](docs/FEATURES.md) ·
+[Testing](docs/TESTING.md) · [Security](SECURITY.md) · [Release workflow](docs/RELEASE.md) ·
+[Repository maintenance](docs/REPOSITORY.md) · [Licenses](LICENSE.md)
+
+Lokesh's original code and artwork are **all rights reserved**, with no reuse grant.
+Chromium and third-party components retain their own licenses and applicable rights
+and obligations. L Browser is independent of Google and The Chromium Authors.

@@ -1,4 +1,4 @@
-# Project L Browser contributor rules
+# L Browser contributor rules
 
 Read README.md and docs/STATUS.md before work. First release is macOS Apple
 Silicon only; Android, Play, Windows, Linux desktop, Intel and universal builds

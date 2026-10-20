@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -102,6 +103,46 @@ class IdentitySafetyTests(unittest.TestCase):
                 patch.object(product, "validate_tools"), patch.object(product, "run", side_effect=["", "wrong-commit"]):
             with self.assertRaisesRegex(ValueError, "history differs"):
                 product.validate_downstream(Path('/tmp/work'), browser.lock(), self.product, {})
+
+
+class PatchReplayTests(unittest.TestCase):
+    def test_new_committer_matches_trees_but_changed_tree_and_extra_commit_fail(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            original, replay = root / "original", root / "replay"
+            original.mkdir()
+            def git(folder, *args):
+                return subprocess.check_output(["git", *args], cwd=folder,
+                                               stderr=subprocess.PIPE, text=True).strip()
+            git(original, "init", "-q")
+            git(original, "config", "user.name", "Patch test")
+            git(original, "config", "user.email", "test@example.invalid")
+            (original / "source.txt").write_text("baseline\n")
+            git(original, "add", ".")
+            git(original, "-c", "commit.gpgsign=false", "commit", "-qm", "Baseline fixture")
+            pins = {"chromium_commit": git(original, "rev-parse", "HEAD")}
+            series, patches = [], []
+            for number in (1, 2):
+                (original / "source.txt").write_text(f"native change {number}\n")
+                git(original, "add", ".")
+                git(original, "-c", "commit.gpgsign=false", "commit", "-qm", f"Patch {number}")
+                series.append({"tree": git(original, "rev-parse", "HEAD^{tree}")})
+                path = root / f"{number}.patch"
+                path.write_text(git(original, "format-patch", "-1", "--stdout") + "\n")
+                patches.append(str(path))
+            git(root, "clone", "-q", "--no-checkout", str(original), str(replay))
+            git(replay, "config", "user.name", "Different contributor")
+            git(replay, "config", "user.email", "contributor@example.invalid")
+            git(replay, "checkout", "-qb", "replay", pins["chromium_commit"])
+            git(replay, "-c", "commit.gpgsign=false", "am", *patches)
+            actual = product.validate_patch_history(replay, pins, series)
+            self.assertEqual(len(actual), 2)
+            self.assertNotEqual(actual[-1], git(original, "rev-parse", "HEAD"))
+            with self.assertRaisesRegex(ValueError, "source tree"):
+                product.validate_patch_history(replay, pins, [series[0], {"tree": "0" * 40}])
+            git(replay, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "Unreviewed extra commit")
+            with self.assertRaisesRegex(ValueError, "history differs"):
+                product.validate_patch_history(replay, pins, series)
 
 
 if __name__ == "__main__":

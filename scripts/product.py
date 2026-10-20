@@ -15,7 +15,7 @@ from browser import (REPO, OUTPUT as BASELINE_OUTPUT, BASELINE_ARCHIVE, environm
                      write_json)
 
 OUTPUT = BASELINE_OUTPUT
-BRANCH = "codex/project-l-macos-identity"
+BRANCH = "l-browser/macos-identity"
 
 
 def product_config():
@@ -28,15 +28,15 @@ def export_commit(src, filename, product):
     commit = run(["git", "rev-parse", "HEAD"], src, capture=True).strip()
     path = REPO / "patches" / filename
     path.write_text(run(["git", "format-patch", "-1", "--stdout", "--binary", commit], src, capture=True))
-    return {"file": filename, "commit": commit, "sha256": sha256_file(path),
+    tree = run(["git", "rev-parse", "HEAD^{tree}"], src, capture=True).strip()
+    return {"file": filename, "commit": commit, "tree": tree, "sha256": sha256_file(path),
             "identity_inputs_sha256": branding.identity_hash(product)}
 
 
 def commit_files(src, files, message):
     run(["git", "diff", "--check"], src)
     run(["git", "add", "--", *files], src)
-    run(["git", "-c", "user.name=Project L Browser tooling", "-c", "user.email=project-l@localhost",
-         "commit", "-m", message], src)
+    run(["git", "commit", "-m", message], src)
 
 
 def prepare(work, pins, product):
@@ -64,6 +64,34 @@ def prepare(work, pins, product):
     print("Native identity and artwork committed/exported. No compilation or runtime pass implied.")
 
 
+def reviewed_series(product):
+    series = json.loads((REPO / "patches/series.json").read_text())
+    if not series:
+        raise ValueError("Prepare and review native product commits first")
+    for entry in series:
+        path = REPO / "patches" / entry["file"]
+        if path.parent != REPO / "patches" or sha256_file(path) != entry["sha256"]:
+            raise ValueError("Patch file path/hash differs from the reviewed series")
+        if entry["identity_inputs_sha256"] != branding.identity_hash(product):
+            raise ValueError("Branding config changed; regenerate/review native patches before building")
+    return series
+
+
+def validate_patch_history(src, pins, series):
+    """Allow git-am committer metadata changes, but require every exact source tree."""
+    commits = run(["git", "rev-list", "--reverse", pins["chromium_commit"] + "..HEAD"], src, capture=True).splitlines()
+    if len(commits) != len(series):
+        raise ValueError("Product history differs from the recorded ordered patch series")
+    parent = pins["chromium_commit"]
+    for commit, entry in zip(commits, series):
+        tree, parents = run(["git", "show", "-s", "--format=%T%n%P", commit], src, capture=True).strip().splitlines()
+        if tree != entry["tree"] or parents != parent:
+            raise ValueError("Product source tree or linear patch order differs from the reviewed series")
+        parent = commit
+    run(["git", "merge-base", "--is-ancestor", pins["chromium_commit"], "HEAD"], src)
+    return commits
+
+
 def validate_downstream(work, pins, product, env):
     branding.baseline_gate(pins)
     workspace_state(work, pins)
@@ -71,20 +99,28 @@ def validate_downstream(work, pins, product, env):
     src = work / "chromium/src"
     if run(["git", "status", "--porcelain"], src, capture=True).strip():
         raise ValueError("Product source has uncommitted changes; preserve and review before building")
-    series = json.loads((REPO / "patches/series.json").read_text())
-    if not series:
-        raise ValueError("Prepare and review native product commits first")
-    commits = run(["git", "rev-list", "--reverse", pins["chromium_commit"] + "..HEAD"], src, capture=True).splitlines()
-    if commits != [entry["commit"] for entry in series]:
-        raise ValueError("Product history differs from the recorded ordered patch series")
-    for entry in series:
-        path = REPO / "patches" / entry["file"]
-        if path.parent != REPO / "patches" or sha256_file(path) != entry["sha256"]:
-            raise ValueError("Patch file path/hash differs from the reviewed series")
-        if entry["identity_inputs_sha256"] != branding.identity_hash(product):
-            raise ValueError("Branding config changed; regenerate/review native patches before building")
-    run(["git", "merge-base", "--is-ancestor", pins["chromium_commit"], "HEAD"], src)
+    series = reviewed_series(product)
+    validate_patch_history(src, pins, series)
     return src, series
+
+
+def apply_patches(work, pins, product):
+    """Replay the exported series after a contributor's own clean baseline smoke test."""
+    guard(work, "build")
+    branding.baseline_gate(pins)
+    workspace_state(work, pins)
+    env = environment(work)
+    src = validate_checkout(work, pins, env)
+    series = reviewed_series(product)
+    baseline = src / BASELINE_OUTPUT
+    record = json.loads((baseline / "project-l-build.json").read_text())
+    if (any(record[key] != pins[key] for key in ("chromium_commit", "depot_tools_commit", "chromium_version")) or
+            record["executable_sha256"] != sha256_file(baseline / "Chromium.app/Contents/MacOS/Chromium")):
+        raise ValueError("Local clean baseline build is missing or differs; preserve it and investigate")
+    run(["git", "switch", "-c", BRANCH], src)
+    run(["git", "am", *[str(REPO / "patches" / item["file"]) for item in series]], src)
+    validate_patch_history(src, pins, series)
+    print("Reviewed patches applied. Build with --reuse-baseline, then verify the actual native window.")
 
 
 def clone_baseline(work, src):
@@ -142,7 +178,9 @@ def build(work, pins, product, jobs, reuse):
     write_json(output / "project-l-product-build.json", {"schema_version": 1,
         "kind": "native_project_l_macos_development_build", "started_utc": started, "finished_utc": now(),
         "chromium_commit": pins["chromium_commit"], "chromium_version": pins["chromium_version"],
-        "depot_tools_commit": pins["depot_tools_commit"], "downstream_commits": [x["commit"] for x in series],
+        "depot_tools_commit": pins["depot_tools_commit"],
+        "downstream_commits": run(["git", "rev-list", "--reverse", pins["chromium_commit"] + "..HEAD"], src, capture=True).splitlines(),
+        "original_series_commits": [x["commit"] for x in series],
         "identity_inputs_sha256": branding.identity_hash(product), "gn_args": args, "jobs": jobs,
         "target": "mac-arm64", "component_build": True, "public_release": False,
         "branding_applied": True, "product_version": product["product_version"], "app_path": str(app),
@@ -195,7 +233,7 @@ def launch(work, pins, product):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "build", "launch"))
+    parser.add_argument("action", choices=("prepare", "apply-patches", "build", "launch"))
     parser.add_argument("--work", type=Path, default=Path.home() / "project-l-work")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--reuse-baseline", action="store_true")
@@ -206,6 +244,8 @@ def main():
         work, pins, product = args.work.expanduser().resolve(), lock(), product_config()
         if args.action == "prepare":
             prepare(work, pins, product)
+        elif args.action == "apply-patches":
+            apply_patches(work, pins, product)
         elif args.action == "build":
             build(work, pins, product, args.jobs, args.reuse_baseline)
         else:

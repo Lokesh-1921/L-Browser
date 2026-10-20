@@ -1,7 +1,8 @@
 # Mac license and attribution preparation
 
-Lokesh's original code/patch license is not yet selected. Choose before public
-source/distribution; upstream and third-party licenses remain independently binding.
+Lokesh's original code and artwork are all rights reserved, with no reuse grant;
+see [the scoped notice](../../LICENSE.md). Chromium and third-party rights and
+obligations remain independently binding. The repository remains private.
 
 Preserve the pinned Chromium BSD-style LICENSE/copyright and all bundled third-party
 licenses/notices. Audit the actual shipped libraries/resources/updater/fonts/icons/

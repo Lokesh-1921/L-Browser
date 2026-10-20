@@ -109,7 +109,7 @@ instructions, `spctl --master-disable`, SIP changes or misleading 'damaged app' 
 - Working authenticated signed update metadata/artifacts and upgrade/recovery tests.
 - Developer ID/hardened runtime/notarization/stapling/Gatekeeper/clean-Mac evidence.
 - Truthful privacy/network/service inventory, licensing/notices/source availability,
-  real screenshots and measured claims only; original-work license chosen.
+  real screenshots and measured claims only; original-work rights notice and all upstream obligations reviewed.
 - Final release catalog with versions, CFBundleVersion, sizes/checksums/HTTPS paths,
   release notes/support details and explicit authorization to publish.
 

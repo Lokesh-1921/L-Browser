@@ -5,7 +5,25 @@
 /out/
 /artifacts/
 /reports/local/
+/reports/20*.json
+/reports/20*.md
 /profiles/
+/.codex/
+/.claude/
+/.cursor/
+/.idea/
+/.vscode/
+/logs/
+/downloads/
+/toolchains/
+/build/
+/dist/
+.venv/
+.pytest_cache/
+*.log
+*.trace
+*.profraw
+*.profdata
 *.app/
 *.dmg
 *.zip
@@ -25,6 +43,41 @@ __pycache__/
 *.pfx
 *.key
 *.pem
+*.p8
+*.p7b
+*.cer
+*.der
+*.keychain
+*.keychain-db
+id_rsa*
+id_ed25519*
 *.apk
 *.aab
 node_modules/
+
+# Browser state and local service credentials must never become source inputs.
+Cookies
+Cookies-journal
+History
+History-journal
+Login Data
+Login Data-journal
+Web Data
+Web Data-journal
+Local State
+Sessions/
+Session Storage/
+Local Storage/
+Cache/
+Code Cache/
+GPUCache/
+BrowserMetrics/
+Crashpad/
+credentials*.json
+client_secret*.json
+service-account*.json
+*.pkg
+*.tar
+*.tar.gz
+*.tar.xz
+*.7z

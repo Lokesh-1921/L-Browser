@@ -1,11 +1,11 @@
 # Native Mac browser verification
 
 The pinned baseline passed the basic native launch/browsing gate on 20 October
-2026: see [actual results and limits](../reports/2026-10-20-macos-baseline.json).
+2026: see [actual results and limits](../reports/verified/2026-10-20-macos-baseline.json).
 BASE-01 passed within the recorded diagnostic scope. NAV/TAB/REST/DATA/PRIVATE/TLS
 have partial smoke coverage, not full-case passes. Coverage beyond the explicitly
 recorded baseline and identity checks remains NOT RUN.
-The native identity slice also passed: [identity/Keychain evidence](../reports/2026-10-20-macos-identity.json).
+The native identity slice also passed: [identity/Keychain evidence](../reports/verified/2026-10-20-macos-identity.json).
 It adds bounded KEYCHAIN/PROFILE/MAC identity checks: 10 bundle IDs/executable
 architectures, native default profile, real Keychain item metadata, encrypted-cookie
 storage and clean-restart decryption. Saved-password/lock/deny and signed upgrades

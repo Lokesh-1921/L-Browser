@@ -1,7 +1,7 @@
 # ADR 002: native macOS Apple Silicon first
 
 Accepted by Lokesh's explicit 2026-10-19 instruction. This supersedes Android-first
-ADR 001; historical material remains in Git at `ec78e09` and in dated old reports.
+ADR 001; historical material remains in Git at `ec78e09` and in local dated reports.
 First release: native macOS arm64, website distribution. Android/Play, Windows,
 Linux desktop, Intel and universal builds are deferred.
 
@@ -60,7 +60,7 @@ lifecycle, restoration, keyboard and accessibility engineering.
 
 This small repository manages pins, scripts, config, docs and an ordered patch
 series. Large source/toolchains/output/profiles live outside it. The checkout now
-has `codex/project-l-macos-identity` with four reviewed identity/artwork commits.
+has four reviewed identity/artwork commits on its recorded downstream branch.
 Keep separate commits for appearance, toolbar/NTP and each feature; export reviewed
 patches here. Rebase onto
 fresh stable pins, resolving upstream security changes carefully. Test at least

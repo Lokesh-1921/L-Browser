@@ -1,6 +1,7 @@
 # Project L identity artwork
 
-Original geometric L monogram by the Project L Browser project, 2026.
+Original geometric L monogram by Lokesh for L Browser, 2026.
+Lokesh's original artwork is all rights reserved; see [LICENSE.md](../../LICENSE.md).
 This artwork does not use Chromium/Google artwork. `scripts/render_icon.swift`
 and `product_logo.svg` are editable vector sources; the Swift source draws into
 image buffers without opening UI.

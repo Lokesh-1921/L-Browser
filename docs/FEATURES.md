@@ -1,7 +1,7 @@
 # macOS arm64 feature matrix
 
 Updated 2026-10-20. The native baseline and Project L identity have passed bounded
-browsing smoke tests; see [actual identity results](../reports/2026-10-20-macos-identity.json).
+browsing smoke tests; see [actual identity results](../reports/verified/2026-10-20-macos-identity.json).
 A = available in upstream desktop architecture, C = configuration/integration,
 D = development, E = external service/rights, F = deferred, U = unsupported in
 current scope. These architectural labels are not full release qualification;
