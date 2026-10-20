@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "native_subset_observed_remaining_tokens_specification",
+  "status": "partial_native_runtime_verified_full_redesign_incomplete",
   "platform": "macos",
   "spacing_pt": [
     4,
@@ -17,16 +17,16 @@
   "animation_ms": 160,
   "reduced_motion_ms": 0,
   "light": {
-    "background": "#F1F2F6",
-    "surface": "#FCFCFE",
-    "text": "#232633",
-    "accent": "#575DC5"
+    "background": "#EEECE6",
+    "surface": "#FAF9F6",
+    "text": "#2D2B29",
+    "accent": "#7462B8"
   },
   "dark": {
-    "background": "#1C1E26",
-    "surface": "#252832",
-    "text": "#ECEEF5",
-    "accent": "#BBC0FF"
+    "background": "#242321",
+    "surface": "#2E2C2A",
+    "text": "#F0EDE7",
+    "accent": "#B9A9EE"
   },
   "black": {
     "background": "#000000",
@@ -45,6 +45,12 @@
     "rail_and_control_dimensions",
     "vertical_tab_row_height",
     "default_sidebar_width",
-    "normal_neutral_frame_tab_toolbar_palette"
-  ]
+    "normal_neutral_frame_tab_toolbar_palette",
+    "mac_navigation_field_geometry_and_normal_surfaces"
+  ],
+  "native_density_rows_pt": [
+    32,
+    40
+  ],
+  "native_navigation_corner_pt": 12
 }

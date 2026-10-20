@@ -1,0 +1,27 @@
+From d2fc251c0f28e9f3ae73aafa02ff2439cd41b577 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 03:55:10 +0530
+Subject: [PATCH] Handle closing and detached tabs safely in density layout
+
+---
+ .../browser/ui/views/tabs/common/tab_view_vertical_layout.cc  | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
+index e93c9e8b09..f169801765 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
+@@ -52,7 +52,9 @@ views::ProposedLayout TabViewVerticalLayout::CalculateProposedLayout(
+     const views::SizeBounds& size_bounds) const {
+   const int width = size_bounds.width().value_or(
+       VerticalTabStripRegionView::kUncollapsedMaxWidth);
+-  const auto* browser = TabView().GetTabInterface()->GetBrowserWindowInterface();
++  // Closing views outlive their model node while the native animation finishes.
++  const auto* tab = TabView().GetTabInterface();
++  const auto* browser = tab ? tab->GetBrowserWindowInterface() : nullptr;
+   const int row_height = browser && browser->GetProfile()->GetPrefs()->GetInteger(
+       l_browser::prefs::kDensity) == 1 ? 40 : 32;
+   const int height = TabView().pinned_
+-- 
+2.54.0 (Apple Git-157)
+

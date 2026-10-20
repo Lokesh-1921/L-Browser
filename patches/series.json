@@ -124,5 +124,68 @@
     "tree": "c14b2126eaeb78b63fc150d0f2c722e91693d7c9",
     "sha256": "07398de6e8f665358b126586bd0732d7a98da4a04b6a8712cd710a3995192bdf",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0019-porcelain-graphite-composition.patch",
+    "commit": "79f69b9070700593d0998ae19c1560d17b4a8a65",
+    "tree": "417802a0aaee1e788cebbecd6073cb336d6fef89",
+    "sha256": "040dbe6382836e691093fa7cf51911f713d95cc5a29586c3e0527aea9df87b9d",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0020-customize-presets-and-native-layout.patch",
+    "commit": "6eca4d94e59e8b5cdb92e26851ba31418291ba30",
+    "tree": "ab0b28cc5b2877f7dded1df8e89602c34fbb65e2",
+    "sha256": "22ef287f8ecf16b9bce38fc4abbea5d905e759023c229436f62c28b66403d33b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0021-native-layout-view-api-fix.patch",
+    "commit": "59eff066c0c115c2998ee76262f31c454814e02f",
+    "tree": "85a07af62ed53a206e9291cc2a87de32bec14130",
+    "sha256": "5b97818f536fc963259f1283eb164de91e946422fbb6580f1bbd30bf627af586",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0022-customize-accessibility-groups.patch",
+    "commit": "aa1479c65ff830ce49cc0f53eac6d4148a1a4ddf",
+    "tree": "48f65595e9bfb1118551d716f847e7cc4f8ebc03",
+    "sha256": "7b9780d764192f68e81499b68838a110137956d0ec5ce75f7a718f2a0af2acac",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0023-toolbar-action-mapping-and-label-paint.patch",
+    "commit": "5fab90f3ff0ef8f5b739be2336687d8657b35f8c",
+    "tree": "6ba678715081049431a5fca4bedaf43723940e81",
+    "sha256": "ca8cca937288612ab55f78a2e9fd0f3204fc3abb512b49d6305e925c02480b47",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0024-tab-density-closing-lifecycle.patch",
+    "commit": "d2fc251c0f28e9f3ae73aafa02ff2439cd41b577",
+    "tree": "1ed3ff09f38b259e8b0789dd3aaf02e573b49a6f",
+    "sha256": "111f21c2ccb26f4e7a3da777701189367cb9b8e46d06c8de167d692739539c2b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0025-layout-keyboard-focus-and-labels.patch",
+    "commit": "a498c161f44b9c302a252c4c2173c72615351381",
+    "tree": "a41aa2acb061ed2870b6e9d3b9247ec15c400e46",
+    "sha256": "d240904a6a991ae4ba791c47433cab33bcd8c4c3131a4173bf0ced8b9538d586",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0026-customize-title-conversion-and-edit-reset.patch",
+    "commit": "76563e75a502fec64886ed0a09051e7aa7610f77",
+    "tree": "f781ef4bca8fb4ebb250e9445be4c3ecbd9bd87e",
+    "sha256": "c0ccb463b1dcd4a855e8ca4f2ed70d8c06103a60538162142511e4e692493846",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0027-native-navigation-surfaces.patch",
+    "commit": "ea4b7443f33809ba0fa91c3818e7a2b9355e1a45",
+    "tree": "7334f141791bf1c1f00ef9aa4a51548419849600",
+    "sha256": "bc846e1e2b73814d0236a81b92a7e3554e2e9598f367f68e29d34d0f1edaee45",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

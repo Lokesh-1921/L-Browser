@@ -1,4 +1,5 @@
 // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+export const toolbarActions = ['bookmarks','history','downloads','find','print','copy-url'] as const;
 export interface Appearance {
   version: number;
   colorScheme: number;
@@ -6,49 +7,73 @@ export interface Appearance {
   sidebarWidth: number;
   showClock: boolean;
   showShortcuts: boolean;
+  density: number;
+  toolbarActions: string[];
+  toolbarLabels: boolean;
+  contentRadius: number;
+  reduceMotion: boolean;
+  sidebarCollapsed: boolean;
+  showBookmarksBar: boolean;
+  showGreeting: boolean;
+  backgroundStyle: number;
 }
-const keys = ['version', 'colorScheme', 'accentColor', 'sidebarWidth',
-              'showClock', 'showShortcuts'];
-
-// Flat appearance-only schema. No URLs, paths, scripts or browser data.
-export function parseAppearance(text: string): Appearance {
+export const appearanceDefaults: Appearance = {
+  version:2, colorScheme:0, accentColor:'', sidebarWidth:288,
+  showClock:false, showShortcuts:true, density:0, toolbarActions:[],
+  toolbarLabels:false, contentRadius:8, reduceMotion:false,
+  sidebarCollapsed:false, showBookmarksBar:false, showGreeting:true,
+  backgroundStyle:0,
+};
+const legacyKeys = ['version','colorScheme','accentColor','sidebarWidth','showClock','showShortcuts'];
+const keys = Object.keys(appearanceDefaults);
+// Flat, bounded data with one allowlisted string array. No URLs or executable content.
+export function parseAppearance(text: string, fallback: Appearance = appearanceDefaults): Appearance {
   if (new TextEncoder().encode(text).byteLength > 65536) {
-    throw new Error('Appearance files must be at most 64 KiB.');
+    throw new Error('Choose an appearance file up to 64 KiB.');
   }
   const value: unknown = JSON.parse(text);
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error('Expected an appearance object.');
   }
   const data = value as Record<string, unknown>;
-  if (Object.keys(data).length !== keys.length ||
-      !keys.every(key => Object.prototype.hasOwnProperty.call(data, key))) {
+  const expected = data['version'] === 1 ? legacyKeys : keys;
+  if (Object.keys(data).length !== expected.length ||
+      !expected.every(key => Object.prototype.hasOwnProperty.call(data,key))) {
     throw new Error('Unknown or missing appearance fields.');
   }
-  // JSON.parse normalizes escaped keys and accepts duplicates. This schema has
-  // only scalar values, so each colon outside a string must identify one member.
-  // A duplicate key therefore increases the count beyond the parsed key count.
-  let quoted = false;
-  let escaped = false;
-  let members = 0;
+  // Colons outside strings count members; the allowed array contains strings
+  // only. This also detects duplicate keys normalized by JSON.parse.
+  let quoted=false, escaped=false, members=0;
   for (const c of text) {
     if (quoted) {
-      if (escaped) { escaped = false; }
-      else if (c === '\\') { escaped = true; }
-      else if (c === '"') { quoted = false; }
-    } else if (c === '"') { quoted = true; }
-    else if (c === ':') { ++members; }
+      if (escaped) { escaped=false; }
+      else if (c==='\\') { escaped=true; }
+      else if (c==='"') { quoted=false; }
+    } else if (c==='"') { quoted=true; }
+    else if (c===':') { ++members; }
   }
-  if (members !== keys.length || data['version'] !== 1 ||
-      !Number.isInteger(data['colorScheme']) ||
-      ![0, 1, 2].includes(data['colorScheme'] as number) ||
-      typeof data['accentColor'] !== 'string' ||
-      !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
-      !Number.isInteger(data['sidebarWidth']) ||
-      (data['sidebarWidth'] as number) < 224 ||
-      (data['sidebarWidth'] as number) > 400 ||
-      typeof data['showClock'] !== 'boolean' ||
-      typeof data['showShortcuts'] !== 'boolean') {
+  if (members!==expected.length || ![1,2].includes(data['version'] as number) ||
+      !Number.isInteger(data['colorScheme']) || ![0,1,2].includes(data['colorScheme'] as number) ||
+      typeof data['accentColor']!=='string' || !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
+      !Number.isInteger(data['sidebarWidth']) || (data['sidebarWidth'] as number)<224 ||
+      (data['sidebarWidth'] as number)>400 || typeof data['showClock']!=='boolean' ||
+      typeof data['showShortcuts']!=='boolean') {
     throw new Error('Invalid, duplicate or unsupported appearance values.');
   }
-  return data as unknown as Appearance;
+  if (data['version']===1) {
+    // Legacy imports do not overwrite layout choices that did not exist in v1.
+    return {...fallback,...data,version:2,toolbarActions:[...fallback.toolbarActions]} as Appearance;
+  }
+  const actions=data['toolbarActions'];
+  if (!Number.isInteger(data['density']) || ![0,1].includes(data['density'] as number) ||
+      !Array.isArray(actions) || actions.length>toolbarActions.length ||
+      !actions.every(a => typeof a==='string' && (toolbarActions as readonly string[]).includes(a)) ||
+      new Set(actions).size!==actions.length ||
+      !Number.isInteger(data['contentRadius']) || ![0,8,12].includes(data['contentRadius'] as number) ||
+      !Number.isInteger(data['backgroundStyle']) || ![0,1].includes(data['backgroundStyle'] as number) ||
+      !['toolbarLabels','reduceMotion','sidebarCollapsed','showBookmarksBar','showGreeting']
+          .every(key => typeof data[key]==='boolean')) {
+    throw new Error('Invalid or unsupported layout values.');
+  }
+  return {...data,toolbarActions:[...actions]} as unknown as Appearance;
 }

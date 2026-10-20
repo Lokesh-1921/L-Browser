@@ -1,0 +1,79 @@
+From ea4b7443f33809ba0fa91c3818e7a2b9355e1a45 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 04:07:45 +0530
+Subject: [PATCH] Unify native navigation field geometry and neutral surfaces
+
+---
+ chrome/browser/ui/color/chrome_color_mixers.cc            | 3 +++
+ chrome/browser/ui/views/location_bar/BUILD.gn             | 1 +
+ chrome/browser/ui/views/location_bar/location_bar_view.cc | 6 ++++++
+ project_l/design_tokens.h                                 | 1 +
+ 4 files changed, 11 insertions(+)
+
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 2288451ddf..603d26989e 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -115,6 +115,9 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+     mixer[kColorToolbar] = {dark ? kDarkSurface : kLightSurface};
+     mixer[kColorToolbarText] = {dark ? kDarkText : kLightText};
+     mixer[kColorToolbarButtonIcon] = {dark ? kDarkText : kLightText};
++    mixer[kColorLocationBarBackground] = {frame};
++    mixer[kColorLocationBarBackgroundHovered] = {
++        color_utils::AlphaBlend(ink, frame, 0.06f)};
+     mixer[kColorToolbarBackgroundSubtleEmphasis] = {frame};
+     mixer[kColorToolbarBackgroundSubtleEmphasisHovered] = {selected};
+     mixer[kColorNewTabButtonCRBackgroundFrameActive] = {surface};
+diff --git a/chrome/browser/ui/views/location_bar/BUILD.gn b/chrome/browser/ui/views/location_bar/BUILD.gn
+index 92ac20c403..51dc123102 100644
+--- a/chrome/browser/ui/views/location_bar/BUILD.gn
++++ b/chrome/browser/ui/views/location_bar/BUILD.gn
+@@ -75,6 +75,7 @@ source_set("impl") {
+     "//chrome/browser:defaults",
+     "//chrome/browser/ui/dialogs",
+     "//chrome/browser/ui/select_file_policy",
++    "//project_l:identity",
+   ]
+ 
+   if (toolkit_views) {
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 9251f8590b..6d042175cc 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+ 
++#include "project_l/design_tokens.h"
++
+ #include <algorithm>
+ #include <memory>
+ #include <ranges>
+@@ -524,8 +526,12 @@ int LocationBarView::GetBorderRadius() const {
+ 
+ // static
+ int LocationBarView::ComputeBorderRadius(gfx::Size size) {
++#if BUILDFLAG(IS_MAC)
++  return std::min(l_browser::design::kNavigationCornerRadius, size.height() / 2);
++#else
+   return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+       views::Emphasis::kMaximum, size);
++#endif
+ }
+ 
+ // static
+diff --git a/project_l/design_tokens.h b/project_l/design_tokens.h
+index dc332d5e08..2156adc5b3 100644
+--- a/project_l/design_tokens.h
++++ b/project_l/design_tokens.h
+@@ -11,6 +11,7 @@ inline constexpr int kSidebarMinWidth = 224;
+ inline constexpr int kControlSize = 32;
+ inline constexpr int kTabHeight = 34;
+ inline constexpr int kCornerRadius = 8;
++inline constexpr int kNavigationCornerRadius = 12;
+ inline constexpr uint32_t kLightFrame = 0xffeeece6;
+ inline constexpr uint32_t kLightSurface = 0xfffaf9f6;
+ inline constexpr uint32_t kLightText = 0xff2d2b29;
+-- 
+2.54.0 (Apple Git-157)
+
