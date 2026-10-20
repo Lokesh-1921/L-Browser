@@ -23,7 +23,7 @@ supported native host; no Rosetta or x86 build machine is required. Full Xcode a
 APFS/SDK readiness are the actual prerequisites. Scripts must refuse a remote Linux
 session for native Mac builds while still allowing local project-file preparation.
 
-First source remains unmodified. Native `chrome` target → component development
+The first baseline was unmodified. Native `chrome` target → component development
 Chromium.app → isolated dev profile → real launch/browsing evidence → small product
 commits. Component builds stay in their output tree. A separate non-component
 candidate is needed for packaging/signing. Baseline source/tool cleanliness and
@@ -33,9 +33,13 @@ output provenance are guarded; runtime correctness still requires real tests.
 
 Central provisional identity: `dev.lokesh.projectl.browser`, separate dev suffix,
 `Project L Browser.app`, and `~/Library/Application Support/Project L Browser` for
-future stable data. None is applied yet. The baseline retains org.chromium.Chromium
-and a dedicated explicit profile in the external workspace. Never rename an app
-bundle by hand and call its embedded framework/helpers/provider IDs branded.
+future stable data. The development channel now uses `dev.lokesh.projectl.browser.dev`,
+its native Project L names/icon, `Project L Browser Dev` default data/cache and
+`Project L Browser Dev Safe Storage` Keychain service. The dated identity report
+records actual build/GUI/encrypted-cookie persistence evidence. Stable identity is
+provisional. The baseline retains org.chromium.Chromium and a dedicated explicit
+profile in the external workspace. Never rename an app bundle by hand and call
+its embedded framework/helpers/provider IDs branded.
 
 After baseline, audit app/framework/helper bundle IDs, icons, About/menu strings,
 URL/file handlers, default-browser registration, profile and crash-report paths,
@@ -44,18 +48,21 @@ notices. Keychain namespace/identity changes need migration and upgrade tests; d
 not share or overwrite regular Chrome's credentials. Keep non-sensitive appearance
 prefs distinct from browsing/profile data. No accounts/cloud sync in first release.
 
-Proposed configuration JSON is a specification until a tested native adapter consumes
-it. Use existing preference registries and native resource conventions; hidden
-feature flags default off. Never implement customization as webpage content over
+The native identity adapter consumes selected product JSON fields and guards input
+hashes against the exported patch series. Appearance/feature/preference JSON remains
+a specification until its native adapter is implemented. Use existing preference
+registries and native resource conventions; hidden feature flags default off.
+Never implement customization as webpage content over
 the origin/security UI. Vertical tabs/workspaces come after baseline and need real
 lifecycle, restoration, keyboard and accessibility engineering.
 
 ## Maintenance
 
 This small repository manages pins, scripts, config, docs and an ordered patch
-series. Large source/toolchains/output/profiles live outside it. After baseline,
-create a downstream branch in the source repository; separate commits for identity,
-appearance, toolbar/NTP and each feature; export reviewed patches here. Rebase onto
+series. Large source/toolchains/output/profiles live outside it. The checkout now
+has `codex/project-l-macos-identity` with four reviewed identity/artwork commits.
+Keep separate commits for appearance, toolbar/NTP and each feature; export reviewed
+patches here. Rebase onto
 fresh stable pins, resolving upstream security changes carefully. Test at least
 one real security-update/rebase drill before public release.
 
@@ -64,3 +71,5 @@ before claiming support or store availability. Chrome Sync, restricted APIs, DRM
 and proprietary codecs are separate eligibility/licensing/integration questions.
 The native Keychain is retained, not replaced with custom crypto. Secure updates,
 Developer ID/notarization, privacy and source/license obligations are release gates.
+See [native identity details](IDENTITY.md). The complete baseline output was preserved
+with APFS copy-on-write before its original build directory was reused for the product.

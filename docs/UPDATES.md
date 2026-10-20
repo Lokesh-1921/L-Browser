@@ -5,6 +5,10 @@ Track product version, monotonic CFBundleVersion, bundled Chromium version/SHA,
 control commit, depot_tools, ordered patch series, GN/SDK/toolchain/DEPS/dependency
 revisions, signed artifact hashes, Developer ID identity and actual test evidence.
 Keep About/version UI truthful. A pin selects inputs; it does not maintain itself.
+The current development app has product version 0.1.0-dev.1 (Finder 0.1.0/build 1)
+and engine 155.0.8059.85. The native plist records both; the version page reports
+the engine. Evaluate security freshness using the engine version/commit, never
+the product version alone. See the dated identity evidence for this artifact.
 
 ## Engine maintenance
 
@@ -25,8 +29,9 @@ A different SDK/config gets its own output; budget disk before retaining two.
 
 Increment product/bundle versions; archive symbols/logs/license/source evidence.
 Complete one real engine-update/patch-rebase drill before first public release.
-Current browser.py intentionally builds exact clean baseline only; a downstream
-build command comes after baseline acceptance and actual patches.
+`browser.py` intentionally builds exact clean upstream only. The separate
+`product.py build` now checks the recorded downstream commits/patches/config and
+builds the native development identity after baseline acceptance.
 
 ## Secure Mac updater design gate
 

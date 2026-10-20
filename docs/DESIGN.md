@@ -1,8 +1,9 @@
 # Native Mac design requirements
 
-Design inputs only: product identity, appearance tokens and future preference
-contracts in config/. None has changed Chromium UI yet. First build/launch a clean
-baseline, then implement each setting using the native preference/resource system.
+Native identity is implemented and smoke-tested: Project L names, original L artwork,
+bundle IDs, profile and Keychain namespace. Appearance tokens and future preference
+contracts in config/ remain design inputs. Implement each setting using Chromium's
+native preference/resource system after this accepted baseline/identity stage.
 
 Use an original restrained indigo/ink identity, system typography, coherent point-
 based spacing and unobtrusive animation. Respect macOS appearance, reduced motion,
@@ -10,7 +11,9 @@ increased contrast, full keyboard access and VoiceOver. Mac controls should foll
 native desktop conventions, including clear focus, meaningful labels/tooltips,
 Command-key shortcuts, proper menu validation, toolbar customization and fullscreen.
 No copied Chrome logo, Google affiliation or protected artwork. An original app
-icon/.icns and native bundle branding belong after baseline verification.
+icon/.icns, asset catalog, vector welcome logo and version-page wordmarks are now
+applied through native patches. Editable artwork is in `scripts/render_icon.swift`
+and `assets/identity/product_logo.svg`.
 
 Prioritize browsing space, readable tabs and omnibox, reliable drag/drop and
 trackpad scrolling/navigation. Test Retina and mixed-DPI external displays, window

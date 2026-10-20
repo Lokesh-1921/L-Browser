@@ -5,6 +5,13 @@ basic real-window smoke tests, including a fresh isolated-profile launch.
 See [STATUS.md](STATUS.md) and [the evidence](../reports/2026-10-20-macos-baseline.json).
 The commands below are reusable instructions; do not repeat bootstrap or rebuild
 just to open the existing app. No build is currently running.
+The native product identity has since passed too: use `python3 scripts/product.py launch`
+for Project L Browser, and see [IDENTITY.md](IDENTITY.md). The preserved baseline is
+now in `out/ProjectLUpstreamBaseline`; `launch-baseline` selects it automatically.
+Its immutable build record retains the original build-time path and a separate
+preservation record identifies the complete relocated output. The original
+`out/ProjectLArm64Dev` now holds product development builds. Baseline rebuild commands
+below require clean upstream and intentionally refuse the current downstream branch.
 Commands are for Mac Terminal. A Linux/container session must stop at preflight.
 No Android SDK, x86 host, Rosetta, cross-build or universal output is involved.
 
@@ -204,7 +211,8 @@ download for inspection. Its server has been stopped. No personal credentials we
 
 ## After baseline acceptance
 
-Only then introduce identity and customization patches. The separate
+Native identity/artwork patches are now implemented and verified; customization is
+next. Follow [the product build/launch workflow](IDENTITY.md). The separate
 `config/gn/macos-release-candidate.gn` uses a non-component build; it is prepared,
 not compiled, signed or approved for public distribution. The current build command
 intentionally builds clean upstream only. Add a reviewed downstream build command

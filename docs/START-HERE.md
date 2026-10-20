@@ -3,13 +3,13 @@
 First release: macOS Apple Silicon only. Checked 19 October 2026. No second
 computer, Docker, Rosetta or Android phone is needed for this native target.
 
-**Update, 20 October:** the clean native baseline has built and passed basic
-browsing checks. Chromium is available with its isolated development profile.
-To reopen it, run only:
+**Update, 20 October:** the clean baseline and native Project L identity have built
+and passed basic browsing checks. Project L Browser has its own default development
+profile, icon, bundle ID and Keychain storage. To open it, run only:
 
 ```sh
 cd /Users/human/Downloads/HumanBP
-python3 scripts/browser.py launch-baseline
+python3 scripts/product.py launch
 ```
 
 Keep its component app in the build output folder. The setup steps below are for

@@ -7,7 +7,8 @@ Android/Play, other desktop OS, Intel or universal build is an active dependency
 |---|---|---|
 | 1. Native host and executable foundation | Detect actual Darwin/arm64/APFS/tools/SDK, pin stable Mac, run preflight/tool tests, implement guarded checkout/build/isolated launch | Complete; prerequisites and 38 tooling tests passed |
 | 2. Unmodified baseline | Exact clean source/tools, successful native `chrome` build, real window/HTTPS rendering/version/isolated profile/smoke results | Basic gate accepted 2026-10-20; dated evidence and broader unrun checks recorded |
-| 3. Independent identity and first customization | Separate source commits for app/helper/framework IDs, launcher/icon/name/profile/Keychain namespaces; native persisted themes/toolbar/NTP slices; coexistence/upgrade tests | Next; not implemented |
+| 3a. Independent development identity | App/helper/framework IDs, original icon/name, real native default profile and own Keychain storage; native build and observed persistence | Accepted 2026-10-20; 10 bundle executables checked arm64; encrypted-cookie/Keychain restart smoke passed; signed upgrade QA remains open |
+| 3b. First customization | Native persisted themes, accent/toolbar/NTP slices, release-visible service entry point cleanup; tests for every exposed setting | Next; not implemented |
 | 4. Advanced customization/privacy | Native vertical tabs/workspaces/command search after source audit; preferences transfer, blocking, per-site controls and service/licensing review | Not started |
 | 5. Hardening | Browser/extension/Keychain/TCC/default-handler/session/URL tests, accessibility/Retina/trackpad, measured performance and real security-update drill | Not started |
 | 6. Mac release candidate | Non-component branded arm64 app, DMG, Developer ID/entitlements/notarization/stapling, working verified signed updater, notices/privacy/evidence | Not started |

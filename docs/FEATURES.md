@@ -1,12 +1,15 @@
 # macOS arm64 feature matrix
 
-Checked 2026-10-19. **No browser feature has been runtime-verified in Project L.**
+Updated 2026-10-20. The native baseline and Project L identity have passed bounded
+browsing smoke tests; see [actual identity results](../reports/2026-10-20-macos-identity.json).
 A = available in upstream desktop architecture, C = configuration/integration,
 D = development, E = external service/rights, F = deferred, U = unsupported in
-current scope. Every A/C row still needs tests on our pinned public Chromium build.
+current scope. These architectural labels are not full release qualification;
+each applicable row still needs its complete tests on the release candidate.
 
 | Capability | Status | Implementation/verification boundary |
 |---|---|---|
+| Own native name/icon/bundle/profile/Keychain namespace | D, development verified | Native arm64 build, 10 app/framework/helper IDs, own default profile and encrypted-cookie/Keychain persistence passed; signed upgrade/password lifecycle remains open |
 | Omnibox, navigation, redirects, home, search engines | A/C | Keep native behavior; inspect search/suggestion endpoints and provider terms |
 | Tabs, tab search/groups/pinning, recently closed | A/C | Preserve upstream; test keys, menus, drag/drop and restoration |
 | Bookmarks/folders/history/site-data settings | A/C | Local data and actual deletion/time-range semantics |
