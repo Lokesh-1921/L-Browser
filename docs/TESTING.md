@@ -9,7 +9,7 @@ The native identity slice also passed: [identity/Keychain evidence](../reports/v
 It adds bounded KEYCHAIN/PROFILE/MAC identity checks: 10 bundle IDs/executable
 architectures, native default profile, real Keychain item metadata, encrypted-cookie
 storage and clean-restart decryption. Saved-password/lock/deny and signed upgrades
-remain unrun. Tool safety tests (49 passing) are separate evidence. For each
+remain unrun. Tool safety tests (50 passing) are separate evidence. For each
 case record product/Chromium version/SHA, app/artifact hashes, macOS/hardware/RAM,
 SDK/build type, profile, settings, steps, expected/actual, pass/fail/blocked and
 sanitized logs/screenshots. Use disposable accounts/files; keep private captures in
@@ -75,3 +75,39 @@ Baseline needs BASE-01 plus navigation/tab/private/data smoke. Public release ne
 all applicable gates, actual service/license eligibility and a safe update drill.
 Mac signing, minimum supported macOS and Keychain/TCC must be tested on the real
 release candidate; local unsigned/ad-hoc behavior does not establish public behavior.
+
+
+## Native redesign regression slice
+
+The dated redesign report records partial TAB/MAC/CUST/PREF coverage separately
+from identity evidence. On the existing checkout:
+
+```sh
+python3 scripts/check_project.py
+python3 -m unittest discover -s tests -q
+"$HOME/project-l-work/chromium/src/third_party/node/mac_arm64/node-darwin-arm64/bin/node" tests/appearance_schema_test.mts
+python3 scripts/product.py build --jobs 2
+python3 scripts/product.py launch
+```
+
+Quit the actual app through its native menu and confirm it exited before updating
+component binaries. Reuse the existing output; no fresh source download is needed.
+
+- Exercise Cmd+T/L/W/Shift+T and ⇧⌘P in expanded and collapsed sidebar states.
+  Confirm real tab titles, pin/unpin/context menu, drag order and detach/merge.
+- Open the studio from the native rail twice. Keyboard focus belongs in the studio;
+  Escape cancels and restores focus. Test theme changes with omnibox suggestions
+  open: no crash, popup-state check remains enabled, origin/security still visible.
+- Preview light/dark/system/accent/width/clock/destinations; keep and cleanly restart.
+  Verify values, then preview and Cancel. Existing-page Cancel is not crash rollback.
+- Import valid v1; refuse unknown/duplicate/version/type/oversize inputs without
+  applying any fields. Inspect downloaded export for the exact six allowlisted
+  scalars. Wallpaper, shortcuts and browsing data must not be present.
+- Test local wallpaper choose/remove/Cancel/Keep/restart and malformed/oversize/
+  excessive-dimension files. Verify new-tab search/navigation and real shortcut
+  edit/reorder. Test narrow windows, native full screen and multiple windows.
+- Private windows must stay unmistakably private and exclude the normal studio.
+  Recheck real permission bubbles, downloads/bookmarks, extension popups, VoiceOver,
+  increased contrast, reduced motion/transparency and mixed-display Retina behavior.
+
+A successful compiler or parser test is not a substitute for any unrun GUI case.

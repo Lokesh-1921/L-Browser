@@ -49,8 +49,10 @@ not share or overwrite regular Chrome's credentials. Keep non-sensitive appearan
 prefs distinct from browsing/profile data. No accounts/cloud sync in first release.
 
 The native identity adapter consumes selected product JSON fields and guards input
-hashes against the exported patch series. Appearance/feature/preference JSON remains
-a specification until its native adapter is implemented. Use existing preference
+hashes against the exported patch series. The broader feature/design JSON remains
+a specification. Implemented appearance values now use a typed internal Mojo boundary,
+ThemeService and the native preference registry; start-page authoring sources and
+ordered patches capture the actual adapter. Use existing preference
 registries and native resource conventions; hidden feature flags default off.
 Never implement customization as webpage content over
 the origin/security UI. Vertical tabs/workspaces come after baseline and need real
@@ -59,8 +61,9 @@ lifecycle, restoration, keyboard and accessibility engineering.
 ## Maintenance
 
 This small repository manages pins, scripts, config, docs and an ordered patch
-series. Large source/toolchains/output/profiles live outside it. The checkout now
-has four reviewed identity/artwork commits on its recorded downstream branch.
+series. Large source/toolchains/output/profiles live outside it. The checkout has
+four identity/artwork commits followed by separated native UI, internal start-page
+and integration repair commits; patches/series.json records every exact tree.
 Keep separate commits for appearance, toolbar/NTP and each feature; export reviewed
 patches here. Rebase onto
 fresh stable pins, resolving upstream security changes carefully. Test at least
@@ -73,3 +76,26 @@ The native Keychain is retained, not replaced with custom crypto. Secure updates
 Developer ID/notarization, privacy and source/license obligations are release gates.
 See [native identity details](IDENTITY.md). The complete baseline output was preserved
 with APFS copy-on-write before its original build directory was reused for the product.
+
+
+## Native redesign boundary
+
+The native Views rail and vertical tab region use Chromium's existing tab model,
+collection controllers, commands, accelerator and accessibility infrastructure.
+`project_l/design_tokens.h` provides the native palette/layout constants. The
+omnibox, toolbar, site identity and permissions remain native Chromium controls.
+Theme changes close the existing omnibox popup through its native owner before
+frame regeneration, preserving the upstream popup-state checks.
+
+The normal-profile `new_tab_page_third_party` WebUI serves the local start page
+and appearance studio. Its Mojo handler validates the complete typed appearance
+state before updating ThemeService/prefs. Its navigation endpoint classifies text
+with Chromium's search provider and accepts HTTP/HTTPS only. No such API is exposed
+to ordinary websites. Off-record and guest windows do not expose this studio;
+their existing private pages and separation stay upstream. Extension NTP overrides
+remain available. See [the design specification](NATIVE-REDESIGN.md).
+
+Appearance changes persist immediately; Cancel restores the opening snapshot only
+while that page remains open. Wallpaper stays in local internal-origin storage,
+excluded from exports. Named spaces are not yet implemented. Upstream tab groups
+remain groups within a profile and do not isolate accounts or storage.

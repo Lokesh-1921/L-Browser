@@ -1,9 +1,10 @@
 # Native Mac design requirements
 
 Native identity is implemented and smoke-tested: Project L names, original L artwork,
-bundle IDs, profile and Keychain namespace. Appearance tokens and future preference
-contracts in config/ remain design inputs. Implement each setting using Chromium's
-native preference/resource system after this accepted baseline/identity stage.
+bundle IDs, profile and Keychain namespace. Native rail/sidebar tokens are consumed from
+`project_l/design_tokens.h`. The wider contracts in config/ remain design inputs.
+The implemented studio uses ThemeService, native preferences and a restricted
+internal WebUI; see NATIVE-REDESIGN.md for the actual boundary.
 
 Use an original restrained indigo/ink identity, system typography, coherent point-
 based spacing and unobtrusive animation. Respect macOS appearance, reduced motion,
@@ -27,13 +28,16 @@ provide an appearance-only reset. Never let NTP wallpaper or custom toolbar acti
 replace trusted browser security surfaces with webpage content. Measure contrast;
 configuration values alone are not accessibility verification.
 
-Plan non-sensitive preference export schema v1 with 64 KiB bound, strict allowlist,
+Implemented non-sensitive appearance export schema v1 has a 64 KiB bound, strict allowlist,
 validated enum/boolean values, duplicate/unknown-key rejection, future-version
-handling, full-document validation and atomic application with a preview. Exclude
+handling, full-document validation before application and live preview. Exclude
 cookies/history, passwords/passkeys, permissions, certificates, accounts, scripts
-and remote widget HTML. No implementation or migration is claimed yet.
+and remote widget HTML. Six scalar fields are implemented; native validation repeats across Mojo. Changes
+save immediately and Cancel restores the opening snapshot. Crash/navigation rollback
+is not transactional; no old-version migration is claimed.
 
-Vertical tabs/workspaces/command search are later native slices. Model tab/profile
-ownership and restoration before UI work; preserve keyboard, accessibility and
+Real upstream vertical tabs, the native rail and filtered command actions now run
+in the development build. Named spaces remain the next organization slice; model
+ownership/restoration before adding them. Preserve keyboard, accessibility and
 extension behavior. Every visible control must work and persist; unfinished features
 stay off/hidden in release builds.

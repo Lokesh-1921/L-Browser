@@ -27,12 +27,13 @@ remain specifications. Avoid new animation; upstream reduced-motion handling sta
 
 | Surface | Actual implementation |
 |---|---|
-| Window/frame/fullscreen | views/frame/browser_view.cc; frame/layout/browser_view_layout_impl.cc; native_browser_frame_mac.mm |
+| Window/frame/fullscreen | views/frame/browser_view.cc; frame/layout/browser_view_layout_impl.cc; browser_frame_view_mac.mm + browser_native_widget_mac.mm |
 | Real tabs/sidebar | frame/vertical_tab_strip_region_view; tabs/common/TabStripView + TabStripCollectionController + TabStripModel |
 | Width/collapse/session | tabs/vertical_tab_strip_state_controller + tab_strip_prefs |
 | Toolbar/omnibox | toolbar/toolbar_view; location_bar/location_bar_view; omnibox/OmniboxViewViews; upstream optional WebUI toolbar |
 | Color system | ui/color/chrome_color_mixers, ColorProvider and ThemeService |
-| Rail/commands/studio | new native Views in frame/l_browser_rail_view; existing browser commands and ThemeService |
+| Rail/commands | native Views in frame/l_browser_rail_view; existing browser commands and accelerator systems |
+| Start/studio | new_tab_page_third_party resources/Mojo handler; ThemeService and native preferences |
 | Menus/shortcuts | browser_commands, accelerator_table, browser_commands_mac and native app menu |
 | Spaces | evaluate profile-owned tab groups/focus controllers after core tab behavior passes; never claim storage isolation |
 | NTP/settings | inspect existing new_tab_page and third_party_ntp WebUI handlers/resources; keep APIs restricted to internal origins |
@@ -68,3 +69,37 @@ out/ProjectLIdentityCheckpoint-20261020. This is outside Git. Reuse the original
 out/ProjectLArm64Dev working directory for incremental compilation with two jobs;
 do not start another checkout. Never overwrite a profile/Keychain namespace to
 recover a UI build. Preserve any new local edits before changing branches.
+
+
+## Start page and appearance boundary
+
+The existing `new_tab_page_third_party` internal WebUI supplies L Browser's local
+start page. Its native Mojo handler exposes only typed appearance state and
+bounded web navigation. Chromium's custom-link handler remains the source of
+truth for editable/reorderable destinations. The native omnibox and default search
+provider classify searches; the page does not construct a replacement search URL.
+Private pages and extension new-tab overrides keep their upstream routing.
+
+The full studio edits browser scheme, accent, profile-wide sidebar width, clock
+and destination visibility. Width changes notify existing native controllers.
+Import/export v1 contains these six allowlisted scalar fields only. It excludes
+wallpaper and browsing data. Changes save immediately and Cancel restores the
+opening values in the current page; closing/crashing/navigating is not a durable
+rollback. Wallpaper stays in local internal-origin storage with format/size/pixel
+limits. No remote widget or wallpaper service is configured.
+
+Compact/comfortable density, toolbar-action selection, right-hand sidebar, custom
+command shortcuts, focus mode, and named spaces remain unimplemented. They have
+no visible placeholder controls. Native groups remain available as upstream groups;
+no cookie/account isolation is implied. Runtime acceptance is tracked in STATUS.
+
+The native rail opens the existing studio tab directly and explicitly focuses its
+WebContents, including repeated hash-route reopening. The temporary quick popup
+was removed. No duplicate appearance layer remains.
+
+For named spaces, the pinned TabStripModel already has Get/SetFocusedGroup and
+RotateFocusedGroup behind upstream tab-group focusing. Investigate that path before
+adding a second ownership model. A focused group alone is not a complete persistent
+space: stable IDs across restore, profile-owned ordering/selection, safe deletion,
+new-tab assignment and cross-window movement still require an explicit adapter and
+regression tests. No space preference or placeholder control has been added.

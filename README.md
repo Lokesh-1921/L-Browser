@@ -10,7 +10,9 @@ provisional name **Project L Browser 0.1.0-dev.1** and its existing profile/Keyc
 names. Repository preparation does not rename installed data or alter the tested
 native identity. A native interface redesign is now in progress;
 see [its specification and acceptance stages](docs/NATIVE-REDESIGN.md).
-New UI source is not a runtime pass until the actual build/window checks complete.
+The native rail, real vertical tabs, commands, local start page and appearance studio
+have now compiled and received bounded runtime checks. The full redesign is unfinished;
+named spaces and broader accessibility/compatibility qualification remain open.
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
 or download website is available. See [current results and limits](docs/STATUS.md).
@@ -45,12 +47,18 @@ merely to launch it. Keep component apps inside their complete output tree.
 - Original L artwork, independent app/helper/framework IDs and native product name.
 - Own default development profile and Keychain namespace; no automatic migration
   of Chrome/Chromium profiles or credentials.
+- Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
+  sidebar, native commands (⇧⌘P) and the existing omnibox/security controls.
+- Local internal start page and appearance studio: system/light/dark, accent,
+  sidebar width, clock/destinations, local wallpaper and validated appearance-only
+  import/export. Runtime coverage and untested cases are listed in STATUS.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.
 
 [Baseline evidence](reports/verified/2026-10-20-macos-baseline.json) and
-[identity evidence](reports/verified/2026-10-20-macos-identity.json) describe dated
+[identity evidence](reports/verified/2026-10-20-macos-identity.json) and
+[redesign evidence](reports/verified/2026-10-20-macos-native-redesign.json) describe dated
 observations on one M4 Mac. They are not full security or compatibility qualification.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
@@ -63,8 +71,8 @@ Sandboxing, site isolation, certificate validation and native encryption are ret
 | Path | Purpose |
 |---|---|
 | `config/` | Chromium/depot_tools pins, native identity/GN inputs and future customization specifications |
-| `patches/` | Four ordered native changes, binary resource inputs, patch hashes and full source-tree hashes |
-| `assets/identity/` | Original editable vector artwork, PNGs and Apple asset-catalog sources |
+| `patches/` | Ordered native identity/UI changes, binary resource inputs, patch hashes and full source-tree hashes |
+| `assets/identity/`, `assets/start/` | Editable artwork and internal start-page authoring sources, captured by native patches |
 | `scripts/`, `tests/` | Build/launch/branding/packaging tools, checks and disposable browsing fixtures |
 | `docs/` | Setup, architecture, testing, updates, release gates and roadmap |
 | `reports/verified/` | Sanitized verification summaries; private raw reports remain local |

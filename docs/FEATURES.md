@@ -20,15 +20,15 @@ each applicable row still needs its complete tests on the release candidate.
 | Camera/mic/location/fullscreen media | A/C | Site permissions plus macOS TCC, gestures and fullscreen spaces |
 | Local autofill/password management | A/C | Public Chromium backend and native Keychain integration must pass actual credential tests |
 | Passkeys/WebAuthn | C/E | Device/provider/package/signature integration, not a promised Google service |
-| Custom system/light/dark/black themes | C/D | Native appearance preferences, persistence, reset and preview; black is a theme, not an OLED claim |
-| Accent, typography and density | D | Accessible constrained choices; native system type and readable controls |
+| System/light/dark appearance | C/D, development observed | Native ThemeService, live studio, persistence, reset and Cancel; separate black theme unimplemented |
+| Accent, typography and density | D, partial | Native accent color and neutral reset implemented; system type retained, density/typography controls unimplemented |
 | Toolbar action/layout customization | C/D | Preserve origin/security UI, keyboard focus and upstream action models |
-| New-tab wallpaper/shortcuts/search | C/D | Local assets, bounded image parsing, no injected affiliate links |
+| New-tab wallpaper/shortcuts/search | C/D, partial | Internal local start page, real custom links and native HTTP/HTTPS classification; local bounded wallpaper needs broader malformed-file testing |
 | Optional network widgets | F | No services/widgets in first release |
-| Settings search/reset/validated non-sensitive transfer | C/D | Reuse upstream where present; custom IDs/versioned schema need implementation |
-| Vertical tabs | C/D, after baseline | Inspect current native upstream capability before new work; do not assume branded Chrome feature ships identically |
+| Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; studio v1 import/export/reset implemented with strict six-field schema; malicious/duplicate/type/size parser cases pass |
+| Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; drag/detach/large-list qualification pending |
 | Workspaces/split view | D/F, after baseline | Define lifetime/restore/profile/isolation rules; not just labels on tab groups |
-| Keyboard shortcuts/command search | A/C/D | Native menus/Command conventions first; add searchable commands after focus/accessibility design |
+| Keyboard shortcuts/command search | A/C/D, partial | Native filtered action bubble with ⇧⌘P, Enter/Down/Escape; omnibox retained for history/bookmark/search suggestions; configurable command shortcut deferred |
 | Trackpad gestures/native menus/Retina/appearance | A/C | Verify scroll, back/forward, full screen, multiple displays/scales and reduced motion |
 | Default-browser registration and external links | C | Own bundle/URL handlers, macOS consent, gesture/scheme safety and signed-app behavior |
 | Desktop extensions | A/C/E | Upstream infrastructure; test specific extension APIs/store installation/update policies before claims |
@@ -49,6 +49,8 @@ each applicable row still needs its complete tests on the release candidate.
 | Android/Play/Windows/Linux desktop/Intel/universal | F | No build scripts or first-release promises for these targets |
 
 Retain working upstream capabilities. Do not rebuild them just to create settings.
-Config flags currently all mark new features unimplemented/hidden. A feature is
+Config feature flags remain future design inputs and are not the adapter for these
+native changes. Named spaces, density, toolbar options and custom shortcuts remain
+hidden/unimplemented. A feature is
 marketable only after recording app/build hash, device/macOS, date and actual result.
 Source architecture is not evidence of provider rights or branded Chrome parity.
