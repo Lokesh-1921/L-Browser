@@ -98,11 +98,19 @@ component binaries. Reuse the existing output; no fresh source download is neede
 - Open the studio from the native rail twice. Keyboard focus belongs in the studio;
   Escape cancels and restores focus. Test theme changes with omnibox suggestions
   open: no crash, popup-state check remains enabled, origin/security still visible.
-- Preview light/dark/system/accent/width/clock/destinations; keep and cleanly restart.
-  Verify values, then preview and Cancel. Existing-page Cancel is not crash rollback.
-- Import valid v1; refuse unknown/duplicate/version/type/oversize inputs without
-  applying any fields. Inspect downloaded export for the exact six allowlisted
-  scalars. Wallpaper, shortcuts and browsing data must not be present.
+- Preview light/dark/system/accent/width/clock/destinations; Apply and cleanly restart.
+  Verify values, then preview and Cancel. Preview different native theme/action order,
+  then close the tab or navigate away: restore the opening native snapshot. Crash
+  recovery during preview is not journaled and must not be claimed.
+- Check all three presets, density, sidebar collapse, bookmarks toggle, native
+  action selection/order/labels and content corners. Enter Edit layout; verify the
+  highlighted native zone, palette, Earlier/Later/Remove and keyboard operation.
+  Preserve unrelated pinned actions and order on Cancel. Try two Customize tabs:
+  only one preview may own a profile. Check wide/narrow/multiple/private windows.
+- Import valid v1 and v2; v1 must retain newer layout choices. Refuse unknown,
+  duplicate, version, type, action, range and oversize inputs before applying fields.
+  Inspect v2 export for the exact 15 allowlisted fields. Wallpaper, shortcut URLs,
+  browsing data and credentials must not be present.
 - Test local wallpaper choose/remove/Cancel/Keep/restart and malformed/oversize/
   excessive-dimension files. Verify new-tab search/navigation and real shortcut
   edit/reorder. Test narrow windows, native full screen and multiple windows.
@@ -111,3 +119,7 @@ component binaries. Reuse the existing output; no fresh source download is neede
   increased contrast, reduced motion/transparency and mixed-display Retina behavior.
 
 A successful compiler or parser test is not a substitute for any unrun GUI case.
+
+The local [popup fixture](../tests/fixtures/extension-popup/README.md) is available
+for a bounded no-permission extension popup/focus check. Its presence in source is
+not evidence that it was loaded or passed, and does not qualify other extensions.

@@ -50,8 +50,11 @@ merely to launch it. Keep component apps inside their complete output tree.
 - Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
   sidebar, native commands (⇧⌘P) and the existing omnibox/security controls.
 - Local internal start page and appearance studio: system/light/dark, accent,
-  sidebar width, clock/destinations, local wallpaper and validated appearance-only
-  import/export. Runtime coverage and untested cases are listed in STATUS.
+  local wallpaper and editable destinations. Customize now provides three presets,
+  tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
+  content corners, optional start modules and reversible preview. Version 2 settings
+  transfer validates appearance/layout only and migrates version 1. Runtime coverage
+  and untested cases are listed in STATUS; preview crash rollback is not journaled.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.
@@ -60,6 +63,8 @@ merely to launch it. Keep component apps inside their complete output tree.
 [identity evidence](reports/verified/2026-10-20-macos-identity.json) and
 [redesign evidence](reports/verified/2026-10-20-macos-native-redesign.json) describe dated
 observations on one M4 Mac. They are not full security or compatibility qualification.
+[Refinement evidence](reports/verified/2026-10-21-macos-personal-refinement.json) records
+the newer customization checks, lifecycle repairs and remaining drag/address-reset issues.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not

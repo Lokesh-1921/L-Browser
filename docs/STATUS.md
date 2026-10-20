@@ -1,9 +1,101 @@
 # Current progress — L Browser
 
-Updated **2026-10-20**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-21**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
+
+## Resume checkpoint — 21 October
+
+- Objective: continue coherent native refinement and reliable customization, then
+  named spaces after real tab interaction acceptance. Keep the existing branch,
+  checkout/output, profile/Keychain and security; two build jobs. No push, release,
+  signing, licensing/visibility change or new source download authorized.
+- Native HEAD: `ea4b7443f33809ba0fa91c3818e7a2b9355e1a45` (27 ordered patches).
+  Latest build passed: **25.85s / 8 incremental steps**. No build/download/test
+  server is running. The real development app remains running (last inspected PID
+  37490, primary ProjectLArm64Dev output). Do not duplicate a build on resume.
+- Verified: actual HTTPS and native site/security panel; three Customize presets;
+  native action selection/order/labels, palette/keyboard focus and overflow;
+  Cancel/page-close rollback and single preview ownership; v1 import migration,
+  invalid import rejection and exact 15-field v2 GUI export; clean restart with
+  applied appearance, private/multiple/narrow windows, fullscreen; tab close/reopen,
+  crash restore, pin/unpin and native Move Tab to New Window; local audio indicator
+  and checksum-matched download. Full acceptance limits are in the dated report.
+- Local no-permission extension popup checks passed; fixture removed, Developer mode
+  restored off. Loopback server stopped and fixture tab closed. No browser profile,
+  cookie/history/bookmark or Keychain data was deleted or overwritten.
+- Project validator, **50 Python tooling tests**, **50 parser/migration cases**,
+  all **27 patch/tree replays**, native source whitespace and authoring/native
+  resource equality pass. These are distinct from the bounded GUI observations.
+- Source/assets/patches committed locally as `82b022e`; fixtures as `db0825d`.
+  Documentation and sanitized evidence are saved with this checkpoint. Check both
+  Git worktrees before edits; captures/private import/pref fixtures stay ignored.
+- Logs: `~/project-l-work/logs/refinement-navigation-build.log` (latest), sibling
+  refinement-*.log (earlier failures/repairs), product-launch.log (CLI launches),
+  and native DiagnosticReports for earlier density crashes. Screenshots remain
+  in reports/local/refinement; dated sanitized evidence is linked below.
+- Pending human check: actual mouse/trackpad tab reorder. Automated dragging did not
+  establish a pass even in preserved upstream. An answer was requested; do not
+  infer success from elapsed time or advance spaces on an assumed pass.
+- Open: address-edit reset after Escape (suggestions dismissed, pending edit
+  remained until reload); drag/detach/merge and full VoiceOver; broader action,
+  wallpaper/Reset/contrast/TCC and performance matrices. Preview crash rollback
+  is not journaled. Spaces, command-provider expansion, shortcut editor and focus
+  mode remain unimplemented. Upstream split controls are not product-qualified.
+- Next: inspect `git status --short` in both repositories and the latest build log.
+  Keep the running app available for the pending drag check. Investigate any failed
+  native interaction before spaces; independently finish the remaining bounded UI
+  checks and address-reset investigation. Launch only if needed with
+  `python3 scripts/product.py launch`; after future committed/exported native edits,
+  quit the app, run `python3 scripts/product.py build --jobs 2`, then launch/test.
+
+## Refinement history — 20 October
+
+Continued on the existing branch and checkout, with additional local checkpoint
+branches `checkpoint/before-personal-refinement-20261020` in both repositories.
+No profile, Keychain, signing, licensing, remote, source pin or public visibility
+was changed. No source/toolchain download was started.
+
+Native patch 0019 (`79f69b9070`) compiled and launched. Actual browsing and local
+Customize/start surfaces were inspected: warm graphite/porcelain, accent-preserving
+neutral composition, native rail surface hierarchy, compact new-tab bounds,
+no automatic NTP bookmarks row and an initially empty editable destination list
+when no user custom-link list existed. Existing initialized/nonempty link lists
+and all bookmarks/history are preserved. Inspection found a clipped plus glyph;
+its inset is corrected in the next integration. Fresh tab dragging still did not
+establish a pass; its native controller has not been replaced or weakened.
+
+Patch 0020 (`6eca4d94e5`) plus repair 0021 (`59eff066c0`) is **building, not runtime accepted**: three presets using
+the same typed v2 settings, profile-owned tab density, native pinned-action toolbar
+selection/order/labels, constrained layout editing and a native highlighted zone,
+content corners and reduced native motion. Native preview ownership is one per
+profile; Cancel or page closure restores the full preference snapshot and native
+theme, including unrelated pinned action order. Apply keeps the preview. Crash
+rollback is not journaled. Runtime behavior is pending the actual build/window.
+
+The new parser's **50 appearance/layout validation and migration cases pass**.
+Version 1 imports retain current values for newer layout fields. Exports remain
+bounded and appearance/layout-only, without wallpaper contents, URLs or browser
+secrets. These tests do not establish native toolbar or accessibility acceptance.
+The results below describe the earlier accepted integration, not these pending
+new controls. Private working captures/logs remain ignored in reports/local and
+~/project-l-work/logs. No push or release is authorized.
+
+The first layout compile stopped at 7m02s on two BrowserView errors: child-view
+pointer-wrapper iteration and a protected PreferredSizeChanged call. Patch 0021
+uses explicit wrapped-pointer access, public InvalidateLayout and a file-local
+helper, removing the unnecessary BrowserView public-header addition. The repair
+build is running with two jobs. No compiler diagnostics or assertions were disabled.
+
+The Python tooling suite also passes **50 tests**. All 20 initial patches replayed
+index-only to their recorded source trees; the complete series will be rechecked
+after repairs. A diagnostic attempt in the preserved upstream browser also failed
+to establish a tab-reorder drag pass, while ordinary text-selection dragging did
+work. This does not qualify L Browser tab dragging. The automation opened an
+additional default upstream instance rather than binding the isolated CLI profile;
+both diagnostic instances were closed, with no profile deletion or L Browser data
+change. No upstream diagnostic is counted as product acceptance.
 
 ## What works now
 
@@ -14,6 +106,9 @@ first; [baseline](../reports/verified/2026-10-20-macos-baseline.json) and
 [identity](../reports/verified/2026-10-20-macos-identity.json) evidence remain separate.
 [Redesign evidence](../reports/verified/2026-10-20-macos-native-redesign.json) records
 exact source/build/component hashes, results, repaired failures and limits.
+[The 21 October refinement evidence](../reports/verified/2026-10-21-macos-personal-refinement.json)
+records the newer Customize, lifecycle, popup and navigation checks. The older
+verification table below is retained as a dated reference.
 
 | Identity | Development build |
 |---|---|
@@ -48,14 +143,16 @@ and credentials were not imported or renamed. The app remains a component
   ordinary websites receive no privileged appearance API. Private/guest pages
   exclude the normal studio; extension NTP overrides stay upstream.
 - Unified studio opened directly by the native rail: system/light/dark, accent,
-  neutral reset, width 224–400 points, clock/destinations, local PNG/JPEG/WebP
-  wallpaper, appearance reset and six-field versioned appearance import/export.
-  Validation runs before applying any imported fields, then again across Mojo.
-  Wallpaper/browsing data/credentials/shortcut URLs are excluded from exports.
-- Changes save immediately. Cancel restores the opening snapshot while the page
-  stays open; navigation/crash rollback is not transactional. Wallpaper is local
-  internal-origin storage, limited to 2 MiB and 4096 pixels per axis. No remote
-  wallpaper/widget/feed integration was added.
+  width 224–400 points/collapse, compact/comfortable tabs, six optional native
+  toolbar actions/order/labels, content corners, reduced motion and local start
+  modules. Essential/Workspace/Personal use the same preferences. Edit layout has
+  a constrained native action zone, palette and keyboard move alternatives.
+- Native profile-owned live preview: Apply keeps settings; Cancel and page closure
+  restore the full preference/theme/pinned-order snapshot. Competing previews are
+  refused. Crash rollback is not journaled. Strict v2 transfer has 15 appearance/
+  layout fields and v1 migration; wallpaper/URLs/browsing data/credentials excluded.
+  Local PNG/JPEG/WebP wallpaper stays internal-origin storage (2 MiB/4096 px bound),
+  committed separately on Apply. No remote wallpaper/widget/feed was added.
 
 The old quick appearance bubble was removed after integration; the rail now opens
 one full studio. Native origin/certificate/permission UI, sandboxing, site isolation,
@@ -77,9 +174,9 @@ was retained.
 
 Pinned base: `0e66b94549a8bd85f03fbdf189b752d6e7b63c32`.
 Pinned depot_tools: `adc980f99321774eacdec2efe93308d7b23a6c12`.
-Final native source: `cdc16c15be97949e1b15243c1dde9eca60f4beb6`.
-All **18 ordered patches** (four identity/artwork, then native UI/internal-page
-integration and repairs) are exported with hashes and exact full trees in
+Current native source: `ea4b7443f33809ba0fa91c3818e7a2b9355e1a45`.
+All **27 ordered patches** (identity/artwork, native UI/internal-page integration
+and repairs) are exported with hashes and exact full trees in
 patches/series.json. Index-only replay from the pin matched every intermediate
 recorded tree. The working native checkout is clean. Authoring copies under
 assets/start exactly match compiled native resources.
@@ -97,6 +194,10 @@ build success is evidence only for this tested configuration.
 | Studio route/file-selection repair | PASS: 24.59s / 17 steps |
 | Private studio boundary | PASS: 21.52s / 3 steps |
 | Final native studio focus repair | PASS: **22.38s / 3 steps** |
+| Customize layout + supported Views API repair | PASS: 12m44.77s / 240 steps; subsequent runtime issues repaired below |
+| Optional-action mappings and label rendering | PASS: 31.70s / 5 steps |
+| Tab lifecycle/focus/title integration | PASS: 33.30s / 15 steps |
+| Native neutral navigation field | PASS: 25.85s / 8 steps |
 
 Durations are incremental Siso observations, not full-build promises or performance
 benchmarks. Private logs remain in `~/project-l-work/logs/redesign-*.log`.
@@ -115,7 +216,7 @@ reported an unclean prior exit during development; its cause is unestablished.
 Subsequent explicit native-menu quit, normal exit metadata and restart passed.
 Repeated crash/session testing is still required.
 
-## Observed verification
+## Observed verification — 20 October reference
 
 Checks span intermediate integration builds and the final focus-fixed artifact;
 the dated report identifies reused unchanged-code observations. They are bounded
@@ -153,18 +254,29 @@ no unchanged/failed UI action was relabeled as a pass.
 
 ## Remaining work and release blockers
 
-**Named spaces, density/typography choices, toolbar action selection, right-hand
-sidebar, configurable command shortcut and dedicated focus mode are unimplemented.**
+**Named spaces, typography choices, right-hand sidebar, a shortcut editor and
+dedicated focus mode are unimplemented.** Density and constrained toolbar editing
+are now implemented with bounded native checks. Categorized command/provider
+expansion is unfinished. Upstream split-view context actions remain available;
+no adapted product split-view acceptance is claimed.
 No placeholder controls were exposed for them. Upstream groups remain ordinary
 groups within a profile, with no account/cookie isolation claim. Spaces must follow
 core tab drag/detach/restoration acceptance and use the actual tab model; persistent
 assignment/selected-space migration needs tests before controls appear.
 
 Full shortcut editing/reorder QA, VoiceOver, high contrast/reduced transparency,
-IME/trackpad/mixed display, extension popups/API compatibility, permission/TCC
+IME/trackpad/mixed display, broader extension/private-popup/API compatibility, permission/TCC
 prompts, malformed wallpaper UI cases, crash/low-memory/session recovery, password/
 passkey/Keychain lifecycle, network inventory and performance measurement remain
 NOT RUN. No superiority or complete security/privacy/accessibility claim is made.
+
+The bounded no-permission popup fixture passed normal-window checks and was removed.
+Native tab close/restore/pin/unpin/window movement and audio indications passed after
+the density teardown fix. Drag/reorder/detach/merge remains unqualified; an actual
+mouse/trackpad check has been requested. Omnibox suggestions and native site security
+panels work, but Escape retained a pending address edit until reload in one observed
+WebUI path. This remains an open address-reset issue. Preview crash rollback lacks
+a durable journal. These are acceptance gaps, not silently passed tests.
 
 The component build still emits duplicate Objective-C class warnings for
 ANGLESwapCGLLayer and CrashpadHTTPBodyStreamTransport. Investigate on the future
@@ -194,7 +306,7 @@ separate branch, with binaries/profiles/toolchains/private reports excluded.
 ## Exact continuation
 
 The running app can be explored now. Open **Shift+Cmd+P** for browser actions or
-use the rail's **Appearance studio**. To reopen on Lokesh's existing Mac:
+use the rail's **Customize**. To reopen on Lokesh's existing Mac:
 
 ```sh
 cd /Users/human/Downloads/HumanBP

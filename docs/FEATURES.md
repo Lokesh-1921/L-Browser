@@ -1,6 +1,6 @@
 # macOS arm64 feature matrix
 
-Updated 2026-10-20. The native baseline and Project L identity have passed bounded
+Updated 2026-10-21. The native baseline and Project L identity have passed bounded
 browsing smoke tests; see [actual identity results](../reports/verified/2026-10-20-macos-identity.json).
 A = available in upstream desktop architecture, C = configuration/integration,
 D = development, E = external service/rights, F = deferred, U = unsupported in
@@ -21,11 +21,11 @@ each applicable row still needs its complete tests on the release candidate.
 | Local autofill/password management | A/C | Public Chromium backend and native Keychain integration must pass actual credential tests |
 | Passkeys/WebAuthn | C/E | Device/provider/package/signature integration, not a promised Google service |
 | System/light/dark appearance | C/D, development observed | Native ThemeService, live studio, persistence, reset and Cancel; separate black theme unimplemented |
-| Accent, typography and density | D, partial | Native accent color and neutral reset implemented; system type retained, density/typography controls unimplemented |
-| Toolbar action/layout customization | C/D | Preserve origin/security UI, keyboard focus and upstream action models |
+| Accent, typography and density | D, partial | Porcelain/graphite plus iris/palette/custom accent; system type retained. Compact/comfortable tab rows implemented in the new integration; runtime acceptance in STATUS. Typography choices unimplemented |
+| Toolbar action/layout customization | C/D, bounded development observed | Six optional native actions, order/labels, constrained editing, presets and reversible preview. GUI palette/keyboard/native overflow and Cancel passed; broad action/drag matrix remains open. Essential navigation/site identity protected; arbitrary placement unsupported |
 | New-tab wallpaper/shortcuts/search | C/D, partial | Internal local start page, real custom links and native HTTP/HTTPS classification; local bounded wallpaper needs broader malformed-file testing |
 | Optional network widgets | F | No services/widgets in first release |
-| Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; studio v1 import/export/reset implemented with strict six-field schema; malicious/duplicate/type/size parser cases pass |
+| Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; Customize v2 import/export/reset with strict 15-field schema and v1 migration; 50 parser cases pass. Native GUI acceptance is separate |
 | Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; drag/detach/large-list qualification pending |
 | Workspaces/split view | D/F, after baseline | Define lifetime/restore/profile/isolation rules; not just labels on tab groups |
 | Keyboard shortcuts/command search | A/C/D, partial | Native filtered action bubble with ⇧⌘P, Enter/Down/Escape; omnibox retained for history/bookmark/search suggestions; configurable command shortcut deferred |
@@ -50,7 +50,8 @@ each applicable row still needs its complete tests on the release candidate.
 
 Retain working upstream capabilities. Do not rebuild them just to create settings.
 Config feature flags remain future design inputs and are not the adapter for these
-native changes. Named spaces, density, toolbar options and custom shortcuts remain
-hidden/unimplemented. A feature is
+native changes. Named spaces and custom shortcuts remain hidden/unimplemented.
+New density and toolbar options have bounded build/runtime checks recorded in STATUS.
+A feature is
 marketable only after recording app/build hash, device/macOS, date and actual result.
 Source architecture is not evidence of provider rights or branded Chrome parity.

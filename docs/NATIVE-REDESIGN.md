@@ -80,18 +80,25 @@ truth for editable/reorderable destinations. The native omnibox and default sear
 provider classify searches; the page does not construct a replacement search URL.
 Private pages and extension new-tab overrides keep their upstream routing.
 
-The full studio edits browser scheme, accent, profile-wide sidebar width, clock
-and destination visibility. Width changes notify existing native controllers.
-Import/export v1 contains these six allowlisted scalar fields only. It excludes
-wallpaper and browsing data. Changes save immediately and Cancel restores the
-opening values in the current page; closing/crashing/navigating is not a durable
-rollback. Wallpaper stays in local internal-origin storage with format/size/pixel
-limits. No remote widget or wallpaper service is configured.
+Customize now has a v2 integration for browser scheme, accent, profile-wide sidebar
+width/collapse, compact/comfortable tabs, supported optional toolbar actions and
+order/labels, content corners, reduced motion and start-page modules/background.
+Three presets use these same preferences. Edit layout highlights the constrained
+native pinned-action zone and provides a palette plus keyboard move controls.
+Navigation, origin/security information and native settings remain available.
+Build/runtime acceptance is tracked in STATUS; source presence is not acceptance.
 
-Compact/comfortable density, toolbar-action selection, right-hand sidebar, custom
-command shortcuts, focus mode, and named spaces remain unimplemented. They have
-no visible placeholder controls. Native groups remain available as upstream groups;
-no cookie/account isolation is implied. Runtime acceptance is tracked in STATUS.
+The 15-field v2 export excludes wallpaper and browsing data. Version 1 imports
+retain newer layout values. A profile-owned native preview snapshot supports Apply,
+Cancel and page-close/navigation rollback, including full pinned-action order and
+the previous native theme. One preview per profile prevents competing snapshots.
+Crash rollback is not journaled. Wallpaper stays in local internal-origin storage,
+with format/size/pixel limits, and is committed separately on Apply. No remote
+widget or wallpaper service is configured.
+
+Right-hand sidebar placement, custom command shortcuts, focus mode and named
+spaces remain unimplemented. They have no placeholder controls. Native groups
+remain upstream groups; no cookie/account isolation is implied.
 
 The native rail opens the existing studio tab directly and explicitly focuses its
 WebContents, including repeated hash-route reopening. The temporary quick popup
@@ -103,3 +110,22 @@ adding a second ownership model. A focused group alone is not a complete persist
 space: stable IDs across restore, profile-owned ordering/selection, safe deletion,
 new-tab assignment and cross-window movement still require an explicit adapter and
 regression tests. No space preference or placeholder control has been added.
+
+
+## Personal environment refinement — 20 October
+
+Direction: “L Browser: a personal browsing environment shaped around the user.”
+Porcelain surfaces (#faf9f6/#eeece6), warm graphite (#242321/#2e2c2a) and a
+restrained iris accent form one native palette. Accent choice must tint selection
+without discarding the neutral composition. Keep security/forced/private palettes
+upstream. Use a compact native new-tab action, quiet tab spacing and a single
+navigation header. Hide automatic NTP bookmark rows while preserving explicit
+user/managed choices and the native toggle. Preserve all existing custom links;
+new profiles start without remote suggested/default destinations.
+
+Implementation order: (1) audit interactions/tokens, (2) unified native/start
+surfaces, (3) versioned density/toolbar/layout editing and reversible preview,
+(4) persistent spaces after actual tab lifecycle acceptance, (5) categorized
+commands/shortcut editing/focus mode, (6) visual/accessibility regression. Each
+integration must compile/launch and record its own runtime scope. Keep missing
+features hidden; do not call failed drag or unrun VoiceOver/extension checks passed.

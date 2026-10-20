@@ -95,7 +95,17 @@ to ordinary websites. Off-record and guest windows do not expose this studio;
 their existing private pages and separation stay upstream. Extension NTP overrides
 remain available. See [the design specification](NATIVE-REDESIGN.md).
 
-Appearance changes persist immediately; Cancel restores the opening snapshot only
-while that page remains open. Wallpaper stays in local internal-origin storage,
-excluded from exports. Named spaces are not yet implemented. Upstream tab groups
+The new Customize integration uses one native preview transaction per profile.
+The handler snapshots user preferences (including whether a value was unset), the
+complete pinned-action order and a native ThemeService reinstaller. Apply keeps the
+preview; Cancel, navigation or handler destruction restores it. Crash rollback is
+not journaled. Settings use the existing profile PrefService and native
+PinnedToolbarActionsModel; optional actions do not replace site identity or
+navigation. Local wallpaper is committed separately on Apply and excluded from
+exports. Build/runtime acceptance of this integration is tracked in STATUS.
+
+Appearance/layout export v2 is a strictly validated 15-field document with six
+allowlisted native action names. Version 1 imports preserve the current values of
+newer layout fields. No executable themes, custom CSS or ordinary-site access to
+these APIs is supported. Named spaces are not yet implemented. Upstream tab groups
 remain groups within a profile and do not isolate accounts or storage.

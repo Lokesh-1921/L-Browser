@@ -6,7 +6,7 @@ bundle IDs, profile and Keychain namespace. Native rail/sidebar tokens are consu
 The implemented studio uses ThemeService, native preferences and a restricted
 internal WebUI; see NATIVE-REDESIGN.md for the actual boundary.
 
-Use an original restrained indigo/ink identity, system typography, coherent point-
+Use a restrained porcelain/warm-graphite identity with iris accents, system typography, coherent point-
 based spacing and unobtrusive animation. Respect macOS appearance, reduced motion,
 increased contrast, full keyboard access and VoiceOver. Mac controls should follow
 native desktop conventions, including clear focus, meaningful labels/tooltips,
@@ -28,13 +28,20 @@ provide an appearance-only reset. Never let NTP wallpaper or custom toolbar acti
 replace trusted browser security surfaces with webpage content. Measure contrast;
 configuration values alone are not accessibility verification.
 
-Implemented non-sensitive appearance export schema v1 has a 64 KiB bound, strict allowlist,
+Non-sensitive appearance/layout export schema v2 has a 64 KiB bound, strict allowlist,
 validated enum/boolean values, duplicate/unknown-key rejection, future-version
 handling, full-document validation before application and live preview. Exclude
 cookies/history, passwords/passkeys, permissions, certificates, accounts, scripts
-and remote widget HTML. Six scalar fields are implemented; native validation repeats across Mojo. Changes
-save immediately and Cancel restores the opening snapshot. Crash/navigation rollback
-is not transactional; no old-version migration is claimed.
+and remote widget HTML. Fifteen fields cover implemented appearance and layout
+choices; native validation repeats across Mojo. Version 1 imports preserve newer
+layout choices. Native preview snapshots support Apply, Cancel and page-close
+rollback; crash rollback is not journaled. See STATUS for build/runtime acceptance.
+
+Essential, Workspace and Personal are presets over this same preference model.
+Layout editing uses a constrained optional-action zone with native pinned actions,
+keyboard move controls and an allowlisted palette. Navigation, site identity and
+a route to settings cannot be removed. Workspace is a preset name, not a claim
+that named spaces or account isolation have been implemented.
 
 Real upstream vertical tabs, the native rail and filtered command actions now run
 in the development build. Named spaces remain the next organization slice; model
