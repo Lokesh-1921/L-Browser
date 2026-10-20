@@ -1,16 +1,50 @@
 {
   "schema_version": 1,
-  "status": "proposed_for_native_resources_after_baseline",
+  "status": "native_geometry_and_neutral_palette_build_in_progress",
   "platform": "macos",
-  "spacing_pt": [4, 8, 12, 16, 24, 32],
+  "spacing_pt": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
   "min_control_height_pt": 28,
   "typeface": "system",
   "body_pt": 13,
   "corner_radius_pt": 10,
   "animation_ms": 160,
   "reduced_motion_ms": 0,
-  "light": {"background": "#F6F7FC", "surface": "#FFFFFF", "text": "#161A2B", "accent": "#4148B5"},
-  "dark": {"background": "#12141D", "surface": "#1D2030", "text": "#F0F1FA", "accent": "#BBC0FF"},
-  "black": {"background": "#000000", "surface": "#101218", "text": "#F0F1FA", "accent": "#BBC0FF"},
-  "protected_ui": ["origin", "certificate_interstitial", "permissions", "private_session_indicator"]
+  "light": {
+    "background": "#F1F2F6",
+    "surface": "#FCFCFE",
+    "text": "#232633",
+    "accent": "#575DC5"
+  },
+  "dark": {
+    "background": "#1C1E26",
+    "surface": "#252832",
+    "text": "#ECEEF5",
+    "accent": "#BBC0FF"
+  },
+  "black": {
+    "background": "#000000",
+    "surface": "#101218",
+    "text": "#F0F1FA",
+    "accent": "#BBC0FF"
+  },
+  "protected_ui": [
+    "origin",
+    "certificate_interstitial",
+    "permissions",
+    "private_session_indicator"
+  ],
+  "native_source": "project_l/design_tokens.h in the ordered Chromium patch series",
+  "native_consumed_scope": [
+    "rail_and_control_dimensions",
+    "vertical_tab_row_height",
+    "default_sidebar_width",
+    "normal_neutral_frame_tab_toolbar_palette"
+  ]
 }

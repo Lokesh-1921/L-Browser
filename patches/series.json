@@ -26,5 +26,19 @@
     "sha256": "f09842760da56cfb7f76fccec3fb80af8f641675f1e1864641e2a4d80e48e11f",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
     "tree": "9bb39c3bf51a5c06e5ffe9ff6af75c4db10460b3"
+  },
+  {
+    "file": "0005-native-rail-sidebar-and-appearance.patch",
+    "commit": "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+    "tree": "61a811d639613cf4aaea94b46131ed916a21651b",
+    "sha256": "f70e2926cf3f364338831fd9b79df43b262600ad74894df88334ba63ee1180fa",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0006-native-ui-type-includes.patch",
+    "commit": "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+    "tree": "4bcedbc1def369a688f58c7df86848f547d48367",
+    "sha256": "c8ef7f5b8e07632c7f19adc9d174a8a3666458a570265e4c366e83dfb171aa72",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

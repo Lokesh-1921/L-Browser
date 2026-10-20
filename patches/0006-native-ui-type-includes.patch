@@ -1,0 +1,38 @@
+From 599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 13:32:30 +0530
+Subject: [PATCH] Include complete native color recipe and browser command
+ types
+
+---
+ chrome/browser/ui/color/chrome_color_mixers.cc       | 1 +
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 42cd3ba7f1..773be0b637 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -26,6 +26,7 @@
+ #include "ui/color/color_provider_utils.h"
+ #include "ui/color/color_mixer.h"
+ #include "ui/color/color_provider.h"
++#include "ui/color/color_recipe.h"
+ #include "project_l/design_tokens.h"
+ 
+ namespace {
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 84443d5fcf..ea7fe5ba50 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -14,6 +14,7 @@
+ #include "chrome/browser/themes/theme_service.h"
+ #include "chrome/browser/themes/theme_service_factory.h"
+ #include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+-- 
+2.54.0 (Apple Git-157)
+

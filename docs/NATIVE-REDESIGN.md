@@ -1,0 +1,70 @@
+# L Browser native interface specification
+
+Accepted direction, 20 October 2026. Implement incrementally in the existing Mac
+arm64 Chromium checkout; source base and identity storage remain unchanged.
+
+## Composition and visual language
+
+A quiet full-height left tool rail sits beside the real vertical tab sidebar.
+The rail contains commands, bookmarks, history, downloads and appearance; every
+control invokes native browser behavior. The sidebar retains upstream pinned and
+ordinary tabs, groups, tab search, favicons/loading/audio, menus and drag/drop.
+A compact top navigation area retains Back/Forward/Reload/Stop, the real omnibox,
+site identity, bookmark and extension controls. No fake tab model or webpage shell.
+The content surface receives remaining space. Native titlebar/traffic lights,
+window sizing/drag/fullscreen and popup anchoring remain Chromium's responsibility.
+
+Use ink neutrals and an indigo accent, 4-point spacing, system typography, modest
+8-point control corners and restrained borders. Solid surfaces are the initial
+implementation: no added blur or transparency dependency. Native high-contrast,
+private mode and user-supplied themes keep their upstream palette and indicators.
+Frame/tab colors must not recolor certificate warnings or permission content.
+Tokens consumed by native source are centralized in project_l/design_tokens.h;
+config/design-tokens.json documents the intended wider system. Unconsumed fields
+remain specifications. Avoid new animation; upstream reduced-motion handling stays.
+
+## Native integration map at Chromium 155.0.8059.85
+
+| Surface | Actual implementation |
+|---|---|
+| Window/frame/fullscreen | views/frame/browser_view.cc; frame/layout/browser_view_layout_impl.cc; native_browser_frame_mac.mm |
+| Real tabs/sidebar | frame/vertical_tab_strip_region_view; tabs/common/TabStripView + TabStripCollectionController + TabStripModel |
+| Width/collapse/session | tabs/vertical_tab_strip_state_controller + tab_strip_prefs |
+| Toolbar/omnibox | toolbar/toolbar_view; location_bar/location_bar_view; omnibox/OmniboxViewViews; upstream optional WebUI toolbar |
+| Color system | ui/color/chrome_color_mixers, ColorProvider and ThemeService |
+| Rail/commands/studio | new native Views in frame/l_browser_rail_view; existing browser commands and ThemeService |
+| Menus/shortcuts | browser_commands, accelerator_table, browser_commands_mac and native app menu |
+| Spaces | evaluate profile-owned tab groups/focus controllers after core tab behavior passes; never claim storage isolation |
+| NTP/settings | inspect existing new_tab_page and third_party_ntp WebUI handlers/resources; keep APIs restricted to internal origins |
+
+## Executable stages and acceptance
+
+1. **Window/real tabs/rail:** checkpoint source and complete component build; native
+   rail plus real vertical tabs/default layout, central native tokens. Build, render
+   HTTPS, create/close/restore/pin/reorder tabs, resize/collapse, private/multiple
+   windows/fullscreen and inspect screenshots. No cosmetic-only milestone acceptance.
+2. **Commands/appearance:** native searchable actions, established Cmd+L/Cmd+T kept;
+   browser color scheme/palette and sidebar settings use real persisted preferences.
+   Check keyboard/Escape/focus, light/dark, settings persistence and contrast scope.
+3. **Spaces:** named organizational groups within one profile, rail switching,
+   safe deletion/reassignment, migration/restart tests. Profile isolation is separate.
+4. **New tab/studio expansion:** own fast internal page, real shortcut editing,
+   optional local-only modules; validated appearance transfer/wallpaper limits.
+   No dead controls or remote content feeds. Use native/internal privileged plumbing.
+5. **Refinement:** supporting surfaces, VoiceOver/keyboard/contrast, permission and
+   extension popups, performance measurements and broader regression coverage.
+
+Each stage needs observed native runtime evidence, reviewable source commits and
+exported patches; files/tool tests alone do not complete it. Deferred items remain
+hidden and explicitly unimplemented. No public distribution or push is authorized
+by this redesign task. Existing all-rights-reserved and upstream notices remain.
+
+## Checkpoint and recovery
+
+Both repositories have checkpoint/before-native-redesign-20261020 branches and
+codex/l-browser-native-redesign development branches. The complete prior branded
+component output is preserved by APFS copy-on-write in
+out/ProjectLIdentityCheckpoint-20261020. This is outside Git. Reuse the original
+out/ProjectLArm64Dev working directory for incremental compilation with two jobs;
+do not start another checkout. Never overwrite a profile/Keychain namespace to
+recover a UI build. Preserve any new local edits before changing branches.

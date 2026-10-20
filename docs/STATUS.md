@@ -3,6 +3,35 @@
 Updated **2026-10-20**. macOS Apple Silicon only. Android/Play, other desktop OS,
 Intel and universal builds remain deferred.
 
+## Native redesign in progress — 20 October 2026
+
+Lokesh has now authorized the native redesign. Both repositories are on dedicated
+`codex/l-browser-native-redesign` branches; checkpoint branches retain the pre-redesign
+commits. A complete APFS copy-on-write branded output and a private copy of the
+cleanly closed development profile are retained outside this repository. Bundle ID,
+default profile path, Keychain namespace and security architecture are unchanged.
+
+[The design specification](NATIVE-REDESIGN.md) maps the real native integration
+points and stage acceptance. The first slice adds a Views tool rail beside the
+actual vertical tab model, a local searchable native command bubble and native
+appearance controls using ThemeService and the persisted sidebar controller.
+Editable native tokens live in `project_l/design_tokens.h` in the exported patch.
+No standalone browser mockup, duplicate tab list or insecure flag was introduced.
+
+Source commits `ed134eb9d9` and its native type-include repair are exported after
+the four accepted identity patches. The initial compile stopped because ColorRecipe
+needed its complete C++ header; that repair is in the next patch. The first
+formatting probe found no clang-format binary in the downloaded compiler package;
+GN formatting and source whitespace checks ran. No warning/static-analysis option
+was disabled. Tool checks pass (50 tests). The actual two-job native build is
+running; new UI launch/browsing, screenshots and accessibility remain PENDING.
+Prior identity evidence does not establish redesigned UI acceptance.
+
+No push, release, signing, notarization, website, new source checkout or infrastructure
+purchase is part of this task. Spaces, a project-owned local NTP, appearance transfer,
+custom shortcut choice, additional density/toolbar controls and broad accessibility/
+extension/permission QA remain later unaccepted slices. Do not expose placeholders.
+
 ## Private repository preparation — 20 October 2026
 
 Current project presentation: **L Browser, authored and maintained by Lokesh**.

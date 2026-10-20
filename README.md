@@ -8,7 +8,9 @@ The unmodified Chromium baseline and branded development browser have compiled
 and passed bounded native browsing checks. The current application still uses the
 provisional name **Project L Browser 0.1.0-dev.1** and its existing profile/Keychain
 names. Repository preparation does not rename installed data or alter the tested
-native identity. Extensive customization and a new native interface remain planned.
+native identity. A native interface redesign is now in progress;
+see [its specification and acceptance stages](docs/NATIVE-REDESIGN.md).
+New UI source is not a runtime pass until the actual build/window checks complete.
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
 or download website is available. See [current results and limits](docs/STATUS.md).
