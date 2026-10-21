@@ -187,5 +187,61 @@
     "tree": "7334f141791bf1c1f00ef9aa4a51548419849600",
     "sha256": "bc846e1e2b73814d0236a81b92a7e3554e2e9598f367f68e29d34d0f1edaee45",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0028-persistent-native-spaces.patch",
+    "commit": "3bb9aff3a72864514fa16da897931a77e3dbb71f",
+    "tree": "0fe8d0c2ba0a9edc8db72b5c756f9ff8dbc2cf88",
+    "sha256": "42e55db544f5a4f4a952f8e4236ed613c8162bc31a61a3bc4a10647c7dac1d23",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0029-spaces-native-api-integration.patch",
+    "commit": "8899e60d2ca25e9f8480be5e0b2febb0d9e861d9",
+    "tree": "b31905fd77b018609909e9f9811fb2abb09d434f",
+    "sha256": "b3264a8af79a2e36560132cc7c6b063d4d079dc0729af5336372d0321e72e174",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0030-space-controls-and-tab-focus.patch",
+    "commit": "d169ef5c3f9ab6f29b5ab9e038690615748d41eb",
+    "tree": "6265b75e83739863604424a29df1fb75c158e6cc",
+    "sha256": "739928258da879a8a010223fe63e3f99cdd439466df81ca754c67eb02ca023b1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0031-selected-space-startup-restoration.patch",
+    "commit": "c24bd767ef62e2b3cfbc74bbb1ed00edc078cdd0",
+    "tree": "8147dcfc107f28291c9a64815a9f243fa2017f5e",
+    "sha256": "f869d378f577468a336d50099d65027d845a0bcc879e6c833ab1358b3cbae0cd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0032-customize-owner-navigation.patch",
+    "commit": "6e49ee2c104f88214660b0dd10dc03f3a64df0ee",
+    "tree": "08045ec889eda3eded81023df23b9a3c8be7e469",
+    "sha256": "95e2a0775ccad2abdf34c8fe48f877c02636305c9a5e2ada366090aa5b023b2f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0033-studio-referrer-include.patch",
+    "commit": "0411797b1faca2a70ff36ec7f48912aa1c68448a",
+    "tree": "b703c2a9ec377150e88866a8c2cced759573801b",
+    "sha256": "c0eef9ea4790c9ec76255cc7792949c277c2f0110625d5bf28431eb8d6877aee",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0034-persistent-compact-utility-rail.patch",
+    "commit": "7dcad5474d6c8b41b24d251549a328fd30505095",
+    "tree": "7a24920a0d4094c21f1e6b302a5d374f10e504fc",
+    "sha256": "e9dc3de61121c104958fc2f028c2ba07e51b1b399f575a47c40f3983891ee85f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0035-space-move-eligibility.patch",
+    "commit": "6b4a23b97a20af2ddf2d05fb642bf2193718a932",
+    "tree": "7d782d2d70e2a5ab7124c3270ef75b8159b023b4",
+    "sha256": "f153c1cb353fb7eadcd9e1f3cbec159d7e22a008cc480b23e5732322b499e4c2",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

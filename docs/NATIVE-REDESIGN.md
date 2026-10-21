@@ -96,20 +96,19 @@ Crash rollback is not journaled. Wallpaper stays in local internal-origin storag
 with format/size/pixel limits, and is committed separately on Apply. No remote
 widget or wallpaper service is configured.
 
-Right-hand sidebar placement, custom command shortcuts, focus mode and named
-spaces remain unimplemented. They have no placeholder controls. Native groups
-remain upstream groups; no cookie/account isolation is implied.
+Right-hand sidebar placement, custom command shortcuts and focus mode remain
+unimplemented, without placeholder controls. Named spaces now use the native
+group adapter below; no cookie/account isolation is implied.
 
 The native rail opens the existing studio tab directly and explicitly focuses its
 WebContents, including repeated hash-route reopening. The temporary quick popup
 was removed. No duplicate appearance layer remains.
 
-For named spaces, the pinned TabStripModel already has Get/SetFocusedGroup and
-RotateFocusedGroup behind upstream tab-group focusing. Investigate that path before
-adding a second ownership model. A focused group alone is not a complete persistent
-space: stable IDs across restore, profile-owned ordering/selection, safe deletion,
-new-tab assignment and cross-window movement still require an explicit adapter and
-regression tests. No space preference or placeholder control has been added.
+The spaces adapter reuses TabStripModel's Get/SetFocusedGroup and native collection
+layout. A bounded profile registry gives spaces stable identity/order/selection;
+saved groups own their real membership and session backend. Safe removal,
+new-tab assignment, empty-space reopening and cross-window activation have bounded
+native checks below. No cookie/account isolation is implied.
 
 
 ## Personal environment refinement — 20 October
@@ -129,3 +128,46 @@ surfaces, (3) versioned density/toolbar/layout editing and reversible preview,
 commands/shortcut editing/focus mode, (6) visual/accessibility regression. Each
 integration must compile/launch and record its own runtime scope. Keep missing
 features hidden; do not call failed drag or unrun VoiceOver/extension checks passed.
+
+## Spaces integration contract — 21 October
+
+The manual reorder gate passed by Lokesh's report. Implement spaces as an adapter
+over Chromium saved tab groups and focused-group layout, with no second tab list.
+Each space has a stable local UUID, a saved-group GUID, name, icon and native group
+accent. The profile-owned, versioned registry stores bounded organization metadata
+only; Chromium remains responsible for tabs, sessions, navigation and restoration.
+New tabs in a selected group use Chromium's focused-group insertion. All tabs is
+always reachable. Pinned tabs remain global under upstream focus behavior.
+
+Explicit switching reuses a group's existing window, rather than duplicating its
+WebContents. Restore focus only where that group was actually restored; never
+steal tabs or switch unrelated windows. Removing a space unregisters organization
+metadata only and keeps its tabs/group accessible in All tabs. Existing groups
+can be registered again. An empty space reopens with a new local start tab.
+Private/guest windows retain upstream tabs and do not expose persistent spaces.
+
+Acceptance: native create/name/icon/color/switch/order, real membership changes,
+new-tab assignment, rename, safe removal, restart selection and multiple windows.
+Observe these in the built app separately from schema/source checks. Space data is
+excluded from appearance exports. Preserve existing profile data and Keychain.
+
+## Spaces implementation and bounded acceptance
+
+Native patches 0028 onward implement the contract above. A native manager handles
+create, name/icon/accent, order, switching, registering an existing group, moving
+a current unpinned tab in the same window, and removal with tabs retained. Names
+are bounded to 48 UTF-16 units; the registry supports up to 16 spaces and four
+geometric icons. All nine native group colors remain selectable. The first six
+spaces have direct rail shortcuts; all are reachable through the manager.
+
+Observed: create/switch/rename/style/order, real membership/new-tab insertion,
+empty-space reopening after a last-tab move, safe removal, selected-space restart,
+existing-window activation, private exclusion and Customize ownership across
+spaces/windows. Compact-rail switching/Customize and narrow/private layout checks passed;
+corrupt/future registry, broad migrations/drag/VoiceOver/performance remain open.
+The upstream permanent group-deletion confirmation is preserved.
+
+Spaces are optional organization over saved tab groups, not a separate tab or
+account system. Removing a space preserves its group, which can be registered
+again with Use current group. Appearance Reset/Cancel and import/export do not
+clear tab membership or space data. No default user bookmarks/shortcuts were added.

@@ -5,50 +5,54 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Resume checkpoint — 21 October
+## Resume checkpoint — 21 October, persistent spaces
 
-- Objective: continue coherent native refinement and reliable customization, then
-  named spaces after real tab interaction acceptance. Keep the existing branch,
-  checkout/output, profile/Keychain and security; two build jobs. No push, release,
-  signing, licensing/visibility change or new source download authorized.
-- Native HEAD: `ea4b7443f33809ba0fa91c3818e7a2b9355e1a45` (27 ordered patches).
-  Latest build passed: **25.85s / 8 incremental steps**. No build/download/test
-  server is running. The real development app remains running (last inspected PID
-  37490, primary ProjectLArm64Dev output). Do not duplicate a build on resume.
-- Verified: actual HTTPS and native site/security panel; three Customize presets;
-  native action selection/order/labels, palette/keyboard focus and overflow;
-  Cancel/page-close rollback and single preview ownership; v1 import migration,
-  invalid import rejection and exact 15-field v2 GUI export; clean restart with
-  applied appearance, private/multiple/narrow windows, fullscreen; tab close/reopen,
-  crash restore, pin/unpin and native Move Tab to New Window; local audio indicator
-  and checksum-matched download. Full acceptance limits are in the dated report.
-- Local no-permission extension popup checks passed; fixture removed, Developer mode
-  restored off. Loopback server stopped and fixture tab closed. No browser profile,
-  cookie/history/bookmark or Keychain data was deleted or overwritten.
-- Project validator, **50 Python tooling tests**, **50 parser/migration cases**,
-  all **27 patch/tree replays**, native source whitespace and authoring/native
-  resource equality pass. These are distinct from the bounded GUI observations.
-- Source/assets/patches committed locally as `82b022e`; fixtures as `db0825d`.
-  Documentation and sanitized evidence are saved with this checkpoint. Check both
-  Git worktrees before edits; captures/private import/pref fixtures stay ignored.
-- Logs: `~/project-l-work/logs/refinement-navigation-build.log` (latest), sibling
-  refinement-*.log (earlier failures/repairs), product-launch.log (CLI launches),
-  and native DiagnosticReports for earlier density crashes. Screenshots remain
-  in reports/local/refinement; dated sanitized evidence is linked below.
-- Pending human check: actual mouse/trackpad tab reorder. Automated dragging did not
-  establish a pass even in preserved upstream. An answer was requested; do not
-  infer success from elapsed time or advance spaces on an assumed pass.
-- Open: address-edit reset after Escape (suggestions dismissed, pending edit
-  remained until reload); drag/detach/merge and full VoiceOver; broader action,
-  wallpaper/Reset/contrast/TCC and performance matrices. Preview crash rollback
-  is not journaled. Spaces, command-provider expansion, shortcut editor and focus
-  mode remain unimplemented. Upstream split controls are not product-qualified.
-- Next: inspect `git status --short` in both repositories and the latest build log.
-  Keep the running app available for the pending drag check. Investigate any failed
-  native interaction before spaces; independently finish the remaining bounded UI
-  checks and address-reset investigation. Launch only if needed with
-  `python3 scripts/product.py launch`; after future committed/exported native edits,
-  quit the app, run `python3 scripts/product.py build --jobs 2`, then launch/test.
+- Objective: continue the native personal-environment redesign. Keep this branch,
+  existing checkout/output, profile and Keychain; two build jobs. No push, public
+  release, signing, licensing/visibility change or new source download authorized.
+- Native HEAD `6b4a23b97a20af2ddf2d05fb642bf2193718a932`, **35 ordered patches**.
+  Latest build passed: **21.50s / 3 incremental steps**, two jobs. Prior compact
+  integration: 1m06.83s / 19 steps. No build/download/test server is running. Actual
+  development browser remains open (last inspected PID 49205) on HTTPS Example Domain
+  in Reading room, expanded dark layout. Launch-request PID is not used as proof.
+- Verified in the app: space create/switch/name/icon/accent/order; real membership
+  and Cmd+T insertion; moved tab retains focus; removing a space retains its group
+  and tabs; Use current group re-registers without duplication; moving the last
+  tab out retains it, and the emptied space reopens. Selected space restores after
+  clean restart through the saved-group backend. Full session/form-state recovery
+  is not implied. New windows retain their tabs; switching reuses the group window.
+- Actual Customize cross-space/window return preserves the one live preview;
+  Cancel restores applied dark appearance. Rail remains accessible with compact
+  tabs; compact switching/Customize, native half-width resize/return, private
+  compact mode, fullscreen and accurate secure site info received bounded checks.
+  Pinned/other-window move targets are disabled; a valid same-window move succeeds.
+- Lokesh confirmed real mouse/trackpad reorder on 21 October. This is user-reported
+  acceptance, distinct from inconclusive automated drags. Permanent last-tab group
+  deletion prompt was preserved and canceled; destructive deletion is not a pass.
+- Checks: project validator, **53 Python tooling tests**, **50 appearance parser
+  cases**, all **35 patch/hash/tree replays**, three authoring/native pairs and native
+  source whitespace pass. These are separate from GUI observations. Full evidence:
+  `reports/verified/2026-10-21-macos-spaces.json`. Source and exported patches are
+  committed locally; this checkpoint accompanies the root integration commit.
+  Ignored captures/logs remain local. No user data or Keychain item was deleted.
+- Launch tooling committed as `971f72e`: default launch preserves startup; use
+  `--url https://example.com` only for an explicit smoke tab. Identity/profile/
+  Keychain namespaces remain unchanged. Existing data was not migrated or renamed.
+- Logs: `~/project-l-work/logs/refinement-spaces-move-guard-build.log` (latest),
+  refinement-spaces-*.log (earlier integrations/repairs), product-launch.log (CLI).
+  Captures: reports/local/refinement/spaces-*.jpg, ignored. Test private and extra
+  empty windows were closed; no test server or preview transaction remains active.
+- Open: full VoiceOver, drag detach/merge, >6 spaces/overflow/short-height layouts,
+  malformed/future registry runtime recovery and broad multi-window restoration;
+  legacy omnibox Escape edit reset; broader wallpaper/Reset/contrast/TCC/extension/
+  performance and security-update qualification. Preview crash rollback is not
+  journaled. Command-provider expansion, shortcut editor and focus mode remain
+  unimplemented. Split view remains unqualified. The full redesign is unfinished.
+- Next: inspect both Git states/processes first. Continue the native command/
+  shortcut/focus slice and remaining accessibility/lifecycle checks, without setup.
+  From this repository use `python3 scripts/product.py launch` if the app is closed.
+  Quit before native changes/build; commit/export the next patch, then run
+  `caffeinate -i python3 scripts/product.py build --jobs 2` and verify the actual app.
 
 ## Refinement history — 20 October
 
@@ -319,3 +323,86 @@ commit/export the next ordered patch, then run
 Next acceptance work: real tab drag/reorder/detach, narrow/short native windows,
 permission/extension popups and accessibility; then persistent named spaces. The
 full requested redesign remains active work, not a finished release milestone.
+
+## Active continuation — persistent spaces
+
+21 October: both worktrees were clean at root 639888a / native ea4b7443f3.
+The prior incremental build completed; no compiler/download/server was active.
+Existing app PID 37490 was inspected before changes. Lokesh's manual reorder
+result is recorded above, without qualifying detach/merge or VoiceOver.
+
+Next implementation uses Chromium's persisted saved-group GUIDs and actual
+TabStripModel group focus. A bounded, versioned profile registry stores only space
+identity/icon/order/selection and fallback name/color; tab contents/membership
+remain in Chromium. Removing a space will retain its actual tabs and group,
+accessible from All tabs. Closed/empty spaces can be explicitly reopened.
+Normal profile only; no account or cookie isolation. No push or release.
+
+Spaces source checkpoint: native 3bb9aff3a7 adds the version-1 organization
+registry, saved-group focus adapter, native manager and rail. Initial compile
+failed on three current API integration points (four diagnostics); 8899e60d2c
+repairs the overload, explicit NewTabTypes context and MdTextButton::SetStyle.
+Patches 0028–0029 are exported. No runtime spaces acceptance yet. Repair build
+uses two jobs; log: ~/project-l-work/logs/refinement-spaces-repair-build.log.
+Root changes remain uncommitted. Project validator and 50 tooling tests pass.
+
+Spaces runtime checkpoint: native 8899e60d2c built successfully in 23.95s
+(3 incremental steps). Observed Research/Reading creation, native group focus,
+Cmd+T membership, HTTPS rendering, name/icon/accent editing, earlier ordering,
+real tab membership transfer and removal of Research without losing its group/tab.
+Two defects found: rail glyph padding clipped icons; moving a tab selected the
+target's first tab. Native d169ef5c3f / patch 0030 repairs these and disables
+selection-dependent manager actions when no space is chosen. All native group
+colors remain representable. The next two-job build is in
+~/project-l-work/logs/refinement-spaces-controls-build.log. Browser quit cleanly;
+version-1 registry and selected-space reference were persisted (one Reading room
+space; Research group/tabs retained in All tabs). Restart and repaired controls
+are pending. No data deletion, source download, push or release.
+
+Patch 0030 compiled in 20.85s / 3 incremental steps. The icons now render, and
+the saved group reopened with both tabs. Restart initially retained organization
+but did not automatically reopen the selected space when Chromium startup was
+configured for a new tab. Patch 0031 (c24bd767ef) adds a first-window restore gate
+that waits for the saved-group service and SessionRestore, without duplicating
+a group already open in another window. Build is running with two jobs in
+~/project-l-work/logs/refinement-spaces-restore-build.log; actual restart acceptance
+is pending. Product launch now preserves default startup (no forced Example tab);
+--url https://example.com is an explicit smoke-test option. Validator and 53 Python
+tests pass, including launch URL/argument safety. No app currently running.
+
+Patch 0031 compiled in 20.85s / 3 incremental steps. Selected-space automatic
+restart restoration passed, including the reopened HTTPS page. Native new-window
+switching reused the existing space window; private windows exposed no spaces.
+Moved-last-tab handling retained the page in Reading room (3 real tabs); activating
+the emptied Scratch space reopened a new native start tab with its name/order.
+Empty name rejection and disabled ordering boundaries were observed. Fullscreen
+enter/exit, light appearance with a live webpage, and Cancel back to dark passed.
+The permanent last-tab group-deletion prompt was preserved and canceled, not
+accepted or counted as a destructive-path pass.
+
+Cross-space Customize testing found a real route bug: the rail could open a
+second start route while the live preview belonged to a different space. Original
+preview was reached through Scratch and canceled safely. Native 6e49ee2c10 / patch
+0032 returns to the native handler's sole live preview owner across windows;
+refinement-spaces-customize-build.log records the integration build. No app is
+running during build; root changes remain uncommitted.
+
+Patch 0033 (0411797b1f) repairs the include-path error in 0032; 23.22s build passed.
+Actual cross-space and cross-window Customize return and Cancel were rechecked.
+Patch 0034 (7dcad5474d) compiled in 1m06.83s / 19 incremental steps. Native rail
+controls remain reachable while tabs collapse, space switching/Customize works,
+narrow-window and final private compact screenshots were inspected, and native
+site info still reports the correct secure origin. Save style, removal and Use
+current group re-registration retained one actual Scratch tab without duplication.
+Patch 0035 (6b4a23b97a) adds pre-activation eligibility checks and disabled actions
+for cross-window/pinned moves and already registered groups. Two-job build and
+its targeted runtime check are pending in refinement-spaces-move-guard-build.log.
+
+Final spaces checkpoint: patch 0035 compiled in 21.50s / 3 incremental steps.
+Actual pinned-tab and other-window targets showed Move disabled; same-window
+unpinned movement remained enabled and preserved the active tab. Pin/unpin and
+membership were restored, extra empty test window closed, and the final browser
+was left on HTTPS Example Domain in Reading room. All 35 patches/tree hashes and
+three authoring resources replay/match. No new runtime crash was observed.
+See the sanitized spaces report for source/component hashes, per-integration
+observations and limits; local screenshots were inspected and stay ignored.

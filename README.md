@@ -12,7 +12,8 @@ native identity. A native interface redesign is now in progress;
 see [its specification and acceptance stages](docs/NATIVE-REDESIGN.md).
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have now compiled and received bounded runtime checks. The full redesign is unfinished;
-named spaces and broader accessibility/compatibility qualification remain open.
+spaces now have bounded native checks; broader accessibility and compatibility
+qualification remains open.
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
 or download website is available. See [current results and limits](docs/STATUS.md).
@@ -55,6 +56,9 @@ merely to launch it. Keep component apps inside their complete output tree.
   content corners, optional start modules and reversible preview. Version 2 settings
   transfer validates appearance/layout only and migrates version 1. Runtime coverage
   and untested cases are listed in STATUS; preview crash rollback is not journaled.
+- Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
+  order, real tab membership and selected-space restart restoration. Removing a
+  space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.
@@ -64,7 +68,10 @@ merely to launch it. Keep component apps inside their complete output tree.
 [redesign evidence](reports/verified/2026-10-20-macos-native-redesign.json) describe dated
 observations on one M4 Mac. They are not full security or compatibility qualification.
 [Refinement evidence](reports/verified/2026-10-21-macos-personal-refinement.json) records
-the newer customization checks, lifecycle repairs and remaining drag/address-reset issues.
+the newer customization checks and lifecycle repairs. Physical tab reorder was subsequently
+confirmed by Lokesh; broader dragging and address-reset qualification remain open.
+[Spaces evidence](reports/verified/2026-10-21-macos-spaces.json) records real membership,
+restart, cross-window Customize and compact-rail observations separately.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not

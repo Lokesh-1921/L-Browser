@@ -5,7 +5,7 @@
   "recorded_utc": "2026-10-20T22:46:18.589288+00:00",
   "full_redesign_complete": false,
   "public_release": false,
-  "stage": "Native composition and reversible Customize/layout; bounded development verification, tab dragging gate still open",
+  "stage": "Native composition and reversible Customize/layout; bounded development verification. Physical tab reorder subsequently confirmed by Lokesh.",
   "host": {
     "hardware": "MacBook Pro M4",
     "architecture": "arm64",
@@ -125,7 +125,7 @@
     "Palette focus loss and mnemonic cleanup repaired 0025; explicit string conversion/edit-text reset repaired 0026"
   ],
   "open_issues": [
-    "Automated tab reorder drags did not establish a pass, including preserved upstream; actual mouse/trackpad check requested and pending. Drag detach/merge/large lists unqualified.",
+    "Automated tab reorder drags were inconclusive, including preserved upstream. On 21 October Lokesh reported that real mouse/trackpad dragging reorders tabs correctly. This user-reported pass does not qualify detach/merge or large lists.",
     "Escape dismissed omnibox suggestions but retained a pending edit until reload in the observed WebUI path; address reset requires investigation, not a pass.",
     "Preview rollback is native but not crash-journaled; an abrupt process crash may retain preview preferences.",
     "Full VoiceOver/speech, contrast/custom-color matrix, reduced transparency, IME/trackpad/mixed displays, extension API/store/private-popup matrix and TCC/permissions not qualified.",
@@ -152,5 +152,15 @@
     "signed": false,
     "notarized": false,
     "released": false
+  },
+  "user_reported_followup": {
+    "checked_on": "2026-10-21",
+    "tab_reorder": "Dragging reorders tabs correctly",
+    "source": "Lokesh, physical mouse/trackpad test in running development browser",
+    "not_qualified": [
+      "drag between windows",
+      "detach/merge",
+      "large tab lists"
+    ]
   }
 }

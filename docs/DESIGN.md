@@ -40,11 +40,11 @@ rollback; crash rollback is not journaled. See STATUS for build/runtime acceptan
 Essential, Workspace and Personal are presets over this same preference model.
 Layout editing uses a constrained optional-action zone with native pinned actions,
 keyboard move controls and an allowlisted palette. Navigation, site identity and
-a route to settings cannot be removed. Workspace is a preset name, not a claim
-that named spaces or account isolation have been implemented.
+a route to settings cannot be removed. Workspace configures layout through the same preferences. Named spaces are
+managed separately and do not isolate accounts or storage.
 
 Real upstream vertical tabs, the native rail and filtered command actions now run
-in the development build. Named spaces remain the next organization slice; model
-ownership/restoration before adding them. Preserve keyboard, accessibility and
+in the development build. Named spaces now use Chromium saved groups and focused-group layout with
+profile-owned organization metadata; bounded runtime acceptance is in STATUS. Preserve keyboard, accessibility and
 extension behavior. Every visible control must work and persist; unfinished features
 stay off/hidden in release builds.

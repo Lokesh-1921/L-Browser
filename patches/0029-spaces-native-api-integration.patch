@@ -1,0 +1,52 @@
+From 8899e60d2ca25e9f8480be5e0b2febb0d9e861d9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:39:57 +0530
+Subject: [PATCH] Use current native button and new-tab APIs for spaces
+
+---
+ chrome/browser/ui/views/frame/l_browser_spaces_view.cc | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 166986cfe0..407002bcda 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -347,6 +347,7 @@ class SpacesView : public views::View,
+     service_ = nullptr;
+     ready_ = false;
+   }
++  void OnTabGroupAdded(const tab_groups::TabGroupId&) override { ScheduleRefresh(); }
+   void OnTabGroupAdded(const tab_groups::SavedTabGroup&,
+                        tab_groups::TriggerSource) override { ScheduleRefresh(); }
+   void OnTabGroupUpdated(const tab_groups::SavedTabGroup& group,
+@@ -395,7 +396,7 @@ class SpacesView : public views::View,
+     // Explicit activation of a new/empty space. Existing tab data is never read
+     // from preferences or duplicated; Chromium creates and persists a real group.
+     model_->SetFocusedGroup(std::nullopt);
+-    chrome::NewTab(browser_->browser());
++    chrome::NewTab(browser_->browser(), NewTabTypes::kNewTabCommand);
+     const auto local = model_->AddToNewGroup({model_->active_index()});
+     model_->ChangeTabGroupVisuals(local,
+         tab_groups::TabGroupVisualData(space.name, space.color), true);
+@@ -460,7 +461,8 @@ class SpacesView : public views::View,
+     }
+     all_->SetPreferredSize(gfx::Size(32, 32));
+     manage_->SetPreferredSize(gfx::Size(32, 32));
+-    all_->SetProminent(!model_->GetFocusedGroup());
++    all_->SetStyle(!model_->GetFocusedGroup() ? ui::ButtonStyle::kTonal
++                                            : ui::ButtonStyle::kText);
+     slots_->RemoveAllChildViews();
+     // Six direct shortcuts keep the rail usable in short windows. All sixteen
+     // remain keyboard-reachable in the native manager's combobox.
+@@ -474,7 +476,7 @@ class SpacesView : public views::View,
+       button->GetViewAccessibility().SetName(
+           space.name + (selected ? u", selected space" : u", space"));
+       button->SetPreferredSize(gfx::Size(32, 32));
+-      button->SetProminent(selected);
++      button->SetStyle(selected ? ui::ButtonStyle::kTonal : ui::ButtonStyle::kText);
+     }
+     InvalidateLayout();
+   }
+-- 
+2.54.0 (Apple Git-157)
+

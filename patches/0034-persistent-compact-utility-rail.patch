@@ -1,0 +1,47 @@
+From 7dcad5474d6c8b41b24d251549a328fd30505095 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 10:00:50 +0530
+Subject: [PATCH] Keep spaces and global tools reachable beside compact tabs
+
+---
+ .../browser/ui/views/frame/vertical_tab_strip_region_view.cc | 5 ++---
+ .../browser/ui/views/frame/vertical_tab_strip_region_view.h  | 3 ++-
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index d079428276..24b7cf85cc 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -379,13 +379,12 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
+ }
+ 
+ void VerticalTabStripRegionView::Layout(PassKey) {
+-  const bool show_rail = !target_collapse_state_.collapsed;
+   auto margins = flex_layout_->interior_margin();
+-  margins.set_left(show_rail ? l_browser::design::kRailWidth : 0);
++  margins.set_left(l_browser::design::kRailWidth);
+   if (margins != flex_layout_->interior_margin()) {
+     flex_layout_->SetInteriorMargin(margins);
+   }
+-  l_browser_rail_->SetVisible(show_rail);
++  l_browser_rail_->SetVisible(true);
+   LayoutSuperclass<views::AccessiblePaneView>(this);
+   l_browser_rail_->SetBounds(0, l_toolbar_height_ + 8,
+       l_browser::design::kRailWidth,
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+index 11476536b9..3bddd2f84f 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+@@ -66,7 +66,8 @@ class VerticalTabStripRegionView final
+   // TODO(crbug.com/465832180): Replace constant based width final max width for
+   // view.
+   static constexpr int kUncollapsedMaxWidth = 400;
+-  static constexpr int kCollapsedWidth = 56;
++  // Compact composition: 44-point utility rail plus 56-point native tabs.
++  static constexpr int kCollapsedWidth = 100;
+   // TODO(crbug.com/465833741): Determine snapping behavior.
+   static constexpr int kCollapseSnapWidth =
+       (kUncollapsedMinWidth + kCollapsedWidth) / 2;
+-- 
+2.54.0 (Apple Git-157)
+

@@ -123,3 +123,29 @@ A successful compiler or parser test is not a substitute for any unrun GUI case.
 The local [popup fixture](../tests/fixtures/extension-popup/README.md) is available
 for a bounded no-permission extension popup/focus check. Its presence in source is
 not evidence that it was loaded or passed, and does not qualify other extensions.
+
+## Native spaces regression checks
+
+Use the existing development profile and `python3 scripts/product.py launch`.
+This now preserves startup/session behavior. For an explicit web smoke tab use
+`python3 scripts/product.py launch --url https://example.com`. Do not repeat setup.
+
+1. Open Spaces (ellipsis in the utility rail); create a named space with an icon
+   and accent. Cmd+T must add a real tab to its native group.
+2. Switch to All tabs, select a current unpinned tab, choose a target in Spaces
+   and Move current tab here. The moved page must stay active in the target group.
+   Moving across windows uses upstream tab/window actions; the manager does not
+   steal a tab from another window.
+3. Rename/reorder; quit cleanly and relaunch without `--url`. The selected space
+   must reopen. A new window must retain its own tabs; choosing an already-open
+   space must activate that group's existing window.
+4. Remove space: its tabs/group must remain reachable in All tabs. Use current
+   group can register it again. Moving the last tab out must preserve that tab;
+   reactivating the empty space should open one start tab. Do not accept permanent
+   group-deletion prompts on user data as part of an automated smoke check.
+5. Begin Customize, preview a theme, switch spaces/windows, and use the native
+   Customize rail action. It must return to the original preview; Cancel must
+   restore the applied appearance. Private windows must not expose persistent spaces.
+6. Collapse/expand with Shift+Cmd+L, check narrow/fullscreen layouts and native
+   site identity. Test long names, >6 spaces, pinned/audio tabs, native drag and
+   VoiceOver separately; source/schema checks are not those runtime passes.

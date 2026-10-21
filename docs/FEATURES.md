@@ -26,8 +26,9 @@ each applicable row still needs its complete tests on the release candidate.
 | New-tab wallpaper/shortcuts/search | C/D, partial | Internal local start page, real custom links and native HTTP/HTTPS classification; local bounded wallpaper needs broader malformed-file testing |
 | Optional network widgets | F | No services/widgets in first release |
 | Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; Customize v2 import/export/reset with strict 15-field schema and v1 migration; 50 parser cases pass. Native GUI acceptance is separate |
-| Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; drag/detach/large-list qualification pending |
-| Workspaces/split view | D/F, after baseline | Define lifetime/restore/profile/isolation rules; not just labels on tab groups |
+| Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; physical reorder confirmed by Lokesh; detach/merge/large-list qualification pending |
+| Named spaces | D, development observed | Native saved-group adapter, real membership, name/icon/accent/order, safe unregister and selected-space restart; same profile storage. Broader restore/drag/VoiceOver matrices remain open |
+| Two-page split view | F | Existing upstream controls are retained but not product-qualified for lifecycle/session/permission/focus behavior |
 | Keyboard shortcuts/command search | A/C/D, partial | Native filtered action bubble with ⇧⌘P, Enter/Down/Escape; omnibox retained for history/bookmark/search suggestions; configurable command shortcut deferred |
 | Trackpad gestures/native menus/Retina/appearance | A/C | Verify scroll, back/forward, full screen, multiple displays/scales and reduced motion |
 | Default-browser registration and external links | C | Own bundle/URL handlers, macOS consent, gesture/scheme safety and signed-app behavior |
@@ -50,7 +51,8 @@ each applicable row still needs its complete tests on the release candidate.
 
 Retain working upstream capabilities. Do not rebuild them just to create settings.
 Config feature flags remain future design inputs and are not the adapter for these
-native changes. Named spaces and custom shortcuts remain hidden/unimplemented.
+native changes. Custom shortcuts remain hidden/unimplemented. Named spaces now
+have bounded native acceptance recorded in STATUS.
 New density and toolbar options have bounded build/runtime checks recorded in STATUS.
 A feature is
 marketable only after recording app/build hash, device/macOS, date and actual result.

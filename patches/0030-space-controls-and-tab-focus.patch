@@ -1,0 +1,129 @@
+From d169ef5c3f9ab6f29b5ab9e038690615748d41eb Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:44:43 +0530
+Subject: [PATCH] Refine space controls and retain focus on moved pages
+
+---
+ .../ui/views/frame/l_browser_spaces_view.cc   | 38 +++++++++++++++++--
+ 1 file changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 407002bcda..2d86fa9a7e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -50,7 +50,9 @@ constexpr auto kIcons = std::to_array<const char16_t*>({u"◇", u"○", u"□",
+ constexpr auto kColors = std::to_array<tab_groups::TabGroupColorId>({
+     tab_groups::TabGroupColorId::kPurple, tab_groups::TabGroupColorId::kBlue,
+     tab_groups::TabGroupColorId::kGreen, tab_groups::TabGroupColorId::kOrange,
+-    tab_groups::TabGroupColorId::kGrey});
++    tab_groups::TabGroupColorId::kGrey, tab_groups::TabGroupColorId::kRed,
++    tab_groups::TabGroupColorId::kYellow, tab_groups::TabGroupColorId::kPink,
++    tab_groups::TabGroupColorId::kCyan});
+ 
+ struct Space {
+   std::string id;
+@@ -138,6 +140,7 @@ class SpacesBubble : public views::BubbleDialogDelegate {
+   raw_ptr<views::Combobox> color_ = nullptr;
+   raw_ptr<views::Label> status_ = nullptr;
+   std::vector<Space> spaces_;
++  std::array<raw_ptr<views::MdTextButton>, 8> buttons_{};
+ };
+ 
+ class SpacesView : public views::View,
+@@ -210,6 +213,13 @@ class SpacesView : public views::View,
+     restore_done_ = true;
+     base::TrimWhitespace(name, base::TRIM_ALL, &name);
+     auto it = std::ranges::find(*data, id, &Space::id);
++    if (action == 6 && name.empty() && model_->ContainsIndex(model_->active_index())) {
++      auto local = model_->GetTabGroupForTab(model_->active_index());
++      auto group = local ? service_->GetGroup(*local) : std::nullopt;
++      if (group) {
++        name = ValidName(group->title()) ? group->title() : u"Untitled space";
++      }
++    }
+     if (action == 0 || action == 6) {  // Create / register current group.
+       if (data->size() >= kMaxSpaces || !ValidName(name) ||
+           icon < 0 || icon >= static_cast<int>(kIcons.size()) ||
+@@ -219,6 +229,9 @@ class SpacesView : public views::View,
+       Space space{base::Uuid::GenerateRandomV4().AsLowercaseString(), {}, name,
+                   icon, kColors[color]};
+       if (action == 6) {
++        if (!model_->ContainsIndex(model_->active_index())) {
++          return false;
++        }
+         auto local = model_->GetTabGroupForTab(model_->active_index());
+         auto group = local ? service_->GetGroup(*local) : std::nullopt;
+         if (!group || group->is_shared_tab_group() ||
+@@ -283,6 +296,9 @@ class SpacesView : public views::View,
+       }
+       model_->SetFocusedGroup(std::nullopt);
+       model_->AddToExistingGroup({index}, *local, true);
++      // Opening the target can activate its first tab. Keep the moved page
++      // active after membership changes, using its actual WebContents identity.
++      model_->ActivateTabAt(model_->GetIndexOfWebContents(contents));
+       return Select(id);
+     }
+     if (action == 4 || action == 5) {  // Registry order only.
+@@ -459,6 +475,8 @@ class SpacesView : public views::View,
+       manage_->SetTooltipText(u"Spaces");
+       manage_->GetViewAccessibility().SetName(u"Spaces");
+     }
++    all_->SetCustomPadding(gfx::Insets());
++    manage_->SetCustomPadding(gfx::Insets());
+     all_->SetPreferredSize(gfx::Size(32, 32));
+     manage_->SetPreferredSize(gfx::Size(32, 32));
+     all_->SetStyle(!model_->GetFocusedGroup() ? ui::ButtonStyle::kTonal
+@@ -475,6 +493,7 @@ class SpacesView : public views::View,
+       button->SetTooltipText(space.name);
+       button->GetViewAccessibility().SetName(
+           space.name + (selected ? u", selected space" : u", space"));
++      button->SetCustomPadding(gfx::Insets());
+       button->SetPreferredSize(gfx::Size(32, 32));
+       button->SetStyle(selected ? ui::ButtonStyle::kTonal : ui::ButtonStyle::kText);
+     }
+@@ -553,7 +572,11 @@ SpacesBubble::SpacesBubble(views::View* anchor, SpacesView* owner)
+                      ui::SimpleComboboxModel::Item(u"Blue"),
+                      ui::SimpleComboboxModel::Item(u"Green"),
+                      ui::SimpleComboboxModel::Item(u"Clay"),
+-                     ui::SimpleComboboxModel::Item(u"Graphite")}, u"Space accent");
++                     ui::SimpleComboboxModel::Item(u"Graphite"),
++                     ui::SimpleComboboxModel::Item(u"Red"),
++                     ui::SimpleComboboxModel::Item(u"Yellow"),
++                     ui::SimpleComboboxModel::Item(u"Pink"),
++                     ui::SimpleComboboxModel::Item(u"Cyan")}, u"Space accent");
+   const auto labels = std::to_array<const char16_t*>({
+       u"New space", u"Switch to space", u"Save details", u"Move current tab here",
+       u"Move earlier", u"Move later", u"Use current group", u"Remove space"});
+@@ -562,12 +585,13 @@ SpacesBubble::SpacesBubble(views::View* anchor, SpacesView* owner)
+     row->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
+     for (int action : {pair.first, pair.second}) {
+-      row->AddChildView(std::make_unique<views::MdTextButton>(
++      buttons_[action] = row->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&SpacesBubble::Run, base::Unretained(this), action), labels[action]));
+     }
+   }
+   add_label(u"Remove space keeps its tabs and group in All tabs. Pinned tabs stay global.");
+   status_ = add_label(u"New space opens a start tab. Move uses an unpinned tab in this window.");
++  status_->SetPreferredSize(gfx::Size(380, 56));
+   Populate();
+ }
+ 
+@@ -592,7 +616,13 @@ void SpacesBubble::Populate() {
+ 
+ void SpacesBubble::LoadSelection() {
+   size_t selected = chooser_->GetSelectedIndex().value_or(0);
+-  if (selected == 0 || selected > spaces_.size()) {
++  const bool valid = selected > 0 && selected <= spaces_.size();
++  for (int action : {1, 2, 3, 4, 5, 7}) {
++    buttons_[action]->SetEnabled(valid);
++  }
++  buttons_[4]->SetEnabled(valid && selected > 1);
++  buttons_[5]->SetEnabled(valid && selected < spaces_.size());
++  if (!valid) {
+     name_->SetText(u"");
+     return;
+   }
+-- 
+2.54.0 (Apple Git-157)
+

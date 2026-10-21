@@ -107,5 +107,20 @@ exports. Build/runtime acceptance of this integration is tracked in STATUS.
 Appearance/layout export v2 is a strictly validated 15-field document with six
 allowlisted native action names. Version 1 imports preserve the current values of
 newer layout fields. No executable themes, custom CSS or ordinary-site access to
-these APIs is supported. Named spaces are not yet implemented. Upstream tab groups
-remain groups within a profile and do not isolate accounts or storage.
+these APIs is supported.
+
+Named spaces use Chromium saved tab groups and focused-group layout. A
+bounded version-1 profile registry stores stable local IDs, group GUIDs, fallback
+names/colors, icons, order and selection. Tab membership/session data stays in
+Chromium, without a second tab list. Normal/private boundaries and Keychain remain
+unchanged. The saved-group service is used locally; no product cloud service or
+account integration is added. Spaces do not isolate accounts or storage.
+
+Explicit switching focuses the existing group window. Startup waits for the local
+service/session restoration; it reopens a selected closed space only from the
+initial window and does not steal a group from another window. Removing a space
+unregisters its organization metadata, retaining the tabs/group. An emptied space
+reopens with a native start tab. Unknown/malformed registry versions are rejected
+without overwriting stored data. Registry data is outside appearance transfer.
+The native rail looks up the one Customize preview owner before navigation so
+space/window switching does not create competing appearance transactions.
