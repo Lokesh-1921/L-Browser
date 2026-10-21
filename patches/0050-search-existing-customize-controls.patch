@@ -1,0 +1,135 @@
+From 490efb309497e937761f6b70374b09596c37bd6b Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:58:04 +0530
+Subject: [PATCH] Index existing Customize controls with local
+ keyboard-accessible search
+
+---
+ .../new_tab_page_third_party.html             | 13 ++++
+ .../new_tab_page_third_party.ts               | 72 +++++++++++++++++++
+ 2 files changed, 85 insertions(+)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 3c01d5b3f7..c26d3e5079 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -70,6 +70,13 @@
+     .presets button { text-align:start; padding:10px; background:var(--well); border-color:transparent; }
+     .presets strong,.presets span { display:block; } .presets strong { font-size:12px; font-weight:600; }
+     .presets span { font-size:10px; color:var(--muted); margin-top:5px; }
++    .settings-search { display:flex; gap:8px; align-items:center; margin:18px 0 8px; }
++    #settings-query { flex:1; min-width:0; height:38px; padding:8px 12px; }
++    #settings-results { padding:4px; margin:8px 0; list-style:none; max-height:180px;
++      overflow:auto; border:1px solid var(--edge); border-radius:8px; }
++    #settings-results button { display:block; text-align:start; width:100%; border:0; }
++    #settings-results small { display:block; color:var(--muted); margin-top:3px; }
++    #settings-status { margin:4px 0; }
+     #sections { display:flex; border-bottom:1px solid var(--edge); margin-top:20px; }
+     #sections button { border:0; border-radius:0; color:var(--muted); font-size:12px; padding:12px; flex:1; }
+     #sections button[aria-selected=true] { color:var(--ink); box-shadow:inset 0 -2px var(--accent); }
+@@ -105,6 +112,12 @@
+       <button data-preset="workspace"><strong>Workspace</strong><span>Tabs and tools in reach</span></button>
+       <button data-preset="personal"><strong>Personal</strong><span>Your place to begin</span></button>
+     </div>
++    <div class="settings-search" role="search" aria-label="Find Customize settings">
++      <input id="settings-query" type="search" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Search Customize settings" aria-controls="settings-results" placeholder="Find a setting…">
++      <button id="settings-clear" hidden>Clear search</button>
++    </div>
++    <p id="settings-status" class="notice" role="status" aria-live="polite"></p>
++    <ul id="settings-results" aria-label="Matching settings" hidden></ul>
+     <nav id="sections" role="tablist" aria-label="Customize sections">
+       <button id="section-appearance" role="tab" aria-controls="panel-appearance" aria-selected="true">Appearance</button>
+       <button id="section-layout" role="tab" aria-controls="panel-layout" aria-selected="false" tabindex="-1">Layout</button>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index d18a6e41bd..8e6251c5b9 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -158,6 +158,77 @@ function selectPanel(name:string,focus=false) {
+     if(selected && focus) { tab.focus(); }
+   }
+ }
++// Search is an index into the existing controls, never a second settings model.
++const settingsQuery=element<HTMLInputElement>('settings-query');
++const settingsIndex=[
++  ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
++  ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
++  ['Custom accent','appearance','#accent','color picker'],
++  ['Content corners','appearance','input[name=radius]:checked','frame radius square subtle soft'],
++  ['Reduce interface motion','appearance','#reduce-motion','animation accessibility'],
++  ['Tab density','layout','input[name=density]:checked','compact comfortable spacing'],
++  ['Sidebar width','layout','#width','resize tabs'],
++  ['Collapse sidebar','layout','#sidebar-collapsed','vertical tabs rail'],
++  ['Show bookmarks bar','layout','#show-bookmarks','favorites toolbar'],
++  ['Label optional toolbar actions','layout','#toolbar-labels','icons text buttons'],
++  ['Edit layout','layout','#edit-layout','toolbar actions order reorder move add remove bookmarks history downloads find print copy url'],
++  ['Restore Essential layout','layout','#restore-layout','reset default toolbar'],
++  ['Heading and introduction','start','#show-greeting','greeting title start page'],
++  ['Clock and date','start','#show-clock','time start page'],
++  ['Destinations','start','#show-shortcuts','shortcuts links start page'],
++  ['Background','start','#background-style','porcelain graphite soft accent start page'],
++  ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
++  ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
++] as const;
++function searchSettings() {
++  const words=settingsQuery.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
++  const results=element('settings-results'); results.replaceChildren();
++  results.hidden=words.length===0; element('settings-clear').hidden=results.hidden;
++  if(!words.length) { element('settings-status').textContent=''; return; }
++  const matches=settingsIndex.filter(row=>words.every(word=>row.join(' ').toLocaleLowerCase().includes(word)));
++  element('settings-status').textContent=matches.length?
++      `${matches.length} matching ${matches.length===1?'setting':'settings'}. Choose one to go to its control.`:
++      'No matching settings. Try “tabs”, “toolbar” or “wallpaper”.';
++  for(const [title,panel,selector] of matches) {
++    const row=document.createElement('li'); const button=document.createElement('button');
++    button.append(document.createTextNode(title));
++    const section=document.createElement('small');
++    section.textContent=panel==='start'?'Start page':panel==='layout'?'Layout':'Appearance';
++    button.append(section);
++    button.addEventListener('click',()=>{
++      settingsQuery.value=''; searchSettings(); selectPanel(panel);
++      document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`)?.focus();
++    });
++    row.append(button); results.append(row);
++  }
++}
++settingsQuery.addEventListener('input',searchSettings);
++element('settings-clear').addEventListener('click',()=>{
++  settingsQuery.value=''; searchSettings(); settingsQuery.focus();
++});
++settingsQuery.addEventListener('keydown',event=>{
++  if(event.key==='ArrowDown'||event.key==='Enter') {
++    event.preventDefault();
++    const first=element('settings-results').querySelector<HTMLButtonElement>('button');
++    if(event.key==='Enter') { first?.click(); } else { first?.focus(); }
++  }
++});
++element('settings-results').addEventListener('keydown',event=>{
++  if(event.key==='ArrowDown'||event.key==='ArrowUp') {
++    event.preventDefault();
++    const buttons=Array.from(element('settings-results').querySelectorAll('button'));
++    const index=buttons.indexOf(document.activeElement as HTMLButtonElement);
++    const next=index+(event.key==='ArrowDown'?1:-1);
++    if(next<0) { settingsQuery.focus(); } else { buttons[Math.min(next,buttons.length-1)]?.focus(); }
++  }
++});
++// First Escape clears search without canceling pending appearance previews.
++studio.addEventListener('keydown',event=>{
++  if(event.key==='Escape'&&settingsQuery.value) {
++    event.preventDefault(); event.stopPropagation();
++    settingsQuery.value=''; searchSettings(); settingsQuery.focus();
++  }
++},true);
+ for(const name of ['appearance','layout','start']) {
+   element(`section-${name}`).addEventListener('click',()=>selectPanel(name));
+   element(`section-${name}`).addEventListener('keydown',event=>{
+@@ -178,6 +249,7 @@ async function openStudio() {
+     loadWallpaper(); originalWallpaper=wallpaper; closing=false; editing=false;
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
+     element('edit-layout').textContent='Edit layout';
++    settingsQuery.value=''; searchSettings();
+     selectPanel('appearance'); announce(''); studio.showModal();
+     element(['scheme-system','scheme-light','scheme-dark'][current.colorScheme]!).focus();
+   } finally { studioOpening=false; }
+-- 
+2.54.0 (Apple Git-157)
+

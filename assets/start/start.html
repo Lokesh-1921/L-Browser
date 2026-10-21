@@ -70,6 +70,13 @@
     .presets button { text-align:start; padding:10px; background:var(--well); border-color:transparent; }
     .presets strong,.presets span { display:block; } .presets strong { font-size:12px; font-weight:600; }
     .presets span { font-size:10px; color:var(--muted); margin-top:5px; }
+    .settings-search { display:flex; gap:8px; align-items:center; margin:18px 0 8px; }
+    #settings-query { flex:1; min-width:0; height:38px; padding:8px 12px; }
+    #settings-results { padding:4px; margin:8px 0; list-style:none; max-height:180px;
+      overflow:auto; border:1px solid var(--edge); border-radius:8px; }
+    #settings-results button { display:block; text-align:start; width:100%; border:0; }
+    #settings-results small { display:block; color:var(--muted); margin-top:3px; }
+    #settings-status { margin:4px 0; }
     #sections { display:flex; border-bottom:1px solid var(--edge); margin-top:20px; }
     #sections button { border:0; border-radius:0; color:var(--muted); font-size:12px; padding:12px; flex:1; }
     #sections button[aria-selected=true] { color:var(--ink); box-shadow:inset 0 -2px var(--accent); }
@@ -105,6 +112,12 @@
       <button data-preset="workspace"><strong>Workspace</strong><span>Tabs and tools in reach</span></button>
       <button data-preset="personal"><strong>Personal</strong><span>Your place to begin</span></button>
     </div>
+    <div class="settings-search" role="search" aria-label="Find Customize settings">
+      <input id="settings-query" type="search" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Search Customize settings" aria-controls="settings-results" placeholder="Find a setting…">
+      <button id="settings-clear" hidden>Clear search</button>
+    </div>
+    <p id="settings-status" class="notice" role="status" aria-live="polite"></p>
+    <ul id="settings-results" aria-label="Matching settings" hidden></ul>
     <nav id="sections" role="tablist" aria-label="Customize sections">
       <button id="section-appearance" role="tab" aria-controls="panel-appearance" aria-selected="true">Appearance</button>
       <button id="section-layout" role="tab" aria-controls="panel-layout" aria-selected="false" tabindex="-1">Layout</button>

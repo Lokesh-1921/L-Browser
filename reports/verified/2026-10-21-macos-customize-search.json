@@ -1,0 +1,47 @@
+{
+  "checked_on": "2026-10-21",
+  "kind": "bounded_native_runtime_evidence",
+  "native_head": "490efb309497e937761f6b70374b09596c37bd6b",
+  "native_tree": "62518db89c224905bc639027903dd9db3f37016f",
+  "patch_count": 50,
+  "chromium_version": "155.0.8059.85",
+  "build": {
+    "result": "pass",
+    "jobs": 2,
+    "incremental_seconds": 8.98,
+    "steps": 14,
+    "record_sha256": "96e0e380bd1f23f26047308981b9a0402a4f27420b63e6ad0e8154149001eac5",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "component_sha256": {
+      "libchrome_dll.dylib": "3008e338bba2ff183b7e6c1f0ad31788d7aa50932ac99a31356275a66637362c",
+      "libbrowser_ui_views.dylib": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708"
+    }
+  },
+  "observed": [
+    "Local Customize index links 18 setting groups into the existing controls; no second preference implementation.",
+    "Density search + Return selected Layout and focused the current density radio.",
+    "Compact live preview was canceled: first Escape cleared search without dismissing Customize; second Escape canceled and restored Comfortable.",
+    "Wallpaper search exposed two matching controls; Down focused the first result, Up returned to input.",
+    "Unknown text produced a no-results explanation.",
+    "Applied Compact persisted through a normal quit/relaunch and was observed checked in the reopened panel. Original Comfortable was restored with Apply.",
+    "Light appearance preview and wallpaper search were captured; Cancel restored saved dark appearance.",
+    "Toolbar query showed four matching settings; screenshots were inspected in both appearances."
+  ],
+  "tooling": {
+    "native_typescript_build": "pass",
+    "project_validator": "pass",
+    "exact_patch_hash_tree_replay": 50,
+    "authoring_native_pairs_equal": 3,
+    "python_tests_reused_from_same_session_unchanged_tooling": 53
+  },
+  "limits": [
+    "This search indexes Customize control groups; it does not replace upstream browser-settings search.",
+    "Full VoiceOver, short-height/IME/non-Latin and broad accessibility matrices remain unverified.",
+    "Existing preview-crash rollback and broad session-restoration qualification remain open."
+  ],
+  "screenshots_local_ignored": [
+    "reports/local/refinement/customize-search-dark.jpg",
+    "reports/local/refinement/customize-search-light.jpg"
+  ],
+  "public_release": false
+}

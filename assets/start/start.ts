@@ -158,6 +158,77 @@ function selectPanel(name:string,focus=false) {
     if(selected && focus) { tab.focus(); }
   }
 }
+// Search is an index into the existing controls, never a second settings model.
+const settingsQuery=element<HTMLInputElement>('settings-query');
+const settingsIndex=[
+  ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
+  ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
+  ['Custom accent','appearance','#accent','color picker'],
+  ['Content corners','appearance','input[name=radius]:checked','frame radius square subtle soft'],
+  ['Reduce interface motion','appearance','#reduce-motion','animation accessibility'],
+  ['Tab density','layout','input[name=density]:checked','compact comfortable spacing'],
+  ['Sidebar width','layout','#width','resize tabs'],
+  ['Collapse sidebar','layout','#sidebar-collapsed','vertical tabs rail'],
+  ['Show bookmarks bar','layout','#show-bookmarks','favorites toolbar'],
+  ['Label optional toolbar actions','layout','#toolbar-labels','icons text buttons'],
+  ['Edit layout','layout','#edit-layout','toolbar actions order reorder move add remove bookmarks history downloads find print copy url'],
+  ['Restore Essential layout','layout','#restore-layout','reset default toolbar'],
+  ['Heading and introduction','start','#show-greeting','greeting title start page'],
+  ['Clock and date','start','#show-clock','time start page'],
+  ['Destinations','start','#show-shortcuts','shortcuts links start page'],
+  ['Background','start','#background-style','porcelain graphite soft accent start page'],
+  ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
+  ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
+] as const;
+function searchSettings() {
+  const words=settingsQuery.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const results=element('settings-results'); results.replaceChildren();
+  results.hidden=words.length===0; element('settings-clear').hidden=results.hidden;
+  if(!words.length) { element('settings-status').textContent=''; return; }
+  const matches=settingsIndex.filter(row=>words.every(word=>row.join(' ').toLocaleLowerCase().includes(word)));
+  element('settings-status').textContent=matches.length?
+      `${matches.length} matching ${matches.length===1?'setting':'settings'}. Choose one to go to its control.`:
+      'No matching settings. Try “tabs”, “toolbar” or “wallpaper”.';
+  for(const [title,panel,selector] of matches) {
+    const row=document.createElement('li'); const button=document.createElement('button');
+    button.append(document.createTextNode(title));
+    const section=document.createElement('small');
+    section.textContent=panel==='start'?'Start page':panel==='layout'?'Layout':'Appearance';
+    button.append(section);
+    button.addEventListener('click',()=>{
+      settingsQuery.value=''; searchSettings(); selectPanel(panel);
+      document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`)?.focus();
+    });
+    row.append(button); results.append(row);
+  }
+}
+settingsQuery.addEventListener('input',searchSettings);
+element('settings-clear').addEventListener('click',()=>{
+  settingsQuery.value=''; searchSettings(); settingsQuery.focus();
+});
+settingsQuery.addEventListener('keydown',event=>{
+  if(event.key==='ArrowDown'||event.key==='Enter') {
+    event.preventDefault();
+    const first=element('settings-results').querySelector<HTMLButtonElement>('button');
+    if(event.key==='Enter') { first?.click(); } else { first?.focus(); }
+  }
+});
+element('settings-results').addEventListener('keydown',event=>{
+  if(event.key==='ArrowDown'||event.key==='ArrowUp') {
+    event.preventDefault();
+    const buttons=Array.from(element('settings-results').querySelectorAll('button'));
+    const index=buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next=index+(event.key==='ArrowDown'?1:-1);
+    if(next<0) { settingsQuery.focus(); } else { buttons[Math.min(next,buttons.length-1)]?.focus(); }
+  }
+});
+// First Escape clears search without canceling pending appearance previews.
+studio.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&settingsQuery.value) {
+    event.preventDefault(); event.stopPropagation();
+    settingsQuery.value=''; searchSettings(); settingsQuery.focus();
+  }
+},true);
 for(const name of ['appearance','layout','start']) {
   element(`section-${name}`).addEventListener('click',()=>selectPanel(name));
   element(`section-${name}`).addEventListener('keydown',event=>{
@@ -178,6 +249,7 @@ async function openStudio() {
     loadWallpaper(); originalWallpaper=wallpaper; closing=false; editing=false;
     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
     element('edit-layout').textContent='Edit layout';
+    settingsQuery.value=''; searchSettings();
     selectPanel('appearance'); announce(''); studio.showModal();
     element(['scheme-system','scheme-light','scheme-dark'][current.colorScheme]!).focus();
   } finally { studioOpening=false; }

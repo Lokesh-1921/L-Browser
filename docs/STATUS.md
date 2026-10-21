@@ -28,17 +28,29 @@ have compiled and received the bounded runtime checks below. No public release.
   See [dated recovery evidence](../reports/verified/2026-10-21-macos-space-recovery.json).
 - Checks: project validator, **53 Python tests**, **49 ordered patch/hash/tree
   replays**, native source whitespace. These do not substitute for runtime evidence.
-- Root changes pending this milestone: exported patches, evidence and audit/docs.
-  Remote inspected PRIVATE; main `5c37351b` is an ancestor with no conflicting
-  commits. Push pending final staged review; previous local milestones included.
-- No build/download/server remains active. Real app is open on its original profile.
+- Recovery milestone committed/pushed as `e91824d` to
+  `origin/codex/l-browser-native-redesign`; remote remains PRIVATE and main unchanged.
+  Includes prior local redesign milestones and all 49 native patches.
+- Recovery milestone ended with no build/download/server active and real-profile
+  HTTPS browsing observed. App subsequently quit normally for the next integration.
   Logs: `~/project-l-work/logs/refinement-space-recovery-completion-build.log`,
   `space-recovery-runtime.log`; local screenshot
   `reports/local/refinement/recovery-restored-final.jpg` is ignored/inspected.
   Disposable profile remains outside Git for reproducibility, with ownership marker.
-- Next: complete staged source/data review, commit and normal feature-branch push.
-  Then filter implemented controls inside the existing Customize panel. Quit app
-  before native changes; export next patch, build with two jobs and verify runtime.
+- Customize search completed: native patch 0050, HEAD `490efb3094`; **50 patches**.
+  Build passed **8.98s / 14 incremental steps / 2 jobs**. Local index goes to 18
+  existing control groups, with keyboard results/jump, no results and Escape.
+  Actual Cancel restored Comfortable; Apply Compact survived normal restart;
+  original Comfortable was restored with Apply. Light preview canceled to saved
+  dark. Both actual search screenshots inspected. Native TypeScript build, project
+  validator, exact 50-patch tree replay and three authoring/native pairs pass.
+- [Customize search evidence](../reports/verified/2026-10-21-macos-customize-search.json)
+  separates GUI observations from checks and unverified accessibility matrices.
+  No build/download/server or pending preview is active; app remains open on its
+  original profile. Log: `~/project-l-work/logs/refinement-customize-search-build.log`.
+- Next: staged source/data review and normal milestone push, then inspect/qualify
+  existing native split view. Keep actual tab/WebContents ownership and native
+  session metadata; never create a second tab model or fake page containers.
 
 ## Resume checkpoint — 21 October, commands/shortcuts/focus
 

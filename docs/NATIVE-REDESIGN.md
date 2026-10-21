@@ -244,3 +244,13 @@ Acceptance uses an owned disposable profile, real saved groups, controlled main
 process termination, native Restore/dismissal, normal exit/restart and retained
 pages. This bounded test does not establish arbitrary multi-window/form-state,
 extension, media or repeated-crash recovery correctness.
+
+
+## Search within Customize
+
+A bounded local index links to 18 existing setting groups. Results select the
+existing section and focus its live control; no parallel preference state or
+privileged page API is added. Query data is temporary, not exported/persisted or
+sent to a service. Return chooses the first result, arrows move between input and
+results, and the first Escape clears search before a subsequent Escape cancels
+preview. Native Apply/Cancel and the same versioned appearance model remain in use.

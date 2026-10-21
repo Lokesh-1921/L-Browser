@@ -14,7 +14,7 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 | Presets, palette, local wallpaper and start modules | Implemented and verified | Bounded refinement observations; malformed wallpaper, complete reset and OS-appearance matrix remain unverified. |
 | Apply/Cancel/page-close rollback and v1→v2 import | Implemented and verified | Runtime preview/cancel and schema cases are separate evidence. Preview rollback after a process crash is incomplete. |
 | Persistent named spaces | Implemented and verified within a bounded scope | Real saved groups, membership, ordering, safe unregister and clean restart were observed. The crash-startup race is repaired and a disposable two-tab Restore/dismiss regression passed; broader recovery remains unqualified. No cookie/account isolation. |
-| Searchable settings | Incomplete | Upstream settings search and native shortcut-reference filtering exist. The Customize panel itself needs filtering; no second settings page should be added. |
+| Searchable settings | Implemented and verified within Customize | Local index jumps to 18 existing control groups; native browser-settings search remains upstream. Query, keyboard jump, no results, Escape and Apply/Cancel/restart received bounded checks. |
 | Commands across tabs/bookmarks/history/actions | Implemented and verified | Final category controls, private-provider exclusion, keyboard execution and focus restoration have bounded command evidence. |
 | Editable shortcuts and conflict detection | Implemented and verified for two actions | Search/focus only; native/macOS-menu conflicts, Apply/Cancel/Reset and restart checked. General rebinding, international layouts and OS symbolic shortcuts remain unverified/unimplemented. |
 | Focus mode | Implemented and verified | Per-window, temporary; preserves sidebar preferences, rail and site identity. Normal/private/fullscreen/narrow checks recorded. |
@@ -27,6 +27,6 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 | Search aliases, explicit clean-link action, gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom and ordinary copy-link action remain available. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
-Priorities: finish searchable Customize without duplicating settings, then qualify the existing native split implementation before extending it. Continue
+Priorities: qualify the existing native split implementation before extending it. Continue
 remaining core accessibility and popup checks alongside each meaningful integration.
 Quick Peek and later features are sequential work, not simultaneous placeholders.
