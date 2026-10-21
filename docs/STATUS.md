@@ -30,7 +30,7 @@ have compiled and received the bounded runtime checks below. No public release.
   Raw captures and a real-frame GIF remain ignored in reports/local/refinement.
   Native log errors (GCM, incorrect-profile NTP load, component Obj-C warnings)
   remain in the evidence limitations; no clean-log/security qualification claimed.
-- Last successful build: patch 0058, **20.19s / 13 steps / 2 jobs**. Earlier compile
+- Integration build before final polish: patch 0058, **20.19s / 13 steps / 2 jobs**. Earlier compile
   failures (ColorRecipe include, refcounted destructor, explicit pointer style)
   were repaired without suppressing checks. Native window supplier overwrite was
   caught in the app and repaired. Screenshot review found excessive command-label
@@ -58,14 +58,30 @@ have compiled and received the bounded runtime checks below. No public release.
   browser-tree RSS **1813.5 / 1822.9 MiB**, shared mappings counted repeatedly.
   One pair with component build/system/background-service overhead; no energy,
   sustained-FPS or typing-response claim. Longer optimization/measurement remains.
-- Root source/assets/docs/59-patch manifest/tests and sanitized
-  [Crimson evidence](../reports/verified/2026-10-21-macos-crimson-flow.json) are ready
-  for final staged audit and commit/push. Branch `codex/l-browser-native-redesign`;
-  remote PRIVATE and no new feature-branch commits at last fetch. Push pending.
-- Next: complete staged audit and normal private feature-branch push. Subsequent
-  stage is safe local video asset/codec import and richer persistent arrangement;
-  retain Still as the economical fallback and qualify background/minimize/OS
-  accessibility behavior. No duplicate build or new checkout needed.
+- **Implementation commit `8c968b1cd2e297ed3a18711c2d13930f9d990074` pushed
+  successfully** to `origin/codex/l-browser-native-redesign`. Includes root source,
+  assets, 59-patch manifest, tests and sanitized [Crimson evidence](../reports/verified/2026-10-21-macos-crimson-flow.json).
+  Staged audit found no secrets/private-data paths/binaries/oversized files;
+  largest addition 53,462 B. Required notices, original-contribution licensing and
+  identity/upstream pins unchanged. Remote remains PRIVATE, main `5c37351b`.
+  Raw screenshots, sample scripts/logs/media and profiles remain outside Git.
+- No source change or build remains unfinished in this first stage. Full feature
+  requirements remain open below. This final handoff is a separate documentation
+  checkpoint; use `git log -1` for the latest root commit.
+- Existing split fixture servers **72886/72887** still serve only checked-in local
+  fixtures at 127.0.0.1:53441/53442. Their commands were rechecked, not duplicated.
+- Exact launch after quitting the owned demo normally:
+  `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. On an existing profile, Cmd+T → Customize
+  → Crimson Flow → Apply. Existing profile choices are intentionally retained
+  until this explicit selection. Normal data/Keychain namespaces are unchanged.
+  Use Arrange widgets or the timer header, pointer/arrow keys (Shift larger step),
+  then Apply changes or Cancel/Escape. Customize → Performance → Still → Apply
+  keeps the same scene without decorative animation; Focus also hides modules.
+- Next milestone: inspect actual supported codecs, build safe app-managed local
+  video import/limits/playback and missing-file fallback; qualify background/
+  minimize/OS accessibility and reduce sustained resource use, then extend widget
+  resizing/undo/redo. No duplicate build or new checkout needed.
 - Remaining stages: local video/codecs and media validation; full resizable widget
   canvas/undo/redo; notes/checklists/downloads, extra presets/preset management,
   utility panel, battery adaptation and full VoiceOver/extension/split qualification.
