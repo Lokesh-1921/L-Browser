@@ -1,11 +1,62 @@
 # Current progress — L Browser
 
-Updated **2026-10-21**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-22**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — Crimson Flow first visible milestone
+## Active checkpoint — automatic new-tab animation repaired
+
+- Consolidated objective/order: animation defect → measured performance/lifecycle
+  → existing customization/media/widgets → tabs/sessions → split/Peek → productivity/
+  privacy/onboarding. Preserve all data/Keychain/security, private licensing/repo,
+  same feature branch/checkouts, two jobs, no release/force push/setup/download.
+  [Capability and dependency inventory](FEATURE-STATUS.md) distinguishes upstream,
+  custom observed, unverified, incomplete, absent and service-dependent work.
+- Started root `d019728`, native `00b2e8714f`; recoverable refs
+  `codex/checkpoint-before-flow-lifecycle-20261021` in both trees. Existing user-
+  touched profile was quit normally and preserved; regressions use a new owned
+  profile only. No unrelated files or session data were reset.
+- Actual causes: native-omnibox focus made document.hasFocus false, skipping the
+  scene poster/loop on visible Cmd+T. Separately, reduced-motion was not observed
+  across existing pages: repeated re-enable left an old tab static while a new
+  tab moved. ThemeService color updates now send authoritative appearance too.
+- Native HEAD `839ebba7b9c8e65a73ceab996d29dc3a517f59fa`, **62 patches**.
+  0060 visibility lifecycle/static poster/generation cancellation/page cleanup;
+  0061 shared preference observer registry; 0062 native theme synchronization.
+  No throttling bypass, forced reload, arbitrary delay or security flag.
+- Build passes: 0060 **9.25s/13 steps**, 0061 **17.70s/2**, final 0062
+  **17.26s/2**, all two jobs. Logs `animation-visibility-build.log`,
+  `animation-preference-sync-build.log`, `animation-theme-sync-build.log` in
+  `~/project-l-work/logs/`. No build/download running.
+- Observed: Cmd+T/sidebar, bounded rapid switches, loaded reopened test window,
+  new normal/private window, background bookmark-open then select, repeated
+  cross-tab motion disable/re-enable, Light/Fern change, minimize/restore, half-
+  window resize. Native four-tab normal-exit session restoration retained tabs,
+  named window and motion with address bar focused. Pending-load/blank snapshots
+  were rechecked; they were not marked passes. [Evidence](../reports/verified/2026-10-22-start-scene-lifecycle.json).
+- Tests: **27** production-class lifecycle checks (false document focus, visibility,
+  stale callbacks, freeze/BFCache/context/resize/retirement and reduced-motion),
+  **66** appearance, **21** timer, **53** Python. These do not replace runtime.
+  Exact **62 patch/hash/tree** replay and **5 authoring pairs** pass.
+- Current owned main PID **96397**, profile
+  `~/project-l-work/profiles/animation-lifecycle-20261021`, runtime log
+  `~/project-l-work/logs/animation-lifecycle-runtime.log`. Native Continue where
+  you left off enabled there only; four tabs (three starts and bookmark manager),
+  test internal bookmark and bookmarks-bar toggle retained for reproducibility.
+  Raw captures/frame GIF in ignored `reports/local/animation/`. Prior user-touched
+  profiles are preserved. Existing loopback fixture servers remain independent.
+- Root repair/docs/tests/patches are not yet committed; push pending after staged
+  data/size/secret review and replay result. Remote stays private/current licensing.
+- Next: checkpoint this repair normally to the current feature branch. Then sample
+  actual renderer/GPU/browser work and collect comparable one/many-background-page
+  CPU/RSS measurements before selecting a bounded rendering optimization. Do not
+  implement wallpapers/widgets or service integrations before that checkpoint.
+- Limits: no new FPS/energy claim; full OS accessibility/GPU-loss/crash/memory-
+  pressure/mixed-DPI qualification open. Native diagnostic warnings persist.
+  All later capability stages remain incomplete as recorded in the inventory.
+
+## Previous checkpoint — Crimson Flow first visible milestone
 
 - Objective: expressive Crimson Flow with a calm mode, continuing the existing
   native Mac arm64 product. Preserve all profiles/themes/Keychain and security;

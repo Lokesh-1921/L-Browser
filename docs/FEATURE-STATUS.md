@@ -5,6 +5,43 @@ qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
+## Capability inventory and dependencies
+
+The custom-feature table below uses bounded dated evidence, not source presence
+as proof. Earlier baseline/identity reports provide upstream smoke checks; a
+current full regression remains required. Preferences are profile-wide unless a
+row explicitly names space organization. Spaces share cookies/logins. Timer data
+is private local NTP storage; appearance transfer contains only its layout.
+
+| Capability | Classification | Dependency and next acceptance |
+|---|---|---|
+| HTTPS navigation, ordinary tabs, bookmarks, history and small downloads | Available upstream and working in bounded checks | Retain native model/UI; repeat redirects, large collections, interruption and crash cases before release. |
+| Find, print/PDF, bookmark folders/import/export, reading list, site zoom, PiP/media controls, search-engine settings | Available upstream; full product interaction unverified | Inspect each native entry point; exercise a real fixture/action and accessible route before adding any duplicate UI or claiming acceptance. |
+| Cookie/site-data/permission controls and secure DNS settings | Available upstream; complete security/privacy qualification unverified | Verify effective behavior/network connections and normal/private boundaries, not just settings labels. |
+| Password/autofill/passkeys and extension installation/popups | Implemented upstream; product integration partly unverified | Keychain identity evidence is bounded; test credential lifecycle, supported authenticator and popup/permission anchoring. No broad compatibility claim. |
+| Crimson new-tab automatic scene lifecycle | Custom repair implemented and verified in bounded scope | Visible Cmd+T/sidebar/background selection, normal session restart, cross-tab theme/motion and minimize/resize checked; 27 deterministic lifecycle regressions. Larger/OS/GPU-loss qualification remains. |
+| Video wallpapers, richer widget layout/data and named presets | Not implemented | Controlled app-owned media import/codec probing first; resource/size limits, Apply/Cancel, responsive keyboard resize, safe migrations and private export exclusion. |
+| Snapshots, duplicate detection and recoverable archive | Not implemented | Real tab model, non-destructive new-window/space restore, private-window exclusion and lifecycle protection for unsaved work/media/capture. Archive default off. |
+| Onboarding/default-browser and public release/update delivery | Incomplete | Permission-based bookmark import, actual protocol registration, truthful About/support; Developer ID, notarization and signed update checks separately. |
+
+## Service integration decisions
+
+No new service or cost is authorized by availability in Chromium. Independent
+local work proceeds without these. Preserve upstream notices and verify current
+official terms/entitlements before choosing a provider or implementing access.
+
+| Integration | Classification and current decision | Acceptance dependency |
+|---|---|---|
+| Accounts / cross-device sync / cloud backup | Requires infrastructure and explicit decision; deferred | Provider/data model, privacy, secure maintained protocols, cost and recovery. Chrome Sync eligibility is not assumed. |
+| Translation | Service-dependent backend not selected | Verify actual local/remote engine, languages, licenses and network behavior; no fabricated working control. |
+| Phishing/malware reputation | Requires explicit legal/technical integration decision | Verify permitted API/product use, updates, quotas and privacy; certificate validation remains native. |
+| AI assistance | No product integration selected | Upstream omnibox AI/sign-in affordances were observed; audit/hide unavailable service affordances before release. No history/content transmission or paid provider added. |
+| VPN / proxy service | External service not selected | Native manual proxy settings are distinct from a VPN; no custom VPN, credentials or infrastructure. |
+| DRM / proprietary media | Requires licensing/entitlements; unconfigured | Probe actual build codecs and legal redistribution/access. Local video support must report unsupported formats rather than changing licensing silently. |
+| Public app signing / notarization / update hosting | Requires credentials/infrastructure decision | Developer ID and notarization access, signed update metadata/client verification, owned HTTPS distribution; local development is independent. |
+
+## Custom implementation and observed scope
+
 | Requirement | Classification | Evidence and remaining work |
 |---|---|---|
 | Independent native app, profile and Keychain | Implemented and verified | Dated identity report; namespaces unchanged by redesign. Public signing and upgrades remain open. |
@@ -29,6 +66,7 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 | Search aliases, explicit clean-link action, gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom and ordinary copy-link action remain available. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
-Priorities: resolve/qualify inactive-pane focus and accessibility, then split extension/popup and lifecycle behavior before Quick Peek. Continue
-remaining core accessibility and popup checks alongside each meaningful integration.
-Quick Peek and later features are sequential work, not simultaneous placeholders.
+Priority order: automatic new-tab scene lifecycle and regression, measured animation
+optimization, existing customization/media/widgets, tabs/spaces/sessions, then split/
+Quick Peek and productivity/privacy/onboarding. Preserve inactive-pane accessibility
+and extension acceptance gates. Do not start every deferred feature simultaneously.

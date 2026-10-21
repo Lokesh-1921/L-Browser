@@ -1,0 +1,32 @@
+From 6ac64a2b259ea2acb651cc15dd680881c2d5bfd9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 23:58:07 +0530
+Subject: [PATCH] Synchronize complete appearance and motion preferences across
+ start pages
+
+---
+ .../new_tab_page_third_party_handler.cc                   | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 99fd884c60..e2e2302e3f 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -95,11 +95,9 @@ NewTabPageThirdPartyHandler::NewTabPageThirdPartyHandler(
+       page_{std::move(pending_page)},
+       receiver_{this, std::move(pending_page_handler)} {
+   layout_observer_.Init(profile_->GetPrefs());
+-  for (const auto* name : {prefs::kPinnedActions, l_browser::prefs::kStartShowClock,
+-      ntp_prefs::kNtpShortcutsVisible, l_browser::prefs::kStartGreeting,
+-      l_browser::prefs::kStartBackground, l_browser::flow::kStyle,
+-      l_browser::flow::kScene, l_browser::flow::kQuality, l_browser::flow::kTimer,
+-      l_browser::flow::kTimerX, l_browser::flow::kTimerY}) {
++  // Use the same registry as preview rollback. In particular, motion changes
++  // must reach already open start pages, not only future documents.
++  for (const auto* name : kPreviewPrefs) {
+     layout_observer_.Add(name, base::BindRepeating(
+         [](NewTabPageThirdPartyHandler* self) {
+           if (!self->applying_appearance_) {
+-- 
+2.54.0 (Apple Git-157)
+

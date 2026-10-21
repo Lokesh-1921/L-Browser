@@ -411,5 +411,26 @@
     "tree": "513042f9f40f20350b5fb2106de460d7a2277859",
     "sha256": "90413691025074b01d9ddd3e2e97f11ef7a8f3866e0c6484c4ba964531a0127a",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0060-start-scene-visibility-lifecycle.patch",
+    "commit": "d17b420e49688189ee002b2e248e6b9a273fbdf2",
+    "tree": "06d5acd590c03dfcab3aa5c58c1e48ddaef59658",
+    "sha256": "a89c70435c15f1fc9d97157959563c2d9f6f146905ea74dc5d9be12c7171f7d2",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0061-start-page-preference-synchronization.patch",
+    "commit": "6ac64a2b259ea2acb651cc15dd680881c2d5bfd9",
+    "tree": "d13b1f8914200fa3da4ef462d28a5665b12cdcdc",
+    "sha256": "e4b417de6b228f8439e88f66757319905184929fb84367f8ea645e9cc6b5cc4a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0062-start-page-native-theme-synchronization.patch",
+    "commit": "839ebba7b9c8e65a73ceab996d29dc3a517f59fa",
+    "tree": "5266ab7ef22d2e9b66adea173925dbe5609304da",
+    "sha256": "2f316bb8da2fa379e7492c6f2cefb7fc90308b22aa60ce741cc30c288dd36275",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

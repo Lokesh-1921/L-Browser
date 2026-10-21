@@ -1,0 +1,75 @@
+{
+  "checked_on": "2026-10-22",
+  "reproduced_on": "2026-10-21",
+  "kind": "native_start_scene_lifecycle_regression",
+  "native_head": "839ebba7b9c8e65a73ceab996d29dc3a517f59fa",
+  "native_tree": "5266ab7ef22d2e9b66adea173925dbe5609304da",
+  "patch_count": 62,
+  "chromium_version": "155.0.8059.85",
+  "public_release": false,
+  "causes": [
+    "Scene equated document.hasFocus with visibility; new tabs focused in native omnibox returned before static drawing or animation.",
+    "Reduced-motion preference was absent from native cross-page observers. Re-enabling motion left an older tab still while a fresh one animated. Native theme color notification also needed authoritative Appearance delivery."
+  ],
+  "repair": [
+    "Visibility/size/page lifecycle controls a single cancellable generation of RAF or clock heartbeat. Static poster is painted without needing webpage keyboard focus.",
+    "Hidden/frozen/retired pages stop work. Page-show/context/size recovery reconciles scheduling; final pagehide removes listeners and observer. Reduced motion, forced colors and widget-edit pauses retained.",
+    "Native preview registry now also owns preference observation. ThemeService sends full appearance to other pages; one existing preview/Apply/Cancel owner retained."
+  ],
+  "build": {
+    "result": "pass",
+    "jobs": 2,
+    "seconds": 17.26,
+    "steps": 2,
+    "record_sha256": "5b61fa541c3aa171136bc09af785bb6d139a8d3aa36097a36cdf62056fc3f3df",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743"
+  },
+  "observed": [
+    "Cmd+T and sidebar new-tab button resolved to the custom internal page and animated with native omnibox focus, without page click, Customize, reload or preset reselection.",
+    "Rapid Cmd+T and switching received a bounded six-tab observation; later restoration briefly showed native loading/blank content. Once document load completed the scene animated. No claim of zero renderer-startup latency.",
+    "Native reopen command restored a prior test window; after loading, animation ran. The command is not claimed to preserve every blank-NTP history entry.",
+    "New normal window animated; private window retained native Incognito title/indicator and excluded normal scene controls.",
+    "Actual background creation: Command-clicked a test-only chrome://newtab bookmark; Bookmarks stayed foreground and count increased, then selecting the new background tab animated automatically.",
+    "Repeated Reduce interface motion on/off in one tab paused and resumed an already open other page without reload. Scene-area difference approximately zero off versus nonzero on; no measured-FPS claim.",
+    "Light appearance and Fern accent applied in one page visibly updated an older page before opening its Customize; original Crimson Flow restored afterward.",
+    "Named owned window minimized through native control, restored from Window menu and resized via macOS half-window action; animation resumed and composed widgets remained visible.",
+    "Explicit Continue where you left off selected only in owned profile. Normal quit/relaunch restored the named four-tab window (three NTPs, bookmark manager); selected start page animated with omnibox focus."
+  ],
+  "image_difference_diagnostics": {
+    "final-cmdt": 2.2095,
+    "final-sidebar": 2.4237,
+    "final-rapid": 17.3585,
+    "final-reopened": 0.0,
+    "final-reopened-ready": 2.3268,
+    "final-new-window": 2.8767,
+    "final-cross-motion-off": 0.0003,
+    "final-cross-motion-on": 2.6268,
+    "final-minimize-restored": 2.7291,
+    "final-resized": 2.8955,
+    "final-background-selected": 2.4822,
+    "final-session-restored": 1.2706
+  },
+  "diagnostic_scope": "Mean RGB pixel changes in a fixed relative scene region across actual captures. Includes possible JPEG/UI noise; demonstrates observed changes only, not FPS or performance. Initial pending-load captures were not counted as scene success.",
+  "tests": {
+    "production_scene_lifecycle": 27,
+    "appearance_schema": 66,
+    "timer_validation": 21,
+    "python_tooling": 53,
+    "project_validator": "pass",
+    "exact_patch_replay": 62,
+    "authoring_pairs": 5
+  },
+  "unverified": [
+    "OS reduced-motion/forced-color and rendering-context loss were exercised in deterministic class regression, not full macOS UI/GPU-reset testing.",
+    "Crash recovery, memory pressure, mixed DPI/multiple displays and very large rapid-opening workloads remain broader qualification.",
+    "Background process CPU scaling and optimization are the next milestone; this repair has no new CPU/FPS/battery performance claim.",
+    "Upstream GCM registration, incorrect-profile NTP-load and development component Obj-C warnings remain in raw logs; no clean-log release qualification."
+  ],
+  "local_ignored_evidence": [
+    "reports/local/animation/before-omnibox-0.jpg",
+    "reports/local/animation/before-page-0.jpg",
+    "reports/local/animation/fixed-cmdt-capture.gif",
+    "reports/local/animation/final-session-restored-25.jpg",
+    "reports/local/animation/final-cross-theme-light.jpg"
+  ]
+}

@@ -1,61 +1,117 @@
 // Copyright 2026 Lokesh. Original contributions: all rights reserved.
-// One bounded canvas and clock. No network, shader dependency or page injection.
+// Visibility owns rendering. Native omnibox focus is not page visibility.
 export class FlowScene {
+  private canvas:HTMLCanvasElement;
+  private tick:()=>void;
+  private status:HTMLElement;
   private context:CanvasRenderingContext2D|null;
   private frame=0;
   private heartbeat=0;
+  private generation=0;
   private lastDraw=0;
   private lastTick=0;
+  private phase=0;
   private mode=0;
   private quality=1;
   private reduced=false;
   private blocked=false;
   private lost=false;
+  private suspended=false;
+  private disposed=false;
+  private hasSize=false;
+  private posterDirty=true;
+  private listeners=new AbortController();
+  private observer:ResizeObserver;
   private media=matchMedia('(prefers-reduced-motion: reduce)');
   private contrast=matchMedia('(forced-colors: active)');
-  constructor(private canvas:HTMLCanvasElement,private tick:()=>void,private status:HTMLElement) {
+  constructor(canvas:HTMLCanvasElement,tick:()=>void,status:HTMLElement) {
+    this.canvas=canvas;this.tick=tick;this.status=status;
     this.context=canvas.getContext('2d',{alpha:true});
+    const options={signal:this.listeners.signal};
     const refresh=()=>this.refresh();
-    document.addEventListener('visibilitychange',refresh);
-    window.addEventListener('focus',refresh); window.addEventListener('blur',refresh);
-    this.media.addEventListener('change',refresh); this.contrast.addEventListener('change',refresh);
-    new ResizeObserver(()=>{this.resize(); this.refresh();}).observe(canvas);
-    canvas.addEventListener('contextlost',()=>{this.lost=true;this.refresh();});
-    canvas.addEventListener('contextrestored',()=>{this.lost=false;this.context=canvas.getContext('2d');this.resize();this.refresh();});
+    document.addEventListener('visibilitychange',refresh,options);
+    document.addEventListener('freeze',()=>{this.suspended=true;this.refresh();},options);
+    document.addEventListener('resume',()=>{this.suspended=false;this.refresh();},options);
+    window.addEventListener('pagehide',event=>{
+      if(event.persisted) {this.suspended=true;this.refresh();} else {this.dispose();}
+    },options);
+    window.addEventListener('pageshow',()=>{this.suspended=false;this.refresh();},options);
+    this.media.addEventListener('change',()=>{this.posterDirty=true;this.refresh();},options);
+    this.contrast.addEventListener('change',()=>{this.posterDirty=true;this.refresh();},options);
+    this.observer=new ResizeObserver(()=>{this.resize();this.refresh();});
+    this.observer.observe(canvas);
+    canvas.addEventListener('contextlost',()=>{this.lost=true;this.refresh();},options);
+    canvas.addEventListener('contextrestored',()=>{
+      this.lost=false;this.context=canvas.getContext('2d');this.posterDirty=true;this.resize();this.refresh();
+    },options);
+    this.resize();this.refresh();
   }
   update(mode:number,quality:number,reduced:boolean,blocked:boolean) {
+    if(this.disposed) {return;}
     this.mode=mode;this.quality=quality;this.reduced=reduced;this.blocked=blocked;
-    this.resize();this.refresh();
+    this.posterDirty=true;this.resize();this.refresh();
+  }
+  dispose() {
+    if(this.disposed) {return;}
+    this.disposed=true;this.cancel();this.listeners.abort();this.observer.disconnect();
+  }
+  private visible() {
+    return !this.disposed&&!this.suspended&&this.hasSize&&document.visibilityState==='visible';
   }
   private resize() {
     const bounds=this.canvas.getBoundingClientRect();
+    this.hasSize=bounds.width>0&&bounds.height>0;
     const max=this.quality===2?1280:960;
     const scale=Math.min(1,max/Math.max(1,bounds.width), (this.quality===2?720:540)/Math.max(1,bounds.height));
     const width=Math.max(1,Math.round(bounds.width*scale)),height=Math.max(1,Math.round(bounds.height*scale));
-    if(this.canvas.width!==width||this.canvas.height!==height) {this.canvas.width=width;this.canvas.height=height;}
+    if(this.canvas.width!==width||this.canvas.height!==height) {
+      this.canvas.width=width;this.canvas.height=height;this.posterDirty=true;
+    }
+  }
+  private cancel() {
+    ++this.generation;cancelAnimationFrame(this.frame);clearTimeout(this.heartbeat);
+    this.frame=0;this.heartbeat=0;this.lastDraw=0;this.lastTick=0;
   }
   private refresh() {
-    cancelAnimationFrame(this.frame);clearTimeout(this.heartbeat);this.frame=0;this.heartbeat=0;
-    const visible=document.visibilityState==='visible'&&document.hasFocus();
+    if(this.disposed) {return;}
+    this.cancel();
+    const visible=this.visible();
     const animated=!!this.context&&!this.lost&&this.mode===1&&this.quality>0&&
         !this.reduced&&!this.media.matches&&!this.contrast.matches&&!this.blocked;
     this.canvas.dataset['state']=!this.context||this.lost?'fallback':!visible?'paused':animated?'running':'still';
-    this.status.textContent=!visible?'Paused while this page is inactive.':animated?
+    this.status.textContent=!visible?'Paused while this page is hidden.':animated?
         `Crimson Current · ${this.quality===2?'Expressive':'Balanced'}`:'Still · decorative motion paused';
+    // A background-created tab also gets a complete poster, without a live loop.
+    if(this.posterDirty&&this.context&&!this.lost&&this.hasSize) {
+      this.draw(this.phase);this.posterDirty=false;
+    }
     if(!visible) {return;}
-    this.tick();this.draw(0);
-    if(animated) {this.frame=requestAnimationFrame(t=>this.animate(t));}
-    else {this.heartbeat=window.setTimeout(()=>this.tickStill(),1000);}
+    this.tick();
+    const generation=this.generation;
+    if(animated) {this.scheduleFrame(generation);}
+    else {this.heartbeat=window.setTimeout(()=>this.tickStill(generation),1000);}
   }
-  private tickStill() {
-    if(document.visibilityState!=='visible'||!document.hasFocus()) {this.refresh();return;}
-    this.tick();this.heartbeat=window.setTimeout(()=>this.tickStill(),1000);
+  private tickStill(generation:number) {
+    if(generation!==this.generation||this.disposed) {return;}
+    this.heartbeat=0;
+    if(!this.visible()) {this.refresh();return;}
+    this.tick();this.heartbeat=window.setTimeout(()=>this.tickStill(generation),1000);
   }
-  private animate(time:number) {
-    if(document.visibilityState!=='visible'||!document.hasFocus()) {this.refresh();return;}
+  private scheduleFrame(generation:number) {
+    this.frame=requestAnimationFrame(time=>{
+      if(generation!==this.generation||this.disposed) {return;}
+      this.frame=0;this.animate(time,generation);
+    });
+  }
+  private animate(time:number,generation:number) {
+    if(!this.visible()) {this.refresh();return;}
     if(time-this.lastTick>=1000) {this.tick();this.lastTick=time;}
-    if(time-this.lastDraw>=1000/(this.quality===2?30:20)) {this.draw(time*.00012);this.lastDraw=time;}
-    this.frame=requestAnimationFrame(t=>this.animate(t));
+    if(!this.lastDraw) {this.lastDraw=time;}
+    if(time-this.lastDraw>=1000/(this.quality===2?30:20)) {
+      this.phase+=Math.min(time-this.lastDraw,100)*.00012;
+      this.draw(this.phase);this.lastDraw=time;
+    }
+    this.scheduleFrame(generation);
   }
   private draw(time:number) {
     const c=this.context;if(!c||this.lost) {return;}

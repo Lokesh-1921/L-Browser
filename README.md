@@ -89,7 +89,9 @@ two-tab regression passed. Existing recovered duplicates were retained, and broa
 session restoration remains unqualified. See [recovery evidence](reports/verified/2026-10-21-macos-space-recovery.json).
 [Crimson Flow evidence](reports/verified/2026-10-21-macos-crimson-flow.json) records
 the first scene/widget stage, exact patch replay and short resource measurements.
-Video wallpapers and the full widget editor are not yet implemented.
+[Start-scene lifecycle repair](reports/verified/2026-10-22-start-scene-lifecycle.json)
+fixes address-bar focus and cross-tab motion/theme synchronization. Video wallpapers
+and the full widget editor are not yet implemented.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not

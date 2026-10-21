@@ -321,9 +321,20 @@ show-timer and normalized timer x/y. Both native Mojo and import validation enfo
 the same bounds. V1/v2 imports preserve newer settings. Still stops the animation
 loop; Balanced caps drawing at 20Hz/960×540, Expressive 30Hz/1280×720. These are
 caps, not measured frame rates. One heartbeat updates visible clock/timer content;
-hidden or unfocused pages stop it. Focused widgets, arrangement, Customize and
+hidden or suspended pages stop it. Native address-bar focus does not mean the
+page is hidden (patch 0060). Focused widgets, arrangement, Customize and
 macOS reduced motion pause decorative rendering. Solid fallbacks preserve contrast.
 
 Local video import, format/codec inspection, media asset storage/controls, richer
 widget state/migrations, battery/Low Power integration and the remaining named
 presets are subsequent stages, without placeholder controls or unsupported claims.
+
+### Scene visibility regression, 22 October
+
+Cmd+T keeps keyboard focus in the native omnibox. Rendering must use document
+visibility and real canvas size, not document.hasFocus. A poster is painted even
+before a background tab is selected. One generation owns its frame/heartbeat;
+visibility, freeze/page-show and context/resize events reconcile it. Final pagehide
+retires listeners and ResizeObserver. The shared native preview preference registry
+also owns cross-page observation; ThemeService color changes refresh Appearance.
+See the dated lifecycle evidence and production-class regression test.

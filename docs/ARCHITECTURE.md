@@ -104,9 +104,9 @@ PinnedToolbarActionsModel; optional actions do not replace site identity or
 navigation. Local wallpaper is committed separately on Apply and excluded from
 exports. Build/runtime acceptance of this integration is tracked in STATUS.
 
-Appearance/layout export v2 is a strictly validated 15-field document with six
-allowlisted native action names. Version 1 imports preserve the current values of
-newer layout fields. No executable themes, custom CSS or ordinary-site access to
+Appearance/layout export v3 is a strictly validated 21-field document with six
+allowlisted native action names. Versions 1 and 2 preserve current values of newer
+layout/scene fields. No executable themes, custom CSS or ordinary-site access to
 these APIs is supported.
 
 Named spaces use Chromium saved tab groups and focused-group layout. A
