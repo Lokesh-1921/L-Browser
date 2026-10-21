@@ -96,8 +96,10 @@ Crash rollback is not journaled. Wallpaper stays in local internal-origin storag
 with format/size/pixel limits, and is committed separately on Apply. No remote
 widget or wallpaper service is configured.
 
-Right-hand sidebar placement, custom command shortcuts and focus mode remain
-unimplemented, without placeholder controls. Named spaces now use the native
+Right-hand sidebar placement remains deferred, without a placeholder control.
+Command/focus shortcuts and per-window focus layout are now implemented in the
+native frame integration; bounded acceptance and limits are in STATUS.
+Named spaces use the native
 group adapter below; no cookie/account isolation is implied.
 
 The native rail opens the existing studio tab directly and explicitly focuses its
@@ -171,3 +173,52 @@ Spaces are optional organization over saved tab groups, not a separate tab or
 account system. Removing a space preserves its group, which can be registered
 again with Use current group. Appearance Reset/Cancel and import/export do not
 clear tab membership or space data. No default user bookmarks/shortcuts were added.
+
+## Commands, shortcuts and focus contract — 21 October
+
+Go anywhere is a native Views search surface, separate from the secure omnibox.
+It queries actual same-profile tabs across windows, local bookmarks and the local
+history backend, plus native browser actions. Categories and bounded results keep
+keyboard selection predictable. No search text is sent to a network provider.
+Private/guest surfaces exclude bookmark/history providers. Saved-page navigation
+accepts HTTP/HTTPS without embedded credentials; existing tabs are activated by
+live identity, not reopened from cached URLs. Closed/moved targets are re-resolved.
+
+The shortcut editor exposes the two downstream commands (search and focus)
+with native menu/standard-command conflict checks and a searchable read-only guide
+to established shortcuts. Upstream bindings remain managed by macOS/Chromium.
+Only bounded, versioned keyboard preferences persist; invalid/future data falls
+back safely without rewriting the original document. No browsing data is exported.
+
+Focus mode is temporary per-window layout state, not a profile or security mode.
+It hides the tab column while keeping the slim utility rail, address/security
+controls and an explicit exit control. It must not rewrite saved sidebar width,
+collapse state, spaces or Customize's reversible appearance snapshot. Switching
+windows/private windows must not leak that transient layout state.
+
+Build and bounded native keyboard/runtime observations are recorded in STATUS.
+Broad VoiceOver, international layouts and system-level remapping remain unqualified.
+
+The command categories use native filter buttons, with selected styling and an
+accessible current-category description. Private contexts expose only All, Tabs
+and Actions. A nested category menu hit MenuController::SelectByChar under keyboard
+automation and was removed from this surface; no upstream assertion was disabled.
+Final button acceptance is recorded separately from that failed menu check.
+
+Shortcut editing uses a dedicated native rail anchor and explicit activation.
+Pending non-sensitive edits stay open across window changes until Cancel/Close;
+Apply commits both bindings, Reset restores only these bindings. The two editable
+commands are command search and focus mode; established browser bindings remain
+native, with a searchable reference. Native menu/Chromium conflicts are rejected;
+OS symbolic hotkeys and international layouts need broader qualification.
+
+The frame keeps focus layout per-window and separate from profile appearance.
+The final command-query dismissal restores the previous control only on explicit
+Escape/Close in an active owner, avoiding focus theft during deactivation.
+Source integration: frame/l_browser_commands_view.cc, l_browser_shortcuts_view.cc,
+l_browser_shortcut_conflicts_mac.mm, l_browser_rail_view.cc, the vertical region
+and tabbed layout; preference names/grammar in project_l and tab_strip_prefs.
+
+Crash Restore duplicated a saved-space group during this stage. Data was retained;
+reconciliation between saved-space opening and delayed native recovery remains a
+release blocker. No broad session-restoration or full accessibility pass is implied.

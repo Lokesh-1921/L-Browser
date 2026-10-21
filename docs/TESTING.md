@@ -149,3 +149,46 @@ This now preserves startup/session behavior. For an explicit web smoke tab use
 6. Collapse/expand with Shift+Cmd+L, check narrow/fullscreen layouts and native
    site identity. Test long names, >6 spaces, pinned/audio tabs, native drag and
    VoiceOver separately; source/schema checks are not those runtime passes.
+
+## Command search, shortcuts and focus checks
+
+Use the existing development profile only. Cmd+Shift+P is the default command
+search binding; the rail button remains reachable after a custom binding. Search
+supports up to eight results per provider, with All/Tabs/Bookmarks/History/Actions native category buttons. History queries run only after nonempty typed input.
+Use Tab to focus a category and Space to select it. Verify actual title/URL matches and category isolation; a result cap is not an
+exhaustive history browser. Saved-page links open a new foreground tab. Existing
+tabs activate their real current window/group rather than making a copy.
+
+- Search an open HTTPS page, an existing bookmark and a visited page. Use Up/Down,
+  Return, Tab and Escape; check the chosen target and dismissal focus.
+- Close or move a target while a query is open, then execute: stale tab results
+  must not reopen a cached URL. Rapid query edits must not mix history responses.
+- Open a private window: search includes only its private-profile tabs/actions,
+  with no normal saved-page history/bookmark suggestions. No service queries
+  or preference writes for those providers should run in private/guest mode.
+- Open Keyboard shortcuts from the rail or command search. Filter the reference
+  list. Change command search/focus using Cmd + Shift and/or Option + a letter.
+  Reject duplicates, malformed strings and established menu/browser bindings.
+  Apply saves both; Cancel/close does not save un-applied edits. Reset defaults
+  is an explicit immediate restoration. Check restart and another normal/private
+  window. Private editing is disabled; original-profile bindings remain usable.
+- OS-level custom shortcuts and non-US keyboard layouts require separate checks.
+  The validator checks the current native app menu and Chromium's established
+  mappings; it does not claim to inspect every macOS symbolic hotkey/service.
+- Toggle focus mode using the rail or default Cmd+Option+Shift+X. Tabs should hide,
+  while the rail, actual site identity/security and navigation remain available.
+  Exit restores the sidebar's saved width/collapse state. Verify Cmd+T/L/W,
+  spaces, multiple/private windows, fullscreen, narrow windows and Customize.
+  Focus layout is temporary per window and starts off after a fresh launch.
+
+The exact native shortcut grammar header can be checked without linking Chromium:
+
+```sh
+xcrun clang++ -std=c++20 -Wall -Wextra -Werror \
+  -I "$HOME/project-l-work/chromium/src" tests/native_shortcut_parser_test.cc \
+  -o /tmp/l-browser-shortcut-parser-test
+/tmp/l-browser-shortcut-parser-test
+```
+
+That executable checks input validation only; runtime evidence belongs in the
+separate verified report and STATUS. Do not substitute it for native GUI checks.

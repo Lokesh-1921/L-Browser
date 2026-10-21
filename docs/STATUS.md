@@ -5,6 +5,58 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Resume checkpoint — 21 October, commands/shortcuts/focus
+
+- Objective: native local command search, scoped shortcut editing and focus mode,
+  continuing this branch and the existing checkout/output. Mac arm64 only; two
+  jobs. No push, release, signing, licensing/visibility change or source download.
+- Native HEAD `009a55d7bdbae46504798a681aca477048f6fa95`; **47 ordered patches**.
+  Final build passed **23.89s / four incremental steps**, two jobs. Prior broader
+  frame integration: 10m55.49s / 245 steps. These are not full-build/performance results.
+- Actual app: local providers across real same-profile tabs/bookmarks/history and
+  native actions; native category buttons, keyboard selection/execution and exact
+  Escape input-focus restoration. Cross-window tab activation reused its real tab.
+  Private queries excluded regular data; only All/Tabs/Actions are exposed there.
+- Native editor: only search/focus chords are editable; established shortcuts stay
+  native with a searchable reference. Native/duplicate conflicts, Apply, Cancel,
+  Reset and clean-restart persistence were observed. Final Tab reached Apply;
+  pending edits survived a window round trip, and Cancel retained saved defaults.
+  Defaults: Cmd+Shift+P search, Cmd+Option+Shift+X focus. Private editing is disabled.
+- Focus is temporary per window, preserving profile width/collapse/space state,
+  site identity and navigation. Normal/private/new-window, native fullscreen exit,
+  half-width layout and focus-off after restart received bounded checks. Light/dark
+  captures were inspected; a light preview was canceled back to saved dark.
+- The former category dropdown crashed in MenuController::SelectByChar during
+  keyboard automation (PID 61114; local 17:05). It was replaced by native buttons;
+  assertions/security were not disabled. Final button/Tab/Space/End checks passed.
+  Editor deactivation/focus issues received explicit ownership/activation repairs.
+- **Open recovery limitation:** native crash Restore duplicated a saved-space
+  group. Recovered state was preserved; no ambiguous recovered tabs were deleted.
+  Reconciliation and broad session restoration remain a release blocker. Original
+  registered space was reselected and its three tabs are present. Do not dedupe
+  recovered data automatically. Full VoiceOver/international/OS mapping, broader
+  popup/drag/permission/recovery/performance/security qualification remains open.
+- Checks: project validator, 53 Python tooling tests, 116 standalone native shortcut
+  validation cases, all 47 patch/hash/tree replays, three authoring/native pairs and
+  native whitespace pass. These are separate from browser observations. Full dated
+  evidence: reports/verified/2026-10-21-macos-commands-shortcuts-focus.json.
+- All native changes are committed/exported; root implementation/evidence commits
+  accompany this checkpoint. No pending uncommitted implementation is expected.
+  Native profile, Keychain and identity were preserved. Only disposable test
+  bookmark/tabs/windows/text were cleaned up; no browsing history was cleared.
+- Last observed actual app PID **65892**, open on HTTPS Example Domain in the original
+  registered space, expanded dark appearance. No active build, download, test server,
+  editor or appearance preview. Raw logs remain under ~/project-l-work/logs;
+  latest refinement-shortcut-activation-build.log and append-only product-launch.log.
+  Old fatal entries belong to earlier PIDs; inspect PID/date before inferring a crash.
+  Captures: reports/local/refinement/*-final.jpg, ignored. Crash diagnostic remains
+  local (Project L Browser-2026-10-21-170603.ips), not committed.
+- Next: inspect Git/processes before editing. Prioritize crash-recovery group
+  reconciliation/data safety, then VoiceOver and broader interaction qualification.
+  Do not repeat setup. If closed, from this repository run
+  `python3 scripts/product.py launch`. Quit before native changes; commit/export
+  the next patch, then `caffeinate -i python3 scripts/product.py build --jobs 2`.
+
 ## Resume checkpoint — 21 October, persistent spaces
 
 - Objective: continue the native personal-environment redesign. Keep this branch,
@@ -258,17 +310,14 @@ no unchanged/failed UI action was relabeled as a pass.
 
 ## Remaining work and release blockers
 
-**Named spaces, typography choices, right-hand sidebar, a shortcut editor and
-dedicated focus mode are unimplemented.** Density and constrained toolbar editing
-are now implemented with bounded native checks. Categorized command/provider
-expansion is unfinished. Upstream split-view context actions remain available;
-no adapted product split-view acceptance is claimed.
-No placeholder controls were exposed for them. Upstream groups remain ordinary
-groups within a profile, with no account/cookie isolation claim. Spaces must follow
-core tab drag/detach/restoration acceptance and use the actual tab model; persistent
-assignment/selected-space migration needs tests before controls appear.
+**The complete redesign remains unfinished.** Named spaces, scoped command/focus
+shortcut editing and per-window focus mode now have bounded native checks. Wider
+shortcut rebinding, typography choices, right-hand sidebar and adapted split view
+remain deferred. Density, toolbar layout editing and appearance transfer retain
+their earlier bounded evidence. Spaces share profile cookies/logins; no account
+isolation is claimed. No placeholder controls are exposed for deferred features.
 
-Full shortcut editing/reorder QA, VoiceOver, high contrast/reduced transparency,
+Broader shortcut/OS-conflict/international/reorder QA, VoiceOver, high contrast/reduced transparency,
 IME/trackpad/mixed display, broader extension/private-popup/API compatibility, permission/TCC
 prompts, malformed wallpaper UI cases, crash/low-memory/session recovery, password/
 passkey/Keychain lifecycle, network inventory and performance measurement remain
@@ -406,3 +455,83 @@ was left on HTTPS Example Domain in Reading room. All 35 patches/tree hashes and
 three authoring resources replay/match. No new runtime crash was observed.
 See the sanitized spaces report for source/component hashes, per-integration
 observations and limits; local screenshots were inspected and stay ignored.
+
+### Keyboard/focus integration follow-up — 21 October
+
+Patch 0041 built successfully: 10m55.49s / 245 incremental steps, two jobs.
+Observed in the actual app: focus enter/exit hides/restores real tabs, keeps the
+rail and HTTPS identity, and secure site info remains accessible. Shortcut editor
+rejects native Cmd+Shift+B and duplicate bindings. Apply accepted command search
+Cmd+Option+Shift+G plus focus Cmd+Option+Shift+X; the new command binding opened
+Go anywhere. The proposed default focus F collides with a macOS Search the Web
+service; patch 0042 changes it to verified-free X and removes unavailable private
+saved-page categories. Browser was quit; small repair build log is
+refinement-command-focus-repair-build.log. Final provider/restart/private checks
+are pending this repaired app, not counted as passes yet. Some native bubbles
+closed between automation calls; bounded observed retries were necessary.
+
+### Provider/runtime checkpoint — 21 October
+
+0042 repair built successfully. Actual GUI checks: three real local providers in
+one query; bookmark and history results opened Alpha in a new foreground tab;
+existing Example Domain activated its original window with no duplicate. Escape
+restored a specific fixture input (before → beforeafter). Custom command shortcut
+survived clean restart; editor filtering, Apply, Cancel, native/duplicate conflict
+rejection and Reset worked. Private search returned its own Nocturne tab, no
+regular Lantern results, and only three valid categories; normal search did not
+find the private visit. Private editor Apply/Reset were disabled. Focus retained
+Incognito/Cmd+T/L, did not carry into a new window, and restored the original window.
+HTTPS site info remained secure. Fullscreen entry/native-menu exit and half-width
+focus layout were observed. Some captures used synchronized AX/screenshot to avoid
+popup window-union cropping; those artifacts are not passes for clipping.
+
+Disposable fixture bookmark/tabs/extra test and private windows were removed or
+closed through native UI; pre-existing bookmarks/tabs/profiles remain. No history
+was cleared. Browser is closed for 0043's small private-text/shortcut-hint/start-hint
+refinement. Log: refinement-command-final-polish-build.log. Server 127.0.0.1:53431
+is still running. Next: verify 0043 build, final normal/private smoke, light/dark
+captures and Reset persistence; stop server, finish evidence/docs, commit locally.
+
+### Category-menu failure and repair — 21 October, 17:05 local
+
+Final category keyboard automation hit a real DCHECK in MenuController::SelectByChar
+(menu_controller.cc:3591, missing item), PID 61114. This is a FAILED category-menu
+check, not a pass. CUA subsequently reopened PID 61414; the real three-tab Reading
+room remained. Crash report is local Project L Browser-2026-10-21-170603.ips;
+raw diagnostics are not committed. Earlier popup timing failures are not proof of
+category acceptance. App was quit before repair; no profile/history was discarded.
+
+Patch 0044 replaces the command surface's nested dropdown with native category
+buttons (All/Tabs/Bookmarks/History/Actions; private only All/Tabs/Actions).
+Keyboard focus returns to the query after choosing a filter. This avoids that
+menu-controller path without suppressing assertions or changing upstream menus.
+Build log: refinement-command-category-buttons-build.log. Next: inspect actual
+build/process result; test all filters with click and keyboard, no-results and
+rapid query changes, then final screenshots/evidence/local commit. Loopback server
+has stopped; fixture bookmark/tabs/windows were already cleaned up.
+
+0044 built in 20.28s / three steps. Actual button selection returned only the
+requested Tabs, History, Bookmarks and Actions providers. The repaired app stayed
+PID 62323 through these checks. Keyboard testing found platform-default buttons
+skipped by Tab when Full Keyboard Access is off. 0045 explicitly makes category,
+result and editor action buttons always focusable, without changing OS settings.
+Browser quit; log refinement-command-keyboard-build.log. Final keyboard/End/query
+checks, source replay/evidence and local root commit remain. No server is running.
+
+0045 built in 22.20s / four steps. Strict same-interaction keyboard check observed
+All button focus → Tabs button focus → Space selected Tabs → query focus; End
+remained in the query without a crash. Native Restore after the earlier crash
+retained tabs but duplicated a saved-space group; preserve those recovered tabs
+and record recovery duplication as open, not a full session-restoration pass.
+0046 restricts custom focus restoration to explicit Escape/Close in an active
+owner, avoiding focus theft during deactivate/new-dialog transitions. Browser
+quit; log refinement-command-dismissal-build.log. Next: inspect result, verify
+final categories/editor keyboard/dismissal and final evidence/local commit.
+
+0046 built in 26.72s / three steps. Exact start-page input dismissal check passed
+(before → beforeafter), and the temporary text was cleared. Editor Tab automation
+still dismissed the popup. 0047 gives it its own rail anchor, explicit activation
+and pending edits retained across deactivation; explicit Cancel/Close/Escape still
+end editing. Command search keeps deactivation dismissal. App quit; build log
+refinement-shortcut-activation-build.log. Final keyboard check/evidence/root commit
+remain pending. Recovered tabs/groups remain preserved; no server is running.

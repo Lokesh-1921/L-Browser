@@ -27,9 +27,10 @@ each applicable row still needs its complete tests on the release candidate.
 | Optional network widgets | F | No services/widgets in first release |
 | Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; Customize v2 import/export/reset with strict 15-field schema and v1 migration; 50 parser cases pass. Native GUI acceptance is separate |
 | Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; physical reorder confirmed by Lokesh; detach/merge/large-list qualification pending |
-| Named spaces | D, development observed | Native saved-group adapter, real membership, name/icon/accent/order, safe unregister and selected-space restart; same profile storage. Broader restore/drag/VoiceOver matrices remain open |
+| Named spaces | D, development observed | Native saved-group adapter, real membership, name/icon/accent/order, safe unregister and selected-space restart; same profile storage. Crash Restore duplication is observed; reconciliation and broader restore/drag/VoiceOver matrices remain open |
 | Two-page split view | F | Existing upstream controls are retained but not product-qualified for lifecycle/session/permission/focus behavior |
-| Keyboard shortcuts/command search | A/C/D, partial | Native filtered action bubble with ⇧⌘P, Enter/Down/Escape; omnibox retained for history/bookmark/search suggestions; configurable command shortcut deferred |
+| Keyboard shortcuts/command search | A/C/D, development observed | Native local tab/bookmark/history/action providers, category filtering and keyboard execution; two configurable product shortcuts with conflict checks, Apply/Cancel/reset and restart persistence. Established shortcuts remain native/read-only in the guide |
+| Focus mode | C/D, development observed | Temporary per-window native layout hides tabs, preserves rail/origin/navigation and saved sidebar state. Normal/private/window/fullscreen/narrow checks are bounded in STATUS |
 | Trackpad gestures/native menus/Retina/appearance | A/C | Verify scroll, back/forward, full screen, multiple displays/scales and reduced motion |
 | Default-browser registration and external links | C | Own bundle/URL handlers, macOS consent, gesture/scheme safety and signed-app behavior |
 | Desktop extensions | A/C/E | Upstream infrastructure; test specific extension APIs/store installation/update policies before claims |
@@ -51,8 +52,9 @@ each applicable row still needs its complete tests on the release candidate.
 
 Retain working upstream capabilities. Do not rebuild them just to create settings.
 Config feature flags remain future design inputs and are not the adapter for these
-native changes. Custom shortcuts remain hidden/unimplemented. Named spaces now
-have bounded native acceptance recorded in STATUS.
+native changes. Command/focus shortcut editing and named spaces now have bounded
+native acceptance recorded in STATUS. General remapping of upstream shortcuts,
+non-US layouts and OS-level custom shortcut conflicts remain unqualified.
 New density and toolbar options have bounded build/runtime checks recorded in STATUS.
 A feature is
 marketable only after recording app/build hash, device/macOS, date and actual result.

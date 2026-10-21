@@ -49,7 +49,10 @@ merely to launch it. Keep component apps inside their complete output tree.
 - Own default development profile and Keychain namespace; no automatic migration
   of Chrome/Chromium profiles or credentials.
 - Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
-  sidebar, native commands (⇧⌘P) and the existing omnibox/security controls.
+  sidebar, local search across real tabs/bookmarks/history/actions (⇧⌘P), and
+  the existing omnibox/security controls. A searchable native shortcut editor
+  configures command search/focus with conflict checks; upstream shortcuts stay
+  native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
 - Local internal start page and appearance studio: system/light/dark, accent,
   local wallpaper and editable destinations. Customize now provides three presets,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
@@ -72,6 +75,10 @@ the newer customization checks and lifecycle repairs. Physical tab reorder was s
 confirmed by Lokesh; broader dragging and address-reset qualification remain open.
 [Spaces evidence](reports/verified/2026-10-21-macos-spaces.json) records real membership,
 restart, cross-window Customize and compact-rail observations separately.
+[Command/shortcut/focus evidence](reports/verified/2026-10-21-macos-commands-shortcuts-focus.json)
+records the newer native providers, editor, window layout and repaired category
+controls. Native crash Restore can duplicate saved-space groups; recovered data
+was retained and recovery reconciliation remains open.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not
