@@ -1,0 +1,117 @@
+From dd97ca0babf7067500cc37a5d80b6a9c929a2903 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:48:25 +0530
+Subject: [PATCH] Yield automatic space reopening to native crash recovery
+
+---
+ .../ui/views/frame/l_browser_spaces_view.cc   | 37 +++++++++++++++++--
+ 1 file changed, 34 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index f889810855..9ac1cd4de2 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -19,6 +19,7 @@
+ #include "base/uuid.h"
+ #include "base/values.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/sessions/exit_type_service.h"
+ #include "chrome/browser/sessions/session_restore.h"
+ #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
+ #include "chrome/browser/ui/browser.h"
+@@ -162,6 +163,15 @@ class SpacesView : public views::View,
+     GetViewAccessibility().SetName(u"Spaces");
+     startup_window_ = ProfileBrowserCollection::GetForProfile(
+                           browser->GetProfile())->GetSize() <= 1;
++    // A crash restore is user-delayed. An idle SessionRestore alone does not
++    // mean it is safe to reopen saved groups: the crash bubble may still offer
++    // the original session. Remember this startup even after acknowledgment.
++    crash_startup_ = ExitTypeService::GetLastSessionExitType(
++                         browser->GetProfile()) == ExitType::kCrashed;
++    if (auto* exit = ExitTypeService::GetInstanceForProfile(browser->GetProfile())) {
++      exit->AddCrashAckCallback(base::BindOnce(
++          &SpacesView::ScheduleRefresh, weak_factory_.GetWeakPtr()));
++    }
+     session_restored_ = SessionRestore::RegisterOnSessionRestoredCallback(
+         base::BindRepeating([](SpacesView* self, Profile* profile, int) {
+           if (profile == self->browser_->GetProfile()) {
+@@ -376,7 +386,7 @@ class SpacesView : public views::View,
+     ScheduleRefresh();
+   }
+   bool Select(const std::string& id) {
+-    if (!ready_ || !model_) {
++    if (!ready_ || !model_ || RecoveryPending()) {
+       return false;
+     }
+     restore_done_ = true;
+@@ -447,7 +457,15 @@ class SpacesView : public views::View,
+   void OnTabStripModelDestroyed(TabStripModel*) override { model_ = nullptr; }
+ 
+  private:
++  bool RecoveryPending() const {
++    auto* exit = ExitTypeService::GetInstanceForProfile(browser_->GetProfile());
++    return (exit && exit->waiting_for_user_to_ack_crash()) ||
++           SessionRestore::IsRestoring(browser_->GetProfile());
++  }
+   std::optional<tab_groups::TabGroupId> Open(const Space& space) {
++    if (RecoveryPending()) {
++      return std::nullopt;
++    }
+     const auto guid = base::Uuid::ParseLowercase(space.group);
+     if (auto group = service_->GetGroup(guid)) {
+       if (group->is_shared_tab_group()) {
+@@ -494,7 +512,8 @@ class SpacesView : public views::View,
+       return;
+     }
+     const auto spaces = Spaces();
+-    if (ready_ && !restore_done_) {
++    const bool recovery_pending = RecoveryPending();
++    if (ready_ && !restore_done_ && !recovery_pending) {
+       const auto selected = prefs_->GetString(l_browser::prefs::kSelectedSpace);
+       if (selected.empty()) {
+         restore_done_ = true;
+@@ -511,6 +530,11 @@ class SpacesView : public views::View,
+           }
+           // If already open elsewhere, its own window handles restoration.
+           // Never activate it or duplicate tabs from a new/unrelated window.
++        } else if (crash_startup_) {
++          // Only focus groups actually restored by Chromium. Never reconstruct
++          // saved URLs automatically on this startup, even if Restore was
++          // dismissed. Explicit selection remains available after recovery.
++          restore_done_ = true;
+         } else if (startup_window_ && GetWidget() && GetWidget()->IsVisible() &&
+                    model_->count() > 0 &&
+                    !SessionRestore::IsRestoring(browser_->GetProfile())) {
+@@ -537,6 +561,10 @@ class SpacesView : public views::View,
+       manage_->SetTooltipText(u"Spaces");
+       manage_->GetViewAccessibility().SetName(u"Spaces");
+     }
++    all_->SetEnabled(!recovery_pending);
++    manage_->SetEnabled(!recovery_pending);
++    manage_->SetTooltipText(recovery_pending ? u"Finish session recovery first"
++                                            : u"Spaces");
+     all_->SetCustomPadding(gfx::Insets());
+     manage_->SetCustomPadding(gfx::Insets());
+     all_->SetPreferredSize(gfx::Size(32, 32));
+@@ -552,7 +580,9 @@ class SpacesView : public views::View,
+           base::BindRepeating(base::IgnoreResult(&SpacesView::Select),
+                               base::Unretained(this), space.id), kIcons[space.icon]));
+       const bool selected = Selected() == space.id;
+-      button->SetTooltipText(space.name);
++      button->SetEnabled(!recovery_pending);
++      button->SetTooltipText(recovery_pending
++          ? space.name + u" — finish session recovery first" : space.name);
+       button->GetViewAccessibility().SetName(
+           space.name + (selected ? u", selected space" : u", space"));
+       button->SetCustomPadding(gfx::Insets());
+@@ -583,6 +613,7 @@ class SpacesView : public views::View,
+   PrefChangeRegistrar registrar_;
+   base::CallbackListSubscription session_restored_;
+   bool startup_window_ = false;
++  bool crash_startup_ = false;
+   bool ready_ = false;
+   bool restore_done_ = false;
+   bool refresh_pending_ = false;
+-- 
+2.54.0 (Apple Git-157)
+

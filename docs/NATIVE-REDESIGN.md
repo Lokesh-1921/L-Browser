@@ -57,8 +57,8 @@ remain specifications. Avoid new animation; upstream reduced-motion handling sta
 
 Each stage needs observed native runtime evidence, reviewable source commits and
 exported patches; files/tool tests alone do not complete it. Deferred items remain
-hidden and explicitly unimplemented. No public distribution or push is authorized
-by this redesign task. Existing all-rights-reserved and upstream notices remain.
+hidden and explicitly unimplemented. Public distribution remains separate. Lokesh’s latest instruction authorizes
+ordinary verified-milestone pushes to the private feature branch. Existing all-rights-reserved and upstream notices remain.
 
 ## Checkpoint and recovery
 
@@ -222,3 +222,25 @@ and tabbed layout; preference names/grammar in project_l and tab_strip_prefs.
 Crash Restore duplicated a saved-space group during this stage. Data was retained;
 reconciliation between saved-space opening and delayed native recovery remains a
 release blocker. No broad session-restoration or full accessibility pass is implied.
+
+
+## Crash-startup recovery contract — 21 October
+
+A saved-space reopen is not a replacement for full session restoration. Native
+crash recovery owns the decision to restore previous windows. The space adapter
+remembers whether this startup followed a crash and never automatically reopens
+saved URLs during that startup, including after dismissal. It may focus a matching
+group that Chromium actually restored. After recovery, explicit space selection
+remains available. A later clean startup retains the existing selected-space reopen.
+
+While the native crash acknowledgment or session restore is pending, space opening
+is unavailable, with a “Finish session recovery first” explanation. Both native
+acknowledgment and restore completion refresh controls after the restorer cleanup.
+Callbacks are weak-bound; no polling, session-file rewriting, tab deletion or URL
+based deduplication is added. Already duplicated recovered groups are preserved;
+the adapter does not guess which WebContents contains valuable state.
+
+Acceptance uses an owned disposable profile, real saved groups, controlled main
+process termination, native Restore/dismissal, normal exit/restart and retained
+pages. This bounded test does not establish arbitrary multi-window/form-state,
+extension, media or repeated-crash recovery correctness.

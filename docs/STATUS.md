@@ -5,6 +5,41 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Active checkpoint — recovery reliability and milestone pushes
+
+- Objective: finish core native reliability/customization, then sequential split
+  view, Quick Peek, session snapshots, safe cleanup and everyday actions. See
+  [current requirement classification](FEATURE-STATUS.md).
+- Authorized now: normal verified-milestone commits/pushes to the private GitHub
+  repository on `codex/l-browser-native-redesign`. This supersedes historical
+  “no push” constraints below. No force push, merge, license/visibility or release.
+- Completed: native patches 0048/0049, HEAD `84fe3ecee300a8abf7170b5dfef31d6b902a671b`.
+  Automatic saved-space reopening yields to a crashed startup. Pending native
+  recovery disables space opening; completion refreshes after restorer cleanup.
+  Existing recovered duplicates are retained; no tabs/session files are rewritten.
+- Actual final build: **21.98s / 3 incremental steps / 2 jobs**. Controlled crashes
+  used only an owned disposable profile. Native Restore recovered one two-tab group
+  without duplication and automatically re-enabled controls. Dismiss left the new
+  tab until explicit space selection. Clean restart reopened the selected space.
+  Private window omitted persistent spaces. Original profile reopened afterward:
+  HTTPS Example Domain and original Reading room's three tabs observed.
+- First patch's stale disabled controls failed the runtime check; patch 0049 fixes
+  completion timing. Full multi-window/form/media/extension recovery remains open.
+  See [dated recovery evidence](../reports/verified/2026-10-21-macos-space-recovery.json).
+- Checks: project validator, **53 Python tests**, **49 ordered patch/hash/tree
+  replays**, native source whitespace. These do not substitute for runtime evidence.
+- Root changes pending this milestone: exported patches, evidence and audit/docs.
+  Remote inspected PRIVATE; main `5c37351b` is an ancestor with no conflicting
+  commits. Push pending final staged review; previous local milestones included.
+- No build/download/server remains active. Real app is open on its original profile.
+  Logs: `~/project-l-work/logs/refinement-space-recovery-completion-build.log`,
+  `space-recovery-runtime.log`; local screenshot
+  `reports/local/refinement/recovery-restored-final.jpg` is ignored/inspected.
+  Disposable profile remains outside Git for reproducibility, with ownership marker.
+- Next: complete staged source/data review, commit and normal feature-branch push.
+  Then filter implemented controls inside the existing Customize panel. Quit app
+  before native changes; export next patch, build with two jobs and verify runtime.
+
 ## Resume checkpoint — 21 October, commands/shortcuts/focus
 
 - Objective: native local command search, scoped shortcut editing and focus mode,

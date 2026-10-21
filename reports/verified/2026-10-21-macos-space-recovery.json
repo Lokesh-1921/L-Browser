@@ -1,0 +1,55 @@
+{
+  "checked_on": "2026-10-21",
+  "kind": "bounded_native_runtime_evidence",
+  "chromium_version": "155.0.8059.85",
+  "upstream_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+  "native_head": "84fe3ecee300a8abf7170b5dfef31d6b902a671b",
+  "native_tree": "cce9d1bdc0d084acdac79e6dbdb8ab56d8418ede",
+  "patch_count": 49,
+  "build": {
+    "result": "passed",
+    "incremental_seconds": 21.98,
+    "steps": 3,
+    "jobs": 2,
+    "component_development_build": true,
+    "record_sha256": "cb6bca3796312bc37af53e3e50407429743ca1e8b9981c008d6f7122328faa6f",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "component_sha256": {
+      "libchrome_dll.dylib": "3008e338bba2ff183b7e6c1f0ad31788d7aa50932ac99a31356275a66637362c",
+      "libbrowser_ui_views.dylib": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708"
+    }
+  },
+  "observed": [
+    "Owned disposable profile with no imported personal data; a native saved-group space held two real HTTPS pages.",
+    "Controlled main-process SIGKILL affected only the verified disposable-profile PID. Real development profile was not terminated.",
+    "Final build crash startup displayed native Restore pages; one new tab and disabled space controls, with no automatic group reopening.",
+    "Native Restore recovered exactly one two-tab fixture group. Controls re-enabled without another tab interaction; selected space focused its restored group.",
+    "All tabs showed one fixture group plus the startup new tab; no second fixture group.",
+    "Separate final-build crash/dismiss path left only the new tab. Explicit space selection then opened exactly one two-tab group.",
+    "Clean restart reopened the selected saved group under the normal new-tab startup policy.",
+    "Private window omitted the persistent-space UI; returning to normal retained the fixture group.",
+    "Original development profile reopened after testing: HTTPS Example Domain and original Reading room group with three tabs were observed."
+  ],
+  "failed_then_repaired": {
+    "patch_0048": "Recovered once without duplication, but controls stayed disabled until a tab event; completion notification precedes restorer deletion. Patch 0049 defers the refresh beyond that cleanup. Final-source Restore re-enabled controls automatically."
+  },
+  "limits": [
+    "Existing ambiguous duplicate recovered groups in the real profile were retained. No URL-based deduplication or destructive repair.",
+    "Bounded single-window/two-page recovery is not full form state, multi-window, media, extension, repeated-crash or storage-corruption qualification.",
+    "Appearance preview crash rollback remains unjournaled.",
+    "Component Objective-C duplicate-class warnings remain; no public distribution or signing qualification.",
+    "Native app binding briefly opened the regular profile during test-profile startup. It was quit normally; no data deletion. Process arguments and visible fixture names were checked to distinguish instances."
+  ],
+  "tooling_checks": {
+    "project_validator": "pass",
+    "python_tests": 53,
+    "ordered_patch_hash_and_tree_replay": 49,
+    "runtime_is_separate_from_tooling": true
+  },
+  "screenshots": {
+    "local_ignored": "reports/local/refinement/recovery-restored-final.jpg",
+    "visually_inspected": true,
+    "observation": "One actual two-tab native group, accurate HTTPS address, expanded dark sidebar; system capture indicator obscures traffic-light area."
+  },
+  "release_ready": false
+}

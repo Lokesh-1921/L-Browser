@@ -327,5 +327,19 @@
     "tree": "19fcd954bac8f618eba6ced0268123808390fba6",
     "sha256": "b1d0e84023e055507cf09879365cb60314cd96d969cc8ebb3727381da2b1494a",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0048-space-crash-recovery-gate.patch",
+    "commit": "dd97ca0babf7067500cc37a5d80b6a9c929a2903",
+    "tree": "99350b40dff1651139c8e9b8e7e131169552d0e9",
+    "sha256": "f0922701ab75159e3cb8bd86a4b372ec9ae95cc45c99dbb3f17b77010f9d05e3",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0049-space-recovery-completion-refresh.patch",
+    "commit": "84fe3ecee300a8abf7170b5dfef31d6b902a671b",
+    "tree": "cce9d1bdc0d084acdac79e6dbdb8ab56d8418ede",
+    "sha256": "f0d0fd8f931f4bd9038a281617091a65ad3c992b293a55ecbdac9132e2290261",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

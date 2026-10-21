@@ -77,8 +77,9 @@ confirmed by Lokesh; broader dragging and address-reset qualification remain ope
 restart, cross-window Customize and compact-rail observations separately.
 [Command/shortcut/focus evidence](reports/verified/2026-10-21-macos-commands-shortcuts-focus.json)
 records the newer native providers, editor, window layout and repaired category
-controls. Native crash Restore can duplicate saved-space groups; recovered data
-was retained and recovery reconciliation remains open.
+controls. The recovery adapter now yields to native crash Restore; a disposable-profile
+two-tab regression passed. Existing recovered duplicates were retained, and broader
+session restoration remains unqualified. See [recovery evidence](reports/verified/2026-10-21-macos-space-recovery.json).
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not
