@@ -39,9 +39,12 @@ have compiled and received the bounded runtime checks below. No public release.
   replays, authoring/native equality and native whitespace. The same session's
   **53 tooling tests** cover unchanged tooling; not browser acceptance. See
   [split evidence](../reports/verified/2026-10-21-macos-split-integration.json).
-- Pending root commit: patch 0051/manifest, local-only HTML fixture source,
-  ownership/acceptance docs and sanitized evidence. Final staged review/push next.
-  Native source is committed/clean; no build/download is running.
+- Latest implementation checkpoint **`9f5067e` pushed successfully** to
+  `origin/codex/l-browser-native-redesign`, after staged source/credential/size review
+  and remote inspection. Includes patch 0051/manifest, fixture source, ownership/
+  acceptance docs and sanitized evidence. Remote main remains `5c37351b`; PRIVATE.
+  Native source is committed/clean; no build/download is running. This final
+  documentation checkpoint records the completed push; use `git log -1` for HEAD.
 - Last test main PID **73465**, profile `~/project-l-work/profiles/split-check-20261021`.
   This instance began receiving active browsing during verification; preserve its
   current tabs and do not assume it is still disposable or force-close it. The
@@ -52,8 +55,8 @@ have compiled and received the bounded runtime checks below. No public release.
   and `split-fixture-53442.log` in the external logs directory. Recheck exact
   processes before stopping/reusing; no duplicate server/build. Captures are local
   ignored `reports/local/refinement/split-*.jpg`; owned split/stack captures inspected.
-- Next: complete coherent milestone commit/push; then reproduce inactive-page
-  activation using physical focus/VoiceOver and compare upstream behavior before
+- Next: reproduce inactive-page activation using physical focus/VoiceOver and
+  compare upstream behavior before
   changing lifecycle code. Native extension popup/permission anchoring follows.
   Keep Quick Peek and later stages unimplemented until this core is dependable.
 - Normal profile launch: save work and quit the test instance normally when ready,
