@@ -1,5 +1,12 @@
 # Native Mac design requirements
 
+Latest direction, 21 October: **Crimson Flow** supersedes the restrained-only
+default below. Obsidian surfaces, selective crimson light and bounded optional
+motion; retain a calm Still/Focus option and existing saved themes. Shared native
+palette: `project_l/crimson_tokens.h`, supplied to the internal start page via
+load-time data. The previous palette remains available as Classic. First-stage
+acceptance is tracked in STATUS; later media/widget/editor features stay hidden.
+
 Native identity is implemented and smoke-tested: Project L names, original L artwork,
 bundle IDs, profile and Keychain namespace. Native rail/sidebar tokens are consumed from
 `project_l/design_tokens.h`. The wider contracts in config/ remain design inputs.

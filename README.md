@@ -11,7 +11,11 @@ names. Repository preparation does not rename installed data or alter the tested
 native identity. A native interface redesign is now in progress;
 see [its specification and acceptance stages](docs/NATIVE-REDESIGN.md).
 The native rail, real vertical tabs, commands, local start page and appearance studio
-have now compiled and received bounded runtime checks. The full redesign is unfinished;
+have now compiled and received bounded runtime checks. The first Crimson Flow
+stage adds a unified native obsidian/crimson frame, a bounded
+animated start scene, real local clock and draggable focus timer. Existing profiles
+keep their appearance until selecting **Customize → Crimson Flow → Apply**.
+The full redesign is unfinished;
 spaces now have bounded native checks; broader accessibility and compatibility
 qualification remains open.
 
@@ -54,10 +58,13 @@ merely to launch it. Keep component apps inside their complete output tree.
   configures command search/focus with conflict checks; upstream shortcuts stay
   native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
 - Local internal start page and appearance studio: system/light/dark, accent,
-  local wallpaper and editable destinations. Customize now provides three presets,
+  local wallpaper and editable destinations. Customize retains its layout presets
+  and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
-  content corners, optional start modules and reversible preview. Version 2 settings
-  transfer validates appearance/layout only and migrates version 1. Runtime coverage
+  content corners, optional start modules and reversible preview. Version 3 settings
+  transfer validates appearance/layout only and migrates versions 1 and 2. Timer
+  contents remain private local data and are excluded from appearance exports.
+  Runtime coverage
   and untested cases are listed in STATUS; preview crash rollback is not journaled.
 - Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
   order, real tab membership and selected-space restart restoration. Removing a
@@ -80,6 +87,9 @@ records the newer native providers, editor, window layout and repaired category
 controls. The recovery adapter now yields to native crash Restore; a disposable-profile
 two-tab regression passed. Existing recovered duplicates were retained, and broader
 session restoration remains unqualified. See [recovery evidence](reports/verified/2026-10-21-macos-space-recovery.json).
+[Crimson Flow evidence](reports/verified/2026-10-21-macos-crimson-flow.json) records
+the first scene/widget stage, exact patch replay and short resource measurements.
+Video wallpapers and the full widget editor are not yet implemented.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not

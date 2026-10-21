@@ -1,0 +1,89 @@
+{
+  "checked_on": "2026-10-21",
+  "kind": "bounded_crimson_flow_first_visible_milestone",
+  "native_head": "00b2e8714f899003f6d9b8498f458cf9a0ba2df8",
+  "native_tree": "513042f9f40f20350b5fb2106de460d7a2277859",
+  "patch_count": 59,
+  "chromium_version": "155.0.8059.85",
+  "public_release": false,
+  "scope": "First visible stage only: native frame, single scene, clock and movable timer. Later video/full widget-editor stages are incomplete.",
+  "build": {
+    "result": "pass",
+    "jobs": 2,
+    "incremental_seconds": 25.18,
+    "steps": 16,
+    "record_sha256": "e02fae87a13c6b024b0410e00c570b183c8c1b05c7850998d6a995bee1004c44",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "component_sha256": {
+      "libchrome_dll.dylib": "3b5d5c9c4395aaa2b3a9b772bcbc4961496b70cbdb40790d513bc36b6fef3176",
+      "libbrowser_ui_views.dylib": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708"
+    }
+  },
+  "observed": [
+    "Actual normal browser frame, native toolbar/sidebar/tab selections and start page share obsidian/burgundy/Crimson surfaces. Removed old top reservation; inspected wide and macOS half-width layouts.",
+    "Final binary rendered HTTPS Example Domain with accurate address and ordinary webpage content; scene/widgets did not overlay the website.",
+    "Private window retained the native Incognito page/indicator and excluded normal-profile widgets/spaces. This is a visual boundary regression, not a new full storage-isolation audit.",
+    "Real clock/date and local timer: changed duration to one minute, started, paused at 00:50, normal quit/relaunch retained 00:50 and duration. Reset/default functionality is source-present; complete long timer lifecycle is unqualified.",
+    "Real pointer drag moved timer from its top-right position to normalized (725,825). Cancel restored the opening position. Keyboard Left/Down then Apply persisted (975,25); normal quit/relaunch retained placement.",
+    "Final timer header click enters arrangement. Escape cancels it and returns to the start-page control. Grid snapping and fixed-clock collision clearance are implemented; half-width screenshot showed stacked non-overlapping widgets.",
+    "Focus and Light live previews observed, Cancel restored prior Crimson appearance/widgets. Separate fresh profile: Fern applied; Crimson preview then Cancel restored Fern. Classic/Fern applied; another Crimson preview/Cancel restored both Classic and Fern.",
+    "Actual appearance export completed as a 468-byte version 3 document with exactly 21 allowed appearance/layout keys, without timer contents/deadline, media, paths or browsing-data keys.",
+    "Actual background frame sequence: 20 saved frames span 3.124 seconds; background pixels differ while controls stay stable. Six reduced-motion frames over 0.271 seconds had identical background pixels. GIF is a downscaled capture sequence, not synthetic proof or a measured-FPS recording.",
+    "Command screenshot review found excessive red labels. Patch 0059 uses native neutral text colors, preserving selected background and focus. Final native command bubble screenshot inspected."
+  ],
+  "runtime_limits": [
+    "Foreground idle performance is one short pair, same owned profile and half-width window, one NTP with clock and paused timer. CUA held page focus for eight seconds; analysis uses six interior ps samples over about 5.13 seconds. No screenshots taken during that interval. No typing-latency, sustained FPS, battery-life or superiority claim.",
+    "Summed RSS includes shared mappings and component-build overhead; it is not unique physical memory. CPU percentage uses one logical core as 100%, sums a stable nine-process browser tree, excludes WindowServer and other apps. Background services and system workload were not controlled.",
+    "No full VoiceOver, forced-color/reduced-transparency/macOS accessibility matrix, minimized/background-tab runtime trace, context-loss, crash preview rollback, extension/policy theme regression, or large-collection test in this milestone.",
+    "Native diagnostic log also contains upstream GCM registration errors, incorrect-profile NTP-load errors and component Objective-C duplicate-class warnings. A later rendezvous-child diagnostic occurred after the earlier main process exited; no new main-process fatal was observed. These are not a clean-log or release-security pass.",
+    "No video wallpaper import/codecs/storage controls, Ember, widget resize/layer/undo/redo, notes/checklists/download widgets, utility panel, preset library/duplicate/section reset, battery/Low Power adaptation or advanced pointer/current widget physics implemented. No placeholder controls exposed."
+  ],
+  "performance": {
+    "current": {
+      "samples": 6,
+      "duration_seconds": 5.132,
+      "browser_tree_cpu_one_core_percent": 34.69,
+      "summed_rss_mib_mean": 1813.5,
+      "rss_min_max_mib": [
+        1807.8,
+        1815.4
+      ],
+      "stable_process_count": 9
+    },
+    "still": {
+      "samples": 6,
+      "duration_seconds": 5.133,
+      "browser_tree_cpu_one_core_percent": 5.26,
+      "summed_rss_mib_mean": 1822.9,
+      "rss_min_max_mib": [
+        1822.8,
+        1823.1
+      ],
+      "stable_process_count": 9
+    }
+  },
+  "contrast_token_pairs_wcag_ratio": {
+    "primary_text_on_dark_surface": 16.49,
+    "secondary_text_on_dark_surface": 8.65,
+    "bright_accent_on_obsidian": 6.34,
+    "dark_button_label_on_primary": 4.76,
+    "light_accent_on_light_surface": 6.91
+  },
+  "contrast_scope": "Calculated token pairs only; not full rendered-pixel/accessibility qualification. Native semantic warning/permission colors were not replaced.",
+  "tooling": {
+    "project_validator": "pass",
+    "python_tests": 53,
+    "appearance_schema_cases": 66,
+    "timer_validation_cases": 21,
+    "ordered_hash_tree_replays": 59,
+    "exact_authoring_native_pairs": 5
+  },
+  "local_evidence_ignored": [
+    "reports/local/refinement/crimson-final-wide.jpg",
+    "reports/local/refinement/crimson-final-webpage.jpg",
+    "reports/local/refinement/crimson-final-commands.jpg",
+    "reports/local/refinement/crimson-half-window.jpg",
+    "reports/local/refinement/crimson-light-preview.jpg",
+    "reports/local/refinement/crimson-current-capture.gif"
+  ]
+}

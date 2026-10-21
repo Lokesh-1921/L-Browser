@@ -5,6 +5,73 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Active checkpoint — Crimson Flow first visible milestone
+
+- Objective: expressive Crimson Flow with a calm mode, continuing the existing
+  native Mac arm64 product. Preserve all profiles/themes/Keychain and security;
+  two build jobs; no setup/download, release, main merge or force push. Private
+  feature-branch milestone pushes remain authorized.
+- Root began at `29afeb5`, native `b4caacc905`; recoverable checkpoint branches
+  `checkpoint/before-crimson-flow-20261021` remain in both trees.
+- Native HEAD `00b2e8714f899003f6d9b8498f458cf9a0ba2df8`, **59 patches**.
+  Shared seven-color tokens feed native ThemeService/ColorProvider and NTP.
+  Existing profile choices remain until explicit preset selection; new profiles
+  receive Crimson. Private/forced/policy/extension themes retain their boundaries.
+- Implemented and observed: removed NTP top band, composed Current/Still scene,
+  real clock and local focus timer, pointer drag, keyboard arrangement and Cancel
+  rollback. Applied timer coordinates persisted to profile preferences (975,25)
+  after normal exit. Timer paused at 00:50 and survived an earlier app relaunch.
+  Focus/light preview and Cancel restored Crimson widgets/appearance. macOS half-
+  window sizing stacked clock and timer without overlap. HTTPS page rendered;
+  private window retained native Incognito page/indicator without normal widgets.
+- Actual captured background changed across 20 frames spanning 3.124s; reduced-
+  motion capture background stayed identical across six frames (0.271s only).
+  This is motion evidence, not FPS/idle CPU/battery or full OS accessibility proof.
+  Raw captures and a real-frame GIF remain ignored in reports/local/refinement.
+  Native log errors (GCM, incorrect-profile NTP load, component Obj-C warnings)
+  remain in the evidence limitations; no clean-log/security qualification claimed.
+- Last successful build: patch 0058, **20.19s / 13 steps / 2 jobs**. Earlier compile
+  failures (ColorRecipe include, refcounted destructor, explicit pointer style)
+  were repaired without suppressing checks. Native window supplier overwrite was
+  caught in the app and repaired. Screenshot review found excessive command-label
+  red; patch 0059 makes labels neutral and adds timer-handle entry/Escape Cancel.
+- Final patch 0059 build **PASSED 25.18s / 16 steps / 2 jobs**, log
+  `~/project-l-work/logs/crimson-final-polish-build.log`. Final binary relaunched;
+  saved timer/layout and neutral command-label repair observed, header edit and
+  Escape Cancel passed. No build/download is running. Earlier profile
+  `~/project-l-work/profiles/crimson-check-20261021` was later closed; preserve
+  its contents. It must not be treated as disposable after user interaction.
+- Final owned accent-regression instance PID **91606**, profile
+  `~/project-l-work/profiles/crimson-accent-check-20261021`; runtime log
+  `~/project-l-work/logs/crimson-accent-runtime.log`. Actual Classic/Fern Apply,
+  Crimson preview/Cancel restored Classic/Fern; final Crimson Apply retained.
+  HTTPS page and start page both captured/inspected from the final binary.
+  Older runtime log `crimson-runtime.log` retained; main exit and later child
+  rendezvous diagnostic are not assumed to be a successful ongoing operation.
+- Final checks: **59** ordered SHA/exact source-tree replays, **5** authoring/native
+  resource matches, project validator, **66** appearance/migration/private-export,
+  **21** timer and **53** Python cases pass. Actual v3 export downloaded (468 B,
+  21 allowed keys, no timer contents/media/private-data keys). Tooling checks are
+  separate from actual browser observations.
+- Short foreground idle comparison, same profile/window/NTP: Current Balanced
+  **34.69% of one core**, motion-off **5.26%**, about 5.13 seconds each. Summed
+  browser-tree RSS **1813.5 / 1822.9 MiB**, shared mappings counted repeatedly.
+  One pair with component build/system/background-service overhead; no energy,
+  sustained-FPS or typing-response claim. Longer optimization/measurement remains.
+- Root source/assets/docs/59-patch manifest/tests and sanitized
+  [Crimson evidence](../reports/verified/2026-10-21-macos-crimson-flow.json) are ready
+  for final staged audit and commit/push. Branch `codex/l-browser-native-redesign`;
+  remote PRIVATE and no new feature-branch commits at last fetch. Push pending.
+- Next: complete staged audit and normal private feature-branch push. Subsequent
+  stage is safe local video asset/codec import and richer persistent arrangement;
+  retain Still as the economical fallback and qualify background/minimize/OS
+  accessibility behavior. No duplicate build or new checkout needed.
+- Remaining stages: local video/codecs and media validation; full resizable widget
+  canvas/undo/redo; notes/checklists/downloads, extra presets/preset management,
+  utility panel, battery adaptation and full VoiceOver/extension/split qualification.
+  No placeholders are exposed for these features. Preview crash rollback and the
+  background-service network inventory remain existing open release gates.
+
 ## Latest handoff — native split command integration
 
 - Objective/constraints: continue existing native Mac arm64 redesign; finish core

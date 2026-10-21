@@ -16,16 +16,25 @@ export interface Appearance {
   showBookmarksBar: boolean;
   showGreeting: boolean;
   backgroundStyle: number;
+  visualStyle: number;
+  sceneMode: number;
+  sceneQuality: number;
+  showTimer: boolean;
+  timerX: number;
+  timerY: number;
 }
 export const appearanceDefaults: Appearance = {
-  version:2, colorScheme:0, accentColor:'', sidebarWidth:288,
+  version:3, colorScheme:0, accentColor:'', sidebarWidth:288,
   showClock:false, showShortcuts:true, density:0, toolbarActions:[],
   toolbarLabels:false, contentRadius:8, reduceMotion:false,
   sidebarCollapsed:false, showBookmarksBar:false, showGreeting:true,
-  backgroundStyle:0,
+  backgroundStyle:0, visualStyle:0, sceneMode:0, sceneQuality:1,
+  showTimer:false, timerX:1000, timerY:0,
 };
 const legacyKeys = ['version','colorScheme','accentColor','sidebarWidth','showClock','showShortcuts'];
 const keys = Object.keys(appearanceDefaults);
+const flowKeys = ['visualStyle','sceneMode','sceneQuality','showTimer','timerX','timerY'];
+const v2Keys = keys.filter(key=>!flowKeys.includes(key));
 // Flat, bounded data with one allowlisted string array. No URLs or executable content.
 export function parseAppearance(text: string, fallback: Appearance = appearanceDefaults): Appearance {
   if (new TextEncoder().encode(text).byteLength > 65536) {
@@ -36,7 +45,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
     throw new Error('Expected an appearance object.');
   }
   const data = value as Record<string, unknown>;
-  const expected = data['version'] === 1 ? legacyKeys : keys;
+  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : keys;
   if (Object.keys(data).length !== expected.length ||
       !expected.every(key => Object.prototype.hasOwnProperty.call(data,key))) {
     throw new Error('Unknown or missing appearance fields.');
@@ -52,7 +61,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
     } else if (c==='"') { quoted=true; }
     else if (c===':') { ++members; }
   }
-  if (members!==expected.length || ![1,2].includes(data['version'] as number) ||
+  if (members!==expected.length || ![1,2,3].includes(data['version'] as number) ||
       !Number.isInteger(data['colorScheme']) || ![0,1,2].includes(data['colorScheme'] as number) ||
       typeof data['accentColor']!=='string' || !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
       !Number.isInteger(data['sidebarWidth']) || (data['sidebarWidth'] as number)<224 ||
@@ -62,7 +71,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
   }
   if (data['version']===1) {
     // Legacy imports do not overwrite layout choices that did not exist in v1.
-    return {...fallback,...data,version:2,toolbarActions:[...fallback.toolbarActions]} as Appearance;
+    return parseAppearance(JSON.stringify({...fallback,...data,version:3,toolbarActions:[...fallback.toolbarActions]}));
   }
   const actions=data['toolbarActions'];
   if (!Number.isInteger(data['density']) || ![0,1].includes(data['density'] as number) ||
@@ -74,6 +83,16 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
       !['toolbarLabels','reduceMotion','sidebarCollapsed','showBookmarksBar','showGreeting']
           .every(key => typeof data[key]==='boolean')) {
     throw new Error('Invalid or unsupported layout values.');
+  }
+  if(data['version']===2) {
+    return parseAppearance(JSON.stringify({...fallback,...data,version:3}));
+  }
+  if(!Number.isInteger(data['visualStyle']) || ![0,1].includes(data['visualStyle'] as number) ||
+      !Number.isInteger(data['sceneMode']) || ![0,1].includes(data['sceneMode'] as number) ||
+      !Number.isInteger(data['sceneQuality']) || ![0,1,2].includes(data['sceneQuality'] as number) ||
+      typeof data['showTimer']!=='boolean' ||
+      !['timerX','timerY'].every(key=>Number.isInteger(data[key]) && (data[key] as number)>=0 && (data[key] as number)<=1000)) {
+    throw new Error('Invalid or unsupported scene values.');
   }
   return {...data,toolbarActions:[...actions]} as unknown as Appearance;
 }

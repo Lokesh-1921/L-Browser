@@ -296,3 +296,34 @@ explicit focus. Keep that case, VoiceOver, split extensions and broad lifecycle
 coverage open; do not describe native source reuse as full acceptance. The active
 test instance received user interaction, so it was retained rather than forcibly
 closed. Sensitive session/profile data and captures remain outside Git.
+
+## Crimson Flow — updated direction, 21 October
+
+Lokesh explicitly superseded the restrained-only direction. Preserve the existing
+native browser and source/identity, with optional expressive local scenes and a
+calm mode. First stage uses a ThemeService/ColorProvider theme supplier, shared
+native tokens delivered as internal load-time data, and one bounded Canvas2D
+ribbon layer. Chromium's window key must preserve this supplier when it has no
+own override. Private, extension, policy and accessibility palettes keep their
+boundaries. Existing themes are not migrated; only newly created profiles receive
+the new default. Explicit Crimson/Focus previews use the same Apply/Cancel owner.
+
+The responsive start composition removes the old 14vh/160px top reservation.
+Functional clock and focus timer sit in browser-owned NTP content, never over an
+ordinary page. Timer layout positions are bounded appearance preferences; timer
+contents/deadlines remain local private origin data, excluded from exports. The
+first stage supports timer dragging/grid snapping, collision clearance, keyboard
+arrows and reversible arrangement. It does not claim the full resizable widget
+editor, undo/redo, notes/checklists/download widgets or a browsing utility panel.
+
+Appearance v3 adds six typed fields: native visual style, scene mode/quality,
+show-timer and normalized timer x/y. Both native Mojo and import validation enforce
+the same bounds. V1/v2 imports preserve newer settings. Still stops the animation
+loop; Balanced caps drawing at 20Hz/960×540, Expressive 30Hz/1280×720. These are
+caps, not measured frame rates. One heartbeat updates visible clock/timer content;
+hidden or unfocused pages stop it. Focused widgets, arrangement, Customize and
+macOS reduced motion pause decorative rendering. Solid fallbacks preserve contrast.
+
+Local video import, format/codec inspection, media asset storage/controls, richer
+widget state/migrations, battery/Low Power integration and the remaining named
+presets are subsequent stages, without placeholder controls or unsupported claims.

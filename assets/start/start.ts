@@ -2,6 +2,9 @@
 // Copyright 2026 Lokesh. Original contributions: all rights reserved.
 import 'chrome://resources/cr_components/most_visited/most_visited.js';
 import {assert} from 'chrome://resources/js/assert.js';
+import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+import {FlowScene} from './flow_scene.js';
+import {FocusTimer} from './flow_widgets.js';
 import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
 import type {Appearance} from './appearance_schema.js';
 import {appearanceDefaults, parseAppearance, toolbarActions} from './appearance_schema.js';
@@ -15,7 +18,7 @@ const query=element<HTMLInputElement>('query');
 let current:Appearance;
 let original:Appearance|null=null;
 let previewQueue:Promise<boolean>=Promise.resolve(true);
-let studioOpening=false, closing=false, editing=false;
+let studioOpening=false, closing=false, editing=false, canvasEditing=false;
 const wallpaperKey='l-browser-start-wallpaper-v1';
 let wallpaper:string|null=null, originalWallpaper:string|null=null;
 const actionNames:Record<string,string>={bookmarks:'Bookmarks',history:'History',
@@ -42,7 +45,7 @@ window.addEventListener('storage',event=>{ if(event.key===wallpaperKey) { displa
 function paintAccent() {
   if (!current) { return; }
   const dark=document.documentElement.hasAttribute('dark');
-  const background=dark?[46,44,42]:[250,249,246];
+  const background=current.visualStyle===1?(dark?[20,17,23]:[255,250,252]):(dark?[46,44,42]:[250,249,246]);
   let rgb=(current.accentColor|| (dark?'#b9a9ee':'#7462b8')).slice(1)
       .match(/../g)!.map(v=>parseInt(v,16));
   const luminance=(color:number[])=>color.reduce((sum,c,i)=> {
@@ -119,6 +122,15 @@ function moveAction(name:string,target:number) {
 }
 function render(state:Appearance) {
   current={...state,toolbarActions:[...state.toolbarActions]};
+  document.documentElement.toggleAttribute('crimson',state.visualStyle===1);
+  for(const [id,value] of [['visual-style',state.visualStyle],['scene-mode',state.sceneMode],['scene-quality',state.sceneQuality]] as const) {element<HTMLSelectElement>(id).value=String(value);}
+  element<HTMLInputElement>('show-timer').checked=state.showTimer;
+  element('focus-timer').hidden=!state.showTimer;
+  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!canvasEditing;
+  element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
+  }
   for(const [name,value] of [['scheme',state.colorScheme],['density',state.density],['radius',state.contentRadius]] as const) {
     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach(input=>{ input.checked=Number(input.value)===value; });
   }
@@ -132,13 +144,13 @@ function render(state:Appearance) {
   element<HTMLSelectElement>('background-style').value=String(state.backgroundStyle);
   element('clock').hidden=!state.showClock; element('destinations').hidden=!state.showShortcuts;
   element('greeting').hidden=!state.showGreeting; element('tagline').hidden=!state.showGreeting;
-  element('start-header').hidden=!state.showGreeting&&!state.showClock;
+  element('start-header').hidden=!state.showGreeting;
   document.documentElement.toggleAttribute('soft',state.backgroundStyle===1);
   document.documentElement.toggleAttribute('reduce-motion',state.reduceMotion);
   document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset['accent']===state.accentColor));
   });
-  paintAccent(); renderActions(); updateClock();
+  paintAccent(); renderActions(); updateClock(); positionTimer(); updateScene();
 }
 function preview(state:Appearance):Promise<boolean> {
   if(closing) { return Promise.resolve(false); }
@@ -150,8 +162,9 @@ function preview(state:Appearance):Promise<boolean> {
   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
   return previewQueue;
 }
+const panelNames=['appearance','layout','start','motion','widgets','performance'];
 function selectPanel(name:string,focus=false) {
-  for(const section of ['appearance','layout','start']) {
+  for(const section of panelNames) {
     const tab=element<HTMLButtonElement>(`section-${section}`); const selected=section===name;
     tab.setAttribute('aria-selected',String(selected)); tab.tabIndex=selected?0:-1;
     element(`panel-${section}`).hidden=!selected;
@@ -161,11 +174,15 @@ function selectPanel(name:string,focus=false) {
 // Search is an index into the existing controls, never a second settings model.
 const settingsQuery=element<HTMLInputElement>('settings-query');
 const settingsIndex=[
+  ['Native visual style','appearance','#visual-style','theme crimson classic obsidian'],
+  ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
+  ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
+  ['Focus timer','widgets','#show-timer','clock countdown'],
   ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
   ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
   ['Custom accent','appearance','#accent','color picker'],
   ['Content corners','appearance','input[name=radius]:checked','frame radius square subtle soft'],
-  ['Reduce interface motion','appearance','#reduce-motion','animation accessibility'],
+  ['Reduce interface motion','motion','#reduce-motion','animation accessibility'],
   ['Tab density','layout','input[name=density]:checked','compact comfortable spacing'],
   ['Sidebar width','layout','#width','resize tabs'],
   ['Collapse sidebar','layout','#sidebar-collapsed','vertical tabs rail'],
@@ -173,9 +190,9 @@ const settingsIndex=[
   ['Label optional toolbar actions','layout','#toolbar-labels','icons text buttons'],
   ['Edit layout','layout','#edit-layout','toolbar actions order reorder move add remove bookmarks history downloads find print copy url'],
   ['Restore Essential layout','layout','#restore-layout','reset default toolbar'],
-  ['Heading and introduction','start','#show-greeting','greeting title start page'],
-  ['Clock and date','start','#show-clock','time start page'],
-  ['Destinations','start','#show-shortcuts','shortcuts links start page'],
+  ['Heading and introduction','widgets','#show-greeting','greeting title start page'],
+  ['Clock and date','widgets','#show-clock','time start page'],
+  ['Destinations','widgets','#show-shortcuts','shortcuts links start page'],
   ['Background','start','#background-style','porcelain graphite soft accent start page'],
   ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
   ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
@@ -185,7 +202,7 @@ function searchSettings() {
   const results=element('settings-results'); results.replaceChildren();
   results.hidden=words.length===0; element('settings-clear').hidden=results.hidden;
   if(!words.length) { element('settings-status').textContent=''; return; }
-  const matches=settingsIndex.filter(row=>words.every(word=>row.join(' ').toLocaleLowerCase().includes(word)));
+  const matches=settingsIndex.filter(row=>words.every(word=>[row[0],row[1],row[3]].join(' ').toLocaleLowerCase().includes(word)));
   element('settings-status').textContent=matches.length?
       `${matches.length} matching ${matches.length===1?'setting':'settings'}. Choose one to go to its control.`:
       'No matching settings. Try “tabs”, “toolbar” or “wallpaper”.';
@@ -193,7 +210,7 @@ function searchSettings() {
     const row=document.createElement('li'); const button=document.createElement('button');
     button.append(document.createTextNode(title));
     const section=document.createElement('small');
-    section.textContent=panel==='start'?'Start page':panel==='layout'?'Layout':'Appearance';
+    section.textContent=panel==='start'?'Wallpaper':panel==='appearance'?'Theme':panel[0]!.toUpperCase()+panel.slice(1);
     button.append(section);
     button.addEventListener('click',()=>{
       settingsQuery.value=''; searchSettings(); selectPanel(panel);
@@ -229,18 +246,19 @@ studio.addEventListener('keydown',event=>{
     settingsQuery.value=''; searchSettings(); settingsQuery.focus();
   }
 },true);
-for(const name of ['appearance','layout','start']) {
+for(const name of panelNames) {
   element(`section-${name}`).addEventListener('click',()=>selectPanel(name));
   element(`section-${name}`).addEventListener('keydown',event=>{
     if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
-      event.preventDefault(); const names=['appearance','layout','start'];
-      const index=event.key==='Home'?0:event.key==='End'?2:
-          (names.indexOf(name)+(event.key==='ArrowRight'?1:2))%3;
+      event.preventDefault(); const names=panelNames;
+      const index=event.key==='Home'?0:event.key==='End'?names.length-1:
+          (names.indexOf(name)+(event.key==='ArrowRight'?1:names.length-1))%names.length;
       selectPanel(names[index]!,true);
     }
   });
 }
 async function openStudio() {
+  if(canvasEditing) {element('message').textContent='Apply or Cancel the canvas arrangement first.';return;}
   if(studio.open||studioOpening) { return; } studioOpening=true;
   try {
     const result=await handler.beginCustomization();
@@ -250,7 +268,7 @@ async function openStudio() {
     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
     element('edit-layout').textContent='Edit layout';
     settingsQuery.value=''; searchSettings();
-    selectPanel('appearance'); announce(''); studio.showModal();
+    selectPanel('appearance'); announce(''); studio.showModal(); updateScene();
     element(['scheme-system','scheme-light','scheme-dark'][current.colorScheme]!).focus();
   } finally { studioOpening=false; }
 }
@@ -262,7 +280,7 @@ async function finish(apply:boolean) {
   const result=await handler.finishCustomization(apply);
   if(!result.accepted) { announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
   if(!apply) { displayWallpaper(originalWallpaper); if(original) { render(original); } }
-  studio.close(); clearStudioRoute(); element('customize').focus(); closing=false;
+  studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
 }
 window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
 element('customize').addEventListener('click',openStudio);
@@ -278,17 +296,20 @@ element('accent').addEventListener('change',()=>void preview({...current,accentC
 element('neutral').addEventListener('click',()=>void preview({...current,accentColor:''}));
 document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>button.addEventListener('click',()=>void preview({...current,accentColor:button.dataset['accent']!})));
 element('width').addEventListener('input',()=>void preview({...current,sidebarWidth:Number(element<HTMLInputElement>('width').value)}));
-for(const [id,key] of [['show-clock','showClock'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
+for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
   ['reduce-motion','reduceMotion'],['sidebar-collapsed','sidebarCollapsed'],['show-bookmarks','showBookmarksBar'],['show-greeting','showGreeting']] as const) {
   element(id).addEventListener('change',()=>void preview({...current,[key]:element<HTMLInputElement>(id).checked}));
 }
+for(const [id,key] of [['visual-style','visualStyle'],['scene-mode','sceneMode'],['scene-quality','sceneQuality']] as const) {element(id).addEventListener('change',()=>void preview({...current,[key]:Number(element<HTMLSelectElement>(id).value)}));}
 element('background-style').addEventListener('change',()=>void preview({...current,backgroundStyle:Number(element<HTMLSelectElement>('background-style').value)}));
 const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWidth:248,
   sidebarCollapsed:true,showBookmarksBar:false,contentRadius:8,reduceMotion:false};
 element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
   const name=button.dataset['preset'];
-  const changes=name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
+  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
+    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
+    name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
     name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
       showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
     {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
@@ -306,7 +327,7 @@ element('reset').addEventListener('click',()=>{ displayWallpaper(null); void pre
 element('export').addEventListener('click',()=>{
   const state=parseAppearance(JSON.stringify(current));
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v2.json'; link.click();
+  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v3.json'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
 });
 element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
@@ -353,9 +374,84 @@ query.addEventListener('input',()=>{ element('message').textContent=''; });
 function updateClock() {
   if(element('clock').hidden) { return; } const now=new Date();
   element('clock').querySelector('strong')!.textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now);
-  element('clock').querySelector('span')!.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(now);
+  element('clock').querySelector('.clock-date')!.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(now);
 }
-setInterval(updateClock,30000);
+
+// Timer contents are private local data, separate from the appearance schema.
+const timer=new FocusTimer(element('focus-timer'));
+for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated','Elevated'],['primary','Primary'],['interaction','Interaction'],['text','Text'],['secondary','Secondary']]) {
+  document.documentElement.style.setProperty(`--flow-${css}`,loadTimeData.getString(`flow${key}`));
+}
+const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+function updateScene() {
+  if(!current) {return;}
+  scene.update(current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
+      studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
+}
+element('widget-canvas').addEventListener('focusin',updateScene);
+element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
+function setCanvasEditing(value:boolean) {
+  canvasEditing=value; element('canvas-editor').hidden=!value;
+  element('widget-canvas').toggleAttribute('data-editing',value);
+  element('customize').toggleAttribute('disabled',value);
+  element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
+  element('arrange-canvas').toggleAttribute('disabled',value);
+  positionTimer();updateScene();
+}
+async function beginCanvas() {
+  if(canvasEditing) {return;}
+  if(!studio.open) {
+    const result=await handler.beginCustomization();
+    if(!result.accepted) {element('message').textContent='Finish Customize in the other tab first.';return;}
+    render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
+    originalWallpaper=wallpaper;closing=false;
+  } else {studio.close();clearStudioRoute();}
+  setCanvasEditing(true);element('timer-handle').focus();
+}
+element('arrange-canvas').addEventListener('click',()=>void beginCanvas());
+element('studio-arrange').addEventListener('click',()=>void beginCanvas());
+element('canvas-cancel').addEventListener('click',()=>void finish(false));
+element('canvas-apply').addEventListener('click',()=>void finish(true));
+function positionTimer() {
+  if(!current) {return;}
+  const canvas=element('widget-canvas'),widget=element('focus-timer'),clock=element('clock');
+  const stacked=!clock.hidden&&canvas.clientWidth<clock.offsetWidth+widget.offsetWidth+20;
+  const minHeight=stacked?`${clock.offsetHeight+widget.offsetHeight+32}px`:'260px';
+  if(canvas.style.minHeight!==minHeight) {canvas.style.minHeight=minHeight;}
+  const maxX=Math.max(0,canvas.clientWidth-widget.offsetWidth),maxY=Math.max(0,canvas.clientHeight-widget.offsetHeight);
+  let x=maxX*current.timerX/1000,y=maxY*current.timerY/1000;
+  if(!clock.hidden&&x<clock.offsetWidth+20&&y<clock.offsetHeight+20) {
+    if(maxX>=clock.offsetWidth+20) {x=clock.offsetWidth+20;}
+    else {y=Math.min(maxY,clock.offsetHeight+20);}
+  }
+  widget.style.left=`${x}px`;widget.style.top=`${y}px`;
+}
+new ResizeObserver(positionTimer).observe(element('widget-canvas'));
+const handle=element('timer-handle');
+handle.addEventListener('click',()=>{if(!canvasEditing) {void beginCanvas();}});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&canvasEditing&&!drag) {event.preventDefault();void finish(false);}
+});
+let drag:{x:number;y:number}|null=null;
+handle.addEventListener('pointerdown',event=>{
+  if(!canvasEditing) {return;}event.preventDefault();handle.setPointerCapture(event.pointerId);
+  const rect=element('focus-timer').getBoundingClientRect();drag={x:event.clientX-rect.left,y:event.clientY-rect.top};
+});
+handle.addEventListener('pointermove',event=>{
+  if(!drag||!canvasEditing) {return;}
+  const canvas=element('widget-canvas'),widget=element('focus-timer'),bounds=canvas.getBoundingClientRect();
+  const normalize=(v:number,max:number)=>Math.max(0,Math.min(1000,Math.round(v/Math.max(1,max)*40)*25));
+  current={...current,timerX:normalize(event.clientX-bounds.left-drag.x,canvas.clientWidth-widget.offsetWidth),timerY:normalize(event.clientY-bounds.top-drag.y,canvas.clientHeight-widget.offsetHeight)};
+  positionTimer();
+});
+const endDrag=()=>{if(drag) {drag=null;void preview({...current});}};
+handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
+handle.addEventListener('keydown',event=>{
+  if(!canvasEditing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {return;}
+  event.preventDefault();const step=event.shiftKey?100:25;
+  const clamp=(v:number)=>Math.max(0,Math.min(1000,v));
+  void preview({...current,timerX:clamp(current.timerX+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),timerY:clamp(current.timerY+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0))});
+});
 callbackRouter.setTheme.addListener(theme=>{
   const html=document.documentElement; html.toggleAttribute('dark',theme.mostVisited.isDark);
   html.style.backgroundColor=theme.colorBackground; html.style.setProperty('--ink',skColorToRgba(theme.textColor));

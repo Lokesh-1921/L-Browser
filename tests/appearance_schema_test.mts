@@ -11,7 +11,7 @@ for(const width of [224,288,400]) {
 for(const actions of [[],['print'],['copy-url','find','history','downloads','bookmarks','print']]) {
  const value={...valid,toolbarActions:actions}; assert.deepEqual(parseAppearance(JSON.stringify(value)),value); ++cases;
 }
-for(const change of [{version:3},{version:'2'},{colorScheme:3},{colorScheme:'1'},
+for(const change of [{version:4},{version:'2'},{colorScheme:3},{colorScheme:'1'},
  {sidebarWidth:223},{sidebarWidth:401},{sidebarWidth:288.5},{accentColor:'#abcd'},
  {accentColor:'javascript:test'},{showClock:'true'},{showShortcuts:0},{history:[]},
  {password:'test-only'},{sidebarWidth:{}},{density:2},{density:'0'},
@@ -20,16 +20,24 @@ for(const change of [{version:3},{version:'2'},{colorScheme:3},{colorScheme:'1'}
  {contentRadius:16},{contentRadius:'8'},{backgroundStyle:2},{toolbarLabels:1},
  {reduceMotion:'true'},{showBookmarksBar:null},{sidebarCollapsed:[]},{showGreeting:1}]) { reject({...valid,...change}); }
 for(const text of ['null','[]','{}','{',
- JSON.stringify(valid).replace('"version":2','"version":2,"version":2'),
- JSON.stringify(valid).replace('"version":2','"version":2,"ver\\u0073ion":2'),
+ JSON.stringify(valid).replace('"version":3','"version":3,"version":3'),
+ JSON.stringify(valid).replace('"version":3','"version":3,"ver\\u0073ion":3'),
  ' '.repeat(65537),'{"__proto__":{}}']) { reject(text); }
 assert.deepEqual(parseAppearance(JSON.stringify(legacy)),{...appearanceDefaults,toolbarActions:[]}); ++cases;
 const preserved={...valid,density:1,contentRadius:12,toolbarLabels:true};
 const migrated=parseAppearance(JSON.stringify({...legacy,colorScheme:2}),preserved);
-assert.deepEqual(migrated,{...preserved,...legacy,version:2,colorScheme:2}); ++cases;
+assert.deepEqual(migrated,{...preserved,...legacy,version:3,colorScheme:2}); ++cases;
 migrated.toolbarActions.push('find'); assert.equal(preserved.toolbarActions.includes('find'),false); ++cases;
 reject({...legacy,toolbarActions:[]});
 reject(JSON.stringify(legacy).replace('"version":1','"version":1,"ver\\u0073ion":1'));
 assert.deepEqual(parseAppearance(' \n'+JSON.stringify({...valid,accentColor:'#Aa10Ff'})+'\n'),{...valid,accentColor:'#Aa10Ff'}); ++cases;
 assert.equal(Object.prototype.hasOwnProperty.call(appearanceDefaults,'history'),false);
 console.log(`PASS: ${cases} appearance/layout validation and migration cases`);
+
+const v2=Object.fromEntries(Object.entries(valid).filter(([key])=>!['visualStyle','sceneMode','sceneQuality','showTimer','timerX','timerY'].includes(key)));
+v2.version=2;
+const flow={...valid,visualStyle:1,sceneMode:1,sceneQuality:2,showTimer:true,timerX:800,timerY:600};
+assert.deepEqual(parseAppearance(JSON.stringify(v2),flow),{...flow,...v2,version:3});++cases;
+for(const change of [{visualStyle:2},{visualStyle:'1'},{sceneMode:2},{sceneQuality:3},{sceneQuality:-1},{showTimer:1},{timerX:-1},{timerX:1001},{timerY:.5},{timerY:'100'}, {notes:'private'}, {wallpaperPath:'/private/test'}, {timerState:{deadline:1}}]) {reject({...flow,...change});}
+for(const x of [0,1000]) {assert.equal(parseAppearance(JSON.stringify({...flow,timerX:x})).timerX,x);++cases;}
+console.log(`PASS: ${cases} total appearance/migration/private-export cases`);

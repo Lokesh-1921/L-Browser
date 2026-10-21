@@ -52,5 +52,34 @@
     32,
     40
   ],
-  "native_navigation_corner_pt": 12
+  "native_navigation_corner_pt": 12,
+  "crimson_flow": {
+    "obsidian": "#09090D",
+    "surface": "#141117",
+    "elevated": "#21151D",
+    "primary": "#E53950",
+    "interaction": "#FF536A",
+    "text": "#F5EFF2",
+    "secondary": "#B9ADB5"
+  },
+  "crimson_native_source": "project_l/crimson_tokens.h and chrome/browser/themes/l_browser_theme_supplier.cc",
+  "crimson_consumed_scope": [
+    "explicit_normal_profile_theme_supplier",
+    "frame_toolbar_tab_and_menu_surfaces",
+    "internal_start_page_loadTimeData_tokens",
+    "forced_colors_private_policy_extension_themes_retained"
+  ],
+  "scene_draw_caps": {
+    "balanced": {
+      "draws_per_second_max": 20,
+      "width_max": 960,
+      "height_max": 540
+    },
+    "expressive": {
+      "draws_per_second_max": 30,
+      "width_max": 1280,
+      "height_max": 720
+    },
+    "still": "no_animation_frame_loop; visible clock/timer heartbeat only"
+  }
 }

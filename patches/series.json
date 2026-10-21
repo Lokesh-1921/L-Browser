@@ -355,5 +355,61 @@
     "tree": "7236a658b038bf95d39a7b6a61397438f846bb2a",
     "sha256": "0e5ca08faeefd8ebffd44443d28e1585ace0378117734597d9cf5b5753ffa165",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0052-crimson-native-theme-and-scene-preferences.patch",
+    "commit": "1608e6fff97f826fc14cd57a40041b54fe453a5c",
+    "tree": "56b293bc4e0b2bd50f326ecb62ff67193a842234",
+    "sha256": "3a49633a47674d5ad1f47672e7a8ccabed9b60f5323d7a316f7cc8dd92d8dd10",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0053-crimson-live-start-canvas.patch",
+    "commit": "e68c6f9386f7375954f8d097fbe2fa56d99dc116",
+    "tree": "38f13bffeb67c1eaa341c646edb022c99682645a",
+    "sha256": "c634c609935c0700ff793a4896746337cadd2f74b529d056ce96367ab62b515b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0054-crimson-color-recipe-and-static-clock-repair.patch",
+    "commit": "54aed3881682a2007eda2216cd90186f506d6b00",
+    "tree": "3eb69fe609aa4b3f7eb4aa06b59edc9e785e2a6a",
+    "sha256": "d95a218b8abd9b711f88431a579121255b4b3831c16ef1d8d03a290b407455e1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0055-crimson-native-theme-ownership.patch",
+    "commit": "6df4cd2d803447d7be66f5d6ae29b9040372f8d8",
+    "tree": "9d0c243138e453b68257f15c441a475a3ec49b5f",
+    "sha256": "808be1f8713684c93d63f8b14730b4b65037e420210eac7e7f18567a12cb6c3e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0056-preserve-crimson-native-window-supplier.patch",
+    "commit": "9df06e4c3f5ce4c264fc02766e86398ad98dc56d",
+    "tree": "f704c6fc284c2882b62376fe57d5a1ee1e3d8194",
+    "sha256": "aa433e16b86b2ed1cdeab8ea555ce9a842247881bd7198e7dfd300f9353a5543",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0057-responsive-widget-collision-clearance.patch",
+    "commit": "1329002cdd5228a8e981ddbf7ae2da6617ad7571",
+    "tree": "4a4d375f633ee0d6775c8fdad49ca23a30c3611f",
+    "sha256": "59ec36b5679891cea141218c9c511dc8bb16d9313b7a39d09b9bf1aaac4cd718",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0058-native-theme-pointer-and-wallpaper-layer.patch",
+    "commit": "d9707aed996d9d4df7ffb64085acbb317f1c133f",
+    "tree": "0b57e1637b0edbff8730bf0a08dcac41610d20e6",
+    "sha256": "8ebf4fbe690096b7282c38b801f91e28292a3a90ff9b77c5f7c8cb8ee4dd4f89",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0059-command-tone-and-widget-arrangement-access.patch",
+    "commit": "00b2e8714f899003f6d9b8498f458cf9a0ba2df8",
+    "tree": "513042f9f40f20350b5fb2106de460d7a2277859",
+    "sha256": "90413691025074b01d9ddd3e2e97f11ef7a8f3866e0c6484c4ba964531a0127a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
