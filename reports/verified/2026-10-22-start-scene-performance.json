@@ -1,0 +1,249 @@
+{
+  "checked_on": "2026-10-22",
+  "kind": "bounded_start_scene_cadence_performance",
+  "scope": "First measured optimization only; neither all product capabilities nor full performance/energy qualification.",
+  "native_head": "546aa6badd3c09a7f915bdaaf83b283602cc9854",
+  "native_tree": "cedcf364e2a6c97060443562ca84909e5c1506cf",
+  "patch_count": 63,
+  "chromium_version": "155.0.8059.85",
+  "public_release": false,
+  "build": {
+    "result": "pass",
+    "seconds": 9.89,
+    "steps": 13,
+    "jobs": 2,
+    "record_sha256": "489ba9f60035db0a6bb88a645bda8190b1cbee69aba9ad78a8a21257edbf8c5d",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743"
+  },
+  "profiling": {
+    "method": "macOS sample of the active NTP renderer for five seconds at requested 1ms interval; ps per-role browser-process-tree CPU/RSS deltas. Raw data remain local.",
+    "observed": "Native stacks include scripted animation-frame dispatch, Canvas2D recording and main/compositor frame work. The source requested RAF every display refresh while drawing only at the cap, and built four identical gradient brushes per draw.",
+    "limits": "Sampling does not establish precise exclusive hot-path percentages. An initial cached/inactive renderer sample was discarded before selecting the active renderer. No other-app or system-wide GPU energy measurement."
+  },
+  "change": [
+    "One cancellable cadence timer precedes a RAF, so skipped drawing intervals do not continuously request display frames. The complete initial/static poster and visibility/cleanup rules remain.",
+    "One gradient brush is shared by the four ribbons and cached until configuration, backing size or rendering context changes. Same curve geometry, visual palette and 20/30 drawing caps; no graphics dependency or global scheduling/security flag."
+  ],
+  "conditions": {
+    "host": "MacBook Pro M4 / 16 GiB / native arm64 component development build",
+    "workload": "Owned profile, active Current/Balanced NTP with clock and paused timer plus background native bookmark manager. Final matched comparison restored 1750x2260 captured geometry using the macOS half-window action; original before sample had that size. Browser restart initially widened the window to 3496x2260; those samples are retained separately and are not the matched comparison.",
+    "sampling": "CUA kept native omnibox focused and foreground idle for 10s, with no screenshots during the interval. Interior ps samples omit first/last second; actual 6.23\u20139.36s analysed intervals listed. One short geometry-matched before/after pair and subsequent background/Still checks.",
+    "units": "100% CPU means one logical core. Summed RSS repeats shared mappings and is not unique physical footprint. Native child/spare-renderer counts differ across launches; memory differences are not attributed to the brush cache.",
+    "not_controlled": "Other apps, background services, thermal/battery state, exact animation phase, JIT/cache history. No universal speed, sustained FPS or battery-life claim. Window geometry changed on relaunch and was corrected before the matched after sample. Exact native window-bound persistence is not accepted by this experiment."
+  },
+  "measurements": {
+    "before-current": {
+      "seconds": 6.234,
+      "samples": 7,
+      "cpu_by_role": {
+        "renderer": 33.68,
+        "utility": 0.0,
+        "gpu": 12.35,
+        "browser": 1.28
+      },
+      "total_cpu_one_core_percent": 47.32,
+      "summed_rss_mib": 2083.4,
+      "processes": 10,
+      "renderer_cpu_distribution_one_core_percent": [
+        18.29,
+        15.24,
+        0.16,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        1750,
+        2260
+      ],
+      "tab_count": 2
+    },
+    "after-current": {
+      "seconds": 7.28,
+      "samples": 8,
+      "cpu_by_role": {
+        "renderer": 9.89,
+        "browser": 1.37,
+        "utility": 0.14,
+        "gpu": 9.07
+      },
+      "total_cpu_one_core_percent": 20.47,
+      "summed_rss_mib": 2067.0,
+      "processes": 9,
+      "renderer_cpu_distribution_one_core_percent": [
+        5.63,
+        3.16,
+        0.55,
+        0.55,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        3496,
+        2260
+      ],
+      "tab_count": 2
+    },
+    "after-eight-background": {
+      "seconds": 7.293,
+      "samples": 8,
+      "cpu_by_role": {
+        "renderer": 9.32,
+        "browser": 1.23,
+        "utility": 0.14,
+        "gpu": 10.01
+      },
+      "total_cpu_one_core_percent": 20.71,
+      "summed_rss_mib": 4099.7,
+      "processes": 17,
+      "renderer_cpu_distribution_one_core_percent": [
+        6.03,
+        3.02,
+        0.27,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        3496,
+        2260
+      ],
+      "tab_count": 10
+    },
+    "after-still": {
+      "seconds": 6.242,
+      "samples": 7,
+      "cpu_by_role": {
+        "renderer": 20.51,
+        "browser": 1.28,
+        "utility": 0.0,
+        "gpu": 2.24
+      },
+      "total_cpu_one_core_percent": 24.03,
+      "summed_rss_mib": 4143.2,
+      "processes": 18,
+      "renderer_cpu_distribution_one_core_percent": [
+        18.74,
+        0.96,
+        0.64,
+        0.16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        3496,
+        2260
+      ],
+      "tab_count": 10
+    },
+    "after-still-repeat": {
+      "seconds": 9.359,
+      "samples": 10,
+      "cpu_by_role": {
+        "utility": 0.0,
+        "renderer": 4.49,
+        "gpu": 2.56,
+        "browser": 1.07
+      },
+      "total_cpu_one_core_percent": 8.12,
+      "summed_rss_mib": 4142.1,
+      "processes": 17,
+      "renderer_cpu_distribution_one_core_percent": [
+        3.21,
+        1.18,
+        0.11,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        3496,
+        2260
+      ],
+      "tab_count": 10
+    },
+    "after-current-matched": {
+      "seconds": 7.248,
+      "samples": 8,
+      "cpu_by_role": {
+        "utility": 0.0,
+        "renderer": 12.56,
+        "browser": 1.38,
+        "gpu": 8.83
+      },
+      "total_cpu_one_core_percent": 22.76,
+      "summed_rss_mib": 2151.7,
+      "processes": 9,
+      "renderer_cpu_distribution_one_core_percent": [
+        6.9,
+        5.66,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capture_geometry_pixels": [
+        1750,
+        2260
+      ],
+      "tab_count": 2
+    }
+  },
+  "interpretation": [
+    "Geometry-matched comparison: before Current 47.32% vs after-current-matched 22.76% browser-tree one-core CPU; renderer 33.68% vs 12.56%, GPU 12.35% vs 8.83%. A short bounded comparison, not a universal improvement percentage. Initial wide-window after-current 20.47% is preserved as an unmatched supplementary sample.",
+    "Within the separate wider-window workload, eight extra background NTPs were created through native Command-click on an internal test bookmark. Active NTP stayed selected; total ten tabs. Wide Current tree CPU 20.47% with two tabs vs 20.71% with ten, with most renderer CPU deltas zero. Rendering cost did not multiply in this sample. Summed RSS rose from 2067.0 to 4099.7 MiB; hidden pages still consume memory.",
+    "First Still interval was 24.03% due to elevated renderer activity immediately after changes. A later settled repeat was 8.12%; both retained. The first sample is not suppressed or presented as the idle floor. Longer repeated profiling is needed.",
+    "Original pre-repair 34.69%/5.26% sample had different timing/fixture conditions and is not treated as a universal baseline.",
+    "The initial before/after geometry mismatch was caught during capture review; the original-size after measurement was rerun. Memory values for the matched pair were 2083.4/2151.7 MiB summed RSS, so no memory-reduction claim is made."
+  ],
+  "observed": [
+    "Final optimized build received normal session relaunch, automatic Cmd+T scene capture with omnibox focus, and actual Still/Balanced controls across existing pages.",
+    "Eight background fixture tabs were closed normally after measurements, leaving the original start tab and bookmark manager. No original/user profile data were deleted.",
+    "Final Balanced capture has changing ribbons with stable native controls and no Customize/reload workaround.",
+    "After measurements, the test bookmarks bar was hidden again and a final half-window animation capture recorded. The internal test bookmark remains only in the owned profile."
+  ],
+  "final_scene_pixel_delta": 2.6326,
+  "tests": {
+    "production_scene_lifecycle_and_cache": 29,
+    "appearance_schema": 66,
+    "timer_validation": 21,
+    "python_tooling": 53,
+    "project_validator": "pass",
+    "patch_replay": 63,
+    "authoring_pairs": 5
+  },
+  "unverified": [
+    "No measured FPS, typing-latency, energy or battery-life benchmark; no minimum responsiveness claim.",
+    "Full OS reduced-motion/contrast/transparency, GPU loss, mixed DPI, memory pressure and large-tab/crash qualification remain.",
+    "Video wallpapers, richer widgets/presets, snapshots, cleanup, Peek, service-dependent features and public release remain unfinished."
+  ],
+  "local_evidence_ignored": [
+    "reports/local/animation/renderer-active-before.sample.txt",
+    "reports/local/animation/performance-summary.json",
+    "reports/local/animation/paced-final-capture.gif",
+    "reports/local/animation/paced-final-25.jpg",
+    "reports/local/animation/perf-matched-half.jpg",
+    "reports/local/animation/paced-matched-capture.gif",
+    "reports/local/animation/paced-matched-final-25.jpg"
+  ]
+}

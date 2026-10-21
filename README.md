@@ -92,6 +92,8 @@ the first scene/widget stage, exact patch replay and short resource measurements
 [Start-scene lifecycle repair](reports/verified/2026-10-22-start-scene-lifecycle.json)
 fixes address-bar focus and cross-tab motion/theme synchronization. Video wallpapers
 and the full widget editor are not yet implemented.
+[Scene performance evidence](reports/verified/2026-10-22-start-scene-performance.json)
+records paced requests, brush caching and bounded process measurements.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not

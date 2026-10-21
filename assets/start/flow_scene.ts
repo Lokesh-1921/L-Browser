@@ -8,6 +8,8 @@ export class FlowScene {
   private frame=0;
   private heartbeat=0;
   private generation=0;
+  private brush:CanvasGradient|null=null;
+  private brushDirty=true;
   private lastDraw=0;
   private lastTick=0;
   private phase=0;
@@ -42,14 +44,14 @@ export class FlowScene {
     this.observer.observe(canvas);
     canvas.addEventListener('contextlost',()=>{this.lost=true;this.refresh();},options);
     canvas.addEventListener('contextrestored',()=>{
-      this.lost=false;this.context=canvas.getContext('2d');this.posterDirty=true;this.resize();this.refresh();
+      this.lost=false;this.context=canvas.getContext('2d');this.posterDirty=true;this.brushDirty=true;this.resize();this.refresh();
     },options);
     this.resize();this.refresh();
   }
   update(mode:number,quality:number,reduced:boolean,blocked:boolean) {
     if(this.disposed) {return;}
     this.mode=mode;this.quality=quality;this.reduced=reduced;this.blocked=blocked;
-    this.posterDirty=true;this.resize();this.refresh();
+    this.posterDirty=true;this.brushDirty=true;this.resize();this.refresh();
   }
   dispose() {
     if(this.disposed) {return;}
@@ -65,7 +67,7 @@ export class FlowScene {
     const scale=Math.min(1,max/Math.max(1,bounds.width), (this.quality===2?720:540)/Math.max(1,bounds.height));
     const width=Math.max(1,Math.round(bounds.width*scale)),height=Math.max(1,Math.round(bounds.height*scale));
     if(this.canvas.width!==width||this.canvas.height!==height) {
-      this.canvas.width=width;this.canvas.height=height;this.posterDirty=true;
+      this.canvas.width=width;this.canvas.height=height;this.posterDirty=true;this.brushDirty=true;
     }
   }
   private cancel() {
@@ -97,11 +99,19 @@ export class FlowScene {
     if(!this.visible()) {this.refresh();return;}
     this.tick();this.heartbeat=window.setTimeout(()=>this.tickStill(generation),1000);
   }
-  private scheduleFrame(generation:number) {
-    this.frame=requestAnimationFrame(time=>{
+  private scheduleFrame(generation:number,paced=false) {
+    const request=()=>{
       if(generation!==this.generation||this.disposed) {return;}
-      this.frame=0;this.animate(time,generation);
-    });
+      this.heartbeat=0;
+      this.frame=requestAnimationFrame(time=>{
+        if(generation!==this.generation||this.disposed) {return;}
+        this.frame=0;this.animate(time,generation);
+      });
+    };
+    // Do not wake the main/compositor pipeline on every display refresh just
+    // to skip drawing. One cancellable cadence wake precedes the next RAF.
+    if(paced) {this.heartbeat=window.setTimeout(request,1000/(this.quality===2?30:20));}
+    else {request();}
   }
   private animate(time:number,generation:number) {
     if(!this.visible()) {this.refresh();return;}
@@ -111,16 +121,22 @@ export class FlowScene {
       this.phase+=Math.min(time-this.lastDraw,100)*.00012;
       this.draw(this.phase);this.lastDraw=time;
     }
-    this.scheduleFrame(generation);
+    this.scheduleFrame(generation,true);
   }
   private draw(time:number) {
     const c=this.context;if(!c||this.lost) {return;}
     const w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
     if(this.contrast.matches) {return;}
     c.globalCompositeOperation='screen';
-    const styles=getComputedStyle(document.documentElement);
-    const primary=styles.getPropertyValue('--flow-primary').trim()||'#e53950';
-    const interaction=styles.getPropertyValue('--flow-interaction').trim()||'#ff536a';
+    if(!this.brush||this.brushDirty) {
+      const styles=getComputedStyle(document.documentElement);
+      const primary=styles.getPropertyValue('--flow-primary').trim()||'#e53950';
+      const interaction=styles.getPropertyValue('--flow-interaction').trim()||'#ff536a';
+      this.brush=c.createLinearGradient(0,h,w,0);
+      this.brush.addColorStop(0,'rgba(80,8,33,0)');this.brush.addColorStop(.45,primary+'42');
+      this.brush.addColorStop(.8,interaction+'94');this.brush.addColorStop(1,'rgba(84,8,30,0)');
+      this.brushDirty=false;
+    }
     for(let ribbon=0;ribbon<4;ribbon++) {
       const path=new Path2D();
       for(let i=0;i<=36;i++) {
@@ -128,10 +144,7 @@ export class FlowScene {
         const y=h*(.82-u*.58+Math.sin(u*5.2+time+ribbon*.4)*.16+ribbon*.075);
         if(i===0) {path.moveTo(x,y);} else {path.lineTo(x,y);}
       }
-      const gradient=c.createLinearGradient(0,h,w,0);
-      gradient.addColorStop(0,'rgba(80,8,33,0)');gradient.addColorStop(.45,primary+'42');
-      gradient.addColorStop(.8,interaction+'94');gradient.addColorStop(1,'rgba(84,8,30,0)');
-      c.strokeStyle=gradient;c.lineWidth=24+ribbon*9;c.lineCap='round';c.globalAlpha=.16;c.stroke(path);
+      c.strokeStyle=this.brush;c.lineWidth=24+ribbon*9;c.lineCap='round';c.globalAlpha=.16;c.stroke(path);
       c.lineWidth=3+ribbon;c.globalAlpha=.35;c.stroke(path);
       c.lineWidth=.8;c.globalAlpha=.65;c.stroke(path);
     }

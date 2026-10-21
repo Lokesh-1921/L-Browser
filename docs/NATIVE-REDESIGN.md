@@ -338,3 +338,13 @@ visibility, freeze/page-show and context/resize events reconcile it. Final pageh
 retires listeners and ResizeObserver. The shared native preview preference registry
 also owns cross-page observation; ThemeService color changes refresh Appearance.
 See the dated lifecycle evidence and production-class regression test.
+
+### Bounded rendering cadence, 22 October
+
+Patch 0063 retains the same ribbon geometry and drawing caps. A cancellable cadence
+wake schedules the next RAF instead of requesting every display frame and skipping
+most draws. A shared gradient brush is rebuilt only after appearance/size/context
+changes. Static/hidden/page retirement still cancel all scheduled work. Twenty-nine
+production-class regression checks cover lifecycle and caching. Short browser-tree
+and renderer measurements are in the dated performance report, with workload,
+shared-RSS caveats and the first unsettled Still sample retained.

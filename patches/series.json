@@ -432,5 +432,12 @@
     "tree": "5266ab7ef22d2e9b66adea173925dbe5609304da",
     "sha256": "2f316bb8da2fa379e7492c6f2cefb7fc90308b22aa60ce741cc30c288dd36275",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0063-bounded-scene-cadence-and-brush-cache.patch",
+    "commit": "546aa6badd3c09a7f915bdaaf83b283602cc9854",
+    "tree": "cedcf364e2a6c97060443562ca84909e5c1506cf",
+    "sha256": "8daae43d2cd852da9c9a1d5c9efaaebbd7550733253057001801e96ffad40c98",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

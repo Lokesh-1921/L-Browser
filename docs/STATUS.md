@@ -5,7 +5,52 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — automatic new-tab animation repaired
+## Active checkpoint — scene lifecycle and first measured optimization
+
+- Animation repair commit **`1d19f4d` pushed** normally to the existing private
+  `codex/l-browser-native-redesign` branch. First two causes and bounded regression
+  evidence are in the previous checkpoint below. Current licensing/identity/pins,
+  profile/Keychain data and native security unchanged; no setup/download/release.
+- Native HEAD **`546aa6badd3c09a7f915bdaaf83b283602cc9854`**, **63 patches**.
+  0063 paces scene RAF requests and caches a shared gradient brush. Same geometry,
+  resolution/caps, single generation, static poster and hidden-page cancellation.
+- Build **PASSED 9.89s / 13 incremental steps / 2 jobs**; log
+  `~/project-l-work/logs/animation-cadence-build.log`. App quit normally before
+  relink; same owned session relaunched. No build/download/sampler is running.
+- Profile: actual five-second active-renderer sample showed frame-dispatch,
+  Canvas2D/main/compositor work; an initial inactive-renderer sample was excluded.
+  Per-process-tree measurements in the same owned profile/half-width window:
+  Matched half-width Current **47.32 → 22.76% of one core**; renderer
+  **33.68 → 12.56%**; GPU **12.35 → 8.83%**. Restart had widened the window;
+  initial 20.47% wide after sample is retained separately. Geometry was restored
+  and verified from 1750×2260 captures before the accepted matched sample.
+  Short intervals, differing spare-process/cache histories;
+  no universal reduction/FPS/energy claim. In a separate wide-window workload, with eight extra hidden start pages,
+  **20.71%** tree CPU vs **20.47%** for the same wide window with two tabs and most renderer CPU deltas zero. Summed RSS grows
+  **2067.0 → 4099.7 MiB**, repeats shared mappings; not unique physical memory.
+  First Still interval **24.03%**, settled repeat **8.12%**; both retained.
+  [Performance evidence and limits](../reports/verified/2026-10-22-start-scene-performance.json).
+- Actual optimized Cmd+T and final Balanced captures animate while native omnibox
+  owns focus; Still selection and return to Balanced work. Eight added fixtures
+  closed normally afterward; only original NTP and bookmark manager retained; test bookmarks bar hidden again.
+- Checks: **29** production lifecycle/cache regressions, **66** appearance, **21**
+  timer and **53** Python checks; project validator. Exact **63 patch/hash/tree**
+  replay and **5 authoring pairs** pass.
+- Current owned main PID **98008**, profile
+  `~/project-l-work/profiles/animation-lifecycle-20261021`, native Continue startup,
+  named window and two fixture tabs; old/user profiles preserved. Runtime log
+  `~/project-l-work/logs/animation-lifecycle-runtime.log`. Sample/frame data and
+  real capture GIFs are ignored `reports/local/animation/`. Existing loopback
+  split servers independent and unchanged. Recheck actual processes on resume.
+- Root optimization source/test/patch/evidence and this checkpoint uncommitted;
+  staged secret/data/artifact audit and normal private feature-branch push next.
+- Next development: longer repeatable CPU/energy/input-latency and accessibility
+  qualification, then controlled local media import/codecs/storage and persistent
+  resizable widgets under the existing preview/pref system. Capability dependencies
+  and unfinished tabs/sessions/split/Peek/productivity/privacy/onboarding remain
+  in FEATURE-STATUS. No fake service controls or new paid integration added.
+
+## Previous checkpoint — automatic new-tab animation repaired
 
 - Consolidated objective/order: animation defect → measured performance/lifecycle
   → existing customization/media/widgets → tabs/sessions → split/Peek → productivity/
@@ -46,8 +91,22 @@ have compiled and received the bounded runtime checks below. No public release.
   test internal bookmark and bookmarks-bar toggle retained for reproducibility.
   Raw captures/frame GIF in ignored `reports/local/animation/`. Prior user-touched
   profiles are preserved. Existing loopback fixture servers remain independent.
-- Root repair/docs/tests/patches are not yet committed; push pending after staged
-  data/size/secret review and replay result. Remote stays private/current licensing.
+- Repair commit **`1d19f4d` pushed successfully** to the existing private feature
+  branch after staged audit and exact 62-patch replay. No licensing/visibility,
+  identity, profile, security or upstream-pin changes.
+- Next performance milestone is underway: active-renderer 5s stack sample shows
+  scripted animation-frame dispatch and canvas/compositor work. A cached inactive
+  renderer sample was excluded. Comparable one-active-NTP/one-inert-bookmark-tab
+  foreground idle baseline: browser tree 47.32% of one core (renderer 33.68%, GPU
+  12.35%, browser 1.28%), 2083.4 MiB summed RSS, about 6.23s interior sample. This
+  differs from the earlier short conditions and is not a universal result.
+- Native patch 0063 paces requests instead of calling RAF on every display refresh
+  while skipping draws, and caches one gradient brush across frames. Same geometry,
+  resolution and draw caps. **29** lifecycle/cache regression checks pass; actual
+  performance/UI acceptance pending. Incremental two-job build running at
+  `~/project-l-work/logs/animation-cadence-build.log`; recheck before launching.
+  Root assets/tests/new patch uncommitted. Existing two-tab owned session quit
+  normally, no data reset. Do not duplicate builds.
 - Next: checkpoint this repair normally to the current feature branch. Then sample
   actual renderer/GPU/browser work and collect comparable one/many-background-page
   CPU/RSS measurements before selecting a bounded rendering optimization. Do not
