@@ -1,0 +1,46 @@
+From b7370214d9e5f41459d7bf6c15d032db2a3731fc Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:11:08 +0530
+Subject: [PATCH] Keep command filters, results and shortcut controls reachable
+ by keyboard
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc  | 2 ++
+ chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index b684abafa0..d3e3a47fea 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -126,6 +126,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       auto* button = categories->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&CommandsBubble::SelectScope,
+                               base::Unretained(this), kind), names[kind]));
++      button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       button->SetCustomPadding(gfx::Insets::VH(6, 8));
+       button->SetCornerRadius(8);
+       button->GetViewAccessibility().SetName(std::u16string(names[kind]) + u" category");
+@@ -142,6 +143,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     for (size_t i = 0; i < kMaxResults; ++i) {
+       auto* button = rows_->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&CommandsBubble::Execute, base::Unretained(this), i)));
++      button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       button->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+       button->SetMaxSize(gfx::Size(420, 36));
+       button->SetPreferredSize(gfx::Size(420, 36));
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index 258235bc8e..e0037c0eef 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -118,6 +118,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+       auto* button = controls->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&ShortcutsBubble::Run, base::Unretained(this), action),
+           action == 0 ? u"Apply" : action == 1 ? u"Reset defaults" : u"Cancel"));
++      button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       if (action < 2) button->SetEnabled(!browser->GetProfile()->IsOffTheRecord());
+     }
+     Load();
+-- 
+2.54.0 (Apple Git-157)
+

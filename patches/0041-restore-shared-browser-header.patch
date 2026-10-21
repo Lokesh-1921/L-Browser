@@ -1,0 +1,25 @@
+From 5f5540c41c23d20a0dc150138033bc2de48f7de3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 16:32:47 +0530
+Subject: [PATCH] Restore shared browser header bytes after localizing focus
+ hook
+
+---
+ chrome/browser/ui/views/frame/browser_view.h | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index 16e7f5e792..d786fede5d 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -269,7 +269,6 @@ class BrowserView : public BrowserWindow,
+   // Returns either the Horizontal or Vertical TabStrip.
+   TabStripRegionView* tab_strip_view() const;
+ 
+-
+   // Test only function. When the VerticalTabs feature is enabled,
+   // `vertical_tab_strip_container_` will have a value for normal tabbed
+   // browsers even if it is not the active TabStrip. Prefer to use
+-- 
+2.54.0 (Apple Git-157)
+

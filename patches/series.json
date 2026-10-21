@@ -243,5 +243,89 @@
     "tree": "7d782d2d70e2a5ab7124c3270ef75b8159b023b4",
     "sha256": "f153c1cb353fb7eadcd9e1f3cbec159d7e22a008cc480b23e5732322b499e4c2",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0036-native-local-command-search.patch",
+    "commit": "f78831b949c4b439a0fd0163f35cc86d2539877b",
+    "tree": "ae361f27b661c71b4218fa1a40ed62fb03e97cfb",
+    "sha256": "75ce5da78cc49685ee8efbd3c26f4cef34ed5925b4059b34320767df154f8482",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0037-command-category-model-repair.patch",
+    "commit": "471c06047c27a070a37e1f80562f6102ce9800e2",
+    "tree": "02b98301c32a58a7e14618eb47d502c395ccaf91",
+    "sha256": "0e4799cefe24cc7a77fea62bf6d4d2684703a3bf75c83005bcfb0f4ccf87e760",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0038-native-shortcut-editor.patch",
+    "commit": "ac9a96c72450fbd0d2274acbcee50df606bbfe59",
+    "tree": "b8332629c49af84cd2138284f8e7d059a81434b6",
+    "sha256": "d060127dbe98fac851c28264be4d2c41a10922fe8479a55e0dbbe8ff04a9b3fc",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0039-reversible-native-focus-mode.patch",
+    "commit": "93787ae4e341c3deb9e5b30cf5d56a0edc44ee5a",
+    "tree": "0b775e8c1fedd0e0f857cde93c509bba7e80c10c",
+    "sha256": "667d1c40fb074bfc4fc17871cbad202c9e8706b314e41a009b7abea00c59c0bd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0040-localize-keyboard-and-focus-integration.patch",
+    "commit": "1ed12bd7cf4382f7e00436fa4c3e0aa0d5472bcd",
+    "tree": "5d79bc18cd7f2f740b95fbf95c1b285814e0c7d1",
+    "sha256": "c26f4cdfd9fe8301cc2ef2efd29eda713828c904d7d6ef4d3129c26092a5ddc7",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0041-restore-shared-browser-header.patch",
+    "commit": "5f5540c41c23d20a0dc150138033bc2de48f7de3",
+    "tree": "b6c7d22ba285b52bda51e25d098de4d1c05f9f2f",
+    "sha256": "53837e25a6cb3782fba91cac9217afbcee1cdcc3ea833250ee51822668e23786",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0042-focus-shortcut-and-private-categories.patch",
+    "commit": "f6ea75b3812b4d07a54e1fadc774d55da664efbf",
+    "tree": "8eb5cf7c6eb7a1815e94a0edff5f37fa602cb9c6",
+    "sha256": "a53fee58f286fcfb607f593a1ee9aebe7389f201929ec09519b2f43edc7a3c0a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0043-command-and-start-hint-refinement.patch",
+    "commit": "b16402790be8e741d88b022fa8c6effb5a8c9900",
+    "tree": "00c4c19148f3b607a2cb298d646189deb9a5bd77",
+    "sha256": "6401d5fe94462a90b643c1fa820f792fbcd97f2e10bd1a47e6e9564adb9c3758",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0044-native-command-category-buttons.patch",
+    "commit": "e746dff99c16e715d222d03d0c230b7841064010",
+    "tree": "dc77f749fa3cf81a244b1c07db12f736ad12886c",
+    "sha256": "e965012f80af4f375e1a1beb377a6b317c698b5559284b267d8591d2950b5a1f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0045-command-keyboard-focus-repair.patch",
+    "commit": "b7370214d9e5f41459d7bf6c15d032db2a3731fc",
+    "tree": "7f7369fe178c90d8eb484aa16ebae0c47bd9887e",
+    "sha256": "ea8e723f498bfdd9c117280f49f3529bb9d947fbe561e1adf34098aa284ec111",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0046-command-dismissal-focus-ownership.patch",
+    "commit": "db3b3630de4780be6529e7939379d81d267179e6",
+    "tree": "99af8f3b7cb8b400018b27b5005941d2485eecbb",
+    "sha256": "274253f70b52679360b9ffceade370456d445e0f2b2341ea98ddaab927a56263",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0047-shortcut-editor-activation.patch",
+    "commit": "009a55d7bdbae46504798a681aca477048f6fa95",
+    "tree": "19fcd954bac8f618eba6ced0268123808390fba6",
+    "sha256": "b1d0e84023e055507cf09879365cb60314cd96d969cc8ebb3727381da2b1494a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

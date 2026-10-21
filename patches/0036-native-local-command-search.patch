@@ -1,0 +1,551 @@
+From f78831b949c4b439a0fd0163f35cc86d2539877b Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 11:13:10 +0530
+Subject: [PATCH] Add native categorized command search over local tabs and
+ saved pages
+
+---
+ chrome/browser/ui/BUILD.gn                    |   2 +
+ .../ui/views/frame/l_browser_commands_view.cc | 376 ++++++++++++++++++
+ .../ui/views/frame/l_browser_commands_view.h  |  11 +
+ .../ui/views/frame/l_browser_rail_view.cc     |  89 +----
+ 4 files changed, 393 insertions(+), 85 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_commands_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_commands_view.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 94667faf1d..9e8458d8e6 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -2732,6 +2732,8 @@ static_library("ui") {
+       "views/frame/horizontal_tab_strip_region_view.cc",
+       "views/frame/horizontal_tab_strip_region_view.h",
+       "views/frame/immersive_mode_controller_factory_views.cc",
++      "views/frame/l_browser_commands_view.cc",
++      "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
+       "views/frame/l_browser_spaces_view.cc",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+new file mode 100644
+index 0000000000..91d38b6cbb
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -0,0 +1,376 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_commands_view.h"
++
++#include <algorithm>
++#include <array>
++#include <string>
++#include <vector>
++
++#include "base/functional/bind.h"
++#include "base/i18n/case_conversion.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/task/cancelable_task_tracker.h"
++#include "base/timer/timer.h"
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/browser/bookmarks/bookmark_model_factory.h"
++#include "chrome/browser/history/history_service_factory.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/navigator/browser_navigator.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "components/bookmarks/browser/bookmark_model.h"
++#include "components/bookmarks/browser/bookmark_node.h"
++#include "components/bookmarks/browser/bookmark_utils.h"
++#include "components/history/core/browser/history_service.h"
++#include "components/history/core/browser/history_types.h"
++#include "components/url_formatter/url_formatter.h"
++#include "content/public/browser/web_contents.h"
++#include "ui/base/accelerators/accelerator.h"
++#include "ui/base/base_window.h"
++#include "ui/base/models/simple_combobox_model.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/background.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/combobox/combobox.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/scroll_view.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/controls/textfield/textfield_controller.h"
++#include "ui/views/focus/focus_manager.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/view_tracker.h"
++#include "ui/views/widget/widget.h"
++
++namespace {
++struct Command { const char16_t* text; int id; };
++constexpr auto kCommands = std::to_array<Command>({
++    {u"Address and search", IDC_FOCUS_LOCATION},
++    {u"New tab", IDC_NEW_TAB},
++    {u"Reopen closed tab", IDC_RESTORE_TAB},
++    {u"Search tabs", IDC_TAB_SEARCH},
++    {u"Bookmark this page", IDC_BOOKMARK_THIS_TAB},
++    {u"Bookmarks", IDC_SHOW_BOOKMARK_MANAGER},
++    {u"History", IDC_SHOW_HISTORY},
++    {u"Downloads", IDC_SHOW_DOWNLOADS},
++    {u"Find in page", IDC_FIND},
++    {u"Browser settings", IDC_OPTIONS},
++    {u"Show or hide bookmarks bar", IDC_SHOW_BOOKMARK_BAR},
++    {u"Enter or leave fullscreen", IDC_FULLSCREEN},
++});
++constexpr size_t kMaxResults = 40;
++constexpr size_t kProviderLimit = 8;
++
++// Text is display-only. URLs are never assembled from these elided strings.
++std::u16string Display(std::u16string text, size_t length = 76) {
++  for (auto& c : text) {
++    if (c < 0x20 || (c >= 0x202a && c <= 0x202e) ||
++        (c >= 0x2066 && c <= 0x2069)) c = u' ';
++  }
++  if (text.size() > length) { text.resize(length); text += u"…"; }
++  return text;
++}
++bool SafeDestination(const GURL& url) {
++  return url.is_valid() && url.SchemeIsHTTPOrHTTPS() &&
++         !url.has_username() && !url.has_password();
++}
++struct Result {
++  std::u16string label;
++  GURL url;
++  base::WeakPtr<content::WebContents> tab;
++  int command = 0;  // -1 Customize, -2 shortcuts, -3 focus.
++  bool enabled = true;
++};
++
++class CommandsBubble : public views::BubbleDialogDelegate,
++                       public views::TextfieldController {
++ public:
++  CommandsBubble(views::View* anchor, BrowserView* browser,
++                 base::RepeatingClosure customize,
++                 base::RepeatingClosure shortcuts, base::RepeatingClosure focus)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        browser_(browser), customize_(std::move(customize)),
++        shortcuts_(std::move(shortcuts)), focus_(std::move(focus)) {
++    SetTitle(u"Go anywhere");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    if (browser_->GetFocusManager())
++      previous_focus_.SetView(browser_->GetFocusManager()->GetFocusedView());
++    auto* body = SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    search_ = body->AddChildView(std::make_unique<views::Textfield>());
++    search_->SetPlaceholderText(u"Search tabs, bookmarks, history and actions");
++    search_->GetViewAccessibility().SetName(u"Search browser");
++    search_->SetPreferredSize(gfx::Size(420, 36));
++    search_->set_controller(this);
++    scope_model_ = std::make_unique<ui::SimpleComboboxModel>(
++        std::vector<std::u16string>{u"All results", u"Open tabs", u"Bookmarks",
++                                    u"History", u"Browser actions"});
++    scope_ = body->AddChildView(std::make_unique<views::Combobox>(scope_model_.get()));
++    scope_->GetViewAccessibility().SetName(u"Search category");
++    scope_->SetCallback(base::BindRepeating(&CommandsBubble::Search,
++                                           base::Unretained(this)));
++    status_ = body->AddChildView(std::make_unique<views::Label>());
++    status_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    auto* scroll = body->AddChildView(std::make_unique<views::ScrollView>());
++    scroll->ClipHeightTo(0, 336);
++    scroll->SetHorizontalScrollBarMode(views::ScrollView::ScrollBarMode::kDisabled);
++    rows_ = scroll->SetContents(std::make_unique<views::View>());
++    rows_->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 4));
++    for (size_t i = 0; i < kMaxResults; ++i) {
++      auto* button = rows_->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&CommandsBubble::Execute, base::Unretained(this), i)));
++      button->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++      button->SetMaxSize(gfx::Size(420, 36));
++      button->SetPreferredSize(gfx::Size(420, 36));
++      buttons_.push_back(button);
++    }
++    auto* hint = body->AddChildView(std::make_unique<views::Label>(
++        browser_->GetProfile()->IsOffTheRecord()
++          ? u"Private tabs and actions only · ↑ ↓ select · Return open"
++          : u"Local results · ↑ ↓ select · Return open · Esc return"));
++    hint->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    Search();
++  }
++  views::View* GetInitiallyFocusedView() override { return search_; }
++  void WindowClosing() override {
++    tracker_.TryCancelAll();
++    timer_.Stop();
++    // Actions/navigation manage their own focus. Escape/close returns to the
++    // exact prior native control, or the active page if it has disappeared.
++    if (!executed_ && browser_->GetWidget()->IsVisible()) {
++      if (auto* previous = previous_focus_.view(); previous && previous->IsDrawn())
++        previous->RequestFocus();
++      else if (auto* page = browser_->GetActiveWebContents()) page->Focus();
++    }
++    BubbleDialogDelegate::WindowClosing();
++  }
++  void ContentsChanged(views::Textfield*, const std::u16string&) override { Search(); }
++  bool HandleKeyEvent(views::Textfield*, const ui::KeyEvent& event) override {
++    if (event.type() != ui::EventType::kKeyPressed) return false;
++    if (event.key_code() == ui::VKEY_RETURN) {
++      if (selected_ >= 0) Execute(selected_);
++      return true;
++    }
++    if (event.key_code() != ui::VKEY_DOWN && event.key_code() != ui::VKEY_UP)
++      return false;
++    if (results_.empty()) return true;
++    const int direction = event.key_code() == ui::VKEY_DOWN ? 1 : -1;
++    for (size_t i = 0; i < results_.size(); ++i) {
++      selected_ = (selected_ + direction + results_.size()) % results_.size();
++      if (results_[selected_].enabled) break;
++    }
++    PaintSelection();
++    buttons_[selected_]->ScrollViewToVisible();
++    search_->GetViewAccessibility().SetActiveDescendant(*buttons_[selected_]);
++    search_->GetViewAccessibility().AnnouncePolitely(results_[selected_].label);
++    return true;
++  }
++ private:
++  bool Scope(int kind) const {
++    const size_t selected = scope_->GetSelectedIndex().value_or(0);
++    return selected == 0 || selected == static_cast<size_t>(kind);
++  }
++  bool Matches(const std::u16string& title, const GURL& url = GURL()) const {
++    auto haystack = base::i18n::ToLower(title + u" " + base::UTF8ToUTF16(url.spec()));
++    return haystack.find(base::i18n::ToLower(query_)) != std::u16string::npos;
++  }
++  void AddURL(const char16_t* category, const std::u16string& title,
++              const GURL& url, base::WeakPtr<content::WebContents> tab = {}) {
++    if (results_.size() >= kMaxResults || (!tab && !SafeDestination(url))) return;
++    auto display_url = url_formatter::FormatUrl(url);
++    results_.push_back({std::u16string(category) + u" · " +
++        Display(title.empty() ? display_url : title, 46) + u" — " +
++        Display(display_url, 72), url, std::move(tab)});
++  }
++  void Search() {
++    tracker_.TryCancelAll();
++    timer_.Stop();
++    ++generation_;
++    base::TrimWhitespace(search_->GetText(), base::TRIM_ALL, &query_);
++    results_.clear();
++    selected_ = -1;
++    history_pending_ = false;
++    if (query_.size() > 256) { Render(u"Use 256 characters or fewer"); return; }
++    auto* profile = browser_->GetProfile();
++    if (Scope(1)) {
++      size_t count = 0;
++      ProfileBrowserCollection::GetForProfile(profile)->ForEach(
++          [&](BrowserWindowInterface* window) {
++        for (auto* tab : *window->GetTabStripModel()) {
++          auto* page = tab->GetContents();
++          if (count < kProviderLimit && Matches(page->GetTitle(), page->GetVisibleURL())) {
++            AddURL(u"Tab", page->GetTitle(), page->GetVisibleURL(), page->GetWeakPtr());
++            ++count;
++          }
++        }
++        return count < kProviderLimit;
++      });
++    }
++    if (Scope(4)) {
++      for (const auto& command : kCommands) {
++        if (!Matches(command.text)) continue;
++        ui::Accelerator accelerator;
++        std::u16string shortcut;
++        if (browser_->GetAccelerator(command.id, &accelerator))
++          shortcut = u"    " + accelerator.GetShortcutText();
++        results_.push_back({u"Action · " + std::u16string(command.text) + shortcut,
++            {}, {}, command.id, chrome::IsCommandEnabled(browser_->browser(), command.id)});
++      }
++      for (const auto& extra : std::to_array<Command>({
++            {u"Customize appearance and layout", -1},
++            {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3}})) {
++        const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
++            : extra.id == -2 ? !shortcuts_.is_null() : !focus_.is_null();
++        if (available && Matches(extra.text))
++          results_.push_back({u"Action · " + std::u16string(extra.text), {}, {}, extra.id});
++      }
++    }
++    if (!profile->IsOffTheRecord() && !profile->IsGuestSession()) {
++      if (Scope(2)) {
++        auto* model = BookmarkModelFactory::GetForBrowserContext(profile);
++        if (model && model->loaded()) {
++          std::vector<const bookmarks::BookmarkNode*> matches;
++          if (query_.empty())
++            bookmarks::GetMostRecentlyUsedEntries(model, kProviderLimit, &matches);
++          else {
++            bookmarks::QueryFields fields;
++            fields.word_phrase_query = std::make_unique<std::u16string>(query_);
++            matches = bookmarks::GetBookmarksMatchingProperties(model, fields, kProviderLimit);
++          }
++          for (auto* node : matches) AddURL(u"Bookmark", node->GetTitle(), node->url());
++        }
++      }
++      // No query or page content is sent to a remote suggestion service. Only
++      // the profile's existing local history backend is used after typed input.
++      if (Scope(3) && !query_.empty()) {
++        history_pending_ = true;
++        const int generation = generation_;
++        timer_.Start(FROM_HERE, base::Milliseconds(150), base::BindOnce(
++            &CommandsBubble::QueryHistory, weak_factory_.GetWeakPtr(), generation));
++      }
++    }
++    Render();
++  }
++  void QueryHistory(int generation) {
++    auto* history = HistoryServiceFactory::GetForProfile(browser_->GetProfile(),
++        ServiceAccessType::EXPLICIT_ACCESS);
++    if (!history) { history_pending_ = false; Render(); return; }
++    history::QueryOptions options;
++    options.max_count = kProviderLimit;
++    options.duplicate_policy = history::QueryOptions::REMOVE_ALL_DUPLICATES;
++    options.policy_for_404_visits = history::VisitQuery404sPolicy::kExclude404s;
++    history->QueryHistory(query_, options,
++        base::BindOnce(&CommandsBubble::HistoryReady, weak_factory_.GetWeakPtr(), generation),
++        &tracker_);
++  }
++  void HistoryReady(int generation, history::QueryResults matches) {
++    if (generation != generation_ || executed_) return;
++    history_pending_ = false;
++    for (const auto& row : matches) AddURL(u"History", row.title(), row.url());
++    Render();
++  }
++  void Render(std::u16string error = {}) {
++    if (selected_ < 0 || selected_ >= static_cast<int>(results_.size())) {
++      selected_ = -1;
++      for (size_t i = 0; i < results_.size(); ++i)
++        if (results_[i].enabled) { selected_ = i; break; }
++    }
++    for (size_t i = 0; i < buttons_.size(); ++i) {
++      const bool visible = i < results_.size();
++      buttons_[i]->SetVisible(visible);
++      if (visible) {
++        buttons_[i]->SetText(results_[i].label);
++        buttons_[i]->SetTooltipText(results_[i].label);
++        buttons_[i]->SetEnabled(results_[i].enabled);
++      }
++    }
++    status_->SetText(!error.empty() ? error : history_pending_ ? u"Searching local history…"
++        : results_.empty() ? u"No matching results"
++        : query_.empty() ? u"Start typing to include history · Up to 8 results per source"
++        : u"Matching tabs, actions and saved pages · Up to 8 per source");
++    PaintSelection();
++    SizeToContents();
++  }
++  void PaintSelection() {
++    for (size_t i = 0; i < buttons_.size(); ++i) {
++      buttons_[i]->SetStyle(static_cast<int>(i) == selected_
++          ? ui::ButtonStyle::kTonal : ui::ButtonStyle::kDefault);
++    }
++  }
++  void Execute(size_t index) {
++    if (index >= results_.size() || !results_[index].enabled) return;
++    const Result result = results_[index];
++    // Resolve live tab ownership at execution, not at query time: tabs can be
++    // moved/closed while the bubble is open. Never reopen a stale tab URL.
++    if (result.command == 0 && result.tab) {
++      auto* owner = ProfileBrowserCollection::GetForProfile(browser_->GetProfile())
++          ->FindBrowserWithTab(result.tab.get());
++      if (!owner) { Search(); return; }
++      auto* model = owner->GetTabStripModel();
++      int tab = model->GetIndexOfWebContents(result.tab.get());
++      if (!model->ContainsIndex(tab)) { Search(); return; }
++      executed_ = true;
++      GetWidget()->Close();
++      if (model->GetFocusedGroup() && model->GetFocusedGroup() != model->GetTabGroupForTab(tab))
++        model->SetFocusedGroup(model->GetTabGroupForTab(tab));
++      model->ActivateTabAt(tab);
++      owner->GetWindow()->Activate();
++      result.tab->Focus();
++    } else if (result.command == 0) {
++      // A dead weak tab must not turn into navigation. URL-only rows originate
++      // exclusively from the two bounded saved-page providers.
++      if (result.label.starts_with(u"Tab · ")) { Search(); return; }
++      if (!SafeDestination(result.url)) return;
++      executed_ = true;
++      GetWidget()->Close();
++      NavigateParams params(browser_->browser(), result.url, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
++      params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
++      Navigate(&params);
++    } else {
++      executed_ = true;
++      GetWidget()->Close();
++      if (result.command == -1) customize_.Run();
++      else if (result.command == -2) shortcuts_.Run();
++      else if (result.command == -3) focus_.Run();
++      else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
++        chrome::ExecuteCommand(browser_->browser(), result.command);
++    }
++  }
++  raw_ptr<BrowserView> browser_;
++  base::RepeatingClosure customize_, shortcuts_, focus_;
++  views::ViewTracker previous_focus_;
++  raw_ptr<views::Textfield> search_ = nullptr;
++  std::unique_ptr<ui::SimpleComboboxModel> scope_model_;
++  raw_ptr<views::Combobox> scope_ = nullptr;
++  raw_ptr<views::Label> status_ = nullptr;
++  raw_ptr<views::View> rows_ = nullptr;
++  std::vector<raw_ptr<views::MdTextButton>> buttons_;
++  std::vector<Result> results_;
++  std::u16string query_;
++  int selected_ = -1;
++  int generation_ = 0;
++  bool executed_ = false;
++  bool history_pending_ = false;
++  base::CancelableTaskTracker tracker_;
++  base::OneShotTimer timer_;
++  base::WeakPtrFactory<CommandsBubble> weak_factory_{this};
++};
++}  // namespace
++
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
++    views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
++    base::RepeatingClosure shortcuts, base::RepeatingClosure focus) {
++  return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
++                                          std::move(shortcuts), std::move(focus));
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+new file mode 100644
+index 0000000000..416b87ffe6
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -0,0 +1,11 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_COMMANDS_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_COMMANDS_VIEW_H_
++#include <memory>
++#include "base/functional/callback.h"
++namespace views { class View; class BubbleDialogDelegate; }
++class BrowserView;
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
++    views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
++    base::RepeatingClosure shortcuts = {}, base::RepeatingClosure focus = {});
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 10146c0318..2d3369d102 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -1,6 +1,7 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_commands_view.h"
+ 
+ #include <array>
+ #include <string>
+@@ -46,89 +47,6 @@
+ #include "ui/views/widget/widget.h"
+ 
+ namespace {
+-struct Command { const char16_t* text; int id; };
+-constexpr auto kCommands = std::to_array<Command>({
+-    {u"Address and search     ⌘L", IDC_FOCUS_LOCATION},
+-    {u"New tab     ⌘T", IDC_NEW_TAB},
+-    {u"Reopen closed tab     ⇧⌘T", IDC_RESTORE_TAB},
+-    {u"Search tabs", IDC_TAB_SEARCH},
+-    {u"Bookmark this page     ⌘D", IDC_BOOKMARK_THIS_TAB},
+-    {u"Bookmarks", IDC_SHOW_BOOKMARK_MANAGER},
+-    {u"History", IDC_SHOW_HISTORY},
+-    {u"Downloads", IDC_SHOW_DOWNLOADS},
+-    {u"Find in page     ⌘F", IDC_FIND},
+-    {u"Browser settings", IDC_OPTIONS},
+-    {u"Enter or leave fullscreen", IDC_FULLSCREEN},
+-});
+-
+-class CommandsBubble : public views::BubbleDialogDelegate,
+-                       public views::TextfieldController {
+- public:
+-  CommandsBubble(views::View* anchor, BrowserView* browser)
+-      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+-        browser_(browser) {
+-    SetTitle(u"L Browser commands");
+-    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-    SetShowCloseButton(true);
+-    set_margins(gfx::Insets(16));
+-    contents_ = SetContentsView(std::make_unique<views::View>());
+-    contents_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
+-    search_ = contents_->AddChildView(std::make_unique<views::Textfield>());
+-    search_->SetPlaceholderText(u"Filter commands…");
+-    search_->GetViewAccessibility().SetName(u"Filter browser commands");
+-    search_->SetPreferredSize(gfx::Size(360, 36));
+-    search_->set_controller(this);
+-    for (const auto& command : kCommands) {
+-      auto* button = contents_->AddChildView(std::make_unique<views::MdTextButton>(
+-          base::BindRepeating(&CommandsBubble::Execute, base::Unretained(this),
+-                              command.id), command.text));
+-      button->SetEnabled(chrome::IsCommandEnabled(browser_->browser(), command.id));
+-      buttons_.push_back(button);
+-    }
+-    empty_ = contents_->AddChildView(std::make_unique<views::Label>(u"No matching commands"));
+-    empty_->SetVisible(false);
+-  }
+-  views::View* GetInitiallyFocusedView() override { return search_; }
+-  void ContentsChanged(views::Textfield*, const std::u16string& text) override {
+-    const auto query = base::ToLowerASCII(text);
+-    bool found = false;
+-    for (size_t i = 0; i < buttons_.size(); ++i) {
+-      bool show = base::ToLowerASCII(std::u16string(kCommands[i].text))
+-                      .find(query) != std::u16string::npos;
+-      buttons_[i]->SetVisible(show);
+-      found |= show;
+-    }
+-    empty_->SetVisible(!found);
+-    SizeToContents();
+-  }
+-  bool HandleKeyEvent(views::Textfield*, const ui::KeyEvent& event) override {
+-    if (event.type() != ui::EventType::kKeyPressed ||
+-        (event.key_code() != ui::VKEY_RETURN && event.key_code() != ui::VKEY_DOWN)) {
+-      return false;
+-    }
+-    for (size_t i = 0; i < buttons_.size(); ++i) {
+-      if (buttons_[i]->GetVisible() && buttons_[i]->GetEnabled()) {
+-        if (event.key_code() == ui::VKEY_RETURN) { Execute(kCommands[i].id); }
+-        else { buttons_[i]->RequestFocus(); }
+-        return true;
+-      }
+-    }
+-    return true;
+-  }
+- private:
+-  void Execute(int id) {
+-    auto* browser = browser_->browser();
+-    GetWidget()->Close();
+-    if (chrome::IsCommandEnabled(browser, id)) { chrome::ExecuteCommand(browser, id); }
+-  }
+-  raw_ptr<views::View> contents_ = nullptr;
+-  raw_ptr<BrowserView> browser_;
+-  raw_ptr<views::Textfield> search_ = nullptr;
+-  raw_ptr<views::Label> empty_ = nullptr;
+-  std::vector<raw_ptr<views::MdTextButton>> buttons_;
+-};
+-
+ class LBrowserRail : public views::View {
+  public:
+   explicit LBrowserRail(BrowserView* browser) : browser_(browser) {
+@@ -193,7 +111,8 @@ class LBrowserRail : public views::View {
+     }
+     views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get())
+                                      : static_cast<views::View*>(browser_->toolbar());
+-    commands_delegate_ = std::make_unique<CommandsBubble>(anchor, browser_);
++    commands_delegate_ = CreateLBrowserCommands(anchor, browser_,
++        base::BindRepeating(&LBrowserRail::ShowAppearance, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+@@ -256,7 +175,7 @@ class LBrowserRail : public views::View {
+   }
+   raw_ptr<BrowserView> browser_;
+   raw_ptr<ToolbarButton> commands_ = nullptr;
+-  std::unique_ptr<CommandsBubble> commands_delegate_;
++  std::unique_ptr<views::BubbleDialogDelegate> commands_delegate_;
+   std::unique_ptr<views::Widget> commands_widget_;
+   base::WeakPtrFactory<LBrowserRail> weak_factory_{this};
+ };
+-- 
+2.54.0 (Apple Git-157)
+
