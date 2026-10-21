@@ -36,14 +36,23 @@ have compiled and received the bounded runtime checks below. No public release.
 - Checks: **29** production lifecycle/cache regressions, **66** appearance, **21**
   timer and **53** Python checks; project validator. Exact **63 patch/hash/tree**
   replay and **5 authoring pairs** pass.
+- Normal profile launch after quitting the owned test instance normally:
+  `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Verify enabled Crimson motion with Cmd+T, sidebar +, tab switches and minimize/
+  restore; no page click, reload or preset reselection required. Still is intentional
+  under Customize → Performance; existing themes remain preserved.
 - Current owned main PID **98008**, profile
   `~/project-l-work/profiles/animation-lifecycle-20261021`, native Continue startup,
   named window and two fixture tabs; old/user profiles preserved. Runtime log
   `~/project-l-work/logs/animation-lifecycle-runtime.log`. Sample/frame data and
   real capture GIFs are ignored `reports/local/animation/`. Existing loopback
   split servers independent and unchanged. Recheck actual processes on resume.
-- Root optimization source/test/patch/evidence and this checkpoint uncommitted;
-  staged secret/data/artifact audit and normal private feature-branch push next.
+- Optimization implementation **`587f71a` pushed successfully** to
+  `origin/codex/l-browser-native-redesign`. Staged review found no secret patterns,
+  private-data paths, binaries or oversized additions. Source and all **63**
+  reproducible patches included; profiles, captures, samples, media and binaries
+  excluded. Repository remains PRIVATE; licensing, upstream pins and main unchanged.
+  Final handoff is a separate documentation checkpoint; see `git log -1` for HEAD.
 - Next development: longer repeatable CPU/energy/input-latency and accessibility
   qualification, then controlled local media import/codecs/storage and persistent
   resizable widgets under the existing preview/pref system. Capability dependencies
@@ -107,10 +116,9 @@ have compiled and received the bounded runtime checks below. No public release.
   `~/project-l-work/logs/animation-cadence-build.log`; recheck before launching.
   Root assets/tests/new patch uncommitted. Existing two-tab owned session quit
   normally, no data reset. Do not duplicate builds.
-- Next: checkpoint this repair normally to the current feature branch. Then sample
-  actual renderer/GPU/browser work and collect comparable one/many-background-page
-  CPU/RSS measurements before selecting a bounded rendering optimization. Do not
-  implement wallpapers/widgets or service integrations before that checkpoint.
+- Repair was checkpointed/pushed before the separate performance work above.
+  Detailed capability dependencies remain in FEATURE-STATUS; no broad feature
+  completion or public-release readiness claim.
 - Limits: no new FPS/energy claim; full OS accessibility/GPU-loss/crash/memory-
   pressure/mixed-DPI qualification open. Native diagnostic warnings persist.
   All later capability stages remain incomplete as recorded in the inventory.
