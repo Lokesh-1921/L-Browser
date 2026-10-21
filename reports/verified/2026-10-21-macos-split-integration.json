@@ -1,0 +1,59 @@
+{
+  "checked_on": "2026-10-21",
+  "kind": "bounded_native_split_integration_evidence",
+  "native_head": "b4caacc90555eb6e67066b62b7442d8380045f3f",
+  "native_tree": "7236a658b038bf95d39a7b6a61397438f846bb2a",
+  "patch_count": 51,
+  "chromium_version": "155.0.8059.85",
+  "scope": "Commands integrate the existing Chromium split model; this is not complete split-view product qualification.",
+  "build": {
+    "result": "pass",
+    "jobs": 2,
+    "incremental_seconds": 30.35,
+    "steps": 3,
+    "record_sha256": "b1556be7b1ee24acefd164f798c86aa26d103d4a80e745af481f962f6dd93384",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "component_sha256": {
+      "libchrome_dll.dylib": "04968e14c87388571185a0b316457cab9460f03fa9d7abe4635ac9919632c3d8",
+      "libbrowser_ui_views.dylib": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708"
+    }
+  },
+  "observed": [
+    "Owned disposable profile, no imported personal data; two loopback fixture origins use distinct ports.",
+    "New split view command created a second real tab/page. Both fixture pages rendered simultaneously with their own titles, input fields, URLs and native tab entries.",
+    "Focus other split pane changed active URL and focused the other document input. Both typed notes were present afterward.",
+    "Native divider increment actions and side-by-side/stacked command transitions were exercised; screenshots inspected. Physical divider dragging and exact ratio persistence were not qualified.",
+    "Separate split into tabs preserved both documents and typed notes; selecting each real tab exposed its retained input.",
+    "New split existing-tab picker reused the already open Orchard tab with both notes present before subsequent navigation.",
+    "Focused omnibox navigation affected its selected pane. After full-session restart, native Back navigated Orchard history while Harbor remained visible.",
+    "Permission prompt displayed the requesting pane origin, port 53441. Never allow was selected and the requesting page reported denied/unavailable; no OS location access was granted.",
+    "Download from Orchard completed; 51 bytes matched the fixture SHA256 2586a95c1608e2aa88023ebc8747abd3641f30d3be0a91eba0e72333795781e9.",
+    "Explicit page fullscreen showed the requesting origin/escape instruction; Escape restored both real panes.",
+    "Private window rendered both local pages and retained its Incognito indicator; persistent spaces absent. Private window was closed before normal restart.",
+    "Continue where you left off was explicitly selected through native settings only in the disposable profile. Normal quit/relaunch restored both URLs, stacked orientation, active bottom pane and navigation history.",
+    "Native link context action Open Link in Split View created another real pair while keeping the original pair."
+  ],
+  "not_passed_or_unqualified": [
+    "Direct AX activation of an inactive page link left stale toolbar state and a blank capture until explicit pane focus refreshed it. No native fatal was logged. This observation does not qualify VoiceOver/inactive-page activation; investigate with real focus/assistive-technology testing before accepting the full feature.",
+    "Command/context bubbles close on deactivation between automation calls. Some attempted chained actions did not execute; only observed transitions above are passes. Direct same-call native action execution confirmed the orientation change after restart.",
+    "ScreenCaptureKit returned one invalid-parameter error; actual process/log and subsequent retained-input observations were checked rather than treating that error as an app crash.",
+    "Cross-window split moves, extension popups, active media/capture, interrupted downloads, narrow split layouts, repeated/crash split recovery, full VoiceOver and exact divider ratio persistence remain unverified.",
+    "Saved spaces reopen URLs but do not serialize split relationships in this upstream revision. Full session restoration and space reopening have different guarantees.",
+    "General form/login state restoration is not promised; fixture input autocomplete is disabled.",
+    "Public signing, updates, security qualification and release readiness remain separate.",
+    "Disposable-profile logs include upstream GCM registration error responses. Background network/service inventory remains unqualified; no offline/no-network claim is made."
+  ],
+  "tooling": {
+    "project_validator": "pass",
+    "native_cpp_build": "pass",
+    "patch_hash_tree_replay": 51,
+    "authoring_pairs_equal": 3,
+    "python_tests_reused_unchanged_tooling": 53
+  },
+  "screenshots_local_ignored": [
+    "reports/local/refinement/split-side-by-side.jpg",
+    "reports/local/refinement/split-stacked-final.jpg",
+    "reports/local/refinement/split-after-focus-refresh.jpg"
+  ],
+  "public_release": false
+}

@@ -5,7 +5,63 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — recovery reliability and milestone pushes
+## Latest handoff — native split command integration
+
+- Objective/constraints: continue existing native Mac arm64 redesign; finish core
+  focus/accessibility/lifecycle before Quick Peek, snapshots, cleanup and aliases.
+  Preserve profiles/Keychain and both existing checkouts; two build jobs, no new
+  setup. Normal milestone pushes authorized; no release, main merge, force push,
+  history rewrite, license or visibility change. Repo remains private.
+- Branch: `codex/l-browser-native-redesign`. Previous completed root milestone
+  `189704a` pushed successfully (Customize search); recovery fix `e91824d` also
+  pushed, including earlier redesign work. This checkpoint captures native HEAD
+  `b4caacc90555eb6e67066b62b7442d8380045f3f`, **51 reproducible patches**.
+- Built **30.35s / 3 incremental steps / 2 jobs**. New native commands create a
+  split, focus the other real pane, change side-by-side/stacked and separate while
+  retaining both tabs. Ownership/session contract is in NATIVE-REDESIGN.md.
+- Observed in an owned isolated profile: two actual pages/inputs/URLs, other-pane
+  focus, divider accessibility increments, layout changes, retained inputs after
+  separation/existing-tab picker, correct-origin location denial, 51-byte download
+  matching fixture hash, page fullscreen/return, private pair and normal full-session
+  restart restoring stacked layout/two URLs/history. Native link menu created a
+  new pair while keeping the old pair. Full qualification is **not complete**.
+- Unresolved: direct accessibility activation of an inactive page link produced
+  stale toolbar state and a blank capture until explicit pane focus. Do not call
+  VoiceOver/inactive-page activation passed. Transient command/context menus also
+  close on automation deactivation; attempted non-executed actions are not passes.
+  Split extensions, cross-window moves, media/capture, narrow/large collections,
+  exact ratio persistence and crash recovery remain open. Upstream GCM registration
+  error responses were logged; background-service inventory remains a release gate.
+  Saved-space URL reopen
+  does not retain split metadata; full session restore is distinct. No cleanup or
+  speculative auto-focus patch was applied to recovered/user tabs.
+- Checks: actual native C++ build, project validator, exact **51 patch/hash/tree**
+  replays, authoring/native equality and native whitespace. The same session's
+  **53 tooling tests** cover unchanged tooling; not browser acceptance. See
+  [split evidence](../reports/verified/2026-10-21-macos-split-integration.json).
+- Pending root commit: patch 0051/manifest, local-only HTML fixture source,
+  ownership/acceptance docs and sanitized evidence. Final staged review/push next.
+  Native source is committed/clean; no build/download is running.
+- Last test main PID **73465**, profile `~/project-l-work/profiles/split-check-20261021`.
+  This instance began receiving active browsing during verification; preserve its
+  current tabs and do not assume it is still disposable or force-close it. The
+  regular native profile was quit normally before the build and remains preserved.
+  Logs: `~/project-l-work/logs/refinement-split-command-build.log`, `split-runtime.log`.
+- Owned fixture servers: **72886** on 127.0.0.1:53441 and **72887** on
+  127.0.0.1:53442; only `tests/fixtures/split-view`. Logs `split-fixture-53441.log`
+  and `split-fixture-53442.log` in the external logs directory. Recheck exact
+  processes before stopping/reusing; no duplicate server/build. Captures are local
+  ignored `reports/local/refinement/split-*.jpg`; owned split/stack captures inspected.
+- Next: complete coherent milestone commit/push; then reproduce inactive-page
+  activation using physical focus/VoiceOver and compare upstream behavior before
+  changing lifecycle code. Native extension popup/permission anchoring follows.
+  Keep Quick Peek and later stages unimplemented until this core is dependable.
+- Normal profile launch: save work and quit the test instance normally when ready,
+  then from this repository run `python3 scripts/product.py launch`. To exercise
+  split controls: Cmd+Shift+P, search “split”; existing native tab/link/arrange menus
+  remain available. Never relink the running component app.
+
+## Earlier checkpoint — recovery reliability and milestone pushes
 
 - Objective: finish core native reliability/customization, then sequential split
   view, Quick Peek, session snapshots, safe cleanup and everyday actions. See
@@ -48,9 +104,16 @@ have compiled and received the bounded runtime checks below. No public release.
   separates GUI observations from checks and unverified accessibility matrices.
   No build/download/server or pending preview is active; app remains open on its
   original profile. Log: `~/project-l-work/logs/refinement-customize-search-build.log`.
-- Next: staged source/data review and normal milestone push, then inspect/qualify
-  existing native split view. Keep actual tab/WebContents ownership and native
-  session metadata; never create a second tab model or fake page containers.
+- Customize search committed/pushed as `189704a`; remote feature branch is current.
+- In progress: patch 0051 (`b4caacc905`) exposes existing native split creation,
+  orientation, other-pane focus and safe separation in commands. Ownership/session
+  contract is in NATIVE-REDESIGN.md. Two-job build log:
+  `~/project-l-work/logs/refinement-split-command-build.log`. App quit normally.
+  Owned loopback fixture servers: port 53441 PID 72886, port 53442 PID 72887;
+  serving tests/fixtures/split-view only. No imported profiles or external service.
+- Next: check actual build exit, launch owned disposable split profile, verify
+  focused-page routing, divider, layouts, document retention, normal/private and
+  native full-session restart. Record unverified permission/extension/media cases.
 
 ## Resume checkpoint — 21 October, commands/shortcuts/focus
 

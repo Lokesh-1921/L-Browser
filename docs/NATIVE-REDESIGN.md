@@ -254,3 +254,45 @@ privileged page API is added. Query data is temporary, not exported/persisted or
 sent to a service. Return chooses the first result, arrows move between input and
 results, and the first Escape clears search before a subsequent Escape cancels
 preview. Native Apply/Cancel and the same versioned appearance model remain in use.
+
+
+## Native split ownership and session contract
+
+Reuse Chromium's SplitTabCollection/TabStripModel and MultiContentsView. Each pane
+is an existing TabInterface owning its own WebContents, navigation, document,
+permissions and lifecycle. A split relates exactly two adjacent real tabs in one
+window/profile/group; it is not a second tab list or embedded webpage. Upstream
+context menus select an existing tab or open a link/new tab in a split. No tab
+crosses a normal/private profile boundary. Separate views removes only the split
+relationship and retains both tabs, their documents and navigation state.
+
+The active pane is TabStripModel's active tab. Native page focus updates that model;
+Cmd+L, navigation, find, downloads, extensions and commands retain native routing.
+The built-in active border, inactive-origin label, arrange menu, close-view buttons
+and resizable divider remain in place. Side-by-side and stacked layouts use native
+visual data. A command may focus the other actual tab, switch layout (resetting
+its divider to 50/50), or separate the views without closing them. Revalidate the
+active split on execution; do not retain raw pane identities in command results.
+
+Chromium SessionService records split IDs, layout and ratio with full sessions.
+Continue-where-left-off and native crash Restore can restore that data; this needs
+runtime qualification. Saved tab groups in this revision do not serialize split
+relationships: a space reopened from saved URLs recovers pages without promising
+split/form/back-forward state. Do not silently change the user's startup policy.
+Session snapshots, cross-window movement, page fullscreen and permission/popup
+anchoring need independent acceptance; source reuse alone does not qualify them.
+
+Commands add discoverability to these existing native behaviors. No release-ready
+split guarantee is made until its bounded and outstanding checks are recorded.
+
+
+### Split integration acceptance, 21 October
+
+Patch 0051 adds command access to native split creation, orientation, pane focus
+and non-destructive separation. Bounded real-page checks and full-session restart
+are in the split evidence report. The feature remains incompletely qualified:
+direct inactive-page AX link activation produced stale toolbar/capture state until
+explicit focus. Keep that case, VoiceOver, split extensions and broad lifecycle
+coverage open; do not describe native source reuse as full acceptance. The active
+test instance received user interaction, so it was retained rather than forcibly
+closed. Sensitive session/profile data and captures remain outside Git.

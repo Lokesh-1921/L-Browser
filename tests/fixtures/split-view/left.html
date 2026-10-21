@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
+<meta charset="utf-8">
+<title>Orchard · Split check</title>
+<style>
+:root { color-scheme:light dark; font:18px system-ui; }
+body { max-width:42rem; margin:3rem auto; padding:1.5rem; line-height:1.6; }
+input,button { font:inherit; padding:.65rem; margin:.4rem 0; }
+a { display:block; margin:1rem 0; }
+</style>
+<h1>Orchard</h1>
+<p>A local page for checking two live native browser panes.</p>
+<label>Orchard note <input aria-label="Orchard note" autocomplete="off"></label>
+<a href="http://127.0.0.1:53442/right.html">Open Harbor in the other origin</a>
+<a href="left.html?step=2">Navigate Orchard to step two</a>
+<a href="download.txt" download="l-browser-split-check.txt">Download local split check</a>
+<button id="permission">Request location permission</button>
+<button id="fullscreen">Enter page fullscreen</button>
+<p id="status" role="status"></p>
+<script>
+document.querySelector('#permission').onclick=()=>navigator.geolocation.getCurrentPosition(
+ ()=>document.querySelector('#status').textContent='Location allowed.',
+ ()=>document.querySelector('#status').textContent='Location unavailable or denied.');
+document.querySelector('#fullscreen').onclick=()=>document.documentElement.requestFullscreen();
+</script>

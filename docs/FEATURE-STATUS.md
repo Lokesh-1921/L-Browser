@@ -20,13 +20,13 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 | Focus mode | Implemented and verified | Per-window, temporary; preserves sidebar preferences, rail and site identity. Normal/private/fullscreen/narrow checks recorded. |
 | Extensions | Implemented but incompletely verified | One local no-permission MV3 popup observed in normal layout. Broader extension, focus/split popup and permission anchoring remain unverified. |
 | Accessibility | Implemented but unverified as a complete experience | Native labels/roles/focus and selected keyboard flows observed. Full VoiceOver, contrast, reduced transparency and assistive-technology regression remain open. |
-| Native split view | Upstream implementation present, product integration/qualification incomplete | Existing real tab/split model and MultiContentsView must be reused. Ownership/session/focus/permissions must be documented and checked before acceptance. |
+| Native split view | Native integration implemented; product qualification incomplete | Commands reuse real tab/split model and MultiContentsView. Two pages, focus action, layouts, separation/input retention, picker, deny-origin prompt, download, page fullscreen, private window and full-session restart received bounded checks. Inactive-page AX activation showed stale UI until focus; full VoiceOver, split extensions, cross-window/media and broad recovery remain unqualified. |
 | Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
 | Named session snapshots | Not implemented | Sensitive normal-profile data; restore non-destructively to a new window/space, excluded from appearance exports and Git. |
 | Duplicate cleanup, archive and multi-select workflow | Not implemented as a product workflow | Native tab search exists. Automated archiving must remain off until lifecycle safeguards are verified. |
 | Search aliases, explicit clean-link action, gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom and ordinary copy-link action remain available. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
-Priorities: qualify the existing native split implementation before extending it. Continue
+Priorities: resolve/qualify inactive-pane focus and accessibility, then split extension/popup and lifecycle behavior before Quick Peek. Continue
 remaining core accessibility and popup checks alongside each meaningful integration.
 Quick Peek and later features are sequential work, not simultaneous placeholders.

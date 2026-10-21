@@ -348,5 +348,12 @@
     "tree": "62518db89c224905bc639027903dd9db3f37016f",
     "sha256": "4cbc5d9cf4fd113e35091710fe6ef00d64085e1421e1c0ddeab5e19d60e5ed11",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0051-native-split-command-integration.patch",
+    "commit": "b4caacc90555eb6e67066b62b7442d8380045f3f",
+    "tree": "7236a658b038bf95d39a7b6a61397438f846bb2a",
+    "sha256": "0e5ca08faeefd8ebffd44443d28e1585ace0378117734597d9cf5b5753ffa165",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

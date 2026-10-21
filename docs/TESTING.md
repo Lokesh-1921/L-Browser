@@ -192,3 +192,21 @@ xcrun clang++ -std=c++20 -Wall -Wextra -Werror \
 
 That executable checks input validation only; runtime evidence belongs in the
 separate verified report and STATUS. Do not substitute it for native GUI checks.
+
+
+## Native split integration regression
+
+Use `tests/fixtures/split-view/README.md` and an owned disposable profile; do not
+change startup policy or crash the real development profile. Cmd+Shift+P exposes
+New split view, Switch split layout, Focus other split pane and Separate split into
+tabs. Native tab/link/Arrange menus remain the full upstream controls. Confirm a
+command's matching result is visible before executing it; popup deactivation can
+invalidate automation targets. Observe actual completion before the next action.
+
+Test two independent inputs/URLs, focus and Cmd+L/back/find, both layouts/divider,
+separate with both documents retained, existing-tab choice and explicit link menu,
+normal/private, correct requesting-origin permission denial, local download bytes,
+page fullscreen/exit and explicitly configured full-session restart. Saved groups
+and full-session restoration have different guarantees. Inactive-page AX activation,
+VoiceOver, extensions, media/capture, cross-window moves and broad recovery remain
+open; see the dated evidence instead of inferring passes from this checklist.
