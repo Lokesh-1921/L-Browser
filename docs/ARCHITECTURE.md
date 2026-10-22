@@ -104,7 +104,7 @@ PinnedToolbarActionsModel; optional actions do not replace site identity or
 navigation. Local wallpaper is committed separately on Apply and excluded from
 exports. Build/runtime acceptance of this integration is tracked in STATUS.
 
-Appearance/layout export v4 is a strictly validated 28-field document with six
+Appearance/layout export v5 is a strictly validated 33-field document with six
 allowlisted native action names. Versions 1–3 preserve current values of newer
 layout/scene/widget fields. No executable themes, custom CSS or ordinary-site access to
 these APIs is supported.
@@ -151,7 +151,7 @@ are not one crash-atomic transaction; preview process-crash rollback remains ope
 Only explicit file selection supplies bytes. No persistent file handle, filename
 or machine path is stored. CSP allows blob media/images on this internal origin;
 ordinary sites receive no new API or access. Guest/private pages do not expose it.
-Theme exports use the strict versioned appearance allowlist (currently v4) and exclude all media,
+Theme exports use the strict versioned appearance allowlist (currently v5) and exclude all media,
 asset identifiers, playback settings and private widget content.
 
 Playback is muted and looping, pauses on hidden/freeze/pagehide, resumes on actual
@@ -227,8 +227,8 @@ One IndexedDB readwrite transaction compares the expected revision and writes bo
 current content and history, with strict durability requested and success reported
 only after transaction completion. Conflict handling preserves the local draft,
 shows the newer save and requires an explicit choice. BroadcastChannel carries only
-revision notifications; the validated store is authoritative. A closed panel owns
-no channel or polling/render loop. Before-unload and Escape warn about unsaved
+revision notifications; the validated store is authoritative. A hidden page, or a
+closed panel with its widget disabled, owns no channel or polling/render loop. Before-unload and Escape warn about unsaved
 work; memory-only drafts are not promised after process crashes. Clearing/removing
 content is recoverable within the eight-save bound, not forensic erasure.
 
@@ -237,7 +237,13 @@ This internal origin is unavailable off-record and uses distinct Chromium profil
 storage. Notes are not password-vault encrypted; browser site-data clearing or
 profile loss may remove them. Contents/history are never part of the appearance
 schema, exported theme JSON or Git. Raw verification data stays in owned profiles.
-Current spatial widget integration remains a separate stage over the same store.
+The optional notebook widget uses this same record/editor: saved note excerpt,
+first three tasks and actual completion count. Appearance v5 adds visibility and
+four bounded geometry fields (264–480 × 264–456 CSS pixels); versions 1–4 preserve
+newer notebook choices. The shared three-widget resolver avoids collisions with
+every previously placed widget and stacks when needed. No content enters layout
+history. A generation guard retires async refreshes on hide/open/save and ignores
+out-of-order responses; pending notifications during a load/save refresh afterward.
 
 Primary API reference checked **2026-10-22** for this native Mac build's internal
 WebUI: [Indexed Database API](https://w3c.github.io/IndexedDB/), including transaction

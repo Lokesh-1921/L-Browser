@@ -143,7 +143,11 @@ function render(state:Appearance) {
   for(const [id,value] of [['visual-style',state.visualStyle],['scene-mode',state.sceneMode],['scene-quality',state.sceneQuality]] as const) {element<HTMLSelectElement>(id).value=String(value);}
   element<HTMLInputElement>('show-timer').checked=state.showTimer;
   element('focus-timer').hidden=!state.showTimer;
-  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!canvasEditing;
+  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!state.showNotebook&&!canvasEditing;
+  element('notebook-widget').hidden=!state.showNotebook;
+  element('open-notebook').hidden=!state.showNotebook;
+  element<HTMLInputElement>('show-notebook').checked=state.showNotebook;
+  notebook.setWidgetEnabled(state.showNotebook);
   element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
     button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
@@ -195,6 +199,7 @@ const settingsIndex=[
   ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
   ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
   ['Focus timer','widgets','#show-timer','clock countdown'],
+  ['Local notebook','widgets','#show-notebook','notes checklist tasks private local'],
   ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
   ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
   ['Custom accent','appearance','#accent','color picker'],
@@ -318,7 +323,7 @@ element('accent').addEventListener('change',()=>void preview({...current,accentC
 element('neutral').addEventListener('click',()=>void preview({...current,accentColor:''}));
 document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>button.addEventListener('click',()=>void preview({...current,accentColor:button.dataset['accent']!})));
 element('width').addEventListener('input',()=>void preview({...current,sidebarWidth:Number(element<HTMLInputElement>('width').value)}));
-for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
+for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-notebook','showNotebook'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
   ['reduce-motion','reduceMotion'],['sidebar-collapsed','sidebarCollapsed'],['show-bookmarks','showBookmarksBar'],['show-greeting','showGreeting']] as const) {
   element(id).addEventListener('change',()=>void preview({...current,[key]:element<HTMLInputElement>(id).checked}));
 }
@@ -329,9 +334,9 @@ const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWi
 element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
   const name=button.dataset['preset'];
-  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
-    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
-    name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
+  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showNotebook:true,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
+    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
+    name==='essential'?{...essentialLayout,showNotebook:false,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
     name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
       showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
     {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
@@ -349,7 +354,7 @@ element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);
 element('export').addEventListener('click',()=>{
   const state=parseAppearance(JSON.stringify(current));
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v4.json'; link.click();
+  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v5.json'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
 });
 element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
@@ -408,7 +413,7 @@ const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>(
 const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
 const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
 const notebook=new NotebookView(notebookRoot,updateScene);
-element('open-notebook').addEventListener('click',()=>void notebook.open());
+for(const id of ['open-notebook','notebook-edit']){element(id).addEventListener('click',()=>void notebook.open());}
 function updateScene() {
   if(!current) {return;}
   player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&!notebookRoot.open&&
@@ -419,10 +424,12 @@ function updateScene() {
 element('widget-canvas').addEventListener('focusin',updateScene);
 element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
 function setCanvasEditing(value:boolean) {
-  if(value){widgetEditor.begin();}else{widgetEditor.end();}
   canvasEditing=value; element('canvas-editor').hidden=!value;
+  if(value){widgetEditor.begin();}else{widgetEditor.end();}
   element('widget-canvas').toggleAttribute('data-editing',value);
   element('customize').toggleAttribute('disabled',value);
+  element('open-notebook').toggleAttribute('disabled',value);
+  element('notebook-edit').toggleAttribute('disabled',value);
   element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
   element('arrange-canvas').toggleAttribute('disabled',value);
   widgetEditor.render();updateScene();

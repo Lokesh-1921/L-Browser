@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "native_head": "9f248957a5e1f796fc47af56ef349fdc6d2d2784",
+  "patch_count": 76,
+  "scope": "Optional private notebook in shared widget/appearance system; broader product unfinished",
+  "builds": [
+    {
+      "result": "pass",
+      "seconds": 52.51,
+      "steps": 39,
+      "jobs": 2
+    },
+    {
+      "result": "pass",
+      "seconds": 12.49,
+      "steps": 15,
+      "jobs": 2
+    }
+  ],
+  "observed": [
+    "Saved visibility/content/384x336 geometry retained after normal restart.",
+    "Initial Arrange focus is Widget selector. Keyboard size and Undo/Redo; real pointer resize to432x384; Cancel restores384x336. Shared lock.",
+    "Optional widget hide Apply, enable Cancel, re-enable Apply retains contents.",
+    "Saved note/tasks preview reflects actual store; new-tab load and hidden-tab return read latest save.",
+    "Actual v4 GUI import preserved all five new fields; v5 export731bytes/33keys excludes private contents/media.",
+    "Normal HTTPS rendering and private widget exclusion. Dark/light captures inspected."
+  ],
+  "automated": {
+    "widget_geometry": 615,
+    "widget_controller": 18,
+    "appearance": 90,
+    "notebook_refresh": 5,
+    "notebook_model": 50,
+    "contrast": 867,
+    "scene": 29,
+    "media": 47,
+    "timer": 21,
+    "python": 53,
+    "validator": "pass",
+    "patch_replay": "76 exact ordered hashes/source trees; 13 exact authoring pairs"
+  },
+  "limits": [
+    "No new final-build native narrow-window pass from menu automation; prior narrow evidence retained separately.",
+    "Full VoiceOver/OS reduced modes, quota/eviction/crash/power-loss and full accessibility matrix remain open.",
+    "Notebook body/private data separate from layout exports; no encryption or sudden-power-loss guarantee."
+  ],
+  "failures_and_repairs": [
+    "Initial editor focus preceded unhiding; final build focuses visible selector.",
+    "Out-of-order async refresh risk found by inspection; production generation guard plus deterministic delayed-response tests.",
+    "Initial drag coordinates ineffective; actual pointer trace then successful calibrated resize.",
+    "Premature file-picker input corrected with verified path field before import."
+  ]
+}

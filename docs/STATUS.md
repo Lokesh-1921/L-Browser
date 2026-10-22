@@ -5,13 +5,57 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — private notebook foundation
+## Active checkpoint — optional notebook widget and refresh lifecycle
+
+- Continuing the full consolidated brief, stage B; no setup/identity/profile/Keychain/
+  licensing/security or visibility change. Same feature branch. Previous root
+  `e24d7aa` confirmed pushed. Native **`9f248957a5e1f796fc47af56ef349fdc6d2d2784`**,
+  **76 patches** (0075 layout/prefs, 0076 refresh/focus). Root checkpoint audit in progress.
+- One optional widget over the existing private notebook: saved excerpt, actual
+  tasks/completion count, same editor/store. Shared three-widget collision/resize/
+  grid/keyboard/lock/Undo system; appearance **v5, 33 fields**, v1–v4 migration.
+  Hidden/disabled closed widgets release channels and own no polling. Newest-read
+  generation prevents stale response/error replacement; notifications while busy
+  refresh afterward. This is an inspected race repair with a deterministic test,
+  not a claim of having reproduced user data loss.
+- Actual app: saved size/visibility/content survived normal restart, Arrange focuses
+  selector, notebook pointer resize **384×336→432×384**, Cancel restores saved size;
+  keyboard size and Undo/Redo, shared lock, hide Apply/enable Cancel/re-enable Apply,
+  save through same editor, new tab, hidden-tab refresh after switching. Actual
+  v4 import retained all five v5 fields. Actual v5 export **731 bytes / 33 keys**,
+  no notebook/media/browsing contents. Private page excludes widgets. HTTPS page
+  rendered. Dark/light inspected; attempted native narrow-menu automation did not
+  establish a new final-build narrow pass, retained as open OS matrix rather than
+  claiming menu invocation equals resize. Prior narrow evidence remains separate.
+- Final native build PASS **12.49s / 15 steps / 2 jobs**, after first widget build
+  PASS **52.51s / 39**. Logs `~/project-l-work/logs/notebook-widget-build.log` and
+  `notebook-widget-final-build.log`. Initial pointer attempts used wrong coordinates;
+  actual pointer trace calibrated Retina mapping before successful resize.
+- Checks: 615 geometry, 18 controller, 90 appearance/migration/export, 5 refresh,
+  50 notebook, 867 contrast, 29 scene, 47 media, 21 timer, 53 Python + validator PASS.
+  Exact **76 patch/hash/tree replay + 13 authoring pairs PASS**, using a temporary index.
+- Owned browser quit normally; regular profile remained closed and untouched.
+  Profiles and generated test notes/media stay outside Git. Raw captures/fixture
+  export in ignored `reports/local/notebook-widget/`. Independent split servers
+  72886/72887, ports 53441/53442 preserved. No build/download/test/replay remains active.
+- Limits: broader crash/quota/VoiceOver/OS modes, preset library, utility panels and
+  remaining master capabilities unfinished. No complete accessibility/release claim.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Customize → Widgets → Local notebook → Apply; Arrange widgets for shared layout.
+- Exact next: completed 76-patch/13-authoring-pair replay; audit/commit/push this coherent
+  checkpoint, then immediately inspect unavailable upstream AI/service entry points
+  observed during initial new-tab/private loading; suppress unsupported affordances
+  through appropriate product eligibility, preserving normal search/navigation.
+  Continue stage C filtering architecture/license investigation and deterministic
+  request fixtures. Do not incorporate third-party source/lists before licensing.
+
+## Previous checkpoint — private notebook foundation
 
 - Objective: continue every consolidated requirement in verified stages, not stop
   after one checkpoint. Root began `107a6ed`, same private feature branch
   `codex/l-browser-native-redesign`; no setup, new checkout, identity/profile/
   Keychain/license/security change or release. Native **`94718db5d98c25b48794afb3f48479c2fd84042a`**,
-  **74 reproducible patches**. Root implementation is being audited for normal push.
+  **74 reproducible patches**. Root **e24d7aa1c48c9de54ee808bae679d46c7e07bce3** pushed normally; remote SHA matched and repository remained PRIVATE.
 - Added original modular local notebook: notes up to 8,192 characters, 32 editable,
   reorderable/checkable tasks; explicit saves, eight previous saved versions,
   recoverable clear/removal/draft replacement, stale-save conflict review. Native

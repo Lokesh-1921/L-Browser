@@ -149,6 +149,11 @@
     .canvas-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;} .canvas-buttons span {font-size:12px;margin-right:6px;}
     #canvas-status {min-height:1em;font-size:12px;color:var(--muted);}
     button:disabled {opacity:.5;cursor:default;}
+    #notebook-preview {font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+    #notebook-task-preview {padding:0;list-style:none;font-size:12px;line-height:1.6;}
+    #notebook-task-preview li {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+    #notebook-summary {font-size:11px;color:var(--muted);}
+    #notebook-widget .widget-handle {margin-bottom:12px;}
     #notebook {width:min(760px,calc(100vw - 32px));}
     #notebook .notebook-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;}
     #notebook-fields {padding:0;border:0;margin:20px 0;min-width:0;}
@@ -181,7 +186,7 @@
   <div id="wallpaper"></div>
   <div id="live-wallpaper" hidden aria-hidden="true"><video id="video-wallpaper" muted loop playsinline preload="metadata" disablepictureinpicture></video><img id="video-poster" alt=""></div>
   <main class="scene-page">
-    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="open-notebook">Notebook</button><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
+    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="open-notebook" hidden>Notebook</button><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
     <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
     <form id="navigation" role="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Where will you go next?"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
     <section id="destinations" aria-label="Destinations"><h2>YOUR DESTINATIONS</h2><cr-most-visited reflow-on-overflow></cr-most-visited></section>
@@ -192,11 +197,16 @@
         <div id="timer-value" role="timer" aria-label="Time remaining">25:00</div><label class="timer-duration">Minutes<input id="timer-minutes" type="number" min="1" max="90" value="25" aria-label="Focus duration in minutes"></label>
         <div class="timer-actions"><button id="timer-toggle">Start focus</button><button id="timer-reset">Reset</button></div><p id="timer-message" role="status" aria-live="polite"></p><button id="timer-resize" class="widget-resize" aria-label="Resize focus timer" aria-describedby="canvas-note" hidden>↘</button>
       </article>
+      <article id="notebook-widget" class="flow-widget" hidden aria-label="Local notebook">
+        <button id="notebook-handle" class="widget-handle" aria-label="Move notebook" aria-describedby="canvas-note"><span class="widget-kicker">YOUR NOTEBOOK</span><span aria-hidden="true">⠿</span></button>
+        <p id="notebook-preview">Make room for an idea.</p><ul id="notebook-task-preview" aria-label="Saved tasks preview"></ul><p id="notebook-summary">Notes and tasks · saved on this Mac</p><button id="notebook-edit">Open notebook</button>
+        <button id="notebook-resize" class="widget-resize" aria-label="Resize notebook" aria-describedby="canvas-note" hidden>↘</button>
+      </article>
     </section>
     <section id="canvas-editor" aria-label="Widget layout editor" hidden>
       <div class="canvas-heading"><h2>Edit widgets</h2><label><input id="canvas-lock" type="checkbox"> Lock layout</label></div>
       <p id="canvas-note">Drag a title or corner. Arrow keys move a focused title; arrows on a corner resize. Shift takes larger steps. Use the buttons below without dragging. Escape cancels a drag, then the editing session.</p>
-      <div class="canvas-controls"><label>Widget <select id="canvas-widget"><option value="clock">Clock</option><option value="timer">Focus timer</option></select></label><output id="canvas-size"></output></div>
+      <div class="canvas-controls"><label>Widget <select id="canvas-widget"><option value="clock">Clock</option><option value="timer">Focus timer</option><option value="notebook">Notebook</option></select></label><output id="canvas-size"></output></div>
       <div class="canvas-buttons"><span>Move</span><button data-adjust="move:ArrowLeft" aria-label="Move widget left">←</button><button data-adjust="move:ArrowRight" aria-label="Move widget right">→</button><button data-adjust="move:ArrowUp" aria-label="Move widget up">↑</button><button data-adjust="move:ArrowDown" aria-label="Move widget down">↓</button><span>Size</span><button data-adjust="resize:ArrowLeft">Narrower</button><button data-adjust="resize:ArrowRight">Wider</button><button data-adjust="resize:ArrowUp">Shorter</button><button data-adjust="resize:ArrowDown">Taller</button></div>
       <p id="canvas-status" role="status" aria-live="polite"></p>
       <div class="actions"><button id="canvas-undo">Undo</button><button id="canvas-redo">Redo</button><button id="canvas-reset">Restore layout</button><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div>
@@ -290,9 +300,10 @@
     <section id="panel-widgets" role="tabpanel" aria-labelledby="section-widgets" hidden>
       <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
       <label class="field">Focus timer<input id="show-timer" type="checkbox"></label>
+      <label class="field">Local notebook<input id="show-notebook" type="checkbox"></label>
       <label class="field">Heading and introduction<input id="show-greeting" type="checkbox"></label>
       <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
-      <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer state stays on this Mac, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
+      <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer and notebook contents stay in this profile, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
     </section>
     <section id="panel-performance" role="tabpanel" aria-labelledby="section-performance" hidden>
       <label class="field">Scene performance<select id="scene-quality"><option value="0">Still</option><option value="1">Balanced</option><option value="2">Expressive</option></select></label>
@@ -300,7 +311,7 @@
     </section>
     <p id="studio-message" role="status" aria-live="polite"></p>
     <footer class="studio-footer"><div class="actions"><button id="export">Export</button><button id="import">Import…</button><button id="reset">Reset all</button></div><div class="actions"><button id="cancel">Cancel</button><button id="apply">Apply</button></div></footer>
-    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 4 exports include supported appearance/layout preferences only.</p>
+    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 5 exports include supported appearance/layout preferences only.</p>
   </dialog>
   <input id="appearance-file" type="file" hidden>
   <input id="video-file" type="file" accept="video/webm,.webm" hidden>

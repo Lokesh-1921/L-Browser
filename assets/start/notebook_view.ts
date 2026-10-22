@@ -2,10 +2,13 @@
 import {emptyContent,emptyRecord,NotebookConflict,validateContent} from './notebook_model.js';
 import type {NotebookContent,NotebookRecord} from './notebook_model.js';
 import {readNotebook,saveNotebook} from './notebook_store.js';
+import {NotebookRefresh} from './notebook_refresh.js';
 export class NotebookView {
   private record:NotebookRecord=emptyRecord();private draft:NotebookContent=emptyContent();
   private held:NotebookContent|null=null;private conflict:NotebookRecord|null=null;
   private busy=false;private ready=false;private channel:BroadcastChannel|null=null;
+  private widgetEnabled=false;private disposed=false;
+  private refresh=new NotebookRefresh();private refreshPending=false;
   private root:HTMLDialogElement;private changed:()=>void;
   private el<T extends HTMLElement>(id:string):T{return document.getElementById(id) as T;}
   constructor(root:HTMLDialogElement,changed:()=>void){
@@ -30,46 +33,63 @@ export class NotebookView {
     this.el('notebook-close').addEventListener('click',()=>this.close(false));
     this.el('notebook-discard').addEventListener('click',()=>this.close(true));
     root.addEventListener('cancel',e=>{e.preventDefault();this.close(false);});
-    root.addEventListener('close',()=>{this.channel?.close();this.channel=null;this.changed();});
+    root.addEventListener('close',()=>{this.lifecycle();this.changed();});
     window.addEventListener('beforeunload',e=>{if(this.root.open&&this.dirty()){e.preventDefault();e.returnValue='';}});
-    window.addEventListener('pagehide',e=>{if(!e.persisted){this.channel?.close();this.channel=null;}});
+    document.addEventListener('visibilitychange',()=>this.lifecycle());
+    window.addEventListener('pageshow',()=>this.lifecycle());
+    window.addEventListener('pagehide',e=>{this.refresh.invalidate();if(!e.persisted){this.disposed=true;}this.channel?.close();this.channel=null;});
+  }
+  setWidgetEnabled(value:boolean){if(this.widgetEnabled===value){return;}this.widgetEnabled=value;this.lifecycle();}
+  private lifecycle(){
+    if(this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){
+      this.refresh.invalidate();this.channel?.close();this.channel=null;return;
+    }
+    if(!this.channel){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());void this.external();}
+  }
+  private renderWidget(){
+    this.el('notebook-preview').textContent=this.record.current.content.note.slice(0,220)||'Make room for an idea.';
+    const tasks=this.record.current.content.tasks,list=this.el('notebook-task-preview');list.replaceChildren();
+    for(const task of tasks.slice(0,3)){const item=document.createElement('li');item.textContent=(task.done?'✓ ':'○ ')+task.text;list.append(item);}
+    this.el('notebook-summary').textContent=tasks.length?`${tasks.filter(t=>t.done).length} of ${tasks.length} tasks complete`:'Notes and tasks · saved on this Mac';
   }
   private dirty(){return JSON.stringify(this.draft)!==JSON.stringify(this.record.current.content);}
   private note(text:string){this.el('notebook-status').textContent=text;}
   async open(){
     if(this.root.open){this.el('notebook-note').focus();return;}
-    this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
+    this.refresh.invalidate();this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
     try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');}
     catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
     finally{this.busy=false;this.controls();if(this.ready&&this.root.open&&document.hasFocus()){this.el('notebook-note').focus();}}
-    if(this.root.open){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());}
+    this.lifecycle();this.flushRefresh();
   }
+  private flushRefresh(){if(this.refreshPending){this.refreshPending=false;void this.external();}}
   private async external(){
-    if(this.busy||!this.ready||!this.root.open){return;}
-    try{const record=await readNotebook();if(record.current.revision===this.record.current.revision){return;}
-      if(this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
-      else{this.record=record;this.draft=structuredClone(record.current.content);this.render();this.note('Updated from another tab.');}
-    }catch(e){this.note(e instanceof Error?e.message:'Could not refresh notebook.');}
+    if(this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){return;}
+    if(this.busy){this.refreshPending=true;return;}
+    await this.refresh.run(readNotebook,record=>{if(record.current.revision===this.record.current.revision){this.renderWidget();return;}
+      if(this.root.open&&this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
+      else{this.record=record;this.draft=structuredClone(record.current.content);if(this.root.open){this.render();this.note('Updated from another tab.');}else{this.renderWidget();}}
+    },e=>{this.note(e instanceof Error?e.message:'Could not refresh notebook.');this.el('notebook-summary').textContent='Notebook unavailable. Open it to inspect the problem.';});
   }
   private async save(replace:boolean){
     if(this.busy||!this.ready||(!replace&&this.conflict)){return;}
-    this.busy=true;this.controls();
+    this.refresh.invalidate();this.busy=true;this.controls();
     try{const content=validateContent(this.draft);const base=replace?this.conflict!.current.revision:this.record.current.revision;
       this.record=await saveNotebook(base,content);this.draft=structuredClone(this.record.current.content);this.conflict=null;this.held=null;
       this.channel?.postMessage(this.record.current.revision);this.render();this.note('Saved on this Mac. Earlier saved versions remain below.');
     }catch(e){if(e instanceof NotebookConflict){this.conflict=e.record;}this.note(e instanceof Error?e.message:'Could not save notebook.');}
-    finally{this.busy=false;this.controls();}
+    finally{this.busy=false;this.controls();this.flushRefresh();}
   }
   private close(discard:boolean){
     if(this.busy){return;}
     if(!discard&&this.dirty()){this.note('Unsaved changes. Save them, keep editing, or choose Close without saving.');this.el('notebook-discard').hidden=false;return;}
-    this.root.close();this.el('open-notebook').focus();
+    this.root.close();this.el(this.el('open-notebook').hidden?'customize':'open-notebook').focus();
   }
   private render(){
     this.el<HTMLTextAreaElement>('notebook-note').value=this.draft.note;this.renderTasks();
     const select=this.el<HTMLSelectElement>('notebook-versions');select.replaceChildren();
     this.record.history.forEach((item,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`Version ${item.revision} · ${new Date(item.savedAt).toLocaleString()}`;select.append(o);});
-    this.controls();
+    this.controls();this.renderWidget();
   }
   private renderTasks(){
     const list=this.el('notebook-tasks');list.replaceChildren();

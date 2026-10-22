@@ -263,3 +263,20 @@ Test an aborted real transaction and malformed/future record only with reversibl
 disposable fixtures; retain raw content, disable writing and restore test data afterward.
 Capture light/dark/narrow and inspect focus. Full quota/eviction/power-loss/VoiceOver
 qualification remains separate. No personal notes belong in evidence or source control.
+
+## Optional notebook widget / appearance v5
+
+Run `node --experimental-strip-types tests/notebook_refresh_test.mts`, the notebook
+model checks and existing widget/appearance checks above. Five production refresh
+regressions exercise late responses, retired reads/errors and visible resumption.
+The geometry suite now covers three widgets (615 checks), controller suite 18 and
+appearance suite 90, including v1–v5 migration and rejected private-content fields.
+
+In an owned profile: Customize → Widgets → Local notebook → Apply. Save a note/task
+fixture in the existing editor. Verify compact preview, another tab's save after
+switching, hide/preview-Cancel/re-enable without data loss, pointer and keyboard
+resize, lock/history, Cancel and normal restart. Arrange widgets must focus its
+selector. Export v5 has exactly 33 allowed fields; native v4 GUI import must retain
+notebook visibility and all four geometry fields. Recheck private windows, narrow
+layouts and light/dark, and keep OS VoiceOver qualification separate from AX labels.
+No notebook contents or raw screenshots are source inputs.

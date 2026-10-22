@@ -516,5 +516,19 @@
     "tree": "42e256ee3961ed7972fbed3c82c8f623eb5bd014",
     "sha256": "a87a9ba0b7ca4be45de1e8be86bb02190b16be2d0a4cd2145f77793dfe257451",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0075-notebook-widget-and-v5-layout.patch",
+    "commit": "d4781b34205dc2ac75ae4e2037ad9de9db2fb7ca",
+    "tree": "6d913582e8ebc98dd323f938121cb2bb1227018b",
+    "sha256": "247b3ff9bad0a39977559f083740a6caf10be96d0741da4dab54a21fda7627e6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0076-notebook-refresh-retirement-and-editor-focus.patch",
+    "commit": "9f248957a5e1f796fc47af56ef349fdc6d2d2784",
+    "tree": "735962840ae763011c017003520a2dd4723f27d5",
+    "sha256": "df3a47fe3a1e835dd8cfca39f57ee3a9bff34834ec376b46aff88fafd2c0a683",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

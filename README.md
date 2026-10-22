@@ -61,16 +61,16 @@ merely to launch it. Keep component apps inside their complete output tree.
   local image/WebM wallpaper and editable destinations. Customize retains its layout presets
   and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
-  content corners, optional start modules and reversible preview. Version 4 settings
-  transfer validates appearance/layout only and migrates versions 1–3. Clock and timer support bounded move/resize, lock, reset and editing-session
+  content corners, optional start modules and reversible preview. Version 5 settings
+  transfer validates appearance/layout only and migrates versions 1–4. Clock, timer and optional notebook support bounded move/resize, lock, reset and editing-session
   undo/redo with pointer, keyboard and button controls. Timer
   contents remain private local data and are excluded from appearance exports.
   Runtime coverage
   and untested cases are listed in STATUS; preview crash rollback is not journaled.
 - Profile-local notebook panel for notes and checklist tasks, explicit saves, eight
   previous versions and cross-tab conflict review. Contents stay outside theme
-  exports; browser storage clearing can remove them. Spatial widget integration
-  and complete crash/accessibility qualification remain unfinished.
+  exports; browser storage clearing can remove them. Its optional widget uses the shared layout/editor. Complete crash/accessibility
+  qualification remains unfinished.
 - Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
   order, real tab membership and selected-space restart restoration. Removing a
   space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
