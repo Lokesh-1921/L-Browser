@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Active checkpoint — clean156 engine update drill
 
-- Root **ff703191eb6afd52e241e703b2bb215eeefcbb23** confirmed pushed to private
+- Root **28a612f114415daccc50fa6c8933ecde14f1b17b** confirmed pushed to private
   `codex/l-browser-native-redesign`. Existing product native checkpoint
   **616daf6f9f73fe43c7d27e868e1086d49929184d** and78 patches retained on its
   original branch; tested155 product/baseline outputs and all profiles untouched.
@@ -25,8 +25,8 @@ have compiled and received the bounded runtime checks below. No public release.
   only unstaged dependency revision differences during pre-sync, still reject all
   staged changes and actual file/untracked edits in every recursed repository.
   Strict root/dependency cleanliness is required after sync and before building.
-  Six real temporary-Git transition/inventory regressions and8 workflow safety
-  tests pass; all**105 Python tests** + project validator pass. Failed attempts
+  Six real temporary-Git transition/inventory regressions and9 workflow safety
+  tests pass; all**106 Python tests** + project validator pass. Failed attempts
   retained. Pinned gclient recurse was found to fetch GCS dependencies even with
   --scm=git; its owned precheck group was stopped with SIGINT. No partial data was
   deleted. Direct AST/literal-only inventory now checks151 existing Git roots
@@ -34,24 +34,31 @@ have compiled and received the bounded runtime checks below. No public release.
 - **One explicit sync is running** PID44304/tool session51145, log
   `~/project-l-work/logs/engine-156-sync-direct.log`; stopped precheck log
   `engine-156-sync-resume.log`; initial guard failure `engine-156-sync.log`;
-  completed fetch `engine-156-candidate-fetch.log`.171GiB free at latest check.
+  completed fetch `engine-156-candidate-fetch.log`.164GiB free at latest check.
+  **One dependent build is queued**, PID47080/tool session63817, waiting on the
+  sync lock; log `~/project-l-work/logs/engine-156-baseline-build.log`. No compiler
+  is active yet. Queued build revalidates successful sync, source/SDK/space and
+  refuses on failed sync; it never overlaps sync. Do not start a duplicate.
   Stage/owner/recovery marker outside Git:
   `~/project-l-work/.project-l-engine-update.json` (currently source_selected).
   No browser/native build active. Independent split servers72886/72887 verified
   still running and preserved; no protection-fixture server active.
-- Current uncommitted: `engine_update.py`, candidate config, transition checker
-  enhancement/tests and docs/evidence, pending audit/normal checkpoint push.
+- Current uncommitted: build-queue guard/test, docs/evidence update, pending
+  audit/normal checkpoint push. Candidate workflow/source checkpoint is pushed.
   This is baseline-staging tooling, not a completed engine-upgrade claim. Licensing,
   profile/Keychain and security boundaries retained.
   Output target is a separate `out/UpstreamArm64-156.0.8078.48`, two jobs. Sync/hook
   downloads may be severalGiB or more; baseline output budget50–80GiB/hours, with
   explicit120GiB pre-sync/100GiB pre-build free-space policy.180GiB free at start.
-- Exact next: inspect running sync/log first; do not duplicate. On success marker
-  says synced_no_hooks and strict checks pass. Then, from this repository, run
-  `caffeinate -i python3 scripts/engine_update.py build --allow-downloads >
-  ~/project-l-work/logs/engine-156-baseline-build.log 2>&1`. Inspect actual result,
-  launch clean candidate with its own disposable profile and verify before porting
-  product patches or changing active lock. Never reset source/dependency changes.
+- Exact next: inspect the existing sync **and queued build** processes/logs first;
+  monitor them while active. The queued command is already
+  `caffeinate -i python3 scripts/engine_update.py build --wait-for-sync --allow-downloads`.
+  It will compile only if sync succeeds and checks pass. Do not run another build.
+  When both exit, inspect `python3 scripts/engine_update.py inspect` and both logs.
+  If stage=built, launch/verify the new clean Chromium.app using an owned separate
+  candidate profile before porting product patches/changing active lock. If either
+  failed, preserve state/partial downloads and fix the actual log failure; do not
+  reset dependencies or rerun setup. Original product branch/output remain intact.
 - Existing app: `cd /Users/human/Downloads/HumanBP` then
   `python3 scripts/product.py launch`. This still launches the recorded155 product,
   not a newly built156. Full26-section task remains active/unfinished; engine

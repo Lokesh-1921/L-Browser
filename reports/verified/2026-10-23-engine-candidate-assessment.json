@@ -18,9 +18,9 @@
   "candidate_baseline_branch_selected": true,
   "candidate_build_run": false,
   "guard_regressions": {
-    "workflow": 8,
+    "workflow": 9,
     "dependency_transition_and_inventory": 6,
-    "all_python_tests": 105,
+    "all_python_tests": 106,
     "project_validator": "pass"
   },
   "first_sync_attempt": "stopped before dependency downloads on expected gitlink transitions; repaired and resumed",
@@ -37,5 +37,11 @@
     "gclient_recurse_side_effect_discovered": true,
     "downloading_precheck_stopped": true,
     "explicit_sync_now_in_progress": true
+  },
+  "dependent_build": {
+    "queued_once": true,
+    "compiler_started_at_checkpoint": false,
+    "waits_for_sync_lock": true,
+    "failed_sync_does_not_pass_build_gate": true
   }
 }

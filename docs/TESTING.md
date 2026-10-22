@@ -334,13 +334,14 @@ candidate156 assessment awaits fetch completion. A virtual apply is not a build.
 
 ## Engine update staging guards — 23 October
 
-Eight `test_engine_update.py` cases cover candidate/state ownership, separate SDK
+Nine `test_engine_update.py` cases cover candidate/state ownership, separate SDK
 policy, download acknowledgment, space refusal, concurrent lock, atomic owner-only
 state, wrong/dirty source and running-operation refusal. Six
 `test_checkout_transition.py` cases distinguish expected unstaged dependency commit
 transitions from staged/source changes; check children independently; reject
 inventory code, traversal and symlink escape. Default cleanliness remains strict.
 The actual direct inventory checked151 existing Git roots and reached explicit
-sync. Full candidate sync/build/launch remains pending, separate from105 Python
+sync. The build-lock ordering case confirms a waiting build cannot acquire the active
+sync lock early. Full candidate sync/build/launch remains pending, separate from106 Python
 passes. The first transition refusal and stopped GCS-downloading precheck are
 retained as failed/interrupted attempts, not relabeled as passes.

@@ -4,6 +4,7 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -64,6 +65,22 @@ class EngineUpdateSafetyTests(unittest.TestCase):
                     self.fail('Concurrent update acquired the lock')
         with update.operation_lock(self.work):
             pass
+
+    def test_waiting_build_cannot_acquire_sync_lock_early(self):
+        entered, acquired = threading.Event(), threading.Event()
+        def wait_for_lock():
+            entered.set()
+            with update.operation_lock(self.work, wait=True):
+                acquired.set()
+        with update.operation_lock(self.work):
+            thread = threading.Thread(target=wait_for_lock, daemon=True)
+            thread.start()
+            self.assertTrue(entered.wait(1))
+            thread.join(.02)
+            self.assertFalse(acquired.is_set())
+        thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertTrue(acquired.is_set())
 
     def test_state_replacement_is_complete_owner_only_and_leaves_active_marker(self):
         active = self.work / '.project-l-workspace.json'; active.write_text('preserved')

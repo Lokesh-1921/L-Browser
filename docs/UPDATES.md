@@ -162,3 +162,11 @@ After clean candidate compilation, use an owned separate profile for native
 launch/rendering/version/architecture checks. Only then port reviewed product
 patches on an integration branch, record exact trees/hashes, rebuild and run
 regressions before advancing the active lock/marker. No release or signing occurs.
+
+A single dependent build may be queued with
+`python3 scripts/engine_update.py build --wait-for-sync --allow-downloads`.
+It waits on the existing guarded operation's file lock, then repeats readiness and
+completed-sync validation. It does not compile concurrently with sync; a failed
+sync leaves a stage the build refuses. Check processes before queueing; do not
+start multiple waiting builds. The lock-order regression proves a waiting build
+cannot enter early. This is a local dependent operation, not a scheduled monitor.

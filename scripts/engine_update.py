@@ -44,12 +44,14 @@ def write_state(work, state):
 
 
 @contextmanager
-def operation_lock(work):
+def operation_lock(work, wait=False):
     path = work / '.project-l-engine-update.lock'
     with path.open('a') as stream:
         os.chmod(path, 0o600)
         try:
-            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if wait:
+                print('Waiting for the guarded sync to finish before checking build readiness.', flush=True)
+            fcntl.flock(stream, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         except BlockingIOError:
             raise ValueError('Engine update is already running; inspect its log instead') from None
         yield
@@ -237,15 +239,19 @@ def main():
     parser.add_argument('action', choices=['inspect', 'sync', 'build'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
     parser.add_argument('--allow-downloads', action='store_true')
+    parser.add_argument('--wait-for-sync', action='store_true',
+                        help='Build only: wait for the current guarded sync lock, then revalidate state; never bypass a failed sync')
     args = parser.parse_args()
     try:
         if (platform.system(), platform.machine()) != ('Darwin', 'arm64'):
             raise ValueError('Candidate baseline requires native macOS arm64')
+        if args.wait_for_sync and args.action != 'build':
+            raise ValueError('--wait-for-sync applies only to the dependent baseline build')
         work, data = args.work.expanduser().resolve(), candidate()
         if args.action == 'inspect':
             print(json.dumps({'candidate': data, 'state': json.loads((work / STATE).read_text()) if (work / STATE).exists() else None}, indent=2))
         else:
-            with operation_lock(work):
+            with operation_lock(work, wait=args.wait_for_sync):
                 require_idle(work)
                 (sync if args.action == 'sync' else build)(work, data, args.allow_downloads)
         return 0
