@@ -5,7 +5,44 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — browser-owned protection identity
+## Active checkpoint — engine candidate compatibility assessment
+
+- Root **4f339fa52920a7b8882f5ad7936ee8e878d56a0d** confirmed pushed to the private
+  redesign branch. Native **616daf6f9f73fe43c7d27e868e1086d49929184d**, clean,
+  78 exact-replay-verified patches. Existing working app/output/profiles retained.
+- Next priority is the open156 engine-security upgrade drill (UPDATES). New
+  `check_patch_candidate.py` assesses ordered applicability in an isolated index;
+  never switches a branch or edits checkout/dependencies. Five focused tests pass,
+  including conflict/hash/dirty-source refusal and preservation of HEAD/index/files.
+  Actual active155-base assessment applies all78, matches expected product tree.
+- Candidate fetch is running once in the existing source repository, PID39628,
+  tool session46572; log `~/project-l-work/logs/engine-156-candidate-fetch.log`.
+  Command: `git fetch --no-tags --depth=1 origin
+  refs/tags/156.0.8078.48:refs/tags/156.0.8078.48`. Do not start a duplicate. No
+  checkout switch, candidate baseline, dependency sync, hooks or native build yet.
+  Disk180GiB free at start. Revision transfer may be substantial; subsequent sync
+  and two-job baseline/product builds need additional storage and hours.
+- Independent filter-read fix: CLI now bounds the read itself to4MiB+1 before
+  parsing, closes the file and refuses oversize/encoding/IO failures without rules.
+  13 focused filter tests pass, including growth-race and invalid-file cases; all91
+  Python tests and project validator pass. No changed rules/native source, so no
+  duplicate build needed. Input guard and isolated assessment tooling form this reviewed maintenance checkpoint.
+- Current uncommitted: input guard, isolated assessment tooling/tests and dated
+  docs/evidence, pending final audit and ordinary push. Candidate fetch remains
+  independent and must be checked before continuing.
+  No native uncommitted changes. Browser/build/fixture server closed; independent
+  split servers72886/72887 preserved. Public-only component metadata is in Git;
+  authorized development private key remains outside Git, not a build input.
+- Exact next: verify fetch exit/tag SHA equals
+  `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`, then run
+  `python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`.
+  Record conflicts honestly; a clean virtual apply is not compile/runtime acceptance.
+  Preserve existing baseline/feature branches/output before any later source switch.
+- Existing app launch: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Full master brief remains active; native
+  protection policy/pack/exception/counter service and other inventory gates unfinished.
+
+## Previous checkpoint — browser-owned protection identity
 
 - Full master brief remains active. Root **33b02f3** security guard confirmed
   pushed, repository PRIVATE, same feature branch/licensing. Native now

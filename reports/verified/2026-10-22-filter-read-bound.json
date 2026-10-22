@@ -1,0 +1,17 @@
+{
+  "checked_on": "2026-10-22",
+  "scope": "filter compiler CLI input bound",
+  "native_head_unchanged": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "read_limit_bytes": 4194305,
+  "parser_limit_bytes": 4194304,
+  "focused_tests": 13,
+  "all_python_tests": 91,
+  "project_validator": "pass",
+  "cases": [
+    "Growing input requests only bounded bytes and emits no rules",
+    "Invalid UTF-8 or IO failure emits no rules with exit1",
+    "Unsupported format retains exit2 and whole-pack rejection",
+    "Original fixture output unchanged"
+  ],
+  "native_build": "not needed; native code and rule data unchanged"
+}

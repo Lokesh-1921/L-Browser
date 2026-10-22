@@ -42,7 +42,7 @@ it requires a new real build for 156. SDK minimum is not runtime qualification.
 Only small official metadata/instruction reads have run. No source/toolchain sync,
 new baseline, patch port, native build or lock update has run for this candidate.
 
-Before integration, retain the current 77-patch checkpoint and build evidence,
+Before integration, retain the current captured-patch checkpoint and build evidence,
 inspect storage (179 GiB free at assessment) and process state, then execute the
 clean-upstream/patch-port drill below on a separate integration branch. Reuse the
 existing source/dependencies; do not overwrite the current feature branch or
@@ -107,3 +107,22 @@ removing a faulty product patch on a safe current engine with a higher bundle
 version, not reissuing an older vulnerable engine. If safe maintenance cannot be
 sustained, stop advertising affected downloads and inform users while preserving
 required license/source access. Review the incident and add useful regressions.
+
+## Non-destructive patch compatibility assessment
+
+After fetching and verifying a reviewed candidate's exact commit in the existing
+source repository, run from this management repository:
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate <exact-reviewed-40-character-SHA>
+```
+
+The command validates patch hashes and applies the ordered series to a temporary
+Git index, stopping at the first conflict. It does not fetch, switch branches,
+change the real index/source/lock/dependencies, start a build or access profiles.
+Git may retain newly written loose objects. Exit0 means clean virtual application,
+2 means a port is needed,1 means assessment unavailable. Even exit0 requires the
+new clean baseline, compilation and runtime qualification. First test coverage
+includes unchanged real index/HEAD/files on success and conflict, dirty-source and
+bad-hash refusal. Active-base assessment reproduced the known78-patch product tree.
+Candidate156 assessment remains pending its revision fetch at this checkpoint.

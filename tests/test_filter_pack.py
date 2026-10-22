@@ -1,5 +1,6 @@
 # Copyright 2026 Lokesh. Original contributions: all rights reserved.
 import json
+import io
 from pathlib import Path
 import sys
 import unittest
@@ -67,6 +68,28 @@ class FilterPackTests(unittest.TestCase):
         self.assertEqual(len(report['source_sha256']), 64)
         self.assertEqual((a, report), fp.compile_filters(data))
         self.assertNotIn('tracker.example', json.dumps(report))
+
+    def test_cli_bounds_read_even_when_file_size_changes(self):
+        class InputStream(io.BytesIO):
+            def read(self, size=-1):
+                self.requested = size
+                return super().read(size)
+        stream = InputStream(b'x' * (fp.MAX_BYTES + 4096))
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(sys, 'argv', ['filter_pack.py', 'growing.txt']), patch.object(Path, 'open', return_value=stream), patch('sys.stdout', output), patch('sys.stderr', errors):
+            self.assertEqual(fp.main(), 1)
+        self.assertEqual(stream.requested, fp.MAX_BYTES + 1)
+        self.assertEqual(output.getvalue(), '')
+        self.assertFalse(json.loads(errors.getvalue())['installable'])
+
+    def test_cli_invalid_encoding_or_io_error_never_emits_rules(self):
+        for failure in [io.BytesIO(b'\xff'), OSError('fixture file unreadable')]:
+            kwargs = {'side_effect': failure} if isinstance(failure, OSError) else {'return_value': failure}
+            output, errors = io.StringIO(), io.StringIO()
+            with self.subTest(kind=type(failure).__name__), patch.object(sys, 'argv', ['filter_pack.py', 'fixture.txt']), patch.object(Path, 'open', **kwargs), patch('sys.stdout', output), patch('sys.stderr', errors):
+                self.assertEqual(fp.main(), 1)
+            self.assertEqual(output.getvalue(), '')
+            self.assertFalse(json.loads(errors.getvalue())['installable'])
 
     def test_checked_fixture_reproduces_exact_rules(self):
         root=Path(__file__).parent/'fixtures/protection/dnr'

@@ -72,3 +72,7 @@ exception wins. The compiled fixture was actually loaded and request/worker case
 retested in the native browser. References checked 2026-10-22:
 [ABP current format documentation](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters)
 and Chromium DNR above. No example list or third-party source was copied.
+
+Input reads are bounded before parsing, including when a file grows after selection.
+Oversize/invalid UTF-8/unreadable files return1 and emit no rules; unsupported-filter
+reports return2. This compiler has no install side effects in either failure case.

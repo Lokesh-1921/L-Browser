@@ -320,3 +320,14 @@ permissions, not user extension data. It remained enabled at the same ID after
 normal quit/restart. With zero rules, the loopback request fixture reached all9
 labels in normal/private windows. No private filtering, counter, real-site blocker
 or performance pass is inferred. No protection controls are shown yet.
+
+The filter CLI additionally has a growth-race regression: it reads at most4MiB+1,
+then rejects oversize rather than trusting a previous stat. Invalid UTF-8 and IO
+failures return1 with no rule output; unsupported-format reports still return2.
+All13 focused filter tests pass. This is input handling, not new filtering coverage.
+
+`python3 -m unittest discover -s tests -p test_patch_candidate.py` runs five
+isolated-Git safety cases for candidate assessment. It creates only temporary test
+repositories, preserves the real index/worktree, and never downloads sources.
+Actual active155-base assessment reproduced the reviewed78-patch product tree;
+candidate156 assessment awaits fetch completion. A virtual apply is not a build.

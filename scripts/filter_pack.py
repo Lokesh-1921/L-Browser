@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_LINES = 100_000
@@ -121,13 +122,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path)
     args = parser.parse_args()
-    if args.input.stat().st_size > MAX_BYTES:
-        parser.error('Input exceeds 4 MiB.')
     try:
-        rules, report = compile_filters(args.input.read_bytes())
+        # Bound the read itself: a stat-before-read check races file growth.
+        with args.input.open('rb') as stream:
+            data = stream.read(MAX_BYTES + 1)
+        rules, report = compile_filters(data)
     except FilterPackError as error:
         print(json.dumps({'report': error.report}, indent=2))
         return 2
+    except (OSError, ValueError) as error:
+        print(json.dumps({'error': str(error), 'installable': False}), file=sys.stderr)
+        return 1
     print(json.dumps({'report': report, 'rules': rules}, indent=2))
     return 0
 
