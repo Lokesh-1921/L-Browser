@@ -67,6 +67,10 @@ merely to launch it. Keep component apps inside their complete output tree.
   contents remain private local data and are excluded from appearance exports.
   Runtime coverage
   and untested cases are listed in STATUS; preview crash rollback is not journaled.
+- Profile-local notebook panel for notes and checklist tasks, explicit saves, eight
+  previous versions and cross-tab conflict review. Contents stay outside theme
+  exports; browser storage clearing can remove them. Spatial widget integration
+  and complete crash/accessibility qualification remain unfinished.
 - Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
   order, real tab membership and selected-space restart restoration. Removing a
   space keeps its actual tabs/group. Spaces share the profile's cookies and logins.

@@ -211,3 +211,38 @@ native input evidence are recorded separately. Source-level tests use a scoped
 Node module hook for Chromium-style `.js` imports into TypeScript; tested on Node
 26.0.0. [Official hook API](https://nodejs.org/api/module.html#moduleregisterhooksoptions)
 checked 2026-10-22. No new runtime dependency or third-party source was incorporated.
+
+
+## Profile-local notebook boundary
+
+`notebook_model.ts`, `notebook_store.ts` and `notebook_view.ts` separate validation,
+transactional persistence and the explicit local editor. One version-1 record
+holds the current note/tasks and eight previous saves. Bounds: 8,192 UTF-16 note
+characters / 32 KiB UTF-8, 32 tasks of 1–256 characters, unique bounded identifiers,
+ordered safe-integer revisions and bounded timestamps. Unknown fields, unsupported
+versions, invalid task IDs and invalid history order reject without overwriting.
+No imported HTML executes: contents render through input values or textContent.
+
+One IndexedDB readwrite transaction compares the expected revision and writes both
+current content and history, with strict durability requested and success reported
+only after transaction completion. Conflict handling preserves the local draft,
+shows the newer save and requires an explicit choice. BroadcastChannel carries only
+revision notifications; the validated store is authoritative. A closed panel owns
+no channel or polling/render loop. Before-unload and Escape warn about unsaved
+work; memory-only drafts are not promised after process crashes. Clearing/removing
+content is recoverable within the eight-save bound, not forensic erasure.
+
+No server, remote provider, new permission, general file reader or custom crypto.
+This internal origin is unavailable off-record and uses distinct Chromium profile
+storage. Notes are not password-vault encrypted; browser site-data clearing or
+profile loss may remove them. Contents/history are never part of the appearance
+schema, exported theme JSON or Git. Raw verification data stays in owned profiles.
+Current spatial widget integration remains a separate stage over the same store.
+
+Primary API reference checked **2026-10-22** for this native Mac build's internal
+WebUI: [Indexed Database API](https://w3c.github.io/IndexedDB/), including transaction
+scheduling, commit/abort and durability. This is a living Editor's Draft. The strict
+request and actual abort retention were observed separately; no universal sudden-
+power-loss guarantee is inferred from the API. The native build uses Chromium's
+existing WebUI bundler to keep modular sources within the original resource-ID
+reservation; no new build framework or runtime dependency was introduced.

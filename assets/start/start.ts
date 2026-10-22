@@ -6,6 +6,8 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
 import type {VideoAsset} from './local_video.js';
 import {WidgetEditor} from './widget_editor.js';
+import {NotebookView} from './notebook_view.js';
+import {resolveAccent} from './appearance_color.js';
 import {FlowScene} from './flow_scene.js';
 import {FocusTimer} from './flow_widgets.js';
 import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
@@ -17,6 +19,7 @@ function element<T extends HTMLElement>(id:string):T {
   const value=document.getElementById(id); assert(value); return value as T;
 }
 const studio=element<HTMLDialogElement>('studio');
+const notebookRoot=element<HTMLDialogElement>('notebook');
 const query=element<HTMLInputElement>('query');
 let current:Appearance;
 let original:Appearance|null=null;
@@ -71,21 +74,9 @@ window.addEventListener('storage',event=>{ if(event.key===wallpaperKey) { displa
 function paintAccent() {
   if (!current) { return; }
   const dark=document.documentElement.hasAttribute('dark');
-  const background=current.visualStyle===1?(dark?[20,17,23]:[255,250,252]):(dark?[46,44,42]:[250,249,246]);
-  let rgb=(current.accentColor|| (dark?'#b9a9ee':'#7462b8')).slice(1)
-      .match(/../g)!.map(v=>parseInt(v,16));
-  const luminance=(color:number[])=>color.reduce((sum,c,i)=> {
-    const n=c/255; return sum+[.2126,.7152,.0722][i]!*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
-  },0);
-  const contrast=(a:number[],b:number[])=> {
-    const [low,high]=[luminance(a),luminance(b)].sort((x,y)=>x-y);
-    return (high!+.05)/(low!+.05);
-  };
-  const target=dark?255:0;
-  for(let i=0;i<32 && contrast(rgb,background)<4.5;i++) {
-    rgb=rgb.map(c=>Math.round(c*.9+target*.1));
-  }
-  document.documentElement.style.setProperty('--accent',`rgb(${rgb.join(' ')})`);
+  const colors=resolveAccent(current.accentColor,dark,current.visualStyle===1);
+  document.documentElement.style.setProperty('--accent',colors.accent);
+  document.documentElement.style.setProperty('--accent-text',colors.onAccent);
 }
 function renderActions() {
   const key=JSON.stringify(current.toolbarActions);
@@ -416,12 +407,14 @@ for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated
 const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
 const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
 const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
+const notebook=new NotebookView(notebookRoot,updateScene);
+element('open-notebook').addEventListener('click',()=>void notebook.open());
 function updateScene() {
   if(!current) {return;}
-  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
+  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&!notebookRoot.open&&
       !element('widget-canvas').contains(document.activeElement));
   scene.update(!videoAsset&&current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
-      studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
+      studio.open||canvasEditing||notebookRoot.open||element('widget-canvas').contains(document.activeElement));
 }
 element('widget-canvas').addEventListener('focusin',updateScene);
 element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));

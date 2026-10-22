@@ -1,0 +1,42 @@
+From a3e13d7c7e12f953e3bfa24acbc45c7f949b3673 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 15:32:13 +0530
+Subject: [PATCH] Bundle modular start page with native tooling to retain
+ stable resource allocation
+
+---
+ chrome/browser/resources/new_tab_page_third_party/BUILD.gn | 5 +++++
+ tools/gritsettings/resource_ids.spec                       | 2 +-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 5e23a7dd9e..74a8d4aefb 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -32,5 +32,10 @@ build_webui("build") {
+     "//ui/webui/resources/js:build_ts",
+     "//ui/webui/resources/mojo:build_ts",
+   ]
++  # Keep modular product sources within the existing global resource budget.
++  # Use Chromium's native bundler, including development builds.
++  optimize = true
++  optimize_webui_host = "new-tab-page-third-party"
++  optimize_webui_in_files = [ "new_tab_page_third_party.js" ]
+   webui_context_type = "trusted"
+ }
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index d9c841861f..c90c7c5e55 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -645,7 +645,7 @@
+     "includes": [4420],
+   },
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/new_tab_page_third_party/resources.grd": {
+-    "META": {"sizes": {"includes": [32]}},
++    "META": {"sizes": {"includes": [10]}},
+     "includes": [4440],
+   },
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/new_tab_shared/resources.grd": {
+-- 
+2.54.0 (Apple Git-157)
+

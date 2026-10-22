@@ -488,5 +488,33 @@
     "tree": "0129f38289f020eca5b8f451aad7fac1d179adb9",
     "sha256": "62815c236f051924236363ad53512a7f398ccf7f9d1dbf528bcd708cace9c82b",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0071-private-notebook-panel.patch",
+    "commit": "9c3a07eb9bea0e374127a30b01cb3f451e627bdd",
+    "tree": "e981a94882a7cda1a267a62d521d4f39fabc88d2",
+    "sha256": "19c1d82b2aa16d7dd2c4c7544093a2d02ddfcca6577a0fb7343869caa8e603a1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0072-reserve-start-resource-ids.patch",
+    "commit": "f2b946a91deac8cdfd1ab7b90c8e8609cdc8a308",
+    "tree": "248b78baaa5de841a5ad21cc42790f0449d85d21",
+    "sha256": "6791708675b139f1838493b6ce389b08d18c04120ec135cbf1a530df4abc77ca",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0073-bundle-modular-start-resources.patch",
+    "commit": "a3e13d7c7e12f953e3bfa24acbc45c7f949b3673",
+    "tree": "0f0f639f994416d038fbb69d2f48eeca1a3d19bd",
+    "sha256": "c5f2360e519184cb02397eee21e5decbd9b6fd2733535e8b1472d2d3694bb6c7",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0074-notebook-focus-and-accent-contrast.patch",
+    "commit": "94718db5d98c25b48794afb3f48479c2fd84042a",
+    "tree": "42e256ee3961ed7972fbed3c82c8f623eb5bd014",
+    "sha256": "a87a9ba0b7ca4be45de1e8be86bb02190b16be2d0a4cd2145f77793dfe257451",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

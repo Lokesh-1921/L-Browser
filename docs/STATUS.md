@@ -5,7 +5,67 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — clock/timer layout foundation
+## Active checkpoint — private notebook foundation
+
+- Objective: continue every consolidated requirement in verified stages, not stop
+  after one checkpoint. Root began `107a6ed`, same private feature branch
+  `codex/l-browser-native-redesign`; no setup, new checkout, identity/profile/
+  Keychain/license/security change or release. Native **`94718db5d98c25b48794afb3f48479c2fd84042a`**,
+  **74 reproducible patches**. Root implementation is being audited for normal push.
+- Added original modular local notebook: notes up to 8,192 characters, 32 editable,
+  reorderable/checkable tasks; explicit saves, eight previous saved versions,
+  recoverable clear/removal/draft replacement, stale-save conflict review. Native
+  appearance exports contain no notebook content. No new service/dependency or
+  encryption claim; this is profile-local browser storage, not Keychain-protected notes.
+- Actual runtime: save, task complete/reorder, saved-clear/version restoration,
+  Escape retention, native tab-close warning/Cancel, new-tab and normal-restart
+  persistence; dirty-tab conflict/recover-local-draft and clean-tab update. Initial
+  note focus was attempted while disabled; final build focuses enabled Notes.
+  Actual aborted IndexedDB write preserved the record; strict durability request
+  observed. Unsupported version disabled editing/saving; fixture marker restored
+  and all note/task content retained. One automation Close match selected a tab
+  instead of the panel; no data-loss outcome was treated as a pass.
+- Light/dark and actual 1750×2260 narrow native window inspected without clipped
+  task controls. Separate owned profile opens empty; Incognito excludes Notebook
+  and direct internal URL returns ERR_INVALID_URL. This is not a full profile/
+  extension/VoiceOver/crash-isolation audit. Raw captures stay ignored in
+  `reports/local/notebook/`. [Evidence](../reports/verified/2026-10-22-notebook.json).
+- Build: first GRIT attempt failed at 13 resources / 10 allocated. Increasing the
+  reservation caused broad resource-ID churn; that build was interrupted cleanly.
+  Chromium's native WebUI bundler now preserves the original allocation and modular
+  authoring. Bundle build PASSED **2m27.31s / 829 steps / 2 jobs**; final focus/
+  filled-action contrast build PASSED **11.32s / 15 steps / 2 jobs**. Logs under
+  `~/project-l-work/logs/`: `notebook-panel-build.log` (failed),
+  `notebook-resource-build.log` (interrupted), `notebook-bundle-build.log`,
+  `notebook-focus-build.log`. Earlier attempts remain honest history, not rewritten.
+- Checks: **50** notebook model/history/conflict, **867** accent/surface/filled-action
+  contrast, preserved **237** geometry/**14** controller/**77** appearance/**29**
+  scene/**47** media/**21** timer; **53** Python + project validator PASS.
+  Exact **74 ordered patch/hash/tree replay** and **12 authoring pairs** PASS.
+  One test invocation used the wrong cwd; corrected root invocation passed.
+- No build/download/test/browser active. Both owned test profiles quit normally:
+  `~/project-l-work/profiles/local-video-20261022` retains generated video, widget
+  layout and disposable notebook; `local-video-isolation-20261022` notebook remains
+  empty. Existing independent split servers 72886/72887 on 53441/53442 preserved.
+  During interruption the regular profile opened; user closed it explicitly before
+  isolated testing continued. No test edits were made there.
+- Limits: notebook panel only so far; spatial widget integration comes next.
+  Unsaved drafts are memory-only with close warnings, not crash recovery. Corrupt/
+  future stored data is retained/refused, not automatically repaired. Retained
+  versions are bounded and browser storage clearing can remove them. Full OS
+  accessibility, long-running storage/quota/eviction and crash/power-loss matrix open.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Start page → Notebook; Save notes and tasks explicitly. Recovery is under Saved
+  versions and recovery. Keep component app inside its output tree.
+- Exact next (immediately after the checkpoint push): add optional notebook widget
+  visibility/geometry to the one native appearance/layout system and versioned
+  migrations; generalize collision handling for three real widgets. Reuse this
+  notebook store/editor, no second data implementation. Verify resize/keys/Cancel/
+  restart, hidden work cancellation and exports without content; build with two
+  jobs only after checking no prior build is active. Then continue customization/
+  accessibility and stage C protection-engine/license investigation.
+
+## Previous checkpoint — clock/timer layout foundation
 
 - Consolidated brief, stage B: shared widget geometry/editor delivered in bounded
   scope. Start root `c39f074`; current branch `codex/l-browser-native-redesign`.

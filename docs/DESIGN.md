@@ -35,12 +35,12 @@ provide an appearance-only reset. Never let NTP wallpaper or custom toolbar acti
 replace trusted browser security surfaces with webpage content. Measure contrast;
 configuration values alone are not accessibility verification.
 
-Non-sensitive appearance/layout export schema v3 has a 64 KiB bound, strict allowlist,
+Non-sensitive appearance/layout export schema v4 has a 64 KiB bound, strict allowlist,
 validated enum/boolean values, duplicate/unknown-key rejection, future-version
 handling, full-document validation before application and live preview. Exclude
 cookies/history, passwords/passkeys, permissions, certificates, accounts, scripts
-and remote widget HTML. Twenty-one fields cover implemented appearance, layout and scene
-choices; native validation repeats across Mojo. Versions 1 and 2 imports preserve
+and remote widget HTML. Twenty-eight fields cover implemented appearance, layout and scene
+choices; native validation repeats across Mojo. Versions 1–3 imports preserve
 newer choices. Native preview snapshots support Apply, Cancel and page-close
 rollback; crash rollback is not journaled. See STATUS for build/runtime acceptance.
 

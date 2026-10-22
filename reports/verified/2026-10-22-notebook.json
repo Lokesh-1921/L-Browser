@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "native_head": "94718db5d98c25b48794afb3f48479c2fd84042a",
+  "patch_count": 74,
+  "scope": "Profile-local notebook panel foundation; spatial integration/full product unfinished",
+  "builds": [
+    {
+      "result": "pass",
+      "seconds": 147.31,
+      "steps": 829,
+      "jobs": 2
+    },
+    {
+      "result": "pass",
+      "seconds": 11.32,
+      "steps": 15,
+      "jobs": 2
+    }
+  ],
+  "observed": [
+    "Notes/task explicit save, task completion and keyboard-accessible ordering.",
+    "Saved clear followed by previous-version restore and Save recovered note and tasks.",
+    "Escape retained dirty editor; native tab close displayed leave warning and Cancel retained it.",
+    "New tab and normal restart retained saved notes/tasks/order; enabled Notes receives initial focus in final build.",
+    "Dirty second tab retained its draft and displayed newer saved content; Use latest/recover-local-draft/Save worked. Clean first tab updated.",
+    "Actual strict-durability IndexedDB write was aborted; previous record retained.",
+    "Unsupported format disabled writing/editing and retained raw data. Reversible fixture marker restored; contents retained.",
+    "Actual light/dark screenshots and native 1750x2260 narrow window inspected.",
+    "Separate owned profile notebook empty; private window excludes notebook and direct internal URL is refused."
+  ],
+  "automated": {
+    "notebook_model": 50,
+    "accent_contrast": 867,
+    "widget_geometry": 237,
+    "widget_controller": 14,
+    "appearance": 77,
+    "scene": 29,
+    "media": 47,
+    "timer": 21,
+    "python": 53,
+    "project_validator": "pass",
+    "patch_replay": "74 exact ordered hashes/trees and 12 exact authoring pairs"
+  },
+  "failures_and_repairs": [
+    "Initial GRIT reservation overflow; broader-reservation build interrupted. Native bundling retains original allocation and modular source.",
+    "Initial focus attempted on disabled input; final build enables before focusing.",
+    "Wrong-cwd color-test invocation corrected; failure was not counted as a pass.",
+    "One ambiguous automation Close target closed a tab; test format marker restored without content loss.",
+    "During an interruption regular browser instance opened; isolated testing resumed after user closed it. No test edits to regular profile."
+  ],
+  "limits": [
+    "Panel only; widget integration next.",
+    "Eight previous saves only; no durable unsaved draft or guaranteed power-loss recovery.",
+    "Corrupt/future data retained and refused; no automatic format repair.",
+    "Full VoiceOver/OS modes, quota/eviction, stress/concurrent-write and crash matrix incomplete."
+  ],
+  "privacy": "Original code, no dependency/service/permission or cryptography added. Contents and raw captures excluded from Git/appearance exports."
+}

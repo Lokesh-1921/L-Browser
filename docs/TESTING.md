@@ -244,3 +244,22 @@ values must reject before preview; v3 import must retain newer sizes/lock.
 
 Capture real screenshots. Full VoiceOver, multiple displays, OS contrast/motion,
 crash rollback and extended pointer-device qualification remain separate gates.
+
+
+## Local notebook
+
+Run `node --experimental-strip-types tests/notebook_model_test.mts` and
+`node --experimental-strip-types tests/appearance_color_test.mts` from this root.
+These do not establish IndexedDB or native accessibility behavior.
+
+Use only an owned disposable profile for notebook contents. Save note/task fixtures,
+complete/reorder/remove tasks, clear and save, then restore a previous version and
+save again. An unsaved Escape/Close must retain the editor; native tab closure must
+warn. With two tabs, keep one dirty and save the other: review the conflict without
+losing either draft/version. Check Use latest / recover draft and explicit replacement.
+Restart and inspect actual contents/order. A second profile must remain empty;
+private windows/direct internal URL must not expose this normal-profile notebook.
+Test an aborted real transaction and malformed/future record only with reversible
+disposable fixtures; retain raw content, disable writing and restore test data afterward.
+Capture light/dark/narrow and inspect focus. Full quota/eviction/power-loss/VoiceOver
+qualification remains separate. No personal notes belong in evidence or source control.
