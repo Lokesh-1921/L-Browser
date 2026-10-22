@@ -439,5 +439,40 @@
     "tree": "cedcf364e2a6c97060443562ca84909e5c1506cf",
     "sha256": "8daae43d2cd852da9c9a1d5c9efaaebbd7550733253057001801e96ffad40c98",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0064-profile-local-webm-wallpapers.patch",
+    "commit": "d73f41944a896c1e853273b65514e4661c4df27d",
+    "tree": "a1e1855126a56cabc5a9700ffadd02e431d22c41",
+    "sha256": "e949a6932736fcd6b1730afb841d63036a90f25c1812e47c9791e2c84ec5d1d4",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0065-local-media-preview-transaction.patch",
+    "commit": "3fecfd101e3bad7eebdc39a2cea4eecd49087aec",
+    "tree": "d5c141354e4ecd390b6394e5ba540e8a63ed58b4",
+    "sha256": "f95209cc04269d392d8272518aab786a356900ba82f2493314ddd7f107c2e4c6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0066-video-contrast-and-rollback.patch",
+    "commit": "a953af3e1bead35cc4de8499ee2b38a0303b87f2",
+    "tree": "84dba465901d1e46c48075a8bb5e1d2def99f0a5",
+    "sha256": "8255c8484c99a206ca9db1871941526a6f37d961b522ecc2e99cd55da81072ff",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0067-validate-video-metadata-before-decoding.patch",
+    "commit": "6319b2477af05bd403227a4c3a60bce06a5683f8",
+    "tree": "5c89f376c377491409950af4fad8927129d74850",
+    "sha256": "bb3496ee2f76ff1636192d564b5fe5640c939e4e8a59c123ae8b277fc260d216",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0068-retire-media-previews-and-pause-widget-editing.patch",
+    "commit": "2aedf137374d206e6b90165401df91f3e43424d7",
+    "tree": "6272c557b8251879860ad16f05f9e00f57f0ef32",
+    "sha256": "783f1d0fb9097bbcf038546d46fbf8d8b1460336d674eb85b59fa2458141b8dc",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

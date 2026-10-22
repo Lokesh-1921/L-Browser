@@ -3,6 +3,8 @@
 import 'chrome://resources/cr_components/most_visited/most_visited.js';
 import {assert} from 'chrome://resources/js/assert.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
+import type {VideoAsset} from './local_video.js';
 import {FlowScene} from './flow_scene.js';
 import {FocusTimer} from './flow_widgets.js';
 import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
@@ -21,6 +23,29 @@ let previewQueue:Promise<boolean>=Promise.resolve(true);
 let studioOpening=false, closing=false, editing=false, canvasEditing=false;
 const wallpaperKey='l-browser-start-wallpaper-v1';
 let wallpaper:string|null=null, originalWallpaper:string|null=null;
+let videoAsset:VideoAsset|null=null,originalVideo:VideoAsset|null=null;
+let importingVideo=false,mediaRevision=0;
+const mediaChannel=new BroadcastChannel('l-browser-local-media-v1');
+function cloneVideo(a:VideoAsset|null):VideoAsset|null {return a?{...a,settings:{...a.settings}}:null;}
+function showVideo(asset:VideoAsset|null) {
+  document.documentElement.toggleAttribute('has-video',!!asset);
+  videoAsset=cloneVideo(asset);player.set(videoAsset);renderVideoControls();updateScene();
+}
+async function loadVideo() {
+  const revision=++mediaRevision;
+  try {const asset=await readVideo();if(revision===mediaRevision){showVideo(asset);}}
+  catch {element('message').textContent='Saved video is unavailable. Choose or remove it in Customize → Wallpaper.';}
+}
+function renderVideoControls() {
+  element('video-controls').hidden=!videoAsset;
+  element('video-storage').textContent=videoAsset?`${(videoAsset.blob.size/1048576).toFixed(2)} MiB video + ${(videoAsset.poster.size/1024).toFixed(0)} KiB poster. Local to this profile; excluded from exports.`:'No video stored.';
+  const s=videoAsset?.settings||videoDefaults;
+  for(const key of ['fit','x','y','brightness','overlay','blur','speed'] as const) {element<HTMLInputElement>(`video-${key}`).value=String(s[key]);}
+  element<HTMLInputElement>('video-paused').checked=s.paused;
+}
+mediaChannel.addEventListener('message',()=>{if(!studio.open&&!canvasEditing){void loadVideo();}});
+window.addEventListener('pagehide',e=>{if(!e.persisted){mediaRevision++;mediaChannel.close();}});
+
 const actionNames:Record<string,string>={bookmarks:'Bookmarks',history:'History',
   downloads:'Downloads',find:'Find in page',print:'Print','copy-url':'Copy URL'};
 let renderedActions='';
@@ -32,9 +57,9 @@ function displayWallpaper(value:string|null) {
   element('wallpaper').style.backgroundImage=value?`url("${value}")`:'none';
 }
 function loadWallpaper() { try { displayWallpaper(localStorage.getItem(wallpaperKey)); } catch {} }
-function saveWallpaper():boolean {
+function saveWallpaper(value=wallpaper):boolean {
   try {
-    if (wallpaper) { localStorage.setItem(wallpaperKey,wallpaper); }
+    if (value) { localStorage.setItem(wallpaperKey,value); }
     else { localStorage.removeItem(wallpaperKey); }
     return true;
   } catch { announce('Wallpaper storage is full. Remove the image or Cancel to restore your settings.'); return false; }
@@ -195,6 +220,7 @@ const settingsIndex=[
   ['Destinations','widgets','#show-shortcuts','shortcuts links start page'],
   ['Background','start','#background-style','porcelain graphite soft accent start page'],
   ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
+  ['Local video wallpaper','start','#video-choose','webm video live playback fit fill focal poster pause'],
   ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
 ] as const;
 function searchSettings() {
@@ -263,8 +289,9 @@ async function openStudio() {
   try {
     const result=await handler.beginCustomization();
     if(!result.accepted) { element('message').textContent='Customize is already open in another tab in this profile.'; return; }
+    await loadVideo();
     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
-    loadWallpaper(); originalWallpaper=wallpaper; closing=false; editing=false;
+    loadWallpaper(); originalWallpaper=wallpaper; originalVideo=cloneVideo(videoAsset); closing=false; editing=false;
     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
     element('edit-layout').textContent='Edit layout';
     settingsQuery.value=''; searchSettings();
@@ -274,12 +301,15 @@ async function openStudio() {
 }
 function clearStudioRoute() { if(location.hash==='#appearance') { history.replaceState(null,'',location.pathname); } }
 async function finish(apply:boolean) {
-  if(closing) { return; } closing=true;
+  if(closing||importingVideo) { if(importingVideo){announce('Wait for video validation before Apply or Cancel.');}return; } closing=true;
   const previewSaved=await previewQueue;
-  if(apply && (!previewSaved || !saveWallpaper())) { closing=false; return; }
+  if(apply && !previewSaved) { closing=false; return; }
+  if(apply) {try {await writeVideo(videoAsset);if(!saveWallpaper()){await writeVideo(originalVideo);closing=false;return;}} catch(e) {announce(e instanceof Error?e.message:'Could not save video.');closing=false;return;}}
   const result=await handler.finishCustomization(apply);
-  if(!result.accepted) { announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
-  if(!apply) { displayWallpaper(originalWallpaper); if(original) { render(original); } }
+  if(!result.accepted) { if(apply){await writeVideo(originalVideo);saveWallpaper(originalWallpaper);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+  if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
+  if(apply){mediaChannel.postMessage('changed');}
+  originalVideo=null;originalWallpaper=null;original=null;
   studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
 }
 window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
@@ -323,7 +353,7 @@ element('edit-layout').addEventListener('click',async()=>{
   element('edit-layout').setAttribute('aria-pressed',String(editing));
   element('edit-layout').textContent=editing?'Finish editing layout':'Edit layout';
 });
-element('reset').addEventListener('click',()=>{ displayWallpaper(null); void preview({...appearanceDefaults,toolbarActions:[]}); });
+element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);displayWallpaper(null); void preview({...appearanceDefaults,toolbarActions:[]}); });
 element('export').addEventListener('click',()=>{
   const state=parseAppearance(JSON.stringify(current));
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
@@ -340,7 +370,7 @@ element('appearance-file').addEventListener('change',async()=>{
   } catch(error) { announce(error instanceof Error?error.message:'Invalid appearance file.'); }
 });
 element('wallpaper-choose').addEventListener('click', () => element<HTMLInputElement>('wallpaper-file').click());
-element('wallpaper-clear').addEventListener('click', () => displayWallpaper(null));
+element('wallpaper-clear').addEventListener('click', () => {++mediaRevision;showVideo(null);displayWallpaper(null);});
 element('wallpaper-file').addEventListener('change', async () => {
   const input = element<HTMLInputElement>('wallpaper-file');
   const file = input.files?.[0];
@@ -362,7 +392,7 @@ element('wallpaper-file').addEventListener('change', async () => {
       reader.onerror = () => reject(new Error('The image could not be read.'));
       reader.readAsDataURL(file);
     });
-    displayWallpaper(data);
+    ++mediaRevision;showVideo(null);displayWallpaper(data);
     announce('Local wallpaper is previewed. Apply to save it.');
   } catch (error) { announce(error instanceof Error ? error.message : 'Invalid image.'); }
 });
@@ -382,10 +412,13 @@ const timer=new FocusTimer(element('focus-timer'));
 for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated','Elevated'],['primary','Primary'],['interaction','Interaction'],['text','Text'],['secondary','Secondary']]) {
   document.documentElement.style.setProperty(`--flow-${css}`,loadTimeData.getString(`flow${key}`));
 }
+const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
 const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
 function updateScene() {
   if(!current) {return;}
-  scene.update(current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
+  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
+      !element('widget-canvas').contains(document.activeElement));
+  scene.update(!videoAsset&&current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
       studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
 }
 element('widget-canvas').addEventListener('focusin',updateScene);
@@ -404,7 +437,7 @@ async function beginCanvas() {
     const result=await handler.beginCustomization();
     if(!result.accepted) {element('message').textContent='Finish Customize in the other tab first.';return;}
     render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
-    originalWallpaper=wallpaper;closing=false;
+    originalWallpaper=wallpaper;originalVideo=cloneVideo(videoAsset);closing=false;
   } else {studio.close();clearStudioRoute();}
   setCanvasEditing(true);element('timer-handle').focus();
 }
@@ -460,3 +493,25 @@ callbackRouter.setTheme.addListener(theme=>{
 callbackRouter.setAppearance.addListener(state=>render(state));
 handler.updateTheme();
 void handler.getAppearance().then(result=>{ render(result.appearance); if(location.hash==='#appearance') { void openStudio(); } });
+
+void loadVideo();
+element('video-choose').addEventListener('click',()=>element<HTMLInputElement>('video-file').click());
+element('video-file').addEventListener('change',async()=>{
+  const input=element<HTMLInputElement>('video-file');const file=input.files?.[0];input.value='';
+  if(!file||importingVideo){return;}
+  importingVideo=true;const revision=++mediaRevision;
+  element<HTMLButtonElement>('apply').disabled=true;
+  element<HTMLButtonElement>('video-choose').disabled=true;
+  announce('Validating local WebM and creating a static poster…');
+  try {const asset=await importVideo(file);if(revision===mediaRevision&&studio.open){showVideo(asset);displayWallpaper(null);announce(`${(asset.blob.size/1048576).toFixed(2)} MiB will be stored in this profile on Apply. Cancel retains your previous wallpaper.`);}}
+  catch(e){announce(e instanceof Error?e.message:'Could not read this video.');}
+  finally{importingVideo=false;element<HTMLButtonElement>('apply').disabled=false;element<HTMLButtonElement>('video-choose').disabled=false;}
+});
+for(const key of ['fit','x','y','brightness','overlay','blur','speed','paused'] as const) {
+  element(`video-${key}`).addEventListener('input',()=>{
+    if(!videoAsset){return;}const input=element<HTMLInputElement>(`video-${key}`);
+    const value=key==='paused'?input.checked:key==='fit'?input.value:Number(input.value);
+    try{const settings=validateVideoSettings({...videoAsset.settings,[key]:value});videoAsset={...videoAsset,settings};player.configure(settings);}
+    catch{announce('Unsupported video setting.');renderVideoControls();}
+  });
+}

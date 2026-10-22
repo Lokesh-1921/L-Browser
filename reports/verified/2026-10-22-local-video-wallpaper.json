@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "target": "native macOS arm64 development component build",
+  "upstream": {
+    "version": "155.0.8059.85",
+    "commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32"
+  },
+  "native_head": "2aedf137374d206e6b90165401df91f3e43424d7",
+  "patches": 68,
+  "scope": "Bounded local WebM wallpaper milestone, generated non-personal fixtures in owned test profiles; no public release",
+  "implementation": {
+    "storage": "Internal start-page origin IndexedDB; single version-1 blob/poster/settings slot; no filename/path/file handle persisted",
+    "import": "Explicit native file chooser, 32 MiB, <=180 seconds, <=1920 per axis and 2073600 pixels; metadata bound before poster decode; actual first-frame decode",
+    "playback": "Muted loop, cover/contain/focal/brightness/overlay/blur/speed/pause; revocable blob URLs",
+    "safety": "Existing sandbox/media pipeline; no new codec/dependency/file-reading endpoint. Theme export allowlist remains v3 with 21 keys; media excluded.",
+    "limits": "Poster replaces playback on Still/reduced motion/errors; hidden/freeze retirement cancels playback; forced colors hide media. Imported copy uses origin quota and can be cleared/evicted."
+  },
+  "builds": {
+    "first": "Stopped before compilation on incorrect export race; regenerated after commit completed",
+    "compile_failure": "TypeScript caught a rollback statement in the wrong scope; fixed without suppression",
+    "integration": {
+      "seconds": 21.04,
+      "steps": 16,
+      "jobs": 2
+    },
+    "contrast": {
+      "seconds": 9.39,
+      "steps": 14,
+      "jobs": 2
+    },
+    "metadata": {
+      "seconds": 11.1,
+      "steps": 13,
+      "jobs": 2
+    },
+    "final": {
+      "seconds": 9.8,
+      "steps": 13,
+      "jobs": 2,
+      "result": "passed"
+    }
+  },
+  "observed": [
+    "Generated VP8 640x360/20fps/8s and VP9 320x180/15fps/3s actually decode and preview.",
+    "Initial import Cancel leaves no saved asset; Apply appears in a new Cmd+T tab.",
+    "VP9 replacement + pause preview Cancel restores saved VP8, its size and unpaused setting.",
+    "Damaged EBML/WebM and 33 MiB fixture reject without replacing prior video.",
+    "Fit and Pause/poster survive a normal app quit and restart.",
+    "Remove + Cancel retains video; Remove + Apply reports no saved video.",
+    "Final cleanup binary imports VP9 and another existing start page receives the applied media.",
+    "DevTools through native UI reports VP8 and VP9 probably; H.264/AVC empty. Actual VP8/VP9 decode is separate evidence.",
+    "Native UI DevTools reports paused=false, muted=true, loop=true, procedural canvas still when video is active.",
+    "Actual tab-switch listener: hidden paused=true, visible paused=false; no page reload required.",
+    "Actual Still preset: paused=true, poster mode, origin-scoped blob handle, procedural canvas still.",
+    "Focused timer input: last 8 background-only captures unchanged; after leaving focus, final binary reports playback resumed.",
+    "Private window shows native Incognito page, no normal wallpaper or Customize.",
+    "Separate empty normal profile reports no stored video; first-run default-browser toggle disabled before continuing. No account or OS default registration.",
+    "HTTPS Example Domain renders; light/dark appearance inspected with normal native frame.",
+    "16 actual video captures span 1733 ms; background changes in 15 of 15 comparisons. This is motion evidence, not FPS or energy measurement.",
+    "Final UI controls changed focal position to 51%/51%, brightness 61%, blur 7px, playback rate 1.5 and overlay 0.84; actual media element rendering properties confirmed through native DevTools."
+  ],
+  "automated": {
+    "local_media_validation_lifecycle": 47,
+    "preserved_scene_regressions": 29,
+    "appearance_migration_export": 66,
+    "timer": 21,
+    "python": 53,
+    "project_validator": "pass",
+    "patch_replay": "pass: exact 68 ordered SHA256 and source trees plus 6 authoring/resource pairs"
+  },
+  "unverified": [
+    "Full macOS VoiceOver/reduced-motion/reduced-transparency/forced-color matrix",
+    "Actual quota exhaustion, storage eviction/corruption and process-crash transaction recovery",
+    "Broader codecs, long/hot/high-frame-rate media, sustained CPU/energy or battery impact",
+    "Video minimize/restore, mixed-DPI, multi-display and fullscreen matrix",
+    "Native split accessibility and broad extension popup qualification"
+  ],
+  "known_limits": [
+    "IndexedDB media and native appearance preferences are not one crash-atomic transaction. Preview crash rollback remains open.",
+    "Single local video slot, no media library/preset media sharing; no secure erasure guarantee.",
+    "OS Low Power Mode adapter and full widget editor are not implemented.",
+    "Existing Google API missing-key infobar/sign-in/AI affordances remain; no restricted services configured."
+  ],
+  "artifacts": "Actual screenshots/GIF and generated media remain ignored local test artifacts; no imported media or profile data included."
+}

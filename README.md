@@ -58,7 +58,7 @@ merely to launch it. Keep component apps inside their complete output tree.
   configures command search/focus with conflict checks; upstream shortcuts stay
   native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
 - Local internal start page and appearance studio: system/light/dark, accent,
-  local wallpaper and editable destinations. Customize retains its layout presets
+  local image/WebM wallpaper and editable destinations. Customize retains its layout presets
   and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
   content corners, optional start modules and reversible preview. Version 3 settings
@@ -90,8 +90,11 @@ session restoration remains unqualified. See [recovery evidence](reports/verifie
 [Crimson Flow evidence](reports/verified/2026-10-21-macos-crimson-flow.json) records
 the first scene/widget stage, exact patch replay and short resource measurements.
 [Start-scene lifecycle repair](reports/verified/2026-10-22-start-scene-lifecycle.json)
-fixes address-bar focus and cross-tab motion/theme synchronization. Video wallpapers
-and the full widget editor are not yet implemented.
+fixes address-bar focus and cross-tab motion/theme synchronization. Bounded local WebM wallpapers now have decoder, preview, persistence and lifecycle
+checks; the full widget editor is unfinished. See the dated local-media evidence
+and [validation instructions](tests/fixtures/local-media/README.md).
+[Local-media evidence](reports/verified/2026-10-22-local-video-wallpaper.json) separates
+actual VP8/VP9 decoding and persistence from automated lifecycle checks.
 [Scene performance evidence](reports/verified/2026-10-22-start-scene-performance.json)
 records paced requests, brush caching and bounded process measurements.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,

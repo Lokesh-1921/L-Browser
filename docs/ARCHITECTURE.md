@@ -124,3 +124,51 @@ reopens with a native start tab. Unknown/malformed registry versions are rejecte
 without overwriting stored data. Registry data is outside appearance transfer.
 The native rail looks up the one Customize preview owner before navigation so
 space/window switching does not create competing appearance transactions.
+
+## Local video boundary (2026-10-22)
+
+The start page uses Chromium's existing file picker, sandboxed media pipeline and
+origin-scoped IndexedDB blob storage. `local_video.ts` owns validation, the single
+version-1 asset record and playback lifecycle. No filesystem path, native file-read
+endpoint, shell command, remote download, added library or proprietary codec is
+introduced. The original file is never modified. This deliberately uses a bounded
+blob transaction rather than a filesystem media library: one video of at most
+32 MiB plus a WebP poster of at most 512 KiB. Replacing/removing the slot releases
+the prior stored reference; Chromium owns blob garbage collection, with no secure
+erasure claim. Other open pages may retain their old preview until notification.
+
+Header/container, actual decoder first frame, duration and dimensions are checked
+before preview. WebM is the accepted container; VP8/VP9 fixtures must actually play
+before claiming their support. Limits: 180 seconds, at most 1920×1080 pixels (also
+portrait), each dimension at most 1920. No MP4/MOV/H.264/HEVC/DRM support promise.
+The pinned build's generated media flags have proprietary codecs/HEVC off and
+libvpx/AV1 decoders on; flags alone are not playback evidence.
+
+Apply stores blob/poster/playback settings together in one IndexedDB transaction.
+Cancel does not write the candidate; page retirement revokes blob handles. Native
+appearance uses the existing single-owner Customize transaction. These two stores
+are not one crash-atomic transaction; preview process-crash rollback remains open.
+Only explicit file selection supplies bytes. No persistent file handle, filename
+or machine path is stored. CSP allows blob media/images on this internal origin;
+ordinary sites receive no new API or access. Guest/private pages do not expose it.
+Theme exports remain the exact v3 appearance allowlist and exclude all media,
+asset identifiers, playback settings and private widget content.
+
+Playback is muted and looping, pauses on hidden/freeze/pagehide, resumes on actual
+visibility, and stops on disposal. A generated poster replaces motion for explicit
+Pause, performance Still, reduced motion or playback failure; forced colors hide
+media. No document-focus test or animation-throttling bypass. A video replaces the
+procedural animation while preserving the clock/timer's light heartbeat. There is
+no OS battery/Low Power Mode adapter yet. Clearing/evicting this origin's storage
+can remove imported assets; re-import remains necessary. Quota/write errors retain
+the prior transaction and show an error.
+
+Official references checked **2026-10-22**, desktop Chromium/web-platform scope:
+[Chromium audio/video](https://www.chromium.org/audio-video/) documents build-dependent
+container/codec support and proprietary distinctions;
+[storage guidance](https://web.dev/articles/storage-for-the-web) documents asynchronous
+origin storage, quota errors and eviction;
+[IndexedDB blob support](https://developer.chrome.com/blog/blob-support-for-Indexeddb-landed-on-chrome-dev)
+is the historical platform capability, not current quota guidance. No sample code
+or third-party browser source was incorporated. Actual local integration evidence
+and limits belong in STATUS and the dated media report.

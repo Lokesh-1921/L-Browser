@@ -20,7 +20,8 @@ is private local NTP storage; appearance transfer contains only its layout.
 | Cookie/site-data/permission controls and secure DNS settings | Available upstream; complete security/privacy qualification unverified | Verify effective behavior/network connections and normal/private boundaries, not just settings labels. |
 | Password/autofill/passkeys and extension installation/popups | Implemented upstream; product integration partly unverified | Keychain identity evidence is bounded; test credential lifecycle, supported authenticator and popup/permission anchoring. No broad compatibility claim. |
 | Crimson new-tab automatic scene lifecycle | Custom repair implemented and verified in bounded scope | Visible Cmd+T/sidebar/background selection, normal session restart, cross-tab theme/motion and minimize/resize checked; 27 deterministic lifecycle regressions. Larger/OS/GPU-loss qualification remains. |
-| Video wallpapers, richer widget layout/data and named presets | Not implemented | Controlled app-owned media import/codec probing first; resource/size limits, Apply/Cancel, responsive keyboard resize, safe migrations and private export exclusion. |
+| Local video wallpapers | Verified in bounded scope | Profile-origin IndexedDB slot, WebM validation/decoder probe/poster, Apply/Cancel, restart and hidden-page lifecycle. Broader codec/OS/resource qualification remains. |
+| Richer widget layout/data and named presets | Planned | Resize/undo/notes/checklist, responsive keyboard placement and named preset library remain open. |
 | Snapshots, duplicate detection and recoverable archive | Not implemented | Real tab model, non-destructive new-window/space restore, private-window exclusion and lifecycle protection for unsaved work/media/capture. Archive default off. |
 | Onboarding/default-browser and public release/update delivery | Incomplete | Permission-based bookmark import, actual protocol registration, truthful About/support; Developer ID, notarization and signed update checks separately. |
 
@@ -58,7 +59,8 @@ official terms/entitlements before choosing a provider or implementing access.
 | Extensions | Implemented but incompletely verified | One local no-permission MV3 popup observed in normal layout. Broader extension, focus/split popup and permission anchoring remain unverified. |
 | Accessibility | Implemented but unverified as a complete experience | Native labels/roles/focus and selected keyboard flows observed. Full VoiceOver, contrast, reduced transparency and assistive-technology regression remain open. |
 | Crimson Flow first scene | Implemented; bounded runtime checks | Unified native frame and NTP tokens, top-band removal, single capped canvas, local clock/timer, pointer/keyboard arrangement, Apply/Cancel, light preview and private-window distinction observed. Full OS accessibility/performance qualification remains open. |
-| Live video wallpaper and full widget canvas | Not implemented | Static local image support remains; video/codecs, resizing, undo/redo, extra widgets, native utility panel, battery adaptation and named-preset library are later stages. No fake controls exposed. |
+| Local WebM wallpaper | Verified in bounded scope | Generated VP8/VP9 playback, corrupt/oversized rejection, Cancel/Apply/removal, Cmd+T, restart, actual hidden/visible and Still traces. 47 validation/lifecycle checks are separate. No proprietary codecs or arbitrary file-reading API. |
+| Full widget canvas | Planned | Resizing, undo/redo, extra widgets, native utility panel, battery adaptation and named-preset library remain open. |
 | Native split view | Native integration implemented; product qualification incomplete | Commands reuse real tab/split model and MultiContentsView. Two pages, focus action, layouts, separation/input retention, picker, deny-origin prompt, download, page fullscreen, private window and full-session restart received bounded checks. Inactive-page AX activation showed stale UI until focus; full VoiceOver, split extensions, cross-window/media and broad recovery remain unqualified. |
 | Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
 | Named session snapshots | Not implemented | Sensitive normal-profile data; restore non-destructively to a new window/space, excluded from appearance exports and Git. |
@@ -66,7 +68,26 @@ official terms/entitlements before choosing a provider or implementing access.
 | Search aliases, explicit clean-link action, gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom and ordinary copy-link action remain available. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
-Priority order: automatic new-tab scene lifecycle and regression, measured animation
-optimization, existing customization/media/widgets, tabs/spaces/sessions, then split/
+Priority order: preserve the completed scene lifecycle/performance regressions, finish
+existing customization/media/widgets, then protections, tabs/spaces/sessions, split/
 Quick Peek and productivity/privacy/onboarding. Preserve inactive-pane accessibility
 and extension acceptance gates. Do not start every deferred feature simultaneously.
+
+
+## Active capability registry — consolidated brief, 2026-10-22
+
+Statuses below qualify observed scope; they do not promote broad requirements on
+compilation alone. Earlier inventory retains the upstream/service distinctions.
+Reference sources/platform limits for local media are in ARCHITECTURE (checked
+2026-10-22). No other browser's source or service is incorporated by this milestone.
+
+| ID | Benefit / reference behavior | Upstream basis; current status | Dependencies / compatibility | Acceptance, evidence and next action |
+|---|---|---|---|---|
+| FLOW-01 | Consistent living new tabs | Custom **Verified**, bounded | Visibility lifecycle and native appearance observers; no focus/throttling bypass | Prior lifecycle/performance reports + 29 regressions preserved. Longer OS/GPU qualification next. |
+| MEDIA-01 | Explicit local video scene | HTML media/IndexedDB; custom **Verified**, bounded | Normal profile/internal origin; 32 MiB WebM, 180 s/1080p-equivalent; no new codec/license | VP8/VP9 actual playback, poster/Cancel/restart/hidden trace, rejection/removal in dated media report. Cross-profile, quota/eviction and OS matrix remain qualification work. |
+| CUSTOM-01 | One usable customization system | Custom **In progress** | Existing native preferences and v3 export allowlist; media/private contents separate | Current theme/density/actions/preview evidence retained; full widget resize/undo, notes/checklist and presets next. |
+| PRIVACY-01 | Understandable network/cosmetic protections | **Planned**; no built-in blocker shipped | Inspect network hooks, engine/list formats and proprietary-license compatibility before incorporation; signed/validated list-update design | Deterministic allow/block/exception/redirect/frame fixtures, measured counters and overhead required. No misleading protection controls. |
+| SESSION-01 | Named recoverable tab collections | Native sessions/groups; custom snapshots **Planned** | Real tab model; private exclusion; sensitive local schema, interruption-safe writes | Restore to new window/space without overwriting forms; corruption/deletion/recovery fixtures. |
+| SPLIT-01 | Two real pages in one window | Native integration **Implemented, partly unverified** | Existing MultiContentsView/tab model; inactive-pane accessibility defect remains | Prior bounded split evidence retained; repair AX/focus and qualify extensions/permissions/recovery before expansion. |
+| PEEK-01 | Explicit link preview | **Planned** | Browser-owned WebContents lifecycle/origin/permission handling | Escape/focus, promote, downloads/popups tests; no hover fetch or iframe substitute. |
+| SERVICES-01 | Optional account/provider tools | **External dependency / Deferred** | Provider, data flow, license, credentials, cost and user decision | Existing service table remains authoritative; no paid infrastructure, AI/VPN/sync or unavailable working-looking button added. |

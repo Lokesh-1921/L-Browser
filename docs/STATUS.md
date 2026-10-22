@@ -5,7 +5,66 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — scene lifecycle and first measured optimization
+## Active checkpoint — bounded local WebM wallpapers
+
+- Objective: consolidated native Mac product brief, stage A. Animation repair and
+  its regressions retained; same checkout/arm64 output/two jobs. Native identity,
+  profiles/Keychain, security, private licensing and release boundaries unchanged.
+- Root began `3dee927`; current branch `codex/l-browser-native-redesign`. Native
+  HEAD **`2aedf137374d206e6b90165401df91f3e43424d7`**, **68 patches**. This
+  source checkpoint is prepared locally; push pending until the review below.
+- Implemented profile-origin IndexedDB WebM import (one 32 MiB/180 s/1080p-equivalent
+  slot), sandboxed decode validation, poster, fit/focal/brightness/blur/overlay/speed,
+  muted loop and explicit Pause. Apply/Cancel uses existing Customize ownership;
+  retirement revokes handles, completed previews release old references. No file
+  path/filename/file handle, arbitrary filesystem endpoint, new dependency or codec.
+  Original media untouched; imported copies and private data excluded from exports/Git.
+- Actual runtime: VP8 and VP9 generated fixtures decode; initial/replacement Cancel,
+  Apply/new Cmd+T, restart with Fit/poster, damaged and 33 MiB rejection, Remove
+  Cancel/Apply, another open start page receiving media, private page exclusion and
+  a separate empty profile without the asset. Actual hidden/visible event trace:
+  paused true/false. Still shows poster. Focal/brightness/blur/overlay/speed affect
+  the real element. Focused timer capture is static; leaving widget focus resumes.
+  HTTPS Example Domain and light/dark native frames inspected. Pending-load AX
+  snapshots were rechecked, never counted as passes. [Evidence](../reports/verified/2026-10-22-local-video-wallpaper.json).
+- Actual 16-frame capture spans 1.733 s, 15/15 background comparisons changed;
+  ignored `reports/local/video/actual-video-playback.gif`. Not FPS/energy evidence.
+  API probe: VP8/VP9 probably; AVC empty. Native proprietary/HEVC flags remain off.
+  File chooser imports only generated fixtures; no personal media accessed.
+- Final native build **PASSED 9.80 s / 13 incremental steps / 2 jobs**, log
+  `~/project-l-work/logs/local-video-cleanup-build.log`. Earlier successful logs:
+  `local-video-verified-build.log` (21.04 s/16), `local-video-final-build.log`
+  (9.39 s/14), `local-video-metadata-build.log` (11.10 s/13). First export raced a
+  pending commit and guard refused it; corrected after HEAD verification. TypeScript
+  then caught a misplaced rollback statement, repaired without suppressing checks.
+- Checks: **47** media validation/lifecycle, **29** scene, **66** appearance/export,
+  **21** timer, **53** Python and project validator pass. Exact **68 patch/hash/tree**
+  replay and **6** authoring pairs pass. Tooling checks are separate from runtime.
+- Current processes: both owned media test instances quit normally; no build,
+  download, sampler or test remains running. Profiles preserved outside Git:
+  `~/project-l-work/profiles/local-video-20261022` (VP9 + settings) and
+  `local-video-isolation-20261022` (empty). First-run default-browser toggle was
+  explicitly disabled in the isolation test; no OS registration or account.
+  Raw captures/fixtures are ignored `reports/local/video/`. Old split fixture
+  servers, if still present, are independent; inspect before reuse.
+- Limits: media and native prefs are not one crash-atomic transaction. Quota/eviction,
+  corrupt stored state, full macOS accessibility/multi-display/minimize/fullscreen,
+  long/high-rate media and sustained CPU/energy need qualification. No OS battery
+  adapter, media library, full widget editor or release. Existing Google API missing-
+  key infobar/sign-in/AI affordances require separate service/onboarding cleanup.
+- Launch normal development profile from this repository:
+  `python3 scripts/product.py launch`. Customize → Wallpaper → Choose local WebM,
+  inspect limits → preview → Apply. Keep component app inside its output tree.
+- Exact next development: stage B, inspect `assets/start/flow_widgets.ts`, timer
+  arrangement in `assets/start/start.ts` and matching native resources; implement
+  bounded widget resize + keyboard size controls and editing-session undo/redo
+  without duplicating preferences. Preserve current schemas/media lifecycle. Build
+  using `caffeinate -i python3 scripts/product.py build --jobs 2` only after native
+  commits are exported. Notes/checklist/private storage follow coherently; blocker
+  architecture/license evaluation, sessions, split AX/Peek and release work remain
+  in FEATURE-STATUS. No new infrastructure/decision blocks this local next step.
+
+## Previous checkpoint — scene lifecycle and first measured optimization
 
 - Animation repair commit **`1d19f4d` pushed** normally to the existing private
   `codex/l-browser-native-redesign` branch. First two causes and bounded regression
