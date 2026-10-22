@@ -12,7 +12,9 @@ have compiled and received the bounded runtime checks below. No public release.
   profiles/Keychain, security, private licensing and release boundaries unchanged.
 - Root began `3dee927`; current branch `codex/l-browser-native-redesign`. Native
   HEAD **`2aedf137374d206e6b90165401df91f3e43424d7`**, **68 patches**. This
-  source checkpoint is prepared locally; push pending until the review below.
+  implementation checkpoint **`14adcf1454c91d29c06e3163a77e0cca99300be1`**
+  **pushed successfully** to `origin/codex/l-browser-native-redesign`; remote SHA
+  matched afterward. This follow-up handoff records the confirmed result.
 - Implemented profile-origin IndexedDB WebM import (one 32 MiB/180 s/1080p-equivalent
   slot), sandboxed decode validation, poster, fit/focal/brightness/blur/overlay/speed,
   muted loop and explicit Pause. Apply/Cancel uses existing Customize ownership;
@@ -45,8 +47,9 @@ have compiled and received the bounded runtime checks below. No public release.
   `~/project-l-work/profiles/local-video-20261022` (VP9 + settings) and
   `local-video-isolation-20261022` (empty). First-run default-browser toggle was
   explicitly disabled in the isolation test; no OS registration or account.
-  Raw captures/fixtures are ignored `reports/local/video/`. Old split fixture
-  servers, if still present, are independent; inspect before reuse.
+  Raw captures/fixtures are ignored `reports/local/video/`. Existing loopback
+  split fixture servers remain running: PIDs 72886/72887, 127.0.0.1 ports
+  53441/53442, checked-in split-view fixture directory. Preserved; do not duplicate.
 - Limits: media and native prefs are not one crash-atomic transaction. Quota/eviction,
   corrupt stored state, full macOS accessibility/multi-display/minimize/fullscreen,
   long/high-rate media and sustained CPU/energy need qualification. No OS battery
@@ -55,6 +58,10 @@ have compiled and received the bounded runtime checks below. No public release.
 - Launch normal development profile from this repository:
   `python3 scripts/product.py launch`. Customize → Wallpaper → Choose local WebM,
   inspect limits → preview → Apply. Keep component app inside its output tree.
+- Staged audit before push: 16 text files / 255,795 bytes, no secret-pattern,
+  forbidden private-data/build/dependency path, binary or oversized addition found.
+  GitHub PRIVATE verified; no licensing/visibility/main/release change. Source and
+  patches backed up; local profiles and compiled applications are not Git backups.
 - Exact next development: stage B, inspect `assets/start/flow_widgets.ts`, timer
   arrangement in `assets/start/start.ts` and matching native resources; implement
   bounded widget resize + keyboard size controls and editing-session undo/redo
