@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "native_head": "603388d792bda512ef941c47facc95f41eba8f4f",
+  "patch_count": 77,
+  "build": {
+    "result": "pass",
+    "seconds": 463.67,
+    "steps": 209,
+    "jobs": 2
+  },
+  "observed": [
+    "Normal Cmd+T and sidebar new tab no longer offer unconfigured AI Mode; ordinary placeholder retained.",
+    "Private new tab likewise has no AI button.",
+    "Ordinary HTTPS navigation rendered.",
+    "Default-mode owned-profile NetLog parsed after normal quit:9040events/163URL events, zero inspected AI eligibility endpoint events. Normal restart omitted diagnostic option."
+  ],
+  "limits": [
+    "Not a full network/privacy or every-trigger audit; other upstream domains observed.",
+    "Internal eligibility diagnostics refused by existing gate; not enabled or counted as pass.",
+    "No full native component/browser-test binary rebuilt.",
+    "Logging option produced upstream unsupported-switch notice; not part of normal launch."
+  ],
+  "privacy": "No account/provider/key/data-collection integration added; raw captures excluded from Git.",
+  "automated": {
+    "project_validator": "pass",
+    "patch_replay": "77 exact ordered hashes and trees"
+  }
+}

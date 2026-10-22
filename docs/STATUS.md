@@ -5,12 +5,50 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — optional notebook widget and refresh lifecycle
+## Active checkpoint — unconfigured AI service eligibility
+
+- Continuing all master requirements on `codex/l-browser-native-redesign`. Widget
+  checkpoint **72f403e** confirmed pushed normally, repository still PRIVATE.
+  Native **603388d792bda512ef941c47facc95f41eba8f4f**, **77 patches**. No accounts,
+  provider, keys, dependencies, identity/profile/Keychain or security changes.
+- Fixed the actually observed upstream AI Mode button/placeholder during new-tab
+  load. Native embedder configuration now disables this unconfigured capability
+  and its startup/scheduled/direct eligibility requests, including with cached
+  response/experiment settings. Ordinary search provider configuration is retained.
+- Native build PASS **7m43.67s / 209 steps / 2 jobs**, log
+  `~/project-l-work/logs/ai-eligibility-build.log`. Initial dependency estimate was
+  1709; native restat reduced actual work. No second build/download was started.
+- Actual app: Cmd+T and sidebar New tab show normal navigation placeholder with
+  no AI button; private new tab likewise; ordinary HTTPS rendered. Bounded default-
+  mode diagnostic NetLog parsed after normal quit: 9040 events/163 URL events,
+  zero inspected `/async/folae` endpoint events. Other upstream destinations remain
+  unresolved in NETWORK-INVENTORY; not an absence-of-all-traffic claim. Diagnostic
+  logging switch raised upstream notice; normal restart omitted it. Debug eligibility
+  page refused by its existing gate; gate kept and check not counted as a pass.
+- Native **77 ordered patch/hash/tree replay PASS**, temporary index removed.
+  Project validator passes. No full component/browser-test
+  executable rebuilt or unit-result claim for this small native gate.
+- Test app running only owned `local-video-20261022`, without logging option.
+  Regular profile closed. No build/download active. New independent protection
+  fixture PID31473/session8981 on loopback53443; log
+  `~/project-l-work/logs/protection-fixture.log`; prior split servers preserved.
+- Independent in-progress stage C work: original request/worker/WebSocket fixture,
+  8 server-safety tests pass; native DNR engine/license assessment in ARCHITECTURE.
+  No blocker/list/provider incorporated or misleading production protection UI.
+- Exact next: finish 77-patch replay and source/private audit, commit/push the AI
+  gate checkpoint; immediately run owned-profile baseline/DNR fixture cases, then
+  remove fixture/restore Developer mode and document observed allow/block semantics.
+  Continue native protection adapter only after these semantics and license gates.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  No diagnostic flags needed. Remaining full master sections are tracked in the
+  capability crosswalk; this checkpoint does not complete the product.
+
+## Previous checkpoint — optional notebook widget and refresh lifecycle
 
 - Continuing the full consolidated brief, stage B; no setup/identity/profile/Keychain/
   licensing/security or visibility change. Same feature branch. Previous root
   `e24d7aa` confirmed pushed. Native **`9f248957a5e1f796fc47af56ef349fdc6d2d2784`**,
-  **76 patches** (0075 layout/prefs, 0076 refresh/focus). Root checkpoint audit in progress.
+  **76 patches** (0075 layout/prefs, 0076 refresh/focus). Root **72f403ee42ea238ee3033fd4cb541a48ad0dbeb5** pushed normally; remote SHA matched and PRIVATE retained.
 - One optional widget over the existing private notebook: saved excerpt, actual
   tasks/completion count, same editor/store. Shared three-widget collision/resize/
   grid/keyboard/lock/Undo system; appearance **v5, 33 fields**, v1–v4 migration.

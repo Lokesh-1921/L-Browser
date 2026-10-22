@@ -530,5 +530,12 @@
     "tree": "735962840ae763011c017003520a2dd4723f27d5",
     "sha256": "df3a47fe3a1e835dd8cfca39f57ee3a9bff34834ec376b46aff88fafd2c0a683",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0077-unconfigured-ai-mode-eligibility.patch",
+    "commit": "603388d792bda512ef941c47facc95f41eba8f4f",
+    "tree": "66abe7c53197b5f1f80748c9224efa9bad7f0e8b",
+    "sha256": "e6ec516a0e6e44003be21072af450ecc2dad739ace1f2e747d996f2e4d4d096b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
