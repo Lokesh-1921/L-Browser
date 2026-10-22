@@ -8,7 +8,16 @@ The unmodified Chromium baseline and branded development browser have compiled
 and passed bounded native browsing checks. The current application still uses the
 provisional name **Project L Browser 0.1.0-dev.1** and its existing profile/Keychain
 names. Repository preparation does not rename installed data or alter the tested
-native identity. Extensive customization and a new native interface remain planned.
+native identity. A native interface redesign is now in progress;
+see [its specification and acceptance stages](docs/NATIVE-REDESIGN.md).
+The native rail, real vertical tabs, commands, local start page and appearance studio
+have now compiled and received bounded runtime checks. The first Crimson Flow
+stage adds a unified native obsidian/crimson frame, a bounded
+animated start scene, real local clock and draggable focus timer. Existing profiles
+keep their appearance until selecting **Customize → Crimson Flow → Apply**.
+The full redesign is unfinished;
+spaces now have bounded native checks; broader accessibility and compatibility
+qualification remains open.
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
 or download website is available. See [current results and limits](docs/STATUS.md).
@@ -43,13 +52,52 @@ merely to launch it. Keep component apps inside their complete output tree.
 - Original L artwork, independent app/helper/framework IDs and native product name.
 - Own default development profile and Keychain namespace; no automatic migration
   of Chrome/Chromium profiles or credentials.
+- Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
+  sidebar, local search across real tabs/bookmarks/history/actions (⇧⌘P), and
+  the existing omnibox/security controls. A searchable native shortcut editor
+  configures command search/focus with conflict checks; upstream shortcuts stay
+  native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
+- Local internal start page and appearance studio: system/light/dark, accent,
+  local image/WebM wallpaper and editable destinations. Customize retains its layout presets
+  and adds Crimson Flow and Focus,
+  tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
+  content corners, optional start modules and reversible preview. Version 4 settings
+  transfer validates appearance/layout only and migrates versions 1–3. Clock and timer support bounded move/resize, lock, reset and editing-session
+  undo/redo with pointer, keyboard and button controls. Timer
+  contents remain private local data and are excluded from appearance exports.
+  Runtime coverage
+  and untested cases are listed in STATUS; preview crash rollback is not journaled.
+- Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
+  order, real tab membership and selected-space restart restoration. Removing a
+  space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.
 
 [Baseline evidence](reports/verified/2026-10-20-macos-baseline.json) and
-[identity evidence](reports/verified/2026-10-20-macos-identity.json) describe dated
+[identity evidence](reports/verified/2026-10-20-macos-identity.json) and
+[redesign evidence](reports/verified/2026-10-20-macos-native-redesign.json) describe dated
 observations on one M4 Mac. They are not full security or compatibility qualification.
+[Refinement evidence](reports/verified/2026-10-21-macos-personal-refinement.json) records
+the newer customization checks and lifecycle repairs. Physical tab reorder was subsequently
+confirmed by Lokesh; broader dragging and address-reset qualification remain open.
+[Spaces evidence](reports/verified/2026-10-21-macos-spaces.json) records real membership,
+restart, cross-window Customize and compact-rail observations separately.
+[Command/shortcut/focus evidence](reports/verified/2026-10-21-macos-commands-shortcuts-focus.json)
+records the newer native providers, editor, window layout and repaired category
+controls. The recovery adapter now yields to native crash Restore; a disposable-profile
+two-tab regression passed. Existing recovered duplicates were retained, and broader
+session restoration remains unqualified. See [recovery evidence](reports/verified/2026-10-21-macos-space-recovery.json).
+[Crimson Flow evidence](reports/verified/2026-10-21-macos-crimson-flow.json) records
+the first scene/widget stage, exact patch replay and short resource measurements.
+[Start-scene lifecycle repair](reports/verified/2026-10-22-start-scene-lifecycle.json)
+fixes address-bar focus and cross-tab motion/theme synchronization. Bounded local WebM wallpapers now have decoder, preview, persistence and lifecycle
+checks; the full widget editor is unfinished. See the dated local-media evidence
+and [validation instructions](tests/fixtures/local-media/README.md).
+[Local-media evidence](reports/verified/2026-10-22-local-video-wallpaper.json) separates
+actual VP8/VP9 decoding and persistence from automated lifecycle checks.
+[Scene performance evidence](reports/verified/2026-10-22-start-scene-performance.json)
+records paced requests, brush caching and bounded process measurements.
 Password/passkey lifecycle, extension compatibility, TCC/default-browser handling,
 accessibility, performance, signed upgrades and minimum macOS support need broader
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not
@@ -61,8 +109,8 @@ Sandboxing, site isolation, certificate validation and native encryption are ret
 | Path | Purpose |
 |---|---|
 | `config/` | Chromium/depot_tools pins, native identity/GN inputs and future customization specifications |
-| `patches/` | Four ordered native changes, binary resource inputs, patch hashes and full source-tree hashes |
-| `assets/identity/` | Original editable vector artwork, PNGs and Apple asset-catalog sources |
+| `patches/` | Ordered native identity/UI changes, binary resource inputs, patch hashes and full source-tree hashes |
+| `assets/identity/`, `assets/start/` | Editable artwork and internal start-page authoring sources, captured by native patches |
 | `scripts/`, `tests/` | Build/launch/branding/packaging tools, checks and disposable browsing fixtures |
 | `docs/` | Setup, architecture, testing, updates, release gates and roadmap |
 | `reports/verified/` | Sanitized verification summaries; private raw reports remain local |

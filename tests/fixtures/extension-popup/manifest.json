@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "L Browser popup verification",
+  "version": "1.0.0",
+  "description": "Local development fixture for testing native extension popup anchoring and keyboard focus.",
+  "action": {
+    "default_title": "Popup verification",
+    "default_popup": "popup.html"
+  }
+}

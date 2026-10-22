@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_l_browser_spaces",
+  "checked_on": "2026-10-21",
+  "recorded_utc": "2026-10-21T04:46:59.421552+00:00",
+  "full_redesign_complete": false,
+  "public_release": false,
+  "stage": "Persistent native spaces and integration repairs; bounded development verification",
+  "host": {
+    "hardware": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0"
+  },
+  "source_head": "6b4a23b97a20af2ddf2d05fb642bf2193718a932",
+  "source_tree": "7d782d2d70e2a5ab7124c3270ef75b8159b023b4",
+  "patch_count": 35,
+  "build": {
+    "schema_version": 1,
+    "kind": "native_project_l_macos_development_build",
+    "started_utc": "2026-10-21T04:40:29.880275+00:00",
+    "finished_utc": "2026-10-21T04:41:06.014885+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "chromium_version": "155.0.8059.85",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "downstream_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+      "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+      "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+      "0ad10222609ff5ab234d01a058596b7f59b0e561",
+      "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+      "1572c96833a21f9455fcf6fe71054da7d52a629f",
+      "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+      "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+      "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+      "667bb322004adedf9ae8b68e562bce587ba95800",
+      "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+      "652be67af41a5946100521f06581fc0da6d9cc24",
+      "02221874320fa91f6a38641fdc4345643abf48b2",
+      "cdc16c15be97949e1b15243c1dde9eca60f4beb6",
+      "79f69b9070700593d0998ae19c1560d17b4a8a65",
+      "6eca4d94e59e8b5cdb92e26851ba31418291ba30",
+      "59eff066c0c115c2998ee76262f31c454814e02f",
+      "aa1479c65ff830ce49cc0f53eac6d4148a1a4ddf",
+      "5fab90f3ff0ef8f5b739be2336687d8657b35f8c",
+      "d2fc251c0f28e9f3ae73aafa02ff2439cd41b577",
+      "a498c161f44b9c302a252c4c2173c72615351381",
+      "76563e75a502fec64886ed0a09051e7aa7610f77",
+      "ea4b7443f33809ba0fa91c3818e7a2b9355e1a45",
+      "3bb9aff3a72864514fa16da897931a77e3dbb71f",
+      "8899e60d2ca25e9f8480be5e0b2febb0d9e861d9",
+      "d169ef5c3f9ab6f29b5ab9e038690615748d41eb",
+      "c24bd767ef62e2b3cfbc74bbb1ed00edc078cdd0",
+      "6e49ee2c104f88214660b0dd10dc03f3a64df0ee",
+      "0411797b1faca2a70ff36ec7f48912aa1c68448a",
+      "7dcad5474d6c8b41b24d251549a328fd30505095",
+      "6b4a23b97a20af2ddf2d05fb642bf2193718a932"
+    ],
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
+    "gn_args": "# Native Project L development identity; local component app, no public signing.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\nbranding_file_path = \"//project_l/BRANDING\"\n",
+    "jobs": 2,
+    "target": "mac-arm64",
+    "component_build": true,
+    "public_release": false,
+    "branding_applied": true,
+    "product_version": "0.1.0-dev.1",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "plist_identity": {
+      "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
+      "CFBundleShortVersionString": "0.1.0",
+      "CFBundleVersion": "1",
+      "ProjectLChromiumVersion": "155.0.8059.85",
+      "CrProductDirName": "Project L Browser Dev"
+    },
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app"
+  },
+  "build_record_sha256": "1b7bb78fdd55c6acabf648f64e8dcf671cb509e855096496f939ea5f42dc27d9",
+  "component_artifacts": [
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libchrome_dll.dylib",
+      "sha256": "06ddc23fcd1ba6bb3dfe29b4d9c9f280d497127bc31cf2afcc01170973f32cae",
+      "bytes": 173927344
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libbrowser_ui_views.dylib",
+      "sha256": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708",
+      "bytes": 320048
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/resources.pak",
+      "sha256": "e69d85548df4a751a7aba3b76dec20613a0c215acbef42a6825a2b4d224ddab8",
+      "bytes": 20463556
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/chrome_100_percent.pak",
+      "sha256": "02e0afbc5aca7dc611275126d9f031a4056b08b3c1a245100745e427bc413ab8",
+      "bytes": 534197
+    }
+  ],
+  "build_commands": [
+    "caffeinate -i python3 scripts/product.py build --jobs 2",
+    "python3 scripts/product.py launch"
+  ],
+  "last_incremental_build": {
+    "elapsed": "21.50s",
+    "steps": 3,
+    "jobs": 2,
+    "log_basename": "refinement-spaces-move-guard-build.log",
+    "result": "passed",
+    "not_a_full_build_or_browser_performance_benchmark": true
+  },
+  "earlier_compact_build": {
+    "elapsed": "1m06.83s",
+    "steps": 19,
+    "jobs": 2,
+    "log_basename": "refinement-spaces-compact-build.log",
+    "result": "passed"
+  },
+  "observations": [
+    {
+      "area": "native-group-create-style-order",
+      "native_patches": "0029-0030",
+      "verification": "observed in native running app",
+      "result": "Research and Reading created with native start tabs; name/icon/accent changed, renamed Reading room and reordered earlier. Empty names rejected; boundary ordering actions disabled."
+    },
+    {
+      "area": "tab-membership-and-focus",
+      "native_patches": "0030-0035",
+      "verification": "observed in native running app",
+      "result": "Cmd+T joined the focused real group. A live page moved between groups. After repair the moved tab remained active, including moving the last Scratch tab into Reading room (three tabs)."
+    },
+    {
+      "area": "safe-remove-and-register",
+      "native_patches": "0029-0034",
+      "verification": "observed in native running app",
+      "result": "Removing Research preserved its native group/tab in All tabs. Scratch style/remove/Use current group re-registration retained one actual tab without duplication."
+    },
+    {
+      "area": "empty-space",
+      "native_patches": "0031",
+      "verification": "observed in native running app",
+      "result": "Moving the last Scratch tab retained that tab in Reading room. Activating the emptied Scratch space opened one new native start tab with its name/order retained."
+    },
+    {
+      "area": "restart",
+      "native_patches": "0031-0035",
+      "verification": "observed in native running app",
+      "result": "Clean quit/relaunch without a forced URL automatically reopened the selected space and its saved tabs. Reopened HTTPS Example Domain rendered. This is not full navigation-stack/form-state restoration qualification."
+    },
+    {
+      "area": "windows",
+      "native_patches": "0031-0035",
+      "verification": "observed in native running app",
+      "result": "New window retained its own ungrouped tab. Choosing an already-open space activated its existing window without copying the group. Extra empty test window was closed."
+    },
+    {
+      "area": "customize-owner",
+      "native_patches": "0033",
+      "verification": "observed in native running app",
+      "result": "Live light preview in Scratch; switched to Reading room and another window; native Customize returned to original preview with Light selected. Cancel restored applied Dark. No competing snapshot was created."
+    },
+    {
+      "area": "compact-and-narrow",
+      "native_patches": "0034",
+      "verification": "observed in native running app",
+      "result": "Shift+Cmd+L kept the utility rail reachable beside compact tabs. Space switching and Customize worked. Native half-width window and return-to-previous-size were inspected without observed clipping. Short-height and large-list matrices remain open."
+    },
+    {
+      "area": "private",
+      "native_patches": "0034",
+      "verification": "observed in native running app",
+      "result": "Final private window and compact rail had explicit Incognito header/page, no persistent Spaces and no Customize. Returned to normal window. Full private-cookie isolation was not repeated here; prior identity evidence is separate."
+    },
+    {
+      "area": "origin",
+      "native_patches": "0034",
+      "verification": "observed in native running app",
+      "result": "Native site panel showed example.com and Connection is secure, with site-data/settings actions available. No certificate bypass or sandbox flag was used."
+    },
+    {
+      "area": "move-eligibility",
+      "native_patches": "0035",
+      "verification": "observed in native running app",
+      "result": "Pinned tab: Move current tab here disabled. Unpinned same-window target: enabled and successfully restored the tab to its group. Separate-window Reading room target: Switch enabled, Move disabled; Use current group disabled on ungrouped/registered tabs. Native pin/unpin used and state restored."
+    }
+  ],
+  "user_reported": {
+    "source": "Lokesh, 21 October",
+    "result": "Dragging reorders tabs correctly",
+    "scope": "Physical mouse/trackpad reorder; detach/merge/large lists are not qualified"
+  },
+  "repaired_failures": [
+    "0028 compile: overloaded observer, required NewTabTypes context and current MdTextButton style API; repaired in 0029.",
+    "Initial rail text-button padding clipped icons; repaired in 0030 and screenshots inspected.",
+    "Move selected the target group first tab; repaired in 0030, active moved tab observed.",
+    "Default new-tab startup did not reopen selected space; repaired in 0031 and restart observed.",
+    "Customize could open a second start route while preview belonged elsewhere; repaired in 0032-0033 and actual cross-space/window return/Cancel observed.",
+    "0032 compile: Referrer header path incorrect; repaired in 0033.",
+    "Collapse hid utility rail; repaired in 0034 and compact/narrow/private runtime checked."
+  ],
+  "preserved": {
+    "upstream_revision_unchanged": true,
+    "native_profile_and_keychain_identity_unchanged": true,
+    "keychain_lifecycle_reverified_in_this_stage": false,
+    "prior_identity_evidence": "2026-10-20-macos-identity.json",
+    "tab_model": "Chromium TabStripModel and saved groups; no duplicate tab list",
+    "space_registry": "Version 1 bounded local organization metadata; no URLs/credentials and excluded from appearance exports",
+    "account_isolation": false,
+    "new_cloud_service": false,
+    "permanent_group_deletion_prompt": "Observed and canceled; not accepted or counted as a destructive-path pass"
+  },
+  "checks": {
+    "python_tooling_tests": 53,
+    "appearance_parser_migration_cases": 50,
+    "patch_replay": "PASS: all 35 patch hashes and every intermediate/final source tree replay exactly, including native HEAD; working tree untouched",
+    "authoring_resources": "PASS: all three authoring/native resource pairs match at final native HEAD",
+    "native_ui_tests": "Bounded observations above, separate from tooling/parser tests"
+  },
+  "limitations": [
+    "Full VoiceOver/speech, drag detach/merge, >6 spaces, large/overflowing tab lists and short-height layouts remain unqualified.",
+    "Corrupt/future registry runtime recovery, broad multi-window session restoration, managed/shared-group cases and minimum OS matrices remain unqualified.",
+    "Closed saved groups reopen through Chromium saved URLs; full session/back-forward/form/media-state recovery is not promised by these observations.",
+    "Native permanent last-tab deletion path was not accepted; last-tab movement and empty-space reopening were checked instead.",
+    "Preview rollback remains in memory, without crash journaling. Legacy omnibox Escape edit-reset issue remains open.",
+    "Expanded command providers, shortcut editor and focus mode remain unimplemented. Split-view product qualification remains deferred.",
+    "Broader wallpaper/Reset/contrast/TCC/extension/performance/security matrices and public distribution remain separate work."
+  ],
+  "captures": [
+    {
+      "local_ignored_filename": "spaces-webpage-dark-final.jpg",
+      "native_patch_at_capture": "0035",
+      "sha256": "a986f2fcd3ece15eab151e93d48d13c4bf4009dec27e395bad0803f28e76295c",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-webpage-light.jpg",
+      "native_patch_at_capture": "0031",
+      "sha256": "3abf645adc54b7baa3fc23c68f7ddfe43ab8ae5a8dffcdbf4ffa3df8c55e2d4e",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-compact-rail-final.jpg",
+      "native_patch_at_capture": "0034",
+      "sha256": "0f3ab59351979519ae33a38d9f18f69d32a501e99d4137495fb5d647bf46da91",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-narrow-final.jpg",
+      "native_patch_at_capture": "0034",
+      "sha256": "865e00ff2c06a367627819af09e28154c9a357d627c9b39148eeb48d07095320",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-manager-dark.jpg",
+      "native_patch_at_capture": "0031",
+      "sha256": "7937e81d4ceea983afd1e16744d442a5ef43e7e73920a79063d14010f1042b67",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-customize-light.jpg",
+      "native_patch_at_capture": "0031",
+      "sha256": "5128ec8959f5570812a78c18dabea356ef107214884fa8c8862ae67a229b7894",
+      "visually_inspected": true
+    },
+    {
+      "local_ignored_filename": "spaces-private-compact-final.jpg",
+      "native_patch_at_capture": "0034",
+      "sha256": "e5fb466e08f9ee56e38dd5f0232eb13c33ef2719e0d43791b7cd3107722e6e18",
+      "visually_inspected": true
+    }
+  ],
+  "publication": "No push, release, signing, notarization, website or visibility/license change performed."
+}

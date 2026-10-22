@@ -1,0 +1,39 @@
+From 76563e75a502fec64886ed0a09051e7aa7610f77 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 03:56:41 +0530
+Subject: [PATCH] Use explicit action title conversion and reset layout editing
+ text
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts        | 1 +
+ chrome/browser/ui/browser_actions.cc                            | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index f3fc9a6f10..d18a6e41bd 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -177,6 +177,7 @@ async function openStudio() {
+     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
+     loadWallpaper(); originalWallpaper=wallpaper; closing=false; editing=false;
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
++    element('edit-layout').textContent='Edit layout';
+     selectPanel('appearance'); announce(''); studio.showModal();
+     element(['scheme-system','scheme-light','scheme-dark'][current.colorScheme]!).focus();
+   } finally { studioOpening=false; }
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index 82f95d85b9..78f6d443e3 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -379,7 +379,7 @@ void BrowserActions::InitializeBrowserActions() {
+     if (auto* item = actions::ActionManager::Get().FindAction(id, root_action_item_)) {
+       item->SetProperty(actions::kActionItemPinnableKey,
+           static_cast<int>(actions::ActionPinnableState::kPinnable));
+-      item->SetText(GetCleanTitleAndTooltipText(item->GetText()));
++      item->SetText(GetCleanTitleAndTooltipText(std::u16string(item->GetText())));
+       if (item->GetTooltipText().empty()) {
+         item->SetTooltipText(item->GetText());
+       }
+-- 
+2.54.0 (Apple Git-157)
+

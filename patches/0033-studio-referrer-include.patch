@@ -1,0 +1,26 @@
+From 0411797b1faca2a70ff36ec7f48912aa1c68448a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:56:50 +0530
+Subject: [PATCH] Use the common Referrer declaration for native studio
+ navigation
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 4b343e4d8a..10146c0318 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -27,7 +27,7 @@
+ #include "components/vector_icons/vector_icons.h"
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/browser/navigation_controller.h"
+-#include "content/public/browser/referrer.h"
++#include "content/public/common/referrer.h"
+ #include "project_l/design_tokens.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+-- 
+2.54.0 (Apple Git-157)
+

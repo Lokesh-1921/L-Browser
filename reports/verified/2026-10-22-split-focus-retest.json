@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "native_head": "1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc",
+  "patch_count": 70,
+  "scope": "Bounded unchanged-binary split focus and permission-free extension fixture retest; no native repair claimed",
+  "build": "Reused successful widget milestone two-job native arm64 incremental build; no source change or duplicate build",
+  "observed": [
+    "Existing owned split profile and two existing loopback origins reused; initial pending restore completed before acceptance.",
+    "Inactive left and right page step-two links changed the active pane, current URL and focus correctly in side-by-side layout.",
+    "Native Cmd+L focus followed by inactive left link activation updated origin and focused the left document.",
+    "Existing Switch split layout action executed within one automation call; actual stacked screenshot and top-pane inactive link passed.",
+    "Existing no-permission Manifest V3 fixture loaded in owned normal profile; popup rendered completely over stacked split.",
+    "Temporary popup input, Tab/Return button execution and Escape dismissal observed; document focus returned to Orchard.",
+    "New Incognito window did not expose the fixture action; no private extension access enabled.",
+    "Private window closed, fixture removed, Developer mode restored off, Extensions tab closed and owned app quit normally."
+  ],
+  "not_reproduced": "Prior stale address/blank capture after inactive link activation did not reproduce in these cases; no speculative source repair.",
+  "limitations": [
+    "CUA/native accessibility observations are not complete VoiceOver testing.",
+    "Command bubble deactivation between automation calls prevented an earlier orientation attempt; only the later direct result and actual stacked render count as a pass.",
+    "No general extension marketplace/update/host-permission/private-popup compatibility claim; fixture had no permissions/storage/network.",
+    "No new crash, cross-window, media/capture, multi-display, performance or security qualification."
+  ],
+  "privacy": "No personal input/account or granted sensitive permissions; disposable fixture and profile only. Raw screenshots remain ignored local evidence."
+}

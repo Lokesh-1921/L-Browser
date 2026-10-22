@@ -49,8 +49,10 @@ not share or overwrite regular Chrome's credentials. Keep non-sensitive appearan
 prefs distinct from browsing/profile data. No accounts/cloud sync in first release.
 
 The native identity adapter consumes selected product JSON fields and guards input
-hashes against the exported patch series. Appearance/feature/preference JSON remains
-a specification until its native adapter is implemented. Use existing preference
+hashes against the exported patch series. The broader feature/design JSON remains
+a specification. Implemented appearance values now use a typed internal Mojo boundary,
+ThemeService and the native preference registry; start-page authoring sources and
+ordered patches capture the actual adapter. Use existing preference
 registries and native resource conventions; hidden feature flags default off.
 Never implement customization as webpage content over
 the origin/security UI. Vertical tabs/workspaces come after baseline and need real
@@ -59,8 +61,9 @@ lifecycle, restoration, keyboard and accessibility engineering.
 ## Maintenance
 
 This small repository manages pins, scripts, config, docs and an ordered patch
-series. Large source/toolchains/output/profiles live outside it. The checkout now
-has four reviewed identity/artwork commits on its recorded downstream branch.
+series. Large source/toolchains/output/profiles live outside it. The checkout has
+four identity/artwork commits followed by separated native UI, internal start-page
+and integration repair commits; patches/series.json records every exact tree.
 Keep separate commits for appearance, toolbar/NTP and each feature; export reviewed
 patches here. Rebase onto
 fresh stable pins, resolving upstream security changes carefully. Test at least
@@ -73,3 +76,138 @@ The native Keychain is retained, not replaced with custom crypto. Secure updates
 Developer ID/notarization, privacy and source/license obligations are release gates.
 See [native identity details](IDENTITY.md). The complete baseline output was preserved
 with APFS copy-on-write before its original build directory was reused for the product.
+
+
+## Native redesign boundary
+
+The native Views rail and vertical tab region use Chromium's existing tab model,
+collection controllers, commands, accelerator and accessibility infrastructure.
+`project_l/design_tokens.h` provides the native palette/layout constants. The
+omnibox, toolbar, site identity and permissions remain native Chromium controls.
+Theme changes close the existing omnibox popup through its native owner before
+frame regeneration, preserving the upstream popup-state checks.
+
+The normal-profile `new_tab_page_third_party` WebUI serves the local start page
+and appearance studio. Its Mojo handler validates the complete typed appearance
+state before updating ThemeService/prefs. Its navigation endpoint classifies text
+with Chromium's search provider and accepts HTTP/HTTPS only. No such API is exposed
+to ordinary websites. Off-record and guest windows do not expose this studio;
+their existing private pages and separation stay upstream. Extension NTP overrides
+remain available. See [the design specification](NATIVE-REDESIGN.md).
+
+The new Customize integration uses one native preview transaction per profile.
+The handler snapshots user preferences (including whether a value was unset), the
+complete pinned-action order and a native ThemeService reinstaller. Apply keeps the
+preview; Cancel, navigation or handler destruction restores it. Crash rollback is
+not journaled. Settings use the existing profile PrefService and native
+PinnedToolbarActionsModel; optional actions do not replace site identity or
+navigation. Local wallpaper is committed separately on Apply and excluded from
+exports. Build/runtime acceptance of this integration is tracked in STATUS.
+
+Appearance/layout export v4 is a strictly validated 28-field document with six
+allowlisted native action names. Versions 1–3 preserve current values of newer
+layout/scene/widget fields. No executable themes, custom CSS or ordinary-site access to
+these APIs is supported.
+
+Named spaces use Chromium saved tab groups and focused-group layout. A
+bounded version-1 profile registry stores stable local IDs, group GUIDs, fallback
+names/colors, icons, order and selection. Tab membership/session data stays in
+Chromium, without a second tab list. Normal/private boundaries and Keychain remain
+unchanged. The saved-group service is used locally; no product cloud service or
+account integration is added. Spaces do not isolate accounts or storage.
+
+Explicit switching focuses the existing group window. Startup waits for the local
+service/session restoration; it reopens a selected closed space only from the
+initial window and does not steal a group from another window. Removing a space
+unregisters its organization metadata, retaining the tabs/group. An emptied space
+reopens with a native start tab. Unknown/malformed registry versions are rejected
+without overwriting stored data. Registry data is outside appearance transfer.
+The native rail looks up the one Customize preview owner before navigation so
+space/window switching does not create competing appearance transactions.
+
+## Local video boundary (2026-10-22)
+
+The start page uses Chromium's existing file picker, sandboxed media pipeline and
+origin-scoped IndexedDB blob storage. `local_video.ts` owns validation, the single
+version-1 asset record and playback lifecycle. No filesystem path, native file-read
+endpoint, shell command, remote download, added library or proprietary codec is
+introduced. The original file is never modified. This deliberately uses a bounded
+blob transaction rather than a filesystem media library: one video of at most
+32 MiB plus a WebP poster of at most 512 KiB. Replacing/removing the slot releases
+the prior stored reference; Chromium owns blob garbage collection, with no secure
+erasure claim. Other open pages may retain their old preview until notification.
+
+Header/container, actual decoder first frame, duration and dimensions are checked
+before preview. WebM is the accepted container; VP8/VP9 fixtures must actually play
+before claiming their support. Limits: 180 seconds, at most 1920×1080 pixels (also
+portrait), each dimension at most 1920. No MP4/MOV/H.264/HEVC/DRM support promise.
+The pinned build's generated media flags have proprietary codecs/HEVC off and
+libvpx/AV1 decoders on; flags alone are not playback evidence.
+
+Apply stores blob/poster/playback settings together in one IndexedDB transaction.
+Cancel does not write the candidate; page retirement revokes blob handles. Native
+appearance uses the existing single-owner Customize transaction. These two stores
+are not one crash-atomic transaction; preview process-crash rollback remains open.
+Only explicit file selection supplies bytes. No persistent file handle, filename
+or machine path is stored. CSP allows blob media/images on this internal origin;
+ordinary sites receive no new API or access. Guest/private pages do not expose it.
+Theme exports use the strict versioned appearance allowlist (currently v4) and exclude all media,
+asset identifiers, playback settings and private widget content.
+
+Playback is muted and looping, pauses on hidden/freeze/pagehide, resumes on actual
+visibility, and stops on disposal. A generated poster replaces motion for explicit
+Pause, performance Still, reduced motion or playback failure; forced colors hide
+media. No document-focus test or animation-throttling bypass. A video replaces the
+procedural animation while preserving the clock/timer's light heartbeat. There is
+no OS battery/Low Power Mode adapter yet. Clearing/evicting this origin's storage
+can remove imported assets; re-import remains necessary. Quota/write errors retain
+the prior transaction and show an error.
+
+Official references checked **2026-10-22**, desktop Chromium/web-platform scope:
+[Chromium audio/video](https://www.chromium.org/audio-video/) documents build-dependent
+container/codec support and proprietary distinctions;
+[storage guidance](https://web.dev/articles/storage-for-the-web) documents asynchronous
+origin storage, quota errors and eviction;
+[IndexedDB blob support](https://developer.chrome.com/blog/blob-support-for-Indexeddb-landed-on-chrome-dev)
+is the historical platform capability, not current quota guidance. No sample code
+or third-party browser source was incorporated. Actual local integration evidence
+and limits belong in STATUS and the dated media report.
+
+
+## Widget geometry and editing (2026-10-22)
+
+Clock and timer geometry uses the existing profile PrefService/Mojo appearance
+state. Seven new fields extend v3 to v4; old timer positions keep their keys.
+Imports validate the entire document before preview and migrate v1–v3 with current
+newer fields as fallback. Exports contain layout only, with no clock reading,
+timer deadline, media identifier, notes or browser data. The shared preview-pref
+registry owns observation and Cancel/page-close rollback for the new fields too.
+
+`widget_layout.ts` holds pure bounded geometry and a 50-change editing history;
+`widget_editor.ts` handles controls and pointer/keyboard events. They do not store
+a second persistent layout. Pointer moves update a local draft; only gesture
+completion sends the native preview. Escape, pointer cancellation and focus loss
+restore the gesture opening state; window-level completion recovers outside-handle
+release. Layout history lives only for the current editing session and affects
+layout fields, never theme or timer contents. Apply keeps the native preview;
+Cancel/tab closure restores the opening preferences. Process-crash rollback remains
+unqualified and is not journaled.
+
+Clock/timer widths are 264–480 CSS pixels; heights 240–456 / 288–456. Edits snap
+to 24 CSS pixels (normalized positions may round by a pixel). The display clamps
+width to the viewport, retains intrinsic content height, and resolves collisions
+with a 16-pixel gap. Narrow stacking never writes responsive fallback coordinates
+to preferences. The clock has deterministic layout priority; an edited target is
+resolved around the other widget. Optional layout locking disables spatial edits;
+Undo, Reset and unlocking remain reachable. Editing hides optional start-page
+search/greeting/destinations temporarily, keeping native navigation and origin
+controls intact. There are no widgets over ordinary web pages.
+
+Single-click movement/size buttons complement dragging and keyboard handles.
+[W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html),
+checked 2026-10-22 for the internal WebUI interaction, informed this choice; no
+complete WCAG/VoiceOver conformance claim. Automated controller tests and real
+native input evidence are recorded separately. Source-level tests use a scoped
+Node module hook for Chromium-style `.js` imports into TypeScript; tested on Node
+26.0.0. [Official hook API](https://nodejs.org/api/module.html#moduleregisterhooksoptions)
+checked 2026-10-22. No new runtime dependency or third-party source was incorporated.

@@ -1,0 +1,63 @@
+From 009a55d7bdbae46504798a681aca477048f6fa95 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:21:36 +0530
+Subject: [PATCH] Keep pending shortcut edits open and activate the dedicated
+ editor anchor
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc      | 6 ++++--
+ chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc | 3 +++
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 5519bb2435..f79e467443 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -73,7 +73,7 @@ class LBrowserRail : public views::View {
+     AddCommand(u"Downloads", kDownloadIcon, IDC_SHOW_DOWNLOADS);
+     auto* space = AddChildView(std::make_unique<views::View>());
+     layout->SetFlexForView(space, 1);
+-    AddButton(u"Keyboard shortcuts", vector_icons::kKeyboardIcon,
++    shortcuts_button_ = AddButton(u"Keyboard shortcuts", vector_icons::kKeyboardIcon,
+         base::BindRepeating(&LBrowserRail::ShowShortcuts, weak_factory_.GetWeakPtr()));
+     // The project-owned start/studio WebUI is deliberately unavailable to
+     // private and guest profiles. Do not offer an action that cannot open.
+@@ -131,11 +131,12 @@ class LBrowserRail : public views::View {
+   }
+   void ShowShortcuts() {
+     if (shortcuts_widget_) { shortcuts_widget_->Activate(); return; }
+-    shortcuts_delegate_ = CreateLBrowserShortcuts(commands_, browser_);
++    shortcuts_delegate_ = CreateLBrowserShortcuts(shortcuts_button_, browser_);
+     shortcuts_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         shortcuts_delegate_.get(), base::BindOnce(&LBrowserRail::OnShortcutsClosed,
+                                                  weak_factory_.GetWeakPtr()));
+     shortcuts_widget_->Show();
++    shortcuts_widget_->Activate();
+   }
+   void OnShortcutsClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+@@ -233,6 +234,7 @@ class LBrowserRail : public views::View {
+   raw_ptr<BrowserView> browser_;
+   raw_ptr<ToolbarButton> commands_ = nullptr;
+   raw_ptr<ToolbarButton> focus_button_ = nullptr;
++  raw_ptr<ToolbarButton> shortcuts_button_ = nullptr;
+   PrefChangeRegistrar registrar_;
+   std::array<ui::Accelerator, 2> shortcuts_;
+   bool shortcuts_registered_ = false;
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index e0037c0eef..4296f605b0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -58,6 +58,9 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+         browser_(browser), prefs_(browser->GetProfile()->GetOriginalProfile()->GetPrefs()) {
+     SetTitle(u"Keyboard shortcuts");
+     SetShowCloseButton(true);
++    // Editing is explicit Apply/Cancel. Switching windows must not discard
++    // pending non-sensitive key bindings.
++    set_close_on_deactivate(false);
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     set_margins(gfx::Insets(16));
+     auto* body = SetContentsView(std::make_unique<views::View>());
+-- 
+2.54.0 (Apple Git-157)
+

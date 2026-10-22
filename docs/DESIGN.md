@@ -1,11 +1,19 @@
 # Native Mac design requirements
 
-Native identity is implemented and smoke-tested: Project L names, original L artwork,
-bundle IDs, profile and Keychain namespace. Appearance tokens and future preference
-contracts in config/ remain design inputs. Implement each setting using Chromium's
-native preference/resource system after this accepted baseline/identity stage.
+Latest direction, 21 October: **Crimson Flow** supersedes the restrained-only
+default below. Obsidian surfaces, selective crimson light and bounded optional
+motion; retain a calm Still/Focus option and existing saved themes. Shared native
+palette: `project_l/crimson_tokens.h`, supplied to the internal start page via
+load-time data. The previous palette remains available as Classic. First-stage
+acceptance is tracked in STATUS; later media/widget/editor features stay hidden.
 
-Use an original restrained indigo/ink identity, system typography, coherent point-
+Native identity is implemented and smoke-tested: Project L names, original L artwork,
+bundle IDs, profile and Keychain namespace. Native rail/sidebar tokens are consumed from
+`project_l/design_tokens.h`. The wider contracts in config/ remain design inputs.
+The implemented studio uses ThemeService, native preferences and a restricted
+internal WebUI; see NATIVE-REDESIGN.md for the actual boundary.
+
+Use a restrained porcelain/warm-graphite identity with iris accents, system typography, coherent point-
 based spacing and unobtrusive animation. Respect macOS appearance, reduced motion,
 increased contrast, full keyboard access and VoiceOver. Mac controls should follow
 native desktop conventions, including clear focus, meaningful labels/tooltips,
@@ -27,13 +35,23 @@ provide an appearance-only reset. Never let NTP wallpaper or custom toolbar acti
 replace trusted browser security surfaces with webpage content. Measure contrast;
 configuration values alone are not accessibility verification.
 
-Plan non-sensitive preference export schema v1 with 64 KiB bound, strict allowlist,
+Non-sensitive appearance/layout export schema v3 has a 64 KiB bound, strict allowlist,
 validated enum/boolean values, duplicate/unknown-key rejection, future-version
-handling, full-document validation and atomic application with a preview. Exclude
+handling, full-document validation before application and live preview. Exclude
 cookies/history, passwords/passkeys, permissions, certificates, accounts, scripts
-and remote widget HTML. No implementation or migration is claimed yet.
+and remote widget HTML. Twenty-one fields cover implemented appearance, layout and scene
+choices; native validation repeats across Mojo. Versions 1 and 2 imports preserve
+newer choices. Native preview snapshots support Apply, Cancel and page-close
+rollback; crash rollback is not journaled. See STATUS for build/runtime acceptance.
 
-Vertical tabs/workspaces/command search are later native slices. Model tab/profile
-ownership and restoration before UI work; preserve keyboard, accessibility and
+Essential, Workspace and Personal are presets over this same preference model.
+Layout editing uses a constrained optional-action zone with native pinned actions,
+keyboard move controls and an allowlisted palette. Navigation, site identity and
+a route to settings cannot be removed. Workspace configures layout through the same preferences. Named spaces are
+managed separately and do not isolate accounts or storage.
+
+Real upstream vertical tabs, the native rail and filtered command actions now run
+in the development build. Named spaces now use Chromium saved groups and focused-group layout with
+profile-owned organization metadata; bounded runtime acceptance is in STATUS. Preserve keyboard, accessibility and
 extension behavior. Every visible control must work and persist; unfinished features
 stay off/hidden in release builds.

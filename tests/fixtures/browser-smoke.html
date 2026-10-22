@@ -25,6 +25,12 @@
 </nav>
 <label>Disposable form input <input id="sample" autocomplete="off"></label>
 <p id="echo" aria-live="polite"></p>
+<section aria-label="Tab audio verification">
+  <p>A quiet local tone tests the real tab audio indicator. It stops after 15 seconds.</p>
+  <button id="audio-start">Play quiet test tone</button>
+  <button id="audio-stop">Stop test tone</button>
+  <p id="audio-state" role="status">Audio stopped.</p>
+</section>
 <script>
   const key = 'project_l_baseline_smoke';
   function render() {
@@ -49,6 +55,32 @@
   document.getElementById('sample').oninput = event => {
     document.getElementById('echo').textContent = 'Input received: ' + event.target.value;
   };
+  let audio = null;
+  let stopAudioTimer;
+  async function stopAudio() {
+    clearTimeout(stopAudioTimer);
+    const previous = audio;
+    audio = null;
+    if (previous) { await previous.close(); }
+    if (!audio) { document.getElementById('audio-state').textContent = 'Audio stopped.'; }
+  }
+  document.getElementById('audio-start').onclick = async () => {
+    if (audio) { return; }
+    audio = new AudioContext();
+    const source = audio.createOscillator();
+    const gain = audio.createGain();
+    gain.gain.value = 0.015;
+    source.frequency.value = 440;
+    source.connect(gain).connect(audio.destination);
+    source.start();
+    const playing = audio;
+    try { await playing.resume(); } catch { await stopAudio(); return; }
+    if (audio !== playing) { return; }
+    document.getElementById('audio-state').textContent = 'Quiet test tone playing.';
+    stopAudioTimer = setTimeout(stopAudio, 15000);
+  };
+  document.getElementById('audio-stop').onclick = stopAudio;
+  window.addEventListener('pagehide', stopAudio);
   render();
 </script>
 </html>

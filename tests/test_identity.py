@@ -16,6 +16,22 @@ class IdentitySafetyTests(unittest.TestCase):
     def setUp(self):
         self.product = product.product_config()
 
+    def test_product_launch_preserves_startup_without_forced_tab(self):
+        command = product.development_launch_command(Path('/Applications/L Browser.app/Contents/MacOS/L Browser'))
+        self.assertEqual(len(command), 2)
+        self.assertFalse(any(arg.startswith('--user-data-dir') for arg in command))
+
+    def test_product_smoke_url_is_one_argument_without_shell_expansion(self):
+        url = 'https://example.com/?one=1&two=2'
+        self.assertEqual(product.development_launch_command(Path('/tmp/browser'), url)[-1], url)
+
+    def test_product_launch_rejects_switches_schemes_credentials_and_controls(self):
+        for url in ('--no-sandbox', 'file:///etc/passwd', 'chrome://settings',
+                    'https://user:password@example.com', 'https:///missing-host',
+                    'https://example.com/\nargument', 'https://example.com/' + 'x' * 4096):
+            with self.subTest(url=url[:24]), self.assertRaises(ValueError):
+                product.development_launch_command(Path('/tmp/browser'), url)
+
     def test_unobserved_baseline_blocks_patches(self):
         pins = dict(browser.lock(), baseline_launch_verified=False)
         with self.assertRaisesRegex(ValueError, "Observed clean baseline"):

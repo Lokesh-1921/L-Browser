@@ -1,214 +1,998 @@
 # Current progress — L Browser
 
-Updated **2026-10-20**. macOS Apple Silicon only. Android/Play, other desktop OS,
-Intel and universal builds remain deferred.
+Updated **2026-10-22**. Native macOS Apple Silicon only. Android/Play, other desktop
+OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
+The native rail, real vertical tabs, commands, local start page and appearance studio
+have compiled and received the bounded runtime checks below. No public release.
 
-## Private repository preparation — 20 October 2026
+## Active checkpoint — clock/timer layout foundation
 
-Current project presentation: **L Browser, authored and maintained by Lokesh**.
-The tested app retains its provisional Project L native identity; no app/profile/
-Keychain rename, interface redesign or Chromium rebuild was performed for this push.
-Lokesh explicitly selected private repository access and the scoped all-rights-reserved
-notice in [LICENSE.md](../LICENSE.md). The exact upstream Chromium license is copied
-verbatim; upstream/third-party copyrights and obligations remain intact.
+- Consolidated brief, stage B: shared widget geometry/editor delivered in bounded
+  scope. Start root `c39f074`; current branch `codex/l-browser-native-redesign`.
+  Source/media/animation fixes, profile/Keychain identity, security and licensing
+  preserved. Same native Mac checkout/output, two jobs; no setup/download/release.
+- Native HEAD **`1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc`**, **70 patches**.
+  0069 adds native v4 prefs/Mojo validation and modular geometry/editor; 0070
+  recovers unfinished gestures and gives editing a focused composition. Root
+  checkpoint **`b78033e2cee1c2a4a58dd4184f81f468b4b950ae` pushed** normally;
+  remote SHA matched. GitHub PRIVATE confirmed. Staged audit: 18 text files /
+  300,152 bytes, no secret-pattern, binary, oversized or excluded-path additions.
+- Clock/timer move + resize through real pointer handles, keyboard and click
+  alternatives; 24px edit steps, bounded sizes, collision avoidance/responsive
+  stacking, lock, undoable reset and 50-change editing history. Only layout fields
+  participate in Undo; original timer contents and media remain separate/private.
+  Apply/Cancel/page-close use the existing one-owner native preview transaction.
+- Actual browser: timer pointer resize 264×288→288×312, clock pointer move,
+  keyboard resizing, Cmd+Z/Shift+Cmd+Z, click Undo/Redo, lock/reset/Cancel. Applied
+  geometry and lock survive restart. Closing an unsaved second editor tab restores
+  saved 288×312/locked state in the existing tab. Real narrow 1750×2260 capture
+  stacks without overlap; light/dark and HTTPS Example Domain inspected. Native
+  Incognito has no normal widgets/editor. [Evidence](../reports/verified/2026-10-22-widget-layout.json).
+- Actual v4 export: **617 bytes, 28 allowed fields**, no media/timer contents or
+  browsing data. Invalid size import rejected. A real v3 import retained v4 sizes
+  and lock; automated v1–v4 migration cases are separate evidence. Source-level
+  .js imports needed a scoped Node test resolver, now documented in TESTING.
+- First native build **52.19s / 39 steps**, final gesture build **9.53s / 14**,
+  both two jobs. Logs `~/project-l-work/logs/widget-layout-build.log` and
+  `widget-gesture-build.log`. First pointer automation left a gesture active;
+  Escape recovered it, window-level cleanup was added and the pointer retest
+  passed. No failed/intermediate menu/navigation state was counted as a pass.
+- Checks: **237** geometry/history, **14** production-controller interruption,
+  **77** appearance/migration/export, preserved **29** scene/**47** media/**21**
+  timer, **53** Python and project validator pass. Exact **70 patch/hash/tree**
+  replay and **8** authoring pairs pass. No full accessibility/security claim.
+- Current processes: owned test browser quit normally; no build/download/test is
+  running. Profile preserved at `~/project-l-work/profiles/local-video-20261022`:
+  clock 45/250/312×264, timer 1000/0/288×312, layout locked; generated VP9 retained.
+  Raw screenshots/exports stay ignored in `reports/local/widgets/` (actual export
+  also in Downloads). Existing loopback split servers 72886/72887 on ports
+  53441/53442 remain independent; preserve and inspect before reuse.
+- Limits: two widgets only. Notes/checklist, widget collection/presets, alignment
+  guides beyond the grid, complete VoiceOver/OS contrast/motion/transparency,
+  extreme zoom/multiple displays/input-device matrix and process-crash rollback
+  remain unfinished. The earlier split inactive-pane observation did not reproduce
+  in the follow-up below; full VoiceOver and broad extensions remain qualification
+  gates. No new resource/energy superiority claim.
+- Launch normal profile: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Open Arrange widgets; if explicitly locked,
+  uncheck Lock layout. Resize/move or use buttons; Apply changes/Cancel changes.
+  Keep the component app in its output tree.
+- Follow-up runtime retest on the same 70-patch binary: actual inactive links in
+  both side-by-side panes route the address bar/focus correctly, also with the
+  omnibox focused; stacked top-pane activation passed. The earlier stale/blank
+  observation **did not reproduce**, so no speculative native focus change was
+  made. Initial restored pages were pending, then completed; not counted early.
+  Orientation required same-call result activation because the transient command
+  bubble dismisses on automation deactivation. Prior failure report is retained.
+- Existing no-permission extension fixture loaded only in the owned split profile.
+  Stacked split popup rendered, accepted temporary text, keyboard Tab/Return
+  executed its button, Escape returned focus to Orchard. Private window had no
+  fixture action. Fixture removed and Developer mode restored off, then owned app
+  quit normally. No personal data or private access was granted. This is bounded
+  fixture evidence, not marketplace/update/host-permission compatibility or full
+  VoiceOver qualification. No new build needed for this unchanged-source retest.
+  See `reports/verified/2026-10-22-split-focus-retest.json`; raw captures ignored
+  in `reports/local/split-retest/`. No new captured stderr log for the `open` launch.
+- Split test profile preserved at `~/project-l-work/profiles/split-check-20261021`;
+  no browser/build/test/download active. Independent fixture servers unchanged.
+- Exact next action: stage B, add a bounded private notes/checklist data model
+  before exposing more widgets. Read `flow_widgets.ts`, `widget_layout.ts`,
+  `widget_editor.ts` and the existing IndexedDB ownership pattern in `local_video.ts`;
+  define versioned data validation, deletion/recovery and concurrent-tab handling.
+  Reuse the appearance adapter solely for visibility/layout; exclude note/task
+  contents from exports. Build/launch/test only after exporting new native commits.
+  The split issue stays a monitored non-reproduction rather than a proven fix.
+  Then protection-engine/license evaluation (stage C); no infrastructure decision
+  blocks local work. Inspect processes before incremental
+  `caffeinate -i python3 scripts/product.py build --jobs 2`.
 
-Destination: `https://github.com/Lokesh-1921/L-Browser.git`, inspected empty/private
-with working existing authentication. The local `main` history was clean and had no
-configured remotes. Preserve that history and push normally; no force-push, visibility
-change, signing, binary publication or website deployment is part of this task.
+## Previous checkpoint — bounded local WebM wallpapers
 
-Repository preparation checks:
+- Objective: consolidated native Mac product brief, stage A. Animation repair and
+  its regressions retained; same checkout/arm64 output/two jobs. Native identity,
+  profiles/Keychain, security, private licensing and release boundaries unchanged.
+- Root began `3dee927`; current branch `codex/l-browser-native-redesign`. Native
+  HEAD **`2aedf137374d206e6b90165401df91f3e43424d7`**, **68 patches**. This
+  implementation checkpoint **`14adcf1454c91d29c06e3163a77e0cca99300be1`**
+  **pushed successfully** to `origin/codex/l-browser-native-redesign`; remote SHA
+  matched afterward. This follow-up handoff records the confirmed result.
+- Implemented profile-origin IndexedDB WebM import (one 32 MiB/180 s/1080p-equivalent
+  slot), sandboxed decode validation, poster, fit/focal/brightness/blur/overlay/speed,
+  muted loop and explicit Pause. Apply/Cancel uses existing Customize ownership;
+  retirement revokes handles, completed previews release old references. No file
+  path/filename/file handle, arbitrary filesystem endpoint, new dependency or codec.
+  Original media untouched; imported copies and private data excluded from exports/Git.
+- Actual runtime: VP8 and VP9 generated fixtures decode; initial/replacement Cancel,
+  Apply/new Cmd+T, restart with Fit/poster, damaged and 33 MiB rejection, Remove
+  Cancel/Apply, another open start page receiving media, private page exclusion and
+  a separate empty profile without the asset. Actual hidden/visible event trace:
+  paused true/false. Still shows poster. Focal/brightness/blur/overlay/speed affect
+  the real element. Focused timer capture is static; leaving widget focus resumes.
+  HTTPS Example Domain and light/dark native frames inspected. Pending-load AX
+  snapshots were rechecked, never counted as passes. [Evidence](../reports/verified/2026-10-22-local-video-wallpaper.json).
+- Actual 16-frame capture spans 1.733 s, 15/15 background comparisons changed;
+  ignored `reports/local/video/actual-video-playback.gif`. Not FPS/energy evidence.
+  API probe: VP8/VP9 probably; AVC empty. Native proprietary/HEVC flags remain off.
+  File chooser imports only generated fixtures; no personal media accessed.
+- Final native build **PASSED 9.80 s / 13 incremental steps / 2 jobs**, log
+  `~/project-l-work/logs/local-video-cleanup-build.log`. Earlier successful logs:
+  `local-video-verified-build.log` (21.04 s/16), `local-video-final-build.log`
+  (9.39 s/14), `local-video-metadata-build.log` (11.10 s/13). First export raced a
+  pending commit and guard refused it; corrected after HEAD verification. TypeScript
+  then caught a misplaced rollback statement, repaired without suppressing checks.
+- Checks: **47** media validation/lifecycle, **29** scene, **66** appearance/export,
+  **21** timer, **53** Python and project validator pass. Exact **68 patch/hash/tree**
+  replay and **6** authoring pairs pass. Tooling checks are separate from runtime.
+- Current processes: both owned media test instances quit normally; no build,
+  download, sampler or test remains running. Profiles preserved outside Git:
+  `~/project-l-work/profiles/local-video-20261022` (VP9 + settings) and
+  `local-video-isolation-20261022` (empty). First-run default-browser toggle was
+  explicitly disabled in the isolation test; no OS registration or account.
+  Raw captures/fixtures are ignored `reports/local/video/`. Existing loopback
+  split fixture servers remain running: PIDs 72886/72887, 127.0.0.1 ports
+  53441/53442, checked-in split-view fixture directory. Preserved; do not duplicate.
+- Limits: media and native prefs are not one crash-atomic transaction. Quota/eviction,
+  corrupt stored state, full macOS accessibility/multi-display/minimize/fullscreen,
+  long/high-rate media and sustained CPU/energy need qualification. No OS battery
+  adapter, media library, full widget editor or release. Existing Google API missing-
+  key infobar/sign-in/AI affordances require separate service/onboarding cleanup.
+- Launch normal development profile from this repository:
+  `python3 scripts/product.py launch`. Customize → Wallpaper → Choose local WebM,
+  inspect limits → preview → Apply. Keep component app inside its output tree.
+- Staged audit before push: 16 text files / 255,795 bytes, no secret-pattern,
+  forbidden private-data/build/dependency path, binary or oversized addition found.
+  GitHub PRIVATE verified; no licensing/visibility/main/release change. Source and
+  patches backed up; local profiles and compiled applications are not Git backups.
+- Exact next development: stage B, inspect `assets/start/flow_widgets.ts`, timer
+  arrangement in `assets/start/start.ts` and matching native resources; implement
+  bounded widget resize + keyboard size controls and editing-session undo/redo
+  without duplicating preferences. Preserve current schemas/media lifecycle. Build
+  using `caffeinate -i python3 scripts/product.py build --jobs 2` only after native
+  commits are exported. Notes/checklist/private storage follow coherently; blocker
+  architecture/license evaluation, sessions, split AX/Peek and release work remain
+  in FEATURE-STATUS. No new infrastructure/decision blocks this local next step.
 
-- Inspected all 13 existing commits and 235 reachable objects, plus current tracked
-  and non-ignored untracked files. Local credential-pattern scans found no matches;
-  these scans are not a guarantee against every possible secret. Largest historical
-  blob is the 3,065,613-byte native artwork patch; no blob exceeds 10 MiB.
-- Native Chromium checkout is clean and exactly contains the four recorded product
-  commits. All 33 changed paths are captured. Replayed the four binary/text patches
-  from the pinned base in temporary local repositories; every intermediate full
-  source-tree hash matches the native commits. No source download was needed.
-- Added `product.py apply-patches` for contributors. Guards permit different Git
-  committer metadata only when every exact reviewed source tree and linear parent/
-  patch order matches. Build records retain actual and original commit provenance.
-  A real Git replay regression accepts new committer metadata and rejects changed
-  trees or extra commits. No native app/security setting changed.
-- `python3 scripts/check_project.py`: PASS.
-- `python3 -m unittest discover -s tests -q`: PASS, **50 focused tooling tests**.
-- Existing baseline and product executable hashes still match their recorded build
-  evidence. Reused that evidence; no new runtime/compatibility test is claimed.
-- Preserved raw machine reports locally and removed them only from tracking. New
-  sanitized evidence retains real results, pins/hashes and limits. Earlier non-secret
-  paths and original provenance remain in unchanged history; optional local editor/
-  assistant configuration, profiles, outputs, credentials and logs are excluded.
-- Portable clone/setup/replay instructions replace this machine's absolute checkout
-  path. Original artwork sources and the complete native patch payloads remain.
-  Required service/dependency references and original patch headers are retained.
+## Previous checkpoint — scene lifecycle and first measured optimization
 
-`git push -u origin main`: **PASS**. GitHub's `refs/heads/main` matched prepared
-commit `92e367f0d6eb212a87a4188d523e956afb569239`; the repository API confirmed
-`PRIVATE`, default branch `main`, and a clean synchronized working tree. Existing
-history was preserved without force-push. This status follow-up records that result.
-No browser release is ready; native interface redesign waits for Lokesh's separate
-prompt. No account, payment or local setup action is needed for repository access
-from this already authenticated machine.
+- Animation repair commit **`1d19f4d` pushed** normally to the existing private
+  `codex/l-browser-native-redesign` branch. First two causes and bounded regression
+  evidence are in the previous checkpoint below. Current licensing/identity/pins,
+  profile/Keychain data and native security unchanged; no setup/download/release.
+- Native HEAD **`546aa6badd3c09a7f915bdaaf83b283602cc9854`**, **63 patches**.
+  0063 paces scene RAF requests and caches a shared gradient brush. Same geometry,
+  resolution/caps, single generation, static poster and hidden-page cancellation.
+- Build **PASSED 9.89s / 13 incremental steps / 2 jobs**; log
+  `~/project-l-work/logs/animation-cadence-build.log`. App quit normally before
+  relink; same owned session relaunched. No build/download/sampler is running.
+- Profile: actual five-second active-renderer sample showed frame-dispatch,
+  Canvas2D/main/compositor work; an initial inactive-renderer sample was excluded.
+  Per-process-tree measurements in the same owned profile/half-width window:
+  Matched half-width Current **47.32 → 22.76% of one core**; renderer
+  **33.68 → 12.56%**; GPU **12.35 → 8.83%**. Restart had widened the window;
+  initial 20.47% wide after sample is retained separately. Geometry was restored
+  and verified from 1750×2260 captures before the accepted matched sample.
+  Short intervals, differing spare-process/cache histories;
+  no universal reduction/FPS/energy claim. In a separate wide-window workload, with eight extra hidden start pages,
+  **20.71%** tree CPU vs **20.47%** for the same wide window with two tabs and most renderer CPU deltas zero. Summed RSS grows
+  **2067.0 → 4099.7 MiB**, repeats shared mappings; not unique physical memory.
+  First Still interval **24.03%**, settled repeat **8.12%**; both retained.
+  [Performance evidence and limits](../reports/verified/2026-10-22-start-scene-performance.json).
+- Actual optimized Cmd+T and final Balanced captures animate while native omnibox
+  owns focus; Still selection and return to Balanced work. Eight added fixtures
+  closed normally afterward; only original NTP and bookmark manager retained; test bookmarks bar hidden again.
+- Checks: **29** production lifecycle/cache regressions, **66** appearance, **21**
+  timer and **53** Python checks; project validator. Exact **63 patch/hash/tree**
+  replay and **5 authoring pairs** pass.
+- Normal profile launch after quitting the owned test instance normally:
+  `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Verify enabled Crimson motion with Cmd+T, sidebar +, tab switches and minimize/
+  restore; no page click, reload or preset reselection required. Still is intentional
+  under Customize → Performance; existing themes remain preserved.
+- Current owned main PID **98008**, profile
+  `~/project-l-work/profiles/animation-lifecycle-20261021`, native Continue startup,
+  named window and two fixture tabs; old/user profiles preserved. Runtime log
+  `~/project-l-work/logs/animation-lifecycle-runtime.log`. Sample/frame data and
+  real capture GIFs are ignored `reports/local/animation/`. Existing loopback
+  split servers independent and unchanged. Recheck actual processes on resume.
+- Optimization implementation **`587f71a` pushed successfully** to
+  `origin/codex/l-browser-native-redesign`. Staged review found no secret patterns,
+  private-data paths, binaries or oversized additions. Source and all **63**
+  reproducible patches included; profiles, captures, samples, media and binaries
+  excluded. Repository remains PRIVATE; licensing, upstream pins and main unchanged.
+  Final handoff is a separate documentation checkpoint; see `git log -1` for HEAD.
+- Next development: longer repeatable CPU/energy/input-latency and accessibility
+  qualification, then controlled local media import/codecs/storage and persistent
+  resizable widgets under the existing preview/pref system. Capability dependencies
+  and unfinished tabs/sessions/split/Peek/productivity/privacy/onboarding remain
+  in FEATURE-STATUS. No fake service controls or new paid integration added.
+
+## Previous checkpoint — automatic new-tab animation repaired
+
+- Consolidated objective/order: animation defect → measured performance/lifecycle
+  → existing customization/media/widgets → tabs/sessions → split/Peek → productivity/
+  privacy/onboarding. Preserve all data/Keychain/security, private licensing/repo,
+  same feature branch/checkouts, two jobs, no release/force push/setup/download.
+  [Capability and dependency inventory](FEATURE-STATUS.md) distinguishes upstream,
+  custom observed, unverified, incomplete, absent and service-dependent work.
+- Started root `d019728`, native `00b2e8714f`; recoverable refs
+  `codex/checkpoint-before-flow-lifecycle-20261021` in both trees. Existing user-
+  touched profile was quit normally and preserved; regressions use a new owned
+  profile only. No unrelated files or session data were reset.
+- Actual causes: native-omnibox focus made document.hasFocus false, skipping the
+  scene poster/loop on visible Cmd+T. Separately, reduced-motion was not observed
+  across existing pages: repeated re-enable left an old tab static while a new
+  tab moved. ThemeService color updates now send authoritative appearance too.
+- Native HEAD `839ebba7b9c8e65a73ceab996d29dc3a517f59fa`, **62 patches**.
+  0060 visibility lifecycle/static poster/generation cancellation/page cleanup;
+  0061 shared preference observer registry; 0062 native theme synchronization.
+  No throttling bypass, forced reload, arbitrary delay or security flag.
+- Build passes: 0060 **9.25s/13 steps**, 0061 **17.70s/2**, final 0062
+  **17.26s/2**, all two jobs. Logs `animation-visibility-build.log`,
+  `animation-preference-sync-build.log`, `animation-theme-sync-build.log` in
+  `~/project-l-work/logs/`. No build/download running.
+- Observed: Cmd+T/sidebar, bounded rapid switches, loaded reopened test window,
+  new normal/private window, background bookmark-open then select, repeated
+  cross-tab motion disable/re-enable, Light/Fern change, minimize/restore, half-
+  window resize. Native four-tab normal-exit session restoration retained tabs,
+  named window and motion with address bar focused. Pending-load/blank snapshots
+  were rechecked; they were not marked passes. [Evidence](../reports/verified/2026-10-22-start-scene-lifecycle.json).
+- Tests: **27** production-class lifecycle checks (false document focus, visibility,
+  stale callbacks, freeze/BFCache/context/resize/retirement and reduced-motion),
+  **66** appearance, **21** timer, **53** Python. These do not replace runtime.
+  Exact **62 patch/hash/tree** replay and **5 authoring pairs** pass.
+- Current owned main PID **96397**, profile
+  `~/project-l-work/profiles/animation-lifecycle-20261021`, runtime log
+  `~/project-l-work/logs/animation-lifecycle-runtime.log`. Native Continue where
+  you left off enabled there only; four tabs (three starts and bookmark manager),
+  test internal bookmark and bookmarks-bar toggle retained for reproducibility.
+  Raw captures/frame GIF in ignored `reports/local/animation/`. Prior user-touched
+  profiles are preserved. Existing loopback fixture servers remain independent.
+- Repair commit **`1d19f4d` pushed successfully** to the existing private feature
+  branch after staged audit and exact 62-patch replay. No licensing/visibility,
+  identity, profile, security or upstream-pin changes.
+- Next performance milestone is underway: active-renderer 5s stack sample shows
+  scripted animation-frame dispatch and canvas/compositor work. A cached inactive
+  renderer sample was excluded. Comparable one-active-NTP/one-inert-bookmark-tab
+  foreground idle baseline: browser tree 47.32% of one core (renderer 33.68%, GPU
+  12.35%, browser 1.28%), 2083.4 MiB summed RSS, about 6.23s interior sample. This
+  differs from the earlier short conditions and is not a universal result.
+- Native patch 0063 paces requests instead of calling RAF on every display refresh
+  while skipping draws, and caches one gradient brush across frames. Same geometry,
+  resolution and draw caps. **29** lifecycle/cache regression checks pass; actual
+  performance/UI acceptance pending. Incremental two-job build running at
+  `~/project-l-work/logs/animation-cadence-build.log`; recheck before launching.
+  Root assets/tests/new patch uncommitted. Existing two-tab owned session quit
+  normally, no data reset. Do not duplicate builds.
+- Repair was checkpointed/pushed before the separate performance work above.
+  Detailed capability dependencies remain in FEATURE-STATUS; no broad feature
+  completion or public-release readiness claim.
+- Limits: no new FPS/energy claim; full OS accessibility/GPU-loss/crash/memory-
+  pressure/mixed-DPI qualification open. Native diagnostic warnings persist.
+  All later capability stages remain incomplete as recorded in the inventory.
+
+## Previous checkpoint — Crimson Flow first visible milestone
+
+- Objective: expressive Crimson Flow with a calm mode, continuing the existing
+  native Mac arm64 product. Preserve all profiles/themes/Keychain and security;
+  two build jobs; no setup/download, release, main merge or force push. Private
+  feature-branch milestone pushes remain authorized.
+- Root began at `29afeb5`, native `b4caacc905`; recoverable checkpoint branches
+  `checkpoint/before-crimson-flow-20261021` remain in both trees.
+- Native HEAD `00b2e8714f899003f6d9b8498f458cf9a0ba2df8`, **59 patches**.
+  Shared seven-color tokens feed native ThemeService/ColorProvider and NTP.
+  Existing profile choices remain until explicit preset selection; new profiles
+  receive Crimson. Private/forced/policy/extension themes retain their boundaries.
+- Implemented and observed: removed NTP top band, composed Current/Still scene,
+  real clock and local focus timer, pointer drag, keyboard arrangement and Cancel
+  rollback. Applied timer coordinates persisted to profile preferences (975,25)
+  after normal exit. Timer paused at 00:50 and survived an earlier app relaunch.
+  Focus/light preview and Cancel restored Crimson widgets/appearance. macOS half-
+  window sizing stacked clock and timer without overlap. HTTPS page rendered;
+  private window retained native Incognito page/indicator without normal widgets.
+- Actual captured background changed across 20 frames spanning 3.124s; reduced-
+  motion capture background stayed identical across six frames (0.271s only).
+  This is motion evidence, not FPS/idle CPU/battery or full OS accessibility proof.
+  Raw captures and a real-frame GIF remain ignored in reports/local/refinement.
+  Native log errors (GCM, incorrect-profile NTP load, component Obj-C warnings)
+  remain in the evidence limitations; no clean-log/security qualification claimed.
+- Integration build before final polish: patch 0058, **20.19s / 13 steps / 2 jobs**. Earlier compile
+  failures (ColorRecipe include, refcounted destructor, explicit pointer style)
+  were repaired without suppressing checks. Native window supplier overwrite was
+  caught in the app and repaired. Screenshot review found excessive command-label
+  red; patch 0059 makes labels neutral and adds timer-handle entry/Escape Cancel.
+- Final patch 0059 build **PASSED 25.18s / 16 steps / 2 jobs**, log
+  `~/project-l-work/logs/crimson-final-polish-build.log`. Final binary relaunched;
+  saved timer/layout and neutral command-label repair observed, header edit and
+  Escape Cancel passed. No build/download is running. Earlier profile
+  `~/project-l-work/profiles/crimson-check-20261021` was later closed; preserve
+  its contents. It must not be treated as disposable after user interaction.
+- Final owned accent-regression instance PID **91606**, profile
+  `~/project-l-work/profiles/crimson-accent-check-20261021`; runtime log
+  `~/project-l-work/logs/crimson-accent-runtime.log`. Actual Classic/Fern Apply,
+  Crimson preview/Cancel restored Classic/Fern; final Crimson Apply retained.
+  HTTPS page and start page both captured/inspected from the final binary.
+  Older runtime log `crimson-runtime.log` retained; main exit and later child
+  rendezvous diagnostic are not assumed to be a successful ongoing operation.
+- Final checks: **59** ordered SHA/exact source-tree replays, **5** authoring/native
+  resource matches, project validator, **66** appearance/migration/private-export,
+  **21** timer and **53** Python cases pass. Actual v3 export downloaded (468 B,
+  21 allowed keys, no timer contents/media/private-data keys). Tooling checks are
+  separate from actual browser observations.
+- Short foreground idle comparison, same profile/window/NTP: Current Balanced
+  **34.69% of one core**, motion-off **5.26%**, about 5.13 seconds each. Summed
+  browser-tree RSS **1813.5 / 1822.9 MiB**, shared mappings counted repeatedly.
+  One pair with component build/system/background-service overhead; no energy,
+  sustained-FPS or typing-response claim. Longer optimization/measurement remains.
+- **Implementation commit `8c968b1cd2e297ed3a18711c2d13930f9d990074` pushed
+  successfully** to `origin/codex/l-browser-native-redesign`. Includes root source,
+  assets, 59-patch manifest, tests and sanitized [Crimson evidence](../reports/verified/2026-10-21-macos-crimson-flow.json).
+  Staged audit found no secrets/private-data paths/binaries/oversized files;
+  largest addition 53,462 B. Required notices, original-contribution licensing and
+  identity/upstream pins unchanged. Remote remains PRIVATE, main `5c37351b`.
+  Raw screenshots, sample scripts/logs/media and profiles remain outside Git.
+- No source change or build remains unfinished in this first stage. Full feature
+  requirements remain open below. This final handoff is a separate documentation
+  checkpoint; use `git log -1` for the latest root commit.
+- Existing split fixture servers **72886/72887** still serve only checked-in local
+  fixtures at 127.0.0.1:53441/53442. Their commands were rechecked, not duplicated.
+- Exact launch after quitting the owned demo normally:
+  `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. On an existing profile, Cmd+T → Customize
+  → Crimson Flow → Apply. Existing profile choices are intentionally retained
+  until this explicit selection. Normal data/Keychain namespaces are unchanged.
+  Use Arrange widgets or the timer header, pointer/arrow keys (Shift larger step),
+  then Apply changes or Cancel/Escape. Customize → Performance → Still → Apply
+  keeps the same scene without decorative animation; Focus also hides modules.
+- Next milestone: inspect actual supported codecs, build safe app-managed local
+  video import/limits/playback and missing-file fallback; qualify background/
+  minimize/OS accessibility and reduce sustained resource use, then extend widget
+  resizing/undo/redo. No duplicate build or new checkout needed.
+- Remaining stages: local video/codecs and media validation; full resizable widget
+  canvas/undo/redo; notes/checklists/downloads, extra presets/preset management,
+  utility panel, battery adaptation and full VoiceOver/extension/split qualification.
+  No placeholders are exposed for these features. Preview crash rollback and the
+  background-service network inventory remain existing open release gates.
+
+## Latest handoff — native split command integration
+
+- Objective/constraints: continue existing native Mac arm64 redesign; finish core
+  focus/accessibility/lifecycle before Quick Peek, snapshots, cleanup and aliases.
+  Preserve profiles/Keychain and both existing checkouts; two build jobs, no new
+  setup. Normal milestone pushes authorized; no release, main merge, force push,
+  history rewrite, license or visibility change. Repo remains private.
+- Branch: `codex/l-browser-native-redesign`. Previous completed root milestone
+  `189704a` pushed successfully (Customize search); recovery fix `e91824d` also
+  pushed, including earlier redesign work. This checkpoint captures native HEAD
+  `b4caacc90555eb6e67066b62b7442d8380045f3f`, **51 reproducible patches**.
+- Built **30.35s / 3 incremental steps / 2 jobs**. New native commands create a
+  split, focus the other real pane, change side-by-side/stacked and separate while
+  retaining both tabs. Ownership/session contract is in NATIVE-REDESIGN.md.
+- Observed in an owned isolated profile: two actual pages/inputs/URLs, other-pane
+  focus, divider accessibility increments, layout changes, retained inputs after
+  separation/existing-tab picker, correct-origin location denial, 51-byte download
+  matching fixture hash, page fullscreen/return, private pair and normal full-session
+  restart restoring stacked layout/two URLs/history. Native link menu created a
+  new pair while keeping the old pair. Full qualification is **not complete**.
+- Unresolved: direct accessibility activation of an inactive page link produced
+  stale toolbar state and a blank capture until explicit pane focus. Do not call
+  VoiceOver/inactive-page activation passed. Transient command/context menus also
+  close on automation deactivation; attempted non-executed actions are not passes.
+  Split extensions, cross-window moves, media/capture, narrow/large collections,
+  exact ratio persistence and crash recovery remain open. Upstream GCM registration
+  error responses were logged; background-service inventory remains a release gate.
+  Saved-space URL reopen
+  does not retain split metadata; full session restore is distinct. No cleanup or
+  speculative auto-focus patch was applied to recovered/user tabs.
+- Checks: actual native C++ build, project validator, exact **51 patch/hash/tree**
+  replays, authoring/native equality and native whitespace. The same session's
+  **53 tooling tests** cover unchanged tooling; not browser acceptance. See
+  [split evidence](../reports/verified/2026-10-21-macos-split-integration.json).
+- Latest implementation checkpoint **`9f5067e` pushed successfully** to
+  `origin/codex/l-browser-native-redesign`, after staged source/credential/size review
+  and remote inspection. Includes patch 0051/manifest, fixture source, ownership/
+  acceptance docs and sanitized evidence. Remote main remains `5c37351b`; PRIVATE.
+  Native source is committed/clean; no build/download is running. This final
+  documentation checkpoint records the completed push; use `git log -1` for HEAD.
+- Last test main PID **73465**, profile `~/project-l-work/profiles/split-check-20261021`.
+  This instance began receiving active browsing during verification; preserve its
+  current tabs and do not assume it is still disposable or force-close it. The
+  regular native profile was quit normally before the build and remains preserved.
+  Logs: `~/project-l-work/logs/refinement-split-command-build.log`, `split-runtime.log`.
+- Owned fixture servers: **72886** on 127.0.0.1:53441 and **72887** on
+  127.0.0.1:53442; only `tests/fixtures/split-view`. Logs `split-fixture-53441.log`
+  and `split-fixture-53442.log` in the external logs directory. Recheck exact
+  processes before stopping/reusing; no duplicate server/build. Captures are local
+  ignored `reports/local/refinement/split-*.jpg`; owned split/stack captures inspected.
+- Next: reproduce inactive-page activation using physical focus/VoiceOver and
+  compare upstream behavior before
+  changing lifecycle code. Native extension popup/permission anchoring follows.
+  Keep Quick Peek and later stages unimplemented until this core is dependable.
+- Normal profile launch: save work and quit the test instance normally when ready,
+  then from this repository run `python3 scripts/product.py launch`. To exercise
+  split controls: Cmd+Shift+P, search “split”; existing native tab/link/arrange menus
+  remain available. Never relink the running component app.
+
+## Earlier checkpoint — recovery reliability and milestone pushes
+
+- Objective: finish core native reliability/customization, then sequential split
+  view, Quick Peek, session snapshots, safe cleanup and everyday actions. See
+  [current requirement classification](FEATURE-STATUS.md).
+- Authorized now: normal verified-milestone commits/pushes to the private GitHub
+  repository on `codex/l-browser-native-redesign`. This supersedes historical
+  “no push” constraints below. No force push, merge, license/visibility or release.
+- Completed: native patches 0048/0049, HEAD `84fe3ecee300a8abf7170b5dfef31d6b902a671b`.
+  Automatic saved-space reopening yields to a crashed startup. Pending native
+  recovery disables space opening; completion refreshes after restorer cleanup.
+  Existing recovered duplicates are retained; no tabs/session files are rewritten.
+- Actual final build: **21.98s / 3 incremental steps / 2 jobs**. Controlled crashes
+  used only an owned disposable profile. Native Restore recovered one two-tab group
+  without duplication and automatically re-enabled controls. Dismiss left the new
+  tab until explicit space selection. Clean restart reopened the selected space.
+  Private window omitted persistent spaces. Original profile reopened afterward:
+  HTTPS Example Domain and original Reading room's three tabs observed.
+- First patch's stale disabled controls failed the runtime check; patch 0049 fixes
+  completion timing. Full multi-window/form/media/extension recovery remains open.
+  See [dated recovery evidence](../reports/verified/2026-10-21-macos-space-recovery.json).
+- Checks: project validator, **53 Python tests**, **49 ordered patch/hash/tree
+  replays**, native source whitespace. These do not substitute for runtime evidence.
+- Recovery milestone committed/pushed as `e91824d` to
+  `origin/codex/l-browser-native-redesign`; remote remains PRIVATE and main unchanged.
+  Includes prior local redesign milestones and all 49 native patches.
+- Recovery milestone ended with no build/download/server active and real-profile
+  HTTPS browsing observed. App subsequently quit normally for the next integration.
+  Logs: `~/project-l-work/logs/refinement-space-recovery-completion-build.log`,
+  `space-recovery-runtime.log`; local screenshot
+  `reports/local/refinement/recovery-restored-final.jpg` is ignored/inspected.
+  Disposable profile remains outside Git for reproducibility, with ownership marker.
+- Customize search completed: native patch 0050, HEAD `490efb3094`; **50 patches**.
+  Build passed **8.98s / 14 incremental steps / 2 jobs**. Local index goes to 18
+  existing control groups, with keyboard results/jump, no results and Escape.
+  Actual Cancel restored Comfortable; Apply Compact survived normal restart;
+  original Comfortable was restored with Apply. Light preview canceled to saved
+  dark. Both actual search screenshots inspected. Native TypeScript build, project
+  validator, exact 50-patch tree replay and three authoring/native pairs pass.
+- [Customize search evidence](../reports/verified/2026-10-21-macos-customize-search.json)
+  separates GUI observations from checks and unverified accessibility matrices.
+  No build/download/server or pending preview is active; app remains open on its
+  original profile. Log: `~/project-l-work/logs/refinement-customize-search-build.log`.
+- Customize search committed/pushed as `189704a`; remote feature branch is current.
+- In progress: patch 0051 (`b4caacc905`) exposes existing native split creation,
+  orientation, other-pane focus and safe separation in commands. Ownership/session
+  contract is in NATIVE-REDESIGN.md. Two-job build log:
+  `~/project-l-work/logs/refinement-split-command-build.log`. App quit normally.
+  Owned loopback fixture servers: port 53441 PID 72886, port 53442 PID 72887;
+  serving tests/fixtures/split-view only. No imported profiles or external service.
+- Next: check actual build exit, launch owned disposable split profile, verify
+  focused-page routing, divider, layouts, document retention, normal/private and
+  native full-session restart. Record unverified permission/extension/media cases.
+
+## Resume checkpoint — 21 October, commands/shortcuts/focus
+
+- Objective: native local command search, scoped shortcut editing and focus mode,
+  continuing this branch and the existing checkout/output. Mac arm64 only; two
+  jobs. No push, release, signing, licensing/visibility change or source download.
+- Native HEAD `009a55d7bdbae46504798a681aca477048f6fa95`; **47 ordered patches**.
+  Final build passed **23.89s / four incremental steps**, two jobs. Prior broader
+  frame integration: 10m55.49s / 245 steps. These are not full-build/performance results.
+- Actual app: local providers across real same-profile tabs/bookmarks/history and
+  native actions; native category buttons, keyboard selection/execution and exact
+  Escape input-focus restoration. Cross-window tab activation reused its real tab.
+  Private queries excluded regular data; only All/Tabs/Actions are exposed there.
+- Native editor: only search/focus chords are editable; established shortcuts stay
+  native with a searchable reference. Native/duplicate conflicts, Apply, Cancel,
+  Reset and clean-restart persistence were observed. Final Tab reached Apply;
+  pending edits survived a window round trip, and Cancel retained saved defaults.
+  Defaults: Cmd+Shift+P search, Cmd+Option+Shift+X focus. Private editing is disabled.
+- Focus is temporary per window, preserving profile width/collapse/space state,
+  site identity and navigation. Normal/private/new-window, native fullscreen exit,
+  half-width layout and focus-off after restart received bounded checks. Light/dark
+  captures were inspected; a light preview was canceled back to saved dark.
+- The former category dropdown crashed in MenuController::SelectByChar during
+  keyboard automation (PID 61114; local 17:05). It was replaced by native buttons;
+  assertions/security were not disabled. Final button/Tab/Space/End checks passed.
+  Editor deactivation/focus issues received explicit ownership/activation repairs.
+- **Open recovery limitation:** native crash Restore duplicated a saved-space
+  group. Recovered state was preserved; no ambiguous recovered tabs were deleted.
+  Reconciliation and broad session restoration remain a release blocker. Original
+  registered space was reselected and its three tabs are present. Do not dedupe
+  recovered data automatically. Full VoiceOver/international/OS mapping, broader
+  popup/drag/permission/recovery/performance/security qualification remains open.
+- Checks: project validator, 53 Python tooling tests, 116 standalone native shortcut
+  validation cases, all 47 patch/hash/tree replays, three authoring/native pairs and
+  native whitespace pass. These are separate from browser observations. Full dated
+  evidence: reports/verified/2026-10-21-macos-commands-shortcuts-focus.json.
+- All native changes are committed/exported; root implementation/evidence commits
+  accompany this checkpoint. No pending uncommitted implementation is expected.
+  Native profile, Keychain and identity were preserved. Only disposable test
+  bookmark/tabs/windows/text were cleaned up; no browsing history was cleared.
+- Last observed actual app PID **65892**, open on HTTPS Example Domain in the original
+  registered space, expanded dark appearance. No active build, download, test server,
+  editor or appearance preview. Raw logs remain under ~/project-l-work/logs;
+  latest refinement-shortcut-activation-build.log and append-only product-launch.log.
+  Old fatal entries belong to earlier PIDs; inspect PID/date before inferring a crash.
+  Captures: reports/local/refinement/*-final.jpg, ignored. Crash diagnostic remains
+  local (Project L Browser-2026-10-21-170603.ips), not committed.
+- Next: inspect Git/processes before editing. Prioritize crash-recovery group
+  reconciliation/data safety, then VoiceOver and broader interaction qualification.
+  Do not repeat setup. If closed, from this repository run
+  `python3 scripts/product.py launch`. Quit before native changes; commit/export
+  the next patch, then `caffeinate -i python3 scripts/product.py build --jobs 2`.
+
+## Resume checkpoint — 21 October, persistent spaces
+
+- Objective: continue the native personal-environment redesign. Keep this branch,
+  existing checkout/output, profile and Keychain; two build jobs. No push, public
+  release, signing, licensing/visibility change or new source download authorized.
+- Native HEAD `6b4a23b97a20af2ddf2d05fb642bf2193718a932`, **35 ordered patches**.
+  Latest build passed: **21.50s / 3 incremental steps**, two jobs. Prior compact
+  integration: 1m06.83s / 19 steps. No build/download/test server is running. Actual
+  development browser remains open (last inspected PID 49205) on HTTPS Example Domain
+  in Reading room, expanded dark layout. Launch-request PID is not used as proof.
+- Verified in the app: space create/switch/name/icon/accent/order; real membership
+  and Cmd+T insertion; moved tab retains focus; removing a space retains its group
+  and tabs; Use current group re-registers without duplication; moving the last
+  tab out retains it, and the emptied space reopens. Selected space restores after
+  clean restart through the saved-group backend. Full session/form-state recovery
+  is not implied. New windows retain their tabs; switching reuses the group window.
+- Actual Customize cross-space/window return preserves the one live preview;
+  Cancel restores applied dark appearance. Rail remains accessible with compact
+  tabs; compact switching/Customize, native half-width resize/return, private
+  compact mode, fullscreen and accurate secure site info received bounded checks.
+  Pinned/other-window move targets are disabled; a valid same-window move succeeds.
+- Lokesh confirmed real mouse/trackpad reorder on 21 October. This is user-reported
+  acceptance, distinct from inconclusive automated drags. Permanent last-tab group
+  deletion prompt was preserved and canceled; destructive deletion is not a pass.
+- Checks: project validator, **53 Python tooling tests**, **50 appearance parser
+  cases**, all **35 patch/hash/tree replays**, three authoring/native pairs and native
+  source whitespace pass. These are separate from GUI observations. Full evidence:
+  `reports/verified/2026-10-21-macos-spaces.json`. Source and exported patches are
+  committed locally; this checkpoint accompanies the root integration commit.
+  Ignored captures/logs remain local. No user data or Keychain item was deleted.
+- Launch tooling committed as `971f72e`: default launch preserves startup; use
+  `--url https://example.com` only for an explicit smoke tab. Identity/profile/
+  Keychain namespaces remain unchanged. Existing data was not migrated or renamed.
+- Logs: `~/project-l-work/logs/refinement-spaces-move-guard-build.log` (latest),
+  refinement-spaces-*.log (earlier integrations/repairs), product-launch.log (CLI).
+  Captures: reports/local/refinement/spaces-*.jpg, ignored. Test private and extra
+  empty windows were closed; no test server or preview transaction remains active.
+- Open: full VoiceOver, drag detach/merge, >6 spaces/overflow/short-height layouts,
+  malformed/future registry runtime recovery and broad multi-window restoration;
+  legacy omnibox Escape edit reset; broader wallpaper/Reset/contrast/TCC/extension/
+  performance and security-update qualification. Preview crash rollback is not
+  journaled. Command-provider expansion, shortcut editor and focus mode remain
+  unimplemented. Split view remains unqualified. The full redesign is unfinished.
+- Next: inspect both Git states/processes first. Continue the native command/
+  shortcut/focus slice and remaining accessibility/lifecycle checks, without setup.
+  From this repository use `python3 scripts/product.py launch` if the app is closed.
+  Quit before native changes/build; commit/export the next patch, then run
+  `caffeinate -i python3 scripts/product.py build --jobs 2` and verify the actual app.
+
+## Refinement history — 20 October
+
+Continued on the existing branch and checkout, with additional local checkpoint
+branches `checkpoint/before-personal-refinement-20261020` in both repositories.
+No profile, Keychain, signing, licensing, remote, source pin or public visibility
+was changed. No source/toolchain download was started.
+
+Native patch 0019 (`79f69b9070`) compiled and launched. Actual browsing and local
+Customize/start surfaces were inspected: warm graphite/porcelain, accent-preserving
+neutral composition, native rail surface hierarchy, compact new-tab bounds,
+no automatic NTP bookmarks row and an initially empty editable destination list
+when no user custom-link list existed. Existing initialized/nonempty link lists
+and all bookmarks/history are preserved. Inspection found a clipped plus glyph;
+its inset is corrected in the next integration. Fresh tab dragging still did not
+establish a pass; its native controller has not been replaced or weakened.
+
+Patch 0020 (`6eca4d94e5`) plus repair 0021 (`59eff066c0`) is **building, not runtime accepted**: three presets using
+the same typed v2 settings, profile-owned tab density, native pinned-action toolbar
+selection/order/labels, constrained layout editing and a native highlighted zone,
+content corners and reduced native motion. Native preview ownership is one per
+profile; Cancel or page closure restores the full preference snapshot and native
+theme, including unrelated pinned action order. Apply keeps the preview. Crash
+rollback is not journaled. Runtime behavior is pending the actual build/window.
+
+The new parser's **50 appearance/layout validation and migration cases pass**.
+Version 1 imports retain current values for newer layout fields. Exports remain
+bounded and appearance/layout-only, without wallpaper contents, URLs or browser
+secrets. These tests do not establish native toolbar or accessibility acceptance.
+The results below describe the earlier accepted integration, not these pending
+new controls. Private working captures/logs remain ignored in reports/local and
+~/project-l-work/logs. No push or release is authorized.
+
+The first layout compile stopped at 7m02s on two BrowserView errors: child-view
+pointer-wrapper iteration and a protected PreferredSizeChanged call. Patch 0021
+uses explicit wrapped-pointer access, public InvalidateLayout and a file-local
+helper, removing the unnecessary BrowserView public-header addition. The repair
+build is running with two jobs. No compiler diagnostics or assertions were disabled.
+
+The Python tooling suite also passes **50 tests**. All 20 initial patches replayed
+index-only to their recorded source trees; the complete series will be rechecked
+after repairs. A diagnostic attempt in the preserved upstream browser also failed
+to establish a tab-reorder drag pass, while ordinary text-selection dragging did
+work. This does not qualify L Browser tab dragging. The automation opened an
+additional default upstream instance rather than binding the isolated CLI profile;
+both diagnostic instances were closed, with no profile deletion or L Browser data
+change. No upstream diagnostic is counted as product acceptance.
 
 ## What works now
 
-**Project L Browser 0.1.0-dev.1 has built and passed the native identity smoke gate
-(milestone 3a). The recorded runtime check rendered Example Domain and the native version page.**
-The clean upstream baseline passed first and is preserved separately. Themes,
-accent/toolbar/NTP customization are the next native slice (3b), not implemented yet.
+The actual development app visibly uses the new native rail/sidebar composition,
+with Chromium's real tabs and omnibox. The internal start page and studio use the
+same restrained light/dark system. The baseline and branded identity were accepted
+first; [baseline](../reports/verified/2026-10-20-macos-baseline.json) and
+[identity](../reports/verified/2026-10-20-macos-identity.json) evidence remain separate.
+[Redesign evidence](../reports/verified/2026-10-20-macos-native-redesign.json) records
+exact source/build/component hashes, results, repaired failures and limits.
+[The 21 October refinement evidence](../reports/verified/2026-10-21-macos-personal-refinement.json)
+records the newer Customize, lifecycle, popup and navigation checks. The older
+verification table below is retained as a dated reference.
 
-| Identity | Actual development build |
+| Identity | Development build |
 |---|---|
-| App/executable | Project L Browser.app / Project L Browser |
-| Native menu/About | Project L / About Project L Browser |
-| Root bundle ID | dev.lokesh.projectl.browser.dev |
-| Product / Finder version / bundle build | 0.1.0-dev.1 / 0.1.0 / 1 |
-| Chromium engine | 155.0.8059.85, arm64 |
+| App / provisional version | Project L Browser.app / 0.1.0-dev.1 |
+| Bundle ID | dev.lokesh.projectl.browser.dev |
+| Chromium engine / target | 155.0.8059.85 / native arm64 |
 | Default profile | ~/Library/Application Support/Project L Browser Dev/Default |
 | Keychain service / account | Project L Browser Dev Safe Storage / Project L Browser Dev |
-| Artwork | Original L monogram, .icns/asset catalog, vector first-run logo and light/dark wordmarks |
+| Output | ~/project-l-work/chromium/src/out/ProjectLArm64Dev |
 
-No user-data-dir override is used for product launch: the real native plist hook
-selects that profile. Chrome/Chromium profiles and Keychain items are not migrated.
-The product's storage item is generated by Chromium's existing backend, not custom crypto
-or an Apple Developer ID signing key.
+Identity, profile and Keychain storage were preserved. Product launch uses the
+native profile hook, with no user-data-dir override. Regular Chrome/Chromium data
+and credentials were not imported or renamed. The app remains a component
+**development** build and must stay in its complete output tree.
 
-## Implementation and source provenance
+## Implemented native changes
 
-The Mac is an M4 with 16 GiB RAM, macOS 27.0.1 (26A434), Xcode 27.1 (27A9275),
-SDK 27.0 and Metal Toolchain 27A266a. About 193 GiB free remained after work.
-Source base: `0e66b94549a8bd85f03fbdf189b752d6e7b63c32`;
-depot_tools: `adc980f99321774eacdec2efe93308d7b23a6c12`.
-The clean native downstream history contains four commits:
+- Central native design tokens in `project_l/design_tokens.h`: rail/control/tab
+  geometry and neutral normal-profile frame/toolbar/tab colors. Native private,
+  forced/high-contrast and custom-theme palettes keep upstream handling. Wider
+  config/design-tokens.json fields remain specifications, not an installed adapter.
+- A Views tool rail with actual Commands, Bookmarks, History, Downloads and Studio
+  actions. No decorative/dead controls. Real upstream vertical tabs use
+  TabStripModel/collection controllers, not a second list. Collapse, resizing,
+  native menus, tab search and existing groups remain available.
+- Native filtered browser actions on Shift+Cmd+P, including keyboard execution,
+  no-results and Escape. Cmd+L/T/W/Shift+T keep upstream meanings. History/bookmark/
+  search/open-tab navigation suggestions remain in the native omnibox; the action
+  bubble does not replace those providers.
+- Local normal-profile start page using Chromium's existing internal WebUI and
+  custom-link backend. Native search classification accepts HTTP/HTTPS navigation;
+  ordinary websites receive no privileged appearance API. Private/guest pages
+  exclude the normal studio; extension NTP overrides stay upstream.
+- Unified studio opened directly by the native rail: system/light/dark, accent,
+  width 224–400 points/collapse, compact/comfortable tabs, six optional native
+  toolbar actions/order/labels, content corners, reduced motion and local start
+  modules. Essential/Workspace/Personal use the same preferences. Edit layout has
+  a constrained native action zone, palette and keyboard move alternatives.
+- Native profile-owned live preview: Apply keeps settings; Cancel and page closure
+  restore the full preference/theme/pinned-order snapshot. Competing previews are
+  refused. Crash rollback is not journaled. Strict v2 transfer has 15 appearance/
+  layout fields and v1 migration; wallpaper/URLs/browsing data/credentials excluded.
+  Local PNG/JPEG/WebP wallpaper stays internal-origin storage (2 MiB/4096 px bound),
+  committed separately on Apply. No remote wallpaper/widget/feed was added.
 
-1. `2af7487dd9`: native branding, version/profile plist action and Keychain namespace.
-2. `f1c87736e3`: original app/catalog/product artwork.
-3. `fbfe994038`: first-run vector assets and component product copy, found during GUI checks.
-4. `5db865e0b5`: separate version-page wordmarks, found during screenshot inspection.
+The old quick appearance bubble was removed after integration; the rail now opens
+one full studio. Native origin/certificate/permission UI, sandboxing, site isolation,
+Keychain and encryption backends remain Chromium's, with no bypass flags.
+See [design](NATIVE-REDESIGN.md), [architecture](ARCHITECTURE.md) and
+[feature matrix](FEATURES.md) for the exact scope.
 
-The exported series records exact commits, patch hashes and central identity input
-hashes. The product builder refuses unrecorded commits, dirty source/dependencies,
-changed patch/config hashes and invalid native host prerequisites. Project validation
-allows downstream patches only after matching observed baseline evidence. Original
-copyright text, resource IDs/placeholders, sandbox/site isolation, certificate
-validation and upstream encryption/access-control code are retained.
+## Source, checkpoints and builds
 
-New tooling: `scripts/product.py`, `branding.py`, `branding_assets.py`,
-`render_icon.swift`, the native product GN config and focused identity safety tests.
-The adapter consumes selected product fields; feature/settings/design JSON is still
-specification until its own native adapter exists. No unfinished customization is
-claimed as implemented. No source/toolchain download, public publishing or signing
-key creation was needed.
+Both repositories are on `codex/l-browser-native-redesign`; checkpoint branches
+`checkpoint/before-native-redesign-20261020` preserve the previous commits. The
+complete prior branded output is retained through APFS copy-on-write in
+`out/ProjectLIdentityCheckpoint-20261020`; a private pre-redesign profile backup is
+under `~/project-l-work/recovery`. Original upstream output remains separately
+preserved in `out/ProjectLUpstreamBaseline`. No files/profile/history were discarded.
+The checkpoint app copy alone was unregistered from Launch Services to remove
+bundle-selector ambiguity; its bytes remain intact and primary app registration
+was retained.
 
-## Actual builds and repairs
+Pinned base: `0e66b94549a8bd85f03fbdf189b752d6e7b63c32`.
+Pinned depot_tools: `adc980f99321774eacdec2efe93308d7b23a6c12`.
+Current native source: `ea4b7443f33809ba0fa91c3818e7a2b9355e1a45`.
+All **27 ordered patches** (identity/artwork, native UI/internal-page integration
+and repairs) are exported with hashes and exact full trees in
+patches/series.json. Index-only replay from the pin matched every intermediate
+recorded tree. The working native checkout is clean. Authoring copies under
+assets/start exactly match compiled native resources.
 
-- The first prepare stopped on legal GRIT attribute spelling `name ="..."`.
-  Corrected the parser and added regression coverage. Transforms now validate
-  before writing. Completed only the pending owned files without reset or deletion.
-- A new output directory passed GN generation but invalidated many Siso cache
-  entries. That attempt was deliberately interrupted; its partial files/log remain.
-- Preserved the complete baseline via APFS copy-on-write in
-  `out/ProjectLUpstreamBaseline`, with the original record/executable hashes intact.
-  Product builds reuse the original `out/ProjectLArm64Dev` cwd so GN/Siso can perform
-  normal incremental checking. Copies are not hard links. Runtime paths were inspected.
-- The guarded native product build passed: **5m21.69s, 946 Siso steps**, two local
-  jobs and no remote execution. These are incremental measurements, not clean-build promises.
-- GUI inspection caught separate vector and version wordmark assets. Their resource
-  rebuilds passed: **36.55s / 466 steps**, then **7.72s / 10 steps**. The final app
-  was relaunched and its new wordmark, profile and persisted markers rechecked.
+Builds reused the existing output on the M4/16 GiB Mac, macOS 27.0.1, Xcode 27.1,
+SDK 27.0, with two local jobs and no remote execution. No new checkout or toolchain
+download was started. The SDK is newer than the pinned official-build SDK; actual
+build success is evidence only for this tested configuration.
 
-Logs are under `~/project-l-work/logs/`: `product-identity-prepare.log`,
-`product-identity-build.log` (interrupted), `product-identity-incremental.log`,
-`product-identity-final-build.log`, `product-identity-wordmark-build.log` and
-`product-launch.log`. Earlier baseline setup/failures remain in Git history,
-local readiness reports (not tracked) and
-[build recovery notes](BUILD.md#checkout-recovery-observed-on-this-mac).
-Failed/interrupted attempts were not relabeled as passes.
+| Build point | Actual incremental result |
+|---|---|
+| Initial native rail/type/delegate/container integration | PASS after repairs: 2m19.97s / 50 steps |
+| Local start/studio + native singleton API integration | PASS: 37.92s / 14 steps |
+| Theme popup lifecycle repair | PASS: 31.04s / 4 steps |
+| Studio route/file-selection repair | PASS: 24.59s / 17 steps |
+| Private studio boundary | PASS: 21.52s / 3 steps |
+| Final native studio focus repair | PASS: **22.38s / 3 steps** |
+| Customize layout + supported Views API repair | PASS: 12m44.77s / 240 steps; subsequent runtime issues repaired below |
+| Optional-action mappings and label rendering | PASS: 31.70s / 5 steps |
+| Tab lifecycle/focus/title integration | PASS: 33.30s / 15 steps |
+| Native neutral navigation field | PASS: 25.85s / 8 steps |
 
-## Verification
+Durations are incremental Siso observations, not full-build promises or performance
+benchmarks. Private logs remain in `~/project-l-work/logs/redesign-*.log`.
 
-[Identity evidence](../reports/verified/2026-10-20-macos-identity.json) records the exact
-artifact, conditions, hashes and limits. [The original baseline evidence](../reports/verified/2026-10-20-macos-baseline.json)
-remains separate. Native accessibility state/screenshots were inspected in the
-working conversation; no browser profile, screenshot capture or credential was committed.
+Failures were retained and repaired in separate commits: complete C++ type headers,
+current bubble ownership APIs, bounded native containers, strict TypeScript record
+access, WebUI type imports and the actual pinned singleton API. No warnings, lint,
+static-analysis or security checks were suppressed. GN formatting and source
+whitespace checks ran; the downloaded compiler package had no clang-format binary.
+
+A real theme-change crash occurred while omnibox suggestions were open. The fix
+closes the popup via its existing native OmniboxPopupCloser owner before regenerating
+the themed frame; upstream popup-state validation remains enabled. Further runtime
+checks found and fixed studio reopening and keyboard-focus takeover. One launch
+reported an unclean prior exit during development; its cause is unestablished.
+Subsequent explicit native-menu quit, normal exit metadata and restart passed.
+Repeated crash/session testing is still required.
+
+## Observed verification — 20 October reference
+
+Checks span intermediate integration builds and the final focus-fixed artifact;
+the dated report identifies reused unchanged-code observations. They are bounded
+smoke checks, **not** complete TAB/MAC/A11Y/PRIVATE/EXT security qualification.
 
 | Check | Actual result |
 |---|---|
-| `python3 scripts/check_project.py` | PASS |
-| `python3 -m unittest discover -s tests -q` | PASS: 49 focused tooling tests, not Chromium browser_tests/unit_tests |
-| Native preflight and pinned source/tools/ordered patch/dependency checks | PASS; memory/newer-SDK warnings retained |
-| Guarded `python3 scripts/product.py build --jobs 2` | PASS final native arm64 product build |
-| Root app + framework + helpers | PASS: 10 plist prefixes are independent Project L IDs and all 10 checked executable slices are arm64 |
-| Native identity/artwork | PASS: app/menu/About names, original welcome SVG, favicon and final version-page wordmark visible; bundled .icns matches generated original |
-| Version/profile/flags | PASS: real version UI shows 155.0.8059.85 (arm64), Project L executable and own Default path without user-data-dir/security-bypass flags |
-| Basic browsing | PASS smoke: real HTTPS rendering, multiple tabs, form echo, local HTTP 302 redirect and Back navigation |
-| Bookmark/download | PASS smoke: named bookmark persisted; native 61-byte download completed and SHA-256 matched |
-| Private storage | PASS bounded smoke: normal/private cookies and localStorage separated; normal data unchanged after private window closed |
-| Certificate error | PASS smoke: correct expired.badssl.com origin and native privacy warning; no proceed/bypass action |
-| Security diagnostics | Observed GPU Sandboxed=true / Apple M4 Metal; Process Internals Site Per Process. Diagnostic evidence, not full enforcement audit |
-| Native Keychain | PASS metadata-only lookup found own service/account; no secret requested or printed; creation/modification timestamp unchanged across restart |
-| Encrypted persistence | PASS: disposable cookie had 0 plaintext bytes and 51 encrypted bytes (v10); fresh browser read normal cookie/localStorage again |
-| Clean restart/restoration | PASS smoke: native-menu quit, fresh guarded launch, manual prior two-tab window restore, named bookmark/data persisted |
-| Baseline preservation | PASS original record/main hash and whole-tree copy; isolated CLI launch process seen. Post-relocation GUI recheck NOT VERIFIED because the UI selector timed out/selected an extra instance |
-| Full password/passkey/Keychain consent/lock/deny/signed upgrade/migration | NOT RUN |
-| Full extension/TCC/default handler/accessibility/performance/network/security qualification | NOT RUN |
-| Product themes/toolbar/NTP/transfer/blocker/updater/non-component release/signing/notarization/DMG/website | NOT IMPLEMENTED/NOT RUN as applicable |
+| Project validator | PASS: `python3 scripts/check_project.py` |
+| Tooling tests | PASS: 50 Python tests; not native Chromium browser_tests |
+| Appearance parser | PASS: 25 cases, including bounds/types/versions/unknown/duplicate/escaped-duplicate/oversize |
+| Reproduction/source hygiene | PASS: all 18 patch trees replayed; authoring bytes match native files; native history whitespace checks and clean worktree |
+| Version/profile/flags | PASS final version UI: 155.0.8059.85 arm64, own executable/profile, no insecure flags or user-data-dir override |
+| Browsing/site information | PASS final HTTPS rendering and start-page navigation; native example.com Connection is secure / site-data / site-settings bubble accessible |
+| Internal URL boundary | PASS final: start-page `javascript:void(0)` refused, visible explanation, internal page retained |
+| Tabs | PARTIAL: creation/closure/reopen, real pin/unpin/context menu, collapse/expand, native Move Tab → New Window retained page state. Coordinate drag attempts did not establish reordering; drag/detach/merge and large lists unverified |
+| Commands | PASS bounded: filter/Enter executes native action, no-results, Escape focus restoration and shortcut while sidebar collapsed |
+| Studio focus | PASS final: native rail opens and reopens studio; selected radio receives focus; Escape returns page button; keyboard traversal reaches all controls |
+| Appearance | PASS bounded: light/dark, width, clock, Cancel snapshot restore, Keep; persisted values across clean restart. System choice exposed through native ThemeService; OS-setting change matrix unrun |
+| Local wallpaper | PASS final: original PNG file-picker/decode/preview/Keep/clean restart visually persisted; remove worked. Full malformed/oversize/excess-dimension GUI matrix unrun |
+| Import/export | PARTIAL: valid six-field import applied; extra history field refused without changes; downloaded export contents exactly verified. Parser matrix passes; full native/UI fault matrix unrun |
+| Window layout | PARTIAL: final wide 3496×2260 and narrow 1750×2260 Retina captures fit, including studio. Native Fill/Move & Resize, earlier fullscreen enter/exit observed. Traffic lights present in AX; dragging/short heights/mixed-display behavior unqualified |
+| Private window | PARTIAL: native Incognito title/indicator/page and no normal studio action observed. Full isolation on final artifact not rerun; earlier identity evidence remains separate |
+| Bookmarks/download access | PASS final: native rail opens real manager; named identity bookmark persisted in Other Bookmarks. Commands opens real Download History with prior fixture/export. Interruption/resume not retested |
+| Clean restart/session | PASS bounded final: menu quit exited, profile exit_type Normal, fresh launch without restore warning, Shift+Cmd+T restored prior two-tab window |
+| Keychain | Namespace retained; metadata-only own service/account lookup passed without requesting/printing secret. Password/passkey/lock/deny/signed upgrades unrun |
+| Contrast | Default token luminance ratios: text/surface 14.68:1 light, 12.68:1 dark; accent/surface 5.43:1 light, 8.47:1 dark. Not a full rendered/custom palette/a11y audit |
 
-The baseline UI selector opened temporary bare Chromium instances during binding.
-Stopped only those exact test processes without login/import or deleting profiles;
-removed registration of two generated duplicate copies. Regular Chrome registration
-was not changed. The owned isolated baseline remains separately available. The
-new product's unique ID works with native UI inspection, including after restart.
+The command-bubble capture has a window-union sizing artifact; its visual
+qualification remains open despite the observed action/focus behavior.
+Actual captures remain ignored under `reports/local/redesign/`: final light/dark,
+studio, collapsed sidebar, commands, narrow layout and wallpaper restart. They were
+visually inspected. An earlier clipping capture is retained as a failed observation;
+final narrow captures fit. CUA window/menu timing complicated some observations;
+no unchanged/failed UI action was relabeled as a pass.
 
-The outer staged whitespace check initially reported literal context/signature
-spaces inside generated mail patches. Those bytes were preserved. Control text
-passed with patch payloads excluded; `git log --check <pin>..HEAD` passed for all
-four actual native commits. No compiler/static-analysis setting was suppressed.
+## Remaining work and release blockers
 
-## Known limits and release blockers
+**The complete redesign remains unfinished.** Named spaces, scoped command/focus
+shortcut editing and per-window focus mode now have bounded native checks. Wider
+shortcut rebinding, typography choices, right-hand sidebar and adapted split view
+remain deferred. Density, toolbar layout editing and appearance transfer retain
+their earlier bounded evidence. Spaces share profile cookies/logins; no account
+isolation is claimed. No placeholder controls are exposed for deferred features.
 
-This is a component development build that stays inside its complete output tree.
-No Developer ID signing, hardened release/notarization/stapling, distributable DMG,
-verified updater, website or public release exists. App plist minimum 13.0 is not a
-supported-version test claim; only macOS 27.0.1 has been run-tested.
+Broader shortcut/OS-conflict/international/reorder QA, VoiceOver, high contrast/reduced transparency,
+IME/trackpad/mixed display, broader extension/private-popup/API compatibility, permission/TCC
+prompts, malformed wallpaper UI cases, crash/low-memory/session recovery, password/
+passkey/Keychain lifecycle, network inventory and performance measurement remain
+NOT RUN. No superiority or complete security/privacy/accessibility claim is made.
 
-Google sign-in/sync/search/AI/protection-service entry points remain in upstream
-UI. No Google keys/accounts, Sync service, DRM or proprietary codec capability is
-configured or claimed. Remove or integrate these entry points truthfully before
-public distribution. Logs show upstream background registration failures; network
-inventory/service eligibility is still required. Do not claim zero background traffic.
+The bounded no-permission popup fixture passed normal-window checks and was removed.
+Native tab close/restore/pin/unpin/window movement and audio indications passed after
+the density teardown fix. Drag/reorder/detach/merge remains unqualified; an actual
+mouse/trackpad check has been requested. Omnibox suggestions and native site security
+panels work, but Escape retained a pending address edit until reload in one observed
+WebUI path. This remains an open address-reset issue. Preview crash rollback lacks
+a durable journal. These are acceptance gaps, not silently passed tests.
 
-Changed product messages fall back to English where old translations no longer
-match. Localized copy needs qualification. Upstream non-official revision display
-uses LASTCHANGE.dummy, and the user-agent retains the Intel Mac convention; Git/
-artifact evidence and native architecture identify this arm64 build.
+The component build still emits duplicate Objective-C class warnings for
+ANGLESwapCGLLayer and CrashpadHTTPBodyStreamTransport. Investigate on the future
+standalone candidate. Upstream Google sign-in/sync/search/AI/protection-service
+entry points remain; accounts/keys/eligibility, DRM and proprietary codecs are not
+configured or promised. Remove or integrate truthfully before public release.
+Only macOS 27.0.1 is run-tested; plist minimum macOS 13.0 is not a qualification.
+Non-official revision display and Intel-style UA follow upstream conventions.
 
-Component logs still contain duplicate Objective-C class warnings for
-ANGLESwapCGLLayer and CrashpadHTTPBodyStreamTransport. No crash observed in these
-checks; investigate on the future standalone candidate. Cookie encryption proves a
-bounded native storage path; saved-password lifecycle, lock/deny/consent, signed
-upgrade access and profile/Keychain migration remain unrun. Broader checks and a
-security-update drill remain required before release. No performance superiority
-claim or complete sandbox/privacy/security audit is made.
+No Developer ID/signing keys, non-component release, notarization/stapling, DMG,
+verified updater, public app/download site or release was produced. Chromium and
+third-party licenses/notices remain intact. Lokesh's original code/artwork retains
+the scoped all-rights-reserved notice. No repository push or publication was made
+for this redesign task.
 
-## Your next step
+## Repository history
 
-On Lokesh's existing build machine, the About Version tab shows the engine and
-independent profile. Commands below assume the clone location in README.md; use
-the actual existing repository directory if different. Keep its app in the build folder. To reopen later, **Mac Terminal**:
+The private repository was prepared and pushed normally before redesign:
+`https://github.com/Lokesh-1921/L-Browser.git`, main prepared commit
+`92e367f0d6eb212a87a4188d523e956afb569239`; status follow-up `5c37351`.
+Existing history and private visibility were preserved. Earlier preparation audited
+13 commits/235 reachable objects, found no credential-pattern matches or oversized
+blobs, and captured all then-existing native changes. No automatic history rewrite
+or new reuse license grant occurred. The redesign is committed locally on its
+separate branch, with binaries/profiles/toolchains/private reports excluded.
+
+## Exact continuation
+
+The running app can be explored now. Open **Shift+Cmd+P** for browser actions or
+use the rail's **Customize**. To reopen on Lokesh's existing Mac:
 
 ```sh
-cd "$HOME/L-Browser"
+cd /Users/human/Downloads/HumanBP
 python3 scripts/product.py launch
 ```
 
-App: `~/project-l-work/chromium/src/out/ProjectLArm64Dev/Project L Browser.app`.
-Records there: `project-l-product-build.json`, `project-l-product-launch-request.json`
-and separate `project-l-product-runtime-verification.json`. Build/request records
-retain false runtime flags from creation time; the later runtime report records
-observed results and hashes the build record.
+No setup/download command is needed. For later native edits, quit the app first,
+commit/export the next ordered patch, then run
+`python3 scripts/product.py build --jobs 2` and launch. See [testing](TESTING.md) and [patch reproduction](IDENTITY.md#reproduce-from-a-fresh-clone).
+Next acceptance work: real tab drag/reorder/detach, narrow/short native windows,
+permission/extension popups and accessibility; then persistent named spaces. The
+full requested redesign remains active work, not a finished release milestone.
 
-No build or download is active. The disposable loopback fixture server is stopped;
-its named bookmark and harmless text download are retained. No purchase/account input blocks the accepted identity milestone. The current task is repository preparation and Git push only; native interface redesign waits for Lokesh's separate instruction. See [IDENTITY.md](IDENTITY.md) and [ROADMAP.md](ROADMAP.md).
+## Active continuation — persistent spaces
+
+21 October: both worktrees were clean at root 639888a / native ea4b7443f3.
+The prior incremental build completed; no compiler/download/server was active.
+Existing app PID 37490 was inspected before changes. Lokesh's manual reorder
+result is recorded above, without qualifying detach/merge or VoiceOver.
+
+Next implementation uses Chromium's persisted saved-group GUIDs and actual
+TabStripModel group focus. A bounded, versioned profile registry stores only space
+identity/icon/order/selection and fallback name/color; tab contents/membership
+remain in Chromium. Removing a space will retain its actual tabs and group,
+accessible from All tabs. Closed/empty spaces can be explicitly reopened.
+Normal profile only; no account or cookie isolation. No push or release.
+
+Spaces source checkpoint: native 3bb9aff3a7 adds the version-1 organization
+registry, saved-group focus adapter, native manager and rail. Initial compile
+failed on three current API integration points (four diagnostics); 8899e60d2c
+repairs the overload, explicit NewTabTypes context and MdTextButton::SetStyle.
+Patches 0028–0029 are exported. No runtime spaces acceptance yet. Repair build
+uses two jobs; log: ~/project-l-work/logs/refinement-spaces-repair-build.log.
+Root changes remain uncommitted. Project validator and 50 tooling tests pass.
+
+Spaces runtime checkpoint: native 8899e60d2c built successfully in 23.95s
+(3 incremental steps). Observed Research/Reading creation, native group focus,
+Cmd+T membership, HTTPS rendering, name/icon/accent editing, earlier ordering,
+real tab membership transfer and removal of Research without losing its group/tab.
+Two defects found: rail glyph padding clipped icons; moving a tab selected the
+target's first tab. Native d169ef5c3f / patch 0030 repairs these and disables
+selection-dependent manager actions when no space is chosen. All native group
+colors remain representable. The next two-job build is in
+~/project-l-work/logs/refinement-spaces-controls-build.log. Browser quit cleanly;
+version-1 registry and selected-space reference were persisted (one Reading room
+space; Research group/tabs retained in All tabs). Restart and repaired controls
+are pending. No data deletion, source download, push or release.
+
+Patch 0030 compiled in 20.85s / 3 incremental steps. The icons now render, and
+the saved group reopened with both tabs. Restart initially retained organization
+but did not automatically reopen the selected space when Chromium startup was
+configured for a new tab. Patch 0031 (c24bd767ef) adds a first-window restore gate
+that waits for the saved-group service and SessionRestore, without duplicating
+a group already open in another window. Build is running with two jobs in
+~/project-l-work/logs/refinement-spaces-restore-build.log; actual restart acceptance
+is pending. Product launch now preserves default startup (no forced Example tab);
+--url https://example.com is an explicit smoke-test option. Validator and 53 Python
+tests pass, including launch URL/argument safety. No app currently running.
+
+Patch 0031 compiled in 20.85s / 3 incremental steps. Selected-space automatic
+restart restoration passed, including the reopened HTTPS page. Native new-window
+switching reused the existing space window; private windows exposed no spaces.
+Moved-last-tab handling retained the page in Reading room (3 real tabs); activating
+the emptied Scratch space reopened a new native start tab with its name/order.
+Empty name rejection and disabled ordering boundaries were observed. Fullscreen
+enter/exit, light appearance with a live webpage, and Cancel back to dark passed.
+The permanent last-tab group-deletion prompt was preserved and canceled, not
+accepted or counted as a destructive-path pass.
+
+Cross-space Customize testing found a real route bug: the rail could open a
+second start route while the live preview belonged to a different space. Original
+preview was reached through Scratch and canceled safely. Native 6e49ee2c10 / patch
+0032 returns to the native handler's sole live preview owner across windows;
+refinement-spaces-customize-build.log records the integration build. No app is
+running during build; root changes remain uncommitted.
+
+Patch 0033 (0411797b1f) repairs the include-path error in 0032; 23.22s build passed.
+Actual cross-space and cross-window Customize return and Cancel were rechecked.
+Patch 0034 (7dcad5474d) compiled in 1m06.83s / 19 incremental steps. Native rail
+controls remain reachable while tabs collapse, space switching/Customize works,
+narrow-window and final private compact screenshots were inspected, and native
+site info still reports the correct secure origin. Save style, removal and Use
+current group re-registration retained one actual Scratch tab without duplication.
+Patch 0035 (6b4a23b97a) adds pre-activation eligibility checks and disabled actions
+for cross-window/pinned moves and already registered groups. Two-job build and
+its targeted runtime check are pending in refinement-spaces-move-guard-build.log.
+
+Final spaces checkpoint: patch 0035 compiled in 21.50s / 3 incremental steps.
+Actual pinned-tab and other-window targets showed Move disabled; same-window
+unpinned movement remained enabled and preserved the active tab. Pin/unpin and
+membership were restored, extra empty test window closed, and the final browser
+was left on HTTPS Example Domain in Reading room. All 35 patches/tree hashes and
+three authoring resources replay/match. No new runtime crash was observed.
+See the sanitized spaces report for source/component hashes, per-integration
+observations and limits; local screenshots were inspected and stay ignored.
+
+### Keyboard/focus integration follow-up — 21 October
+
+Patch 0041 built successfully: 10m55.49s / 245 incremental steps, two jobs.
+Observed in the actual app: focus enter/exit hides/restores real tabs, keeps the
+rail and HTTPS identity, and secure site info remains accessible. Shortcut editor
+rejects native Cmd+Shift+B and duplicate bindings. Apply accepted command search
+Cmd+Option+Shift+G plus focus Cmd+Option+Shift+X; the new command binding opened
+Go anywhere. The proposed default focus F collides with a macOS Search the Web
+service; patch 0042 changes it to verified-free X and removes unavailable private
+saved-page categories. Browser was quit; small repair build log is
+refinement-command-focus-repair-build.log. Final provider/restart/private checks
+are pending this repaired app, not counted as passes yet. Some native bubbles
+closed between automation calls; bounded observed retries were necessary.
+
+### Provider/runtime checkpoint — 21 October
+
+0042 repair built successfully. Actual GUI checks: three real local providers in
+one query; bookmark and history results opened Alpha in a new foreground tab;
+existing Example Domain activated its original window with no duplicate. Escape
+restored a specific fixture input (before → beforeafter). Custom command shortcut
+survived clean restart; editor filtering, Apply, Cancel, native/duplicate conflict
+rejection and Reset worked. Private search returned its own Nocturne tab, no
+regular Lantern results, and only three valid categories; normal search did not
+find the private visit. Private editor Apply/Reset were disabled. Focus retained
+Incognito/Cmd+T/L, did not carry into a new window, and restored the original window.
+HTTPS site info remained secure. Fullscreen entry/native-menu exit and half-width
+focus layout were observed. Some captures used synchronized AX/screenshot to avoid
+popup window-union cropping; those artifacts are not passes for clipping.
+
+Disposable fixture bookmark/tabs/extra test and private windows were removed or
+closed through native UI; pre-existing bookmarks/tabs/profiles remain. No history
+was cleared. Browser is closed for 0043's small private-text/shortcut-hint/start-hint
+refinement. Log: refinement-command-final-polish-build.log. Server 127.0.0.1:53431
+is still running. Next: verify 0043 build, final normal/private smoke, light/dark
+captures and Reset persistence; stop server, finish evidence/docs, commit locally.
+
+### Category-menu failure and repair — 21 October, 17:05 local
+
+Final category keyboard automation hit a real DCHECK in MenuController::SelectByChar
+(menu_controller.cc:3591, missing item), PID 61114. This is a FAILED category-menu
+check, not a pass. CUA subsequently reopened PID 61414; the real three-tab Reading
+room remained. Crash report is local Project L Browser-2026-10-21-170603.ips;
+raw diagnostics are not committed. Earlier popup timing failures are not proof of
+category acceptance. App was quit before repair; no profile/history was discarded.
+
+Patch 0044 replaces the command surface's nested dropdown with native category
+buttons (All/Tabs/Bookmarks/History/Actions; private only All/Tabs/Actions).
+Keyboard focus returns to the query after choosing a filter. This avoids that
+menu-controller path without suppressing assertions or changing upstream menus.
+Build log: refinement-command-category-buttons-build.log. Next: inspect actual
+build/process result; test all filters with click and keyboard, no-results and
+rapid query changes, then final screenshots/evidence/local commit. Loopback server
+has stopped; fixture bookmark/tabs/windows were already cleaned up.
+
+0044 built in 20.28s / three steps. Actual button selection returned only the
+requested Tabs, History, Bookmarks and Actions providers. The repaired app stayed
+PID 62323 through these checks. Keyboard testing found platform-default buttons
+skipped by Tab when Full Keyboard Access is off. 0045 explicitly makes category,
+result and editor action buttons always focusable, without changing OS settings.
+Browser quit; log refinement-command-keyboard-build.log. Final keyboard/End/query
+checks, source replay/evidence and local root commit remain. No server is running.
+
+0045 built in 22.20s / four steps. Strict same-interaction keyboard check observed
+All button focus → Tabs button focus → Space selected Tabs → query focus; End
+remained in the query without a crash. Native Restore after the earlier crash
+retained tabs but duplicated a saved-space group; preserve those recovered tabs
+and record recovery duplication as open, not a full session-restoration pass.
+0046 restricts custom focus restoration to explicit Escape/Close in an active
+owner, avoiding focus theft during deactivate/new-dialog transitions. Browser
+quit; log refinement-command-dismissal-build.log. Next: inspect result, verify
+final categories/editor keyboard/dismissal and final evidence/local commit.
+
+0046 built in 26.72s / three steps. Exact start-page input dismissal check passed
+(before → beforeafter), and the temporary text was cleared. Editor Tab automation
+still dismissed the popup. 0047 gives it its own rail anchor, explicit activation
+and pending edits retained across deactivation; explicit Cancel/Close/Escape still
+end editing. Command search keeps deactivation dismissal. App quit; build log
+refinement-shortcut-activation-build.log. Final keyboard check/evidence/root commit
+remain pending. Recovered tabs/groups remain preserved; no server is running.

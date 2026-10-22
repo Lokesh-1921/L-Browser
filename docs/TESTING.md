@@ -9,7 +9,7 @@ The native identity slice also passed: [identity/Keychain evidence](../reports/v
 It adds bounded KEYCHAIN/PROFILE/MAC identity checks: 10 bundle IDs/executable
 architectures, native default profile, real Keychain item metadata, encrypted-cookie
 storage and clean-restart decryption. Saved-password/lock/deny and signed upgrades
-remain unrun. Tool safety tests (49 passing) are separate evidence. For each
+remain unrun. Tool safety tests (50 passing) are separate evidence. For each
 case record product/Chromium version/SHA, app/artifact hashes, macOS/hardware/RAM,
 SDK/build type, profile, settings, steps, expected/actual, pass/fail/blocked and
 sanitized logs/screenshots. Use disposable accounts/files; keep private captures in
@@ -62,7 +62,8 @@ test target. Keep targeted regression cases for preference migrations, off-recor
 writes, URL/intent handling, profile/workspace restoration and any blocker/updater.
 Run relevant presubmit/static-analysis checks rather than disabling them.
 
-No performance results exist. Compare like-for-like non-component configurations,
+Short component-build scene CPU samples are recorded in the dated reports; a full
+release-quality performance suite remains unrun. Compare like-for-like non-component configurations,
 macOS/RAM/power/thermal/network settings, profile/page/tab set and measured repeats.
 Report cold/warm startup separately, at least ten samples with median/p95/failures,
 UI-ready versus page-ready, process-tree memory/pressure/swap at idle/5/20 tabs,
@@ -75,3 +76,171 @@ Baseline needs BASE-01 plus navigation/tab/private/data smoke. Public release ne
 all applicable gates, actual service/license eligibility and a safe update drill.
 Mac signing, minimum supported macOS and Keychain/TCC must be tested on the real
 release candidate; local unsigned/ad-hoc behavior does not establish public behavior.
+
+
+## Native redesign regression slice
+
+The dated redesign report records partial TAB/MAC/CUST/PREF coverage separately
+from identity evidence. On the existing checkout:
+
+```sh
+python3 scripts/check_project.py
+python3 -m unittest discover -s tests -q
+"$HOME/project-l-work/chromium/src/third_party/node/mac_arm64/node-darwin-arm64/bin/node" tests/appearance_schema_test.mts
+python3 scripts/product.py build --jobs 2
+python3 scripts/product.py launch
+```
+
+Quit the actual app through its native menu and confirm it exited before updating
+component binaries. Reuse the existing output; no fresh source download is needed.
+
+- Exercise Cmd+T/L/W/Shift+T and ⇧⌘P in expanded and collapsed sidebar states.
+  Confirm real tab titles, pin/unpin/context menu, drag order and detach/merge.
+- Open the studio from the native rail twice. Keyboard focus belongs in the studio;
+  Escape cancels and restores focus. Test theme changes with omnibox suggestions
+  open: no crash, popup-state check remains enabled, origin/security still visible.
+- Preview light/dark/system/accent/width/clock/destinations; Apply and cleanly restart.
+  Verify values, then preview and Cancel. Preview different native theme/action order,
+  then close the tab or navigate away: restore the opening native snapshot. Crash
+  recovery during preview is not journaled and must not be claimed.
+- Check all three presets, density, sidebar collapse, bookmarks toggle, native
+  action selection/order/labels and content corners. Enter Edit layout; verify the
+  highlighted native zone, palette, Earlier/Later/Remove and keyboard operation.
+  Preserve unrelated pinned actions and order on Cancel. Try two Customize tabs:
+  only one preview may own a profile. Check wide/narrow/multiple/private windows.
+- Import valid v1 and v2; v1 must retain newer layout choices. Refuse unknown,
+  duplicate, version, type, action, range and oversize inputs before applying fields.
+  Inspect v2 export for the exact 15 allowlisted fields. Wallpaper, shortcut URLs,
+  browsing data and credentials must not be present.
+- Test local wallpaper choose/remove/Cancel/Keep/restart and malformed/oversize/
+  excessive-dimension files. Verify new-tab search/navigation and real shortcut
+  edit/reorder. Test narrow windows, native full screen and multiple windows.
+- Private windows must stay unmistakably private and exclude the normal studio.
+  Recheck real permission bubbles, downloads/bookmarks, extension popups, VoiceOver,
+  increased contrast, reduced motion/transparency and mixed-display Retina behavior.
+
+A successful compiler or parser test is not a substitute for any unrun GUI case.
+
+The local [popup fixture](../tests/fixtures/extension-popup/README.md) is available
+for a bounded no-permission extension popup/focus check. Its presence in source is
+not evidence that it was loaded or passed, and does not qualify other extensions.
+
+## Native spaces regression checks
+
+Use the existing development profile and `python3 scripts/product.py launch`.
+This now preserves startup/session behavior. For an explicit web smoke tab use
+`python3 scripts/product.py launch --url https://example.com`. Do not repeat setup.
+
+1. Open Spaces (ellipsis in the utility rail); create a named space with an icon
+   and accent. Cmd+T must add a real tab to its native group.
+2. Switch to All tabs, select a current unpinned tab, choose a target in Spaces
+   and Move current tab here. The moved page must stay active in the target group.
+   Moving across windows uses upstream tab/window actions; the manager does not
+   steal a tab from another window.
+3. Rename/reorder; quit cleanly and relaunch without `--url`. The selected space
+   must reopen. A new window must retain its own tabs; choosing an already-open
+   space must activate that group's existing window.
+4. Remove space: its tabs/group must remain reachable in All tabs. Use current
+   group can register it again. Moving the last tab out must preserve that tab;
+   reactivating the empty space should open one start tab. Do not accept permanent
+   group-deletion prompts on user data as part of an automated smoke check.
+5. Begin Customize, preview a theme, switch spaces/windows, and use the native
+   Customize rail action. It must return to the original preview; Cancel must
+   restore the applied appearance. Private windows must not expose persistent spaces.
+6. Collapse/expand with Shift+Cmd+L, check narrow/fullscreen layouts and native
+   site identity. Test long names, >6 spaces, pinned/audio tabs, native drag and
+   VoiceOver separately; source/schema checks are not those runtime passes.
+
+## Command search, shortcuts and focus checks
+
+Use the existing development profile only. Cmd+Shift+P is the default command
+search binding; the rail button remains reachable after a custom binding. Search
+supports up to eight results per provider, with All/Tabs/Bookmarks/History/Actions native category buttons. History queries run only after nonempty typed input.
+Use Tab to focus a category and Space to select it. Verify actual title/URL matches and category isolation; a result cap is not an
+exhaustive history browser. Saved-page links open a new foreground tab. Existing
+tabs activate their real current window/group rather than making a copy.
+
+- Search an open HTTPS page, an existing bookmark and a visited page. Use Up/Down,
+  Return, Tab and Escape; check the chosen target and dismissal focus.
+- Close or move a target while a query is open, then execute: stale tab results
+  must not reopen a cached URL. Rapid query edits must not mix history responses.
+- Open a private window: search includes only its private-profile tabs/actions,
+  with no normal saved-page history/bookmark suggestions. No service queries
+  or preference writes for those providers should run in private/guest mode.
+- Open Keyboard shortcuts from the rail or command search. Filter the reference
+  list. Change command search/focus using Cmd + Shift and/or Option + a letter.
+  Reject duplicates, malformed strings and established menu/browser bindings.
+  Apply saves both; Cancel/close does not save un-applied edits. Reset defaults
+  is an explicit immediate restoration. Check restart and another normal/private
+  window. Private editing is disabled; original-profile bindings remain usable.
+- OS-level custom shortcuts and non-US keyboard layouts require separate checks.
+  The validator checks the current native app menu and Chromium's established
+  mappings; it does not claim to inspect every macOS symbolic hotkey/service.
+- Toggle focus mode using the rail or default Cmd+Option+Shift+X. Tabs should hide,
+  while the rail, actual site identity/security and navigation remain available.
+  Exit restores the sidebar's saved width/collapse state. Verify Cmd+T/L/W,
+  spaces, multiple/private windows, fullscreen, narrow windows and Customize.
+  Focus layout is temporary per window and starts off after a fresh launch.
+
+The exact native shortcut grammar header can be checked without linking Chromium:
+
+```sh
+xcrun clang++ -std=c++20 -Wall -Wextra -Werror \
+  -I "$HOME/project-l-work/chromium/src" tests/native_shortcut_parser_test.cc \
+  -o /tmp/l-browser-shortcut-parser-test
+/tmp/l-browser-shortcut-parser-test
+```
+
+That executable checks input validation only; runtime evidence belongs in the
+separate verified report and STATUS. Do not substitute it for native GUI checks.
+
+
+## Native split integration regression
+
+Use `tests/fixtures/split-view/README.md` and an owned disposable profile; do not
+change startup policy or crash the real development profile. Cmd+Shift+P exposes
+New split view, Switch split layout, Focus other split pane and Separate split into
+tabs. Native tab/link/Arrange menus remain the full upstream controls. Confirm a
+command's matching result is visible before executing it; popup deactivation can
+invalidate automation targets. Observe actual completion before the next action.
+
+Test two independent inputs/URLs, focus and Cmd+L/back/find, both layouts/divider,
+separate with both documents retained, existing-tab choice and explicit link menu,
+normal/private, correct requesting-origin permission denial, local download bytes,
+page fullscreen/exit and explicitly configured full-session restart. Saved groups
+and full-session restoration have different guarantees. Inactive-page AX activation,
+VoiceOver, extensions, media/capture, cross-window moves and broad recovery remain
+open; see the dated evidence instead of inferring passes from this checklist.
+
+
+## Widget editor / appearance v4
+
+From this repository root, with Node 26.0.0 (the tested local runtime):
+
+```sh
+node --experimental-strip-types tests/widget_layout_test.mts
+node --experimental-strip-types --import ./tests/register_ts.mjs tests/widget_editor_test.mts
+node --experimental-strip-types --import ./tests/register_ts.mjs tests/appearance_schema_test.mts
+node --experimental-strip-types tests/flow_scene_test.mts
+node --experimental-strip-types tests/local_video_test.mts
+node --experimental-strip-types tests/flow_timer_test.mts
+python3 -m unittest discover -s tests
+python3 scripts/check_project.py
+```
+
+The scoped test-only import hook resolves production TypeScript modules without
+emitting browser assets. GN still compiles the actual browser resources normally.
+Geometry/history checks do not establish native input, rendering or accessibility.
+
+In an owned normal test profile, use Arrange widgets. Drag both titles/corners;
+check keyboard arrows on titles/corners, click alternatives, selected widget,
+Undo/Redo and Cmd+Z/Shift+Cmd+Z. Lock must disable spatial edits and persist through
+Apply/restart; unlocking remains reachable. Restore layout must be undoable. Cancel
+restores opening geometry; closing an unsaved editor tab must roll back in another
+existing start page. Verify narrow stacking without saved-coordinate changes,
+light/dark, native HTTPS navigation and absence of normal widgets in private pages.
+Export v4: exactly 28 fields, no timer contents/media/private data. Invalid widget
+values must reject before preview; v3 import must retain newer sizes/lock.
+
+Capture real screenshots. Full VoiceOver, multiple displays, OS contrast/motion,
+crash rollback and extended pointer-device qualification remain separate gates.

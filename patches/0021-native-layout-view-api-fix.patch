@@ -1,0 +1,96 @@
+From 59eff066c0c115c2998ee76262f31c454814e02f Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 23:50:16 +0530
+Subject: [PATCH] Use supported view traversal and local layout refresh helper
+
+---
+ chrome/browser/ui/views/frame/browser_view.cc | 46 ++++++++++---------
+ chrome/browser/ui/views/frame/browser_view.h  |  1 -
+ 2 files changed, 24 insertions(+), 23 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index d5dcd8e1c7..60bf6cabdb 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -659,6 +659,29 @@ bool ConvertedHitTest(views::View* src, views::View* dst, gfx::Point* point) {
+   return dst->HitTestPoint(*point);
+ }
+ 
++void RefreshLBrowserLayout(BrowserView* browser_view) {
++  BrowserAnimationController::From(browser_view->browser())->set_reduced_motion(
++      browser_view->GetProfile()->GetPrefs()->GetBoolean(l_browser::prefs::kReduceMotion));
++  std::vector<views::View*> pending{browser_view};
++  while (!pending.empty()) {
++    auto* view = pending.back();
++    pending.pop_back();
++    for (const auto& child : view->children()) {
++      pending.push_back(child.get());
++    }
++    if (auto* zone = views::AsViewClass<PinnedToolbarActionsContainer>(view)) {
++      zone->SetBorder(!browser_view->GetProfile()->IsOffTheRecord() &&
++          browser_view->GetProfile()->GetPrefs()->GetBoolean(l_browser::prefs::kLayoutEditing)
++          ? views::CreateRoundedRectBorder(2, 8, SkColorSetRGB(116, 98, 184))
++          : nullptr);
++    }
++    if (auto* button = views::AsViewClass<PinnedActionToolbarButton>(view)) {
++      button->UpdateProductLabel();
++    }
++    view->InvalidateLayout();
++  }
++}
++
+ }  // namespace
+ 
+ // Implements the exclusive access context and bubble context.
+@@ -1062,7 +1085,7 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+                           l_browser::prefs::kContentRadius,
+                           l_browser::prefs::kReduceMotion}) {
+     registrar_.Add(pref, base::BindRepeating(
+-        &BrowserView::RefreshLBrowserLayout, base::Unretained(this)));
++        &RefreshLBrowserLayout, base::Unretained(this)));
+   }
+   BrowserAnimationController::From(browser_.get())->set_reduced_motion(
+       GetProfile()->GetPrefs()->GetBoolean(l_browser::prefs::kReduceMotion));
+@@ -4831,27 +4854,6 @@ gfx::Size BrowserView::GetMinimumSize() const {
+ ///////////////////////////////////////////////////////////////////////////////
+ // BrowserView, views::View overrides:
+ 
+-void BrowserView::RefreshLBrowserLayout() {
+-  BrowserAnimationController::From(browser_.get())->set_reduced_motion(
+-      GetProfile()->GetPrefs()->GetBoolean(l_browser::prefs::kReduceMotion));
+-  std::vector<views::View*> pending{this};
+-  while (!pending.empty()) {
+-    auto* view = pending.back();
+-    pending.pop_back();
+-    for (auto* child : view->children()) { pending.push_back(child); }
+-    if (auto* zone = views::AsViewClass<PinnedToolbarActionsContainer>(view)) {
+-      zone->SetBorder(!GetProfile()->IsOffTheRecord() &&
+-          GetProfile()->GetPrefs()->GetBoolean(l_browser::prefs::kLayoutEditing)
+-          ? views::CreateRoundedRectBorder(2, 8, SkColorSetRGB(116, 98, 184))
+-          : nullptr);
+-    }
+-    if (auto* button = views::AsViewClass<PinnedActionToolbarButton>(view)) {
+-      button->UpdateProductLabel();
+-    }
+-    view->InvalidateLayout();
+-    view->PreferredSizeChanged();
+-  }
+-}
+ 
+ void BrowserView::Layout(PassKey) {
+   TRACE_EVENT0("ui", "BrowserView::Layout");
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index 57245ec4a5..d786fede5d 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -148,7 +148,6 @@ class BrowserView : public BrowserWindow,
+   static constexpr char kBrowserViewKey[] = "__BROWSER_VIEW__";
+ 
+   explicit BrowserView(BrowserWindowInterface* browser);
+-  void RefreshLBrowserLayout();
+   BrowserView(const BrowserView&) = delete;
+   BrowserView& operator=(const BrowserView&) = delete;
+   ~BrowserView() override;
+-- 
+2.54.0 (Apple Git-157)
+

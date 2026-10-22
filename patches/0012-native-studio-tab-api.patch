@@ -1,0 +1,25 @@
+From 8d6aa4c2c0a035b9640c42ec90a2289d01887c39 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:32:31 +0530
+Subject: [PATCH] Use the pinned native singleton-tab API for the studio
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 33cab939bf..c77afdcb63 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -166,7 +166,7 @@ class AppearanceBubble : public views::BubbleDialogDelegate {
+     width_->SetCallback(base::BindRepeating(&AppearanceBubble::SetWidth, base::Unretained(this)));
+     contents_->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating([](AppearanceBubble* view) {
+-          chrome::ShowSingletonTab(view->browser_->browser(),
++          ShowSingletonTab(view->browser_->browser(),
+               GURL("chrome://new-tab-page-third-party/#appearance"));
+           view->GetWidget()->Close();
+         }, base::Unretained(this)), u"Full appearance studio…"));
+-- 
+2.54.0 (Apple Git-157)
+

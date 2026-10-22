@@ -1,0 +1,112 @@
+From 667bb322004adedf9ae8b68e562bce587ba95800 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:54:26 +0530
+Subject: [PATCH] Reopen the existing appearance route and use validated JSON
+ file selection
+
+---
+ .../new_tab_page_third_party.html             |  2 +-
+ .../new_tab_page_third_party.ts               | 29 ++++++++++++++-----
+ .../ui/views/frame/l_browser_rail_view.cc     |  6 +++-
+ 3 files changed, 28 insertions(+), 9 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index cda5d47199..4493bbf0e0 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -75,7 +75,7 @@
+     <p id="studio-message" role="status" aria-live="polite"></p>
+     <div class="actions"><button id="cancel">Cancel</button><button id="apply">Keep changes</button></div>
+   </dialog>
+-  <input id="appearance-file" type="file" accept="application/json,.json" hidden>
++  <input id="appearance-file" type="file" hidden>
+   <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <script type="module" src="strings.m.js"></script>
+   <script type="module" src="new_tab_page_third_party.js"></script>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index b2549c7660..e22d193a40 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -21,6 +21,7 @@ const wallpaperKey = 'l-browser-start-wallpaper-v1';
+ let wallpaper: string|null = null;
+ let originalWallpaper: string|null = null;
+ let previewQueue = Promise.resolve();
++let studioOpening = false;
+ function announce(text: string) { element('studio-message').textContent = text; }
+ function displayWallpaper(value: string|null) {
+   if (value && (value.length > 2900000 ||
+@@ -59,18 +60,31 @@ function preview(state: Appearance) {
+   return previewQueue;
+ }
+ async function openStudio() {
+-  const result = await handler.getAppearance();
+-  render(result.appearance);
+-  original = {...current};
+-  originalWallpaper = wallpaper;
+-  announce('');
+-  studio.showModal();
+-  element('scheme').focus();
++  if (studio.open || studioOpening) { return; }
++  studioOpening = true;
++  try {
++    const result = await handler.getAppearance();
++    render(result.appearance);
++    original = {...current};
++    originalWallpaper = wallpaper;
++    announce('');
++    studio.showModal();
++    element('scheme').focus();
++  } finally { studioOpening = false; }
++}
++function clearStudioRoute() {
++  if (location.hash === '#appearance') {
++    history.replaceState(null, '', location.pathname);
++  }
+ }
++window.addEventListener('hashchange', () => {
++  if (location.hash === '#appearance') { void openStudio(); }
++});
+ async function cancel() {
+   if (original) { await preview(original); }
+   displayWallpaper(originalWallpaper);
+   studio.close();
++  clearStudioRoute();
+   element('customize').focus();
+ }
+ element('customize').addEventListener('click', openStudio);
+@@ -80,6 +94,7 @@ element('apply').addEventListener('click', async () => {
+   await previewQueue;
+   saveWallpaper();
+   studio.close();
++  clearStudioRoute();
+   element('customize').focus();
+ });
+ element('scheme').addEventListener('change', () => void preview({...current,
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index c77afdcb63..08215dd56c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -18,6 +18,7 @@
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/singleton_tabs.h"
++#include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+@@ -166,8 +167,11 @@ class AppearanceBubble : public views::BubbleDialogDelegate {
+     width_->SetCallback(base::BindRepeating(&AppearanceBubble::SetWidth, base::Unretained(this)));
+     contents_->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating([](AppearanceBubble* view) {
+-          ShowSingletonTab(view->browser_->browser(),
++          NavigateParams params = GetSingletonTabNavigateParams(
++              view->browser_->browser(),
+               GURL("chrome://new-tab-page-third-party/#appearance"));
++          params.path_behavior = NavigateParams::IGNORE_AND_NAVIGATE;
++          Navigate(&params);
+           view->GetWidget()->Close();
+         }, base::Unretained(this)), u"Full appearance studio…"));
+     contents_->AddChildView(std::make_unique<views::MdTextButton>(
+-- 
+2.54.0 (Apple Git-157)
+

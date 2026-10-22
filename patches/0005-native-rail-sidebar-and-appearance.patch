@@ -1,0 +1,551 @@
+From ed134eb9d9fbb215dd04015e8f43ee546f68f39a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 13:31:12 +0530
+Subject: [PATCH] Add L Browser native rail, real vertical sidebar and
+ appearance controls
+
+---
+ chrome/browser/ui/BUILD.gn                    |   5 +
+ chrome/browser/ui/color/BUILD.gn              |   1 +
+ .../browser/ui/color/chrome_color_mixers.cc   |  26 ++
+ chrome/browser/ui/layout_constants.cc         |   3 +-
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   2 +-
+ .../ui/tabs/vertical_tab_strip_state.h        |   2 +-
+ .../ui/views/frame/l_browser_rail_view.cc     | 248 ++++++++++++++++++
+ .../ui/views/frame/l_browser_rail_view.h      |   8 +
+ .../frame/vertical_tab_strip_region_view.cc   |  16 ++
+ .../frame/vertical_tab_strip_region_view.h    |   4 +-
+ project_l/BUILD.gn                            |   5 +-
+ project_l/design_tokens.h                     |  27 ++
+ 12 files changed, 342 insertions(+), 5 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_rail_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_rail_view.h
+ create mode 100644 project_l/design_tokens.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 82f397571f..7c40137c06 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -783,6 +783,7 @@ source_set("download_close_type") {
+ # The two are already semantically a part of the same target as they allow
+ # circular includes from each other.
+ static_library("ui") {
++  # L Browser native geometry tokens and rail.
+   sources = [
+     "tab_helpers.cc",
+     "tab_helpers.h",
+@@ -1063,6 +1064,7 @@ static_library("ui") {
+     "//content/public/common",
+     "//media",
+     "//net",
++    "//project_l:identity",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+     "//services/metrics/public/cpp:ukm_builders",
+@@ -2730,6 +2732,8 @@ static_library("ui") {
+       "views/frame/horizontal_tab_strip_region_view.cc",
+       "views/frame/horizontal_tab_strip_region_view.h",
+       "views/frame/immersive_mode_controller_factory_views.cc",
++      "views/frame/l_browser_rail_view.cc",
++      "views/frame/l_browser_rail_view.h",
+       "views/frame/layout/browser_view_app_layout_impl.cc",
+       "views/frame/layout/browser_view_app_layout_impl.h",
+       "views/frame/layout/browser_view_layout.cc",
+@@ -3886,6 +3890,7 @@ source_set("layout_constants") {
+     "//chrome/browser/ui:ui_features",
+     "//chrome/common:chrome_features",
+     "//components/omnibox/common",
++    "//project_l:identity",
+     "//ui/base",
+     "//ui/base:features",
+   ]
+diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
+index 0943df4390..ff48ecb7a6 100644
+--- a/chrome/browser/ui/color/BUILD.gn
++++ b/chrome/browser/ui/color/BUILD.gn
+@@ -59,6 +59,7 @@ source_set("mixers") {
+     "//components/compose:buildflags",
+     "//components/omnibox/common",
+     "//components/search",
++    "//project_l:identity",
+     "//ui/base:buildflags",
+     "//ui/color",
+     "//ui/color:mixers",
+diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
+index 8432f49468..42cd3ba7f1 100644
+--- a/chrome/browser/ui/color/chrome_color_mixers.cc
++++ b/chrome/browser/ui/color/chrome_color_mixers.cc
+@@ -24,6 +24,9 @@
+ #include "chrome/browser/ui/color/product_specifications_color_mixer.h"
+ #include "chrome/browser/ui/color/tab_strip_color_mixer.h"
+ #include "ui/color/color_provider_utils.h"
++#include "ui/color/color_mixer.h"
++#include "ui/color/color_provider.h"
++#include "project_l/design_tokens.h"
+ 
+ namespace {
+ 
+@@ -92,6 +95,29 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+     key.custom_theme->AddColorMixers(provider, key);
+   }
+ 
++  // Keep custom themes, forced colors and private/grayscale palettes upstream.
++  if (!key.custom_theme && !key.user_color.has_value() &&
++      key.user_color_source != ui::ColorProviderKey::UserColorSource::kGrayscale &&
++      key.contrast_mode == ui::ColorProviderKey::ContrastMode::kNormal &&
++      key.forced_colors == ui::ColorProviderKey::ForcedColors::kNone) {
++    using namespace l_browser::design;
++    const bool dark = key.color_mode == ui::ColorProviderKey::ColorMode::kDark;
++    auto& mixer = provider->AddMixer();
++    mixer[ui::kColorFrameActive] = {dark ? kDarkFrame : kLightFrame};
++    mixer[ui::kColorFrameInactive] = {dark ? kDarkFrame : kLightFrame};
++    mixer[kColorToolbar] = {dark ? kDarkSurface : kLightSurface};
++    mixer[kColorToolbarText] = {dark ? kDarkText : kLightText};
++    mixer[kColorToolbarButtonIcon] = {dark ? kDarkText : kLightText};
++    mixer[kColorTabBackgroundActiveFrameActive] = {dark ? kDarkSelected : kLightSelected};
++    mixer[kColorTabBackgroundActiveFrameInactive] = {dark ? kDarkSelected : kLightSelected};
++    mixer[kColorTabBackgroundInactiveFrameActive] = {dark ? kDarkFrame : kLightFrame};
++    mixer[kColorTabBackgroundInactiveFrameInactive] = {dark ? kDarkFrame : kLightFrame};
++    mixer[kColorTabForegroundActiveFrameActive] = {dark ? kDarkText : kLightText};
++    mixer[kColorTabForegroundActiveFrameInactive] = {dark ? kDarkText : kLightText};
++    mixer[kColorTabForegroundInactiveFrameActive] = {dark ? kDarkText : kLightText};
++    mixer[kColorTabForegroundInactiveFrameInactive] = {dark ? kDarkText : kLightText};
++  }
++
+   if (key.app_controller) {
+     key.app_controller->AddColorMixers(provider, key);
+   }
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 7d1a2d797f..0ec65f1828 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/ui/layout_constants.h"
++#include "project_l/design_tokens.h"
+ 
+ #include "base/notreached.h"
+ #include "build/build_config.h"
+@@ -148,7 +149,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kVerticalTabCornerRadius:
+       return 8;
+     case LayoutConstant::kVerticalTabHeight:
+-      return 30;
++      return l_browser::design::kTabHeight;
+     case LayoutConstant::kVerticalTabPinnedHeight:
+       return 32;
+     case LayoutConstant::kVerticalTabMinWidth:
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index ca0afc6fd0..ce4370390a 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -24,7 +24,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterBooleanPref(prefs::kOrganizerPanelPinnedToTabstrip, true);
+   registry->RegisterBooleanPref(prefs::kEverythingMenuPinnedToTabstrip, true);
+   registry->RegisterBooleanPref(prefs::kTabScrollButtonsPinnedToTabstrip, true);
+-  registry->RegisterBooleanPref(prefs::kVerticalTabsEnabled, false);
++  registry->RegisterBooleanPref(prefs::kVerticalTabsEnabled, true);
+   registry->RegisterBooleanPref(
+       prefs::kVerticalTabsExpandOnHoverEnabled,
+       tabs::kVerticalTabsExpandOnHoverDefaultEnabled.Get());
+diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state.h b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
+index b46ad7ecdf..5ef0c473ef 100644
+--- a/chrome/browser/ui/tabs/vertical_tab_strip_state.h
++++ b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
+@@ -7,7 +7,7 @@
+ 
+ namespace tabs {
+ 
+-inline constexpr int kVerticalTabStripDefaultUncollapsedWidth = 240;
++inline constexpr int kVerticalTabStripDefaultUncollapsedWidth = 288;
+ 
+ // Per-window state for the vertical tab strip.
+ struct VerticalTabStripState {
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+new file mode 100644
+index 0000000000..84443d5fcf
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -0,0 +1,248 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
++
++#include <array>
++#include <string>
++#include <vector>
++
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/strings/string_util.h"
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/app/vector_icons/vector_icons.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/themes/theme_service.h"
++#include "chrome/browser/themes/theme_service_factory.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/toolbar/toolbar_button.h"
++#include "components/vector_icons/vector_icons.h"
++#include "project_l/design_tokens.h"
++#include "ui/base/accelerators/accelerator.h"
++#include "ui/base/models/simple_combobox_model.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/events/event.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/combobox/combobox.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/controls/textfield/textfield_controller.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/widget/widget.h"
++
++namespace {
++struct Command { const char16_t* text; int id; };
++constexpr Command kCommands[] = {
++    {u"Address and search     ⌘L", IDC_FOCUS_LOCATION},
++    {u"New tab     ⌘T", IDC_NEW_TAB},
++    {u"Reopen closed tab     ⇧⌘T", IDC_RESTORE_TAB},
++    {u"Search tabs", IDC_TAB_SEARCH},
++    {u"Bookmark this page     ⌘D", IDC_BOOKMARK_THIS_TAB},
++    {u"Bookmarks", IDC_SHOW_BOOKMARK_MANAGER},
++    {u"History", IDC_SHOW_HISTORY},
++    {u"Downloads", IDC_SHOW_DOWNLOADS},
++    {u"Find in page     ⌘F", IDC_FIND},
++    {u"Browser settings", IDC_OPTIONS},
++    {u"Enter or leave fullscreen", IDC_FULLSCREEN},
++};
++
++class CommandsBubble : public views::BubbleDialogDelegateView,
++                       public views::TextfieldController {
++ public:
++  CommandsBubble(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegateView(anchor, views::BubbleBorder::LEFT_TOP),
++        browser_(browser) {
++    SetTitle(u"L Browser commands");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
++    search_ = AddChildView(std::make_unique<views::Textfield>());
++    search_->SetPlaceholderText(u"Filter commands…");
++    search_->GetViewAccessibility().SetName(u"Filter browser commands");
++    search_->SetPreferredSize(gfx::Size(360, 36));
++    search_->set_controller(this);
++    for (const auto& command : kCommands) {
++      auto* button = AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&CommandsBubble::Execute, base::Unretained(this),
++                              command.id), command.text));
++      button->SetEnabled(chrome::IsCommandEnabled(browser_->browser(), command.id));
++      buttons_.push_back(button);
++    }
++    empty_ = AddChildView(std::make_unique<views::Label>(u"No matching commands"));
++    empty_->SetVisible(false);
++  }
++  views::View* GetInitiallyFocusedView() override { return search_; }
++  void ContentsChanged(views::Textfield*, const std::u16string& text) override {
++    const auto query = base::ToLowerASCII(text);
++    bool found = false;
++    for (size_t i = 0; i < buttons_.size(); ++i) {
++      bool show = base::ToLowerASCII(std::u16string(kCommands[i].text))
++                      .find(query) != std::u16string::npos;
++      buttons_[i]->SetVisible(show);
++      found |= show;
++    }
++    empty_->SetVisible(!found);
++    SizeToContents();
++  }
++  bool HandleKeyEvent(views::Textfield*, const ui::KeyEvent& event) override {
++    if (event.type() != ui::EventType::kKeyPressed ||
++        (event.key_code() != ui::VKEY_RETURN && event.key_code() != ui::VKEY_DOWN)) {
++      return false;
++    }
++    for (size_t i = 0; i < buttons_.size(); ++i) {
++      if (buttons_[i]->GetVisible() && buttons_[i]->GetEnabled()) {
++        if (event.key_code() == ui::VKEY_RETURN) { Execute(kCommands[i].id); }
++        else { buttons_[i]->RequestFocus(); }
++        return true;
++      }
++    }
++    return true;
++  }
++ private:
++  void Execute(int id) {
++    auto* browser = browser_->browser();
++    GetWidget()->Close();
++    if (chrome::IsCommandEnabled(browser, id)) { chrome::ExecuteCommand(browser, id); }
++  }
++  raw_ptr<BrowserView> browser_;
++  raw_ptr<views::Textfield> search_ = nullptr;
++  raw_ptr<views::Label> empty_ = nullptr;
++  std::vector<raw_ptr<views::MdTextButton>> buttons_;
++};
++
++class AppearanceBubble : public views::BubbleDialogDelegateView {
++ public:
++  AppearanceBubble(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegateView(anchor, views::BubbleBorder::LEFT_BOTTOM),
++        browser_(browser) {
++    SetTitle(u"L Browser appearance");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(20));
++    SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 10));
++    auto* note = AddChildView(std::make_unique<views::Label>(u"Changes apply immediately and are saved."));
++    note->SetMultiLine(true);
++    AddChildView(std::make_unique<views::Label>(u"Appearance"));
++    using Item = ui::SimpleComboboxModel::Item;
++    scheme_ = AddChildView(std::make_unique<views::Combobox>(
++        std::make_unique<ui::SimpleComboboxModel>(
++            std::vector<Item>{Item(u"System"), Item(u"Light"), Item(u"Dark")})));
++    scheme_->SetTooltipTextAndAccessibleName(u"Browser appearance");
++    scheme_->SetSelectedIndex(static_cast<size_t>(Theme()->GetBrowserColorScheme()));
++    scheme_->SetCallback(base::BindRepeating(&AppearanceBubble::SetScheme, base::Unretained(this)));
++    AddChildView(std::make_unique<views::Label>(u"Accent palette"));
++    const std::array<std::pair<const char16_t*, SkColor>, 3> palette = {{
++      {u"Indigo", l_browser::design::kIndigo},
++      {u"Forest", l_browser::design::kForest},
++      {u"Clay", l_browser::design::kClay}}};
++    for (const auto& [name, color] : palette) {
++      AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating([](AppearanceBubble* view, SkColor c) {
++              view->Theme()->SetUserColor(c);
++          }, base::Unretained(this), color), name));
++    }
++    AddChildView(std::make_unique<views::Label>(u"Sidebar width"));
++    width_ = AddChildView(std::make_unique<views::Combobox>(
++        std::make_unique<ui::SimpleComboboxModel>(
++            std::vector<Item>{Item(u"Narrow · 248 pt"), Item(u"Balanced · 288 pt"), Item(u"Wide · 336 pt")})));
++    width_->SetTooltipTextAndAccessibleName(u"Sidebar width");
++    const int width = Controller()->GetUncollapsedWidth();
++    width_->SetSelectedIndex(width < 268 ? 0 : width > 312 ? 2 : 1);
++    width_->SetCallback(base::BindRepeating(&AppearanceBubble::SetWidth, base::Unretained(this)));
++    AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&AppearanceBubble::Reset, base::Unretained(this)),
++        u"Reset appearance"));
++  }
++ private:
++  ThemeService* Theme() { return ThemeServiceFactory::GetForProfile(browser_->GetProfile()); }
++  tabs::VerticalTabStripStateController* Controller() {
++    return tabs::VerticalTabStripStateController::From(browser_->browser());
++  }
++  void SetScheme() {
++    Theme()->SetBrowserColorScheme(static_cast<ThemeService::BrowserColorScheme>(scheme_->GetSelectedIndex().value()));
++  }
++  void SetWidth() {
++    constexpr int widths[] = {248, 288, 336};
++    Controller()->SetUncollapsedWidth(widths[width_->GetSelectedIndex().value()]);
++    browser_->InvalidateLayout();
++  }
++  void Reset() {
++    Theme()->UseDefaultTheme();
++    Theme()->SetUserColor(std::nullopt);
++    Theme()->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kSystem);
++    scheme_->SetSelectedIndex(0);
++    width_->SetSelectedIndex(1);
++    SetWidth();
++  }
++  raw_ptr<BrowserView> browser_;
++  raw_ptr<views::Combobox> scheme_ = nullptr;
++  raw_ptr<views::Combobox> width_ = nullptr;
++};
++
++class LBrowserRail : public views::View {
++ public:
++  explicit LBrowserRail(BrowserView* browser) : browser_(browser) {
++    auto* layout = SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets::VH(8, 6), 8));
++    GetViewAccessibility().SetRole(ax::mojom::Role::kToolbar);
++    GetViewAccessibility().SetName(u"L Browser tools");
++    auto* mark = AddChildView(std::make_unique<views::Label>(u"L"));
++    mark->SetPreferredSize(gfx::Size(32, 32));
++    commands_ = AddButton(u"Commands (⇧⌘P)", vector_icons::kSearchIcon,
++        base::BindRepeating(&LBrowserRail::ShowCommands, base::Unretained(this)));
++    AddCommand(u"Bookmarks", kBookmarkManagerIcon, IDC_SHOW_BOOKMARK_MANAGER);
++    AddCommand(u"History", kHistoryIcon, IDC_SHOW_HISTORY);
++    AddCommand(u"Downloads", kDownloadIcon, IDC_SHOW_DOWNLOADS);
++    auto* space = AddChildView(std::make_unique<views::View>());
++    layout->SetFlexForView(space, 1);
++    appearance_ = AddButton(u"Appearance studio", kSettingsIcon,
++        base::BindRepeating(&LBrowserRail::ShowAppearance, base::Unretained(this)));
++    AddAccelerator(ui::Accelerator(ui::VKEY_P, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN));
++  }
++  bool AcceleratorPressed(const ui::Accelerator&) override {
++    ShowCommands(); return true;
++  }
++  bool CanHandleAccelerators() const override {
++    return GetWidget() && GetWidget()->IsVisible();
++  }
++ private:
++  ToolbarButton* AddButton(const std::u16string& name, const gfx::VectorIcon& icon,
++                           views::Button::PressedCallback callback) {
++    auto* button = AddChildView(std::make_unique<ToolbarButton>(std::move(callback)));
++    button->SetVectorIcon(icon);
++    button->SetTooltipText(name);
++    button->GetViewAccessibility().SetName(name);
++    button->SetPreferredSize(gfx::Size(l_browser::design::kControlSize, l_browser::design::kControlSize));
++    button->SetFocusBehavior(FocusBehavior::ALWAYS);
++    return button;
++  }
++  void AddCommand(const char16_t* name, const gfx::VectorIcon& icon, int id) {
++    AddButton(name, icon, base::BindRepeating([](BrowserView* view, int command) {
++      if (chrome::IsCommandEnabled(view->browser(), command)) {
++        chrome::ExecuteCommand(view->browser(), command);
++      }
++    }, base::Unretained(browser_.get()), id));
++  }
++  void ShowCommands() {
++    views::BubbleDialogDelegateView::CreateBubble(
++        new CommandsBubble(commands_, browser_))->Show();
++  }
++  void ShowAppearance() {
++    views::BubbleDialogDelegateView::CreateBubble(
++        new AppearanceBubble(appearance_, browser_))->Show();
++  }
++  raw_ptr<BrowserView> browser_;
++  raw_ptr<ToolbarButton> commands_ = nullptr;
++  raw_ptr<ToolbarButton> appearance_ = nullptr;
++};
++}  // namespace
++
++std::unique_ptr<views::View> CreateLBrowserRail(BrowserView* browser_view) {
++  return std::make_unique<LBrowserRail>(browser_view);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.h b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+new file mode 100644
+index 0000000000..33d7843983
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+@@ -0,0 +1,8 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_RAIL_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_RAIL_VIEW_H_
++#include <memory>
++namespace views { class View; }
++class BrowserView;
++std::unique_ptr<views::View> CreateLBrowserRail(BrowserView* browser_view);
++#endif
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index b7cdb8f557..d079428276 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -35,6 +35,8 @@
+ #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
+ #include "chrome/browser/ui/views/frame/base_tab_strip_region_view.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
++#include "project_l/design_tokens.h"
+ #include "chrome/browser/ui/views/frame/custom_corners_background.h"
+ #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
+ #include "chrome/browser/ui/views/frame/shadow_frame_view.h"
+@@ -128,6 +130,9 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+           LayoutConstant::kVerticalTabStripUncollapsedVerticalPadding),
+       0));
+ 
++  l_browser_rail_ = AddChildView(CreateLBrowserRail(browser_view));
++  l_browser_rail_->SetProperty(views::kViewIgnoredByLayoutKey, true);
++
+   // Create child views.
+   top_button_container_ =
+       AddChildView(std::make_unique<VerticalTabStripTopContainer>(
+@@ -313,6 +318,7 @@ bool VerticalTabStripRegionView::IsPositionInWindowCaption(
+ }
+ 
+ void VerticalTabStripRegionView::SetToolbarHeightForLayout(int toolbar_height) {
++  l_toolbar_height_ = toolbar_height;
+   top_button_container_->SetToolbarHeightForLayout(toolbar_height);
+ }
+ 
+@@ -373,7 +379,17 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
+ }
+ 
+ void VerticalTabStripRegionView::Layout(PassKey) {
++  const bool show_rail = !target_collapse_state_.collapsed;
++  auto margins = flex_layout_->interior_margin();
++  margins.set_left(show_rail ? l_browser::design::kRailWidth : 0);
++  if (margins != flex_layout_->interior_margin()) {
++    flex_layout_->SetInteriorMargin(margins);
++  }
++  l_browser_rail_->SetVisible(show_rail);
+   LayoutSuperclass<views::AccessiblePaneView>(this);
++  l_browser_rail_->SetBounds(0, l_toolbar_height_ + 8,
++      l_browser::design::kRailWidth,
++      std::max(0, height() - l_toolbar_height_ - 16));
+ 
+   // Manually position the resize area as it overlaps views handled by the flex
+   // layout.
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+index 76f8e997d6..11476536b9 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+@@ -62,7 +62,7 @@ class VerticalTabStripRegionView final
+ 
+   // TODO(crbug.com/465833741): Replace constant with derived value based on
+   // caption buttons.
+-  static constexpr int kUncollapsedMinWidth = 126;
++  static constexpr int kUncollapsedMinWidth = 224;
+   // TODO(crbug.com/465832180): Replace constant based width final max width for
+   // view.
+   static constexpr int kUncollapsedMaxWidth = 400;
+@@ -244,6 +244,8 @@ class VerticalTabStripRegionView final
+   raw_ptr<views::View> gemini_button_ = nullptr;
+   raw_ptr<views::ResizeArea> resize_area_ = nullptr;
+   raw_ptr<ShadowFrameView> shadow_frame_ = nullptr;
++  raw_ptr<views::View> l_browser_rail_ = nullptr;
++  int l_toolbar_height_ = 48;
+   int resize_area_width_;
+   raw_ptr<views::FlexLayout> flex_layout_ = nullptr;
+ 
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 884b95ebfe..a0d7406037 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -1,3 +1,6 @@
+ source_set("identity") {
+-  sources = [ "identity.h" ]
++  sources = [
++    "design_tokens.h",
++    "identity.h",
++  ]
+ }
+diff --git a/project_l/design_tokens.h b/project_l/design_tokens.h
+new file mode 100644
+index 0000000000..7984148ad2
+--- /dev/null
++++ b/project_l/design_tokens.h
+@@ -0,0 +1,27 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_DESIGN_TOKENS_H_
++#define PROJECT_L_DESIGN_TOKENS_H_
++
++#include <cstdint>
++
++namespace l_browser::design {
++inline constexpr int kRailWidth = 44;
++inline constexpr int kSidebarWidth = 288;
++inline constexpr int kSidebarMinWidth = 224;
++inline constexpr int kControlSize = 32;
++inline constexpr int kTabHeight = 34;
++inline constexpr int kCornerRadius = 8;
++inline constexpr uint32_t kLightFrame = 0xfff1f2f6;
++inline constexpr uint32_t kLightSurface = 0xfffcfcfe;
++inline constexpr uint32_t kLightText = 0xff232633;
++inline constexpr uint32_t kLightSelected = 0xffe3e5f8;
++inline constexpr uint32_t kDarkFrame = 0xff1c1e26;
++inline constexpr uint32_t kDarkSurface = 0xff252832;
++inline constexpr uint32_t kDarkText = 0xffeceef5;
++inline constexpr uint32_t kDarkSelected = 0xff383d58;
++inline constexpr uint32_t kIndigo = 0xff575dc5;
++inline constexpr uint32_t kForest = 0xff397864;
++inline constexpr uint32_t kClay = 0xffa25c46;
++}  // namespace l_browser::design
++
++#endif  // PROJECT_L_DESIGN_TOKENS_H_
+-- 
+2.54.0 (Apple Git-157)
+

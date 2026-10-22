@@ -1,0 +1,33 @@
+From 652be67af41a5946100521f06581fc0da6d9cc24 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:59:48 +0530
+Subject: [PATCH] Keep the normal-profile studio out of private and guest
+ windows
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 08215dd56c..c9aa41eda4 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -221,8 +221,13 @@ class LBrowserRail : public views::View {
+     AddCommand(u"Downloads", kDownloadIcon, IDC_SHOW_DOWNLOADS);
+     auto* space = AddChildView(std::make_unique<views::View>());
+     layout->SetFlexForView(space, 1);
+-    appearance_ = AddButton(u"Appearance studio", kSettingsIcon,
+-        base::BindRepeating(&LBrowserRail::ShowAppearance, base::Unretained(this)));
++    // The project-owned start/studio WebUI is deliberately unavailable to
++    // private and guest profiles. Do not offer an action that cannot open.
++    if (!browser_->GetProfile()->IsOffTheRecord() &&
++        !browser_->GetProfile()->IsGuestSession()) {
++      appearance_ = AddButton(u"Appearance studio", kSettingsIcon,
++          base::BindRepeating(&LBrowserRail::ShowAppearance, base::Unretained(this)));
++    }
+     AddAccelerator(ui::Accelerator(ui::VKEY_P, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN));
+   }
+   bool AcceleratorPressed(const ui::Accelerator&) override {
+-- 
+2.54.0 (Apple Git-157)
+

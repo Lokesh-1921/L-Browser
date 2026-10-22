@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_l_browser_personal_refinement",
+  "checked_on": "2026-10-21",
+  "recorded_utc": "2026-10-20T22:46:18.589288+00:00",
+  "full_redesign_complete": false,
+  "public_release": false,
+  "stage": "Native composition and reversible Customize/layout; bounded development verification. Physical tab reorder subsequently confirmed by Lokesh.",
+  "host": {
+    "hardware": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1 (26A434)",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0"
+  },
+  "build": {
+    "schema_version": 1,
+    "kind": "native_project_l_macos_development_build",
+    "started_utc": "2026-10-20T22:38:07.581030+00:00",
+    "finished_utc": "2026-10-20T22:38:46.135080+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "chromium_version": "155.0.8059.85",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "downstream_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+      "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+      "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+      "0ad10222609ff5ab234d01a058596b7f59b0e561",
+      "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+      "1572c96833a21f9455fcf6fe71054da7d52a629f",
+      "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+      "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+      "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+      "667bb322004adedf9ae8b68e562bce587ba95800",
+      "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+      "652be67af41a5946100521f06581fc0da6d9cc24",
+      "02221874320fa91f6a38641fdc4345643abf48b2",
+      "cdc16c15be97949e1b15243c1dde9eca60f4beb6",
+      "79f69b9070700593d0998ae19c1560d17b4a8a65",
+      "6eca4d94e59e8b5cdb92e26851ba31418291ba30",
+      "59eff066c0c115c2998ee76262f31c454814e02f",
+      "aa1479c65ff830ce49cc0f53eac6d4148a1a4ddf",
+      "5fab90f3ff0ef8f5b739be2336687d8657b35f8c",
+      "d2fc251c0f28e9f3ae73aafa02ff2439cd41b577",
+      "a498c161f44b9c302a252c4c2173c72615351381",
+      "76563e75a502fec64886ed0a09051e7aa7610f77",
+      "ea4b7443f33809ba0fa91c3818e7a2b9355e1a45"
+    ],
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
+    "gn_args": "# Native Project L development identity; local component app, no public signing.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\nbranding_file_path = \"//project_l/BRANDING\"\n",
+    "jobs": 2,
+    "target": "mac-arm64",
+    "component_build": true,
+    "public_release": false,
+    "branding_applied": true,
+    "product_version": "0.1.0-dev.1",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "plist_identity": {
+      "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
+      "CFBundleShortVersionString": "0.1.0",
+      "CFBundleVersion": "1",
+      "ProjectLChromiumVersion": "155.0.8059.85",
+      "CrProductDirName": "Project L Browser Dev"
+    },
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app"
+  },
+  "build_record_sha256": "3d84f5de919ade68dca4cf74e3867bab918bf64a265faf10c336fa33001a987a",
+  "component_artifacts": [
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libchrome_dll.dylib",
+      "sha256": "f15f5211affcc86d16bc7cfbe8dfa179d4ed4e9c9731f02d2b27082add1f89b2",
+      "bytes": 173877872
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libbrowser_ui_views.dylib",
+      "sha256": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708",
+      "bytes": 320048
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/resources.pak",
+      "sha256": "e69d85548df4a751a7aba3b76dec20613a0c215acbef42a6825a2b4d224ddab8",
+      "bytes": 20463556
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/chrome_100_percent.pak",
+      "sha256": "02e0afbc5aca7dc611275126d9f031a4056b08b3c1a245100745e427bc413ab8",
+      "bytes": 534197
+    }
+  ],
+  "reproduction": {
+    "patches": 27,
+    "every_recorded_tree_replayed": true,
+    "authored_start_resources_match_native": true,
+    "native_checkout_clean": true
+  },
+  "tooling_checks": {
+    "project_validator": "pass",
+    "python_tooling_tests": 50,
+    "appearance_schema_cases": 50,
+    "scope": "Tooling/parser checks only; not Chromium native browser_tests."
+  },
+  "runtime_observed": {
+    "https_and_native_site_identity": "pass: Example Domain rendered; native secure connection/certificate details/site settings remained available",
+    "tabs": "pass bounded: create/close/reopen, context menu, pin/unpin, Move Tab to New Window retained rendered HTTPS page; crash-session restore passed after 0024 null guard",
+    "customize": "pass bounded on 0026: three presets, scheme/accent/width, compact/comfortable choice, six optional native actions, labels/order, editor highlight, Add/Remove focus and Option+Up reorder, Apply/Cancel and tab-close rollback",
+    "native_editing": "pass: Ctrl/Cmd browser shortcuts retained; constrained layout protects navigation/site identity; native overflow exposed Downloads in a narrower window",
+    "preview_ownership": "pass: competing Customize window refused; original preview retained; Cancel restored normal appearance/motion",
+    "restart": "pass bounded: clean menu quit, appearance preferences persisted; 0027 restart visibly retained clock, expanded sidebar, labeled Copy URL and current HTTPS rendering",
+    "import_export": "pass bounded: actual v2 GUI export exactly 15 allowlisted fields, v1 imported width/accent/modules while retaining density/labels/actions; invalid extra/missing fields refused without change; Cancel restored opening state",
+    "windows": "pass bounded: normal/private/multiple windows, native half-screen resize, narrow Customize, fullscreen entry/exit; private label/page clear and normal Customize action absent",
+    "extension_fixture": "pass bounded on 0026: local Manifest V3 action popup opened over internal and HTTPS pages; Tab/text/Enter and Escape worked; popup screenshot inspected. Fixture removed and Developer mode restored off. No private permission enabled.",
+    "audio_and_download": "pass on 0027: bounded local tone produced Audio playing and native indicator, then cleared; actual 61-byte GUI download matched expected SHA-256",
+    "navigation_styling": "pass dark bounded on 0027: neutral address well and 12 pt corners rendered, native site-info and suggestion popup still opened"
+  },
+  "failures_repaired": [
+    "0020 compile: raw pointer wrapper traversal/protected view method; fixed 0021 without suppressions",
+    "0021 renderer WebUI named-role DCHECK; fixed 0022 with semantic group roles",
+    "0022 missing action mappings/transparent label opacity assertion; fixed 0023 using native mappings and grayscale label rendering",
+    "0023 tab close/restore null TabInterface crash in density layout; fixed 0024",
+    "Palette focus loss and mnemonic cleanup repaired 0025; explicit string conversion/edit-text reset repaired 0026"
+  ],
+  "open_issues": [
+    "Automated tab reorder drags were inconclusive, including preserved upstream. On 21 October Lokesh reported that real mouse/trackpad dragging reorders tabs correctly. This user-reported pass does not qualify detach/merge or large lists.",
+    "Escape dismissed omnibox suggestions but retained a pending edit until reload in the observed WebUI path; address reset requires investigation, not a pass.",
+    "Preview rollback is native but not crash-journaled; an abrupt process crash may retain preview preferences.",
+    "Full VoiceOver/speech, contrast/custom-color matrix, reduced transparency, IME/trackpad/mixed displays, extension API/store/private-popup matrix and TCC/permissions not qualified.",
+    "Final navigation-field light appearance, short/minimum windows, full wallpaper malformed/decode matrix, Reset all and all toolbar action execution scenarios need broader GUI checks.",
+    "Startup/memory/scrolling/download performance, low-memory/crash stress, password/passkey/Keychain lifecycle and network inventory not measured or requalified.",
+    "Named spaces, categorized multi-provider commands/shortcut editor and focus mode remain unimplemented. Upstream split context actions are retained but no product split-view acceptance is claimed."
+  ],
+  "identity_security": {
+    "identity_inputs_unchanged": true,
+    "namespace": "Project L Browser Dev profile and Safe Storage, same bundle identity",
+    "no_security_bypass_added": true,
+    "prior_identity_evidence": "reports/verified/2026-10-20-macos-identity.json",
+    "note": "No new credential/Keychain secret read; prior bounded identity evidence is separate. Not a full security audit."
+  },
+  "local_evidence": {
+    "captures_directory": "reports/local/refinement (ignored)",
+    "log_directory": "~/project-l-work/logs",
+    "final_build_log": "refinement-navigation-build.log",
+    "fixture_server_stopped": true,
+    "no_build_running": true
+  },
+  "publication": {
+    "pushed": false,
+    "signed": false,
+    "notarized": false,
+    "released": false
+  },
+  "user_reported_followup": {
+    "checked_on": "2026-10-21",
+    "tab_reorder": "Dragging reorders tabs correctly",
+    "source": "Lokesh, physical mouse/trackpad test in running development browser",
+    "not_qualified": [
+      "drag between windows",
+      "detach/merge",
+      "large tab lists"
+    ]
+  }
+}

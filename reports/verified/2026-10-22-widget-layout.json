@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "target": "native macOS arm64 component development build",
+  "chromium_version": "155.0.8059.85",
+  "native_head": "1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc",
+  "patch_count": 70,
+  "scope": "Clock/timer arrangement foundation; complete customization/product not finished",
+  "builds": [
+    {
+      "seconds": 52.19,
+      "steps": 39,
+      "jobs": 2,
+      "result": "pass"
+    },
+    {
+      "seconds": 9.53,
+      "steps": 14,
+      "jobs": 2,
+      "result": "pass"
+    }
+  ],
+  "observed": [
+    "Existing profile loaded video and timer after v4 fields registered; no profile or Keychain identity changes.",
+    "Timer pointer resize 264x288 to 288x312 and clock pointer move; selected states inspected.",
+    "Button Wider changed 264 to 288; Undo restored 264, Redo restored 288.",
+    "Keyboard resize changed timer height to 312 and clock width to 336; Cmd+Z / Shift+Cmd+Z undo/redo observed.",
+    "Lock disables geometry controls and persists after normal restart; unlocking remains reachable.",
+    "Cancel restored applied width; new editing session history starts empty.",
+    "Restore layout is undoable; Cancel retains the opening locked geometry.",
+    "Closing a second tab with unsaved width 312/unlocked restored saved 288x312 and locked state in the existing tab.",
+    "Actual preferences after normal exit: clock x45/y250/w312/h264; timer w288/h312, locked true.",
+    "1750x2260 narrow native window stacked widgets without overlap; normal page scrolling retained. Prior wide capture 2400x2172.",
+    "Light/dark screenshots and real HTTPS Example Domain observed. Private native Incognito page has no widget editor.",
+    "Actual 617-byte v4 export has 28 allowlisted fields and no private timer/media/browser data.",
+    "Invalid width import rejected; v3 import applied while retaining v4 sizes and lock."
+  ],
+  "failures_and_repairs": [
+    "Initial Node direct-source test could not resolve Chromium .js imports; scoped registerHooks test harness added.",
+    "First automated pointer attempt left an incomplete gesture; Escape recovered it. Window-level completion/blur cancellation added; pointer retest passed.",
+    "Native menu/pending navigation snapshots were rechecked; no intermediate state was counted as a pass."
+  ],
+  "automated": {
+    "widget_geometry_history": 237,
+    "production_editor_interruption": 14,
+    "appearance_v1_to_v4_validation_export": 77,
+    "scene_regressions_preserved": 29,
+    "local_media": 47,
+    "timer": 21,
+    "python": 53,
+    "project_validator": "pass",
+    "exact_patch_replay": "pass: 70 ordered SHA256/source trees and 8 exact authoring/resource pairs"
+  },
+  "limitations": [
+    "Clock/timer only; no notes/checklist/resizable shortcut widget yet.",
+    "Full VoiceOver, OS accessibility modes, touch/tablet/pointer-capture/device variations, multiple displays and extreme zoom need qualification.",
+    "Preview process-crash rollback not journaled; existing split/extension qualifications remain open.",
+    "No new CPU/energy/FPS/battery or superiority claim."
+  ],
+  "privacy": "No new dependency/service or filesystem access. Only native non-sensitive layout prefs persist; history is editing-session-only. Imported media, timer contents, profiles and raw captures excluded from Git.",
+  "raw_artifacts": "Screenshots remain ignored local widget evidence, not generated concept images or public release assets."
+}

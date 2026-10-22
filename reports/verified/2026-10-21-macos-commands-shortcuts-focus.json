@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_l_browser_commands_shortcuts_focus",
+  "checked_on": "2026-10-21",
+  "recorded_utc": "2026-10-21T12:09:16.882903+00:00",
+  "full_redesign_complete": false,
+  "public_release": false,
+  "stage": "Native local command search, scoped shortcut editor and per-window focus; bounded development verification",
+  "host": {
+    "hardware": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0"
+  },
+  "source_head": "009a55d7bdbae46504798a681aca477048f6fa95",
+  "source_tree": "19fcd954bac8f618eba6ced0268123808390fba6",
+  "patch_count": 47,
+  "build": {
+    "schema_version": 1,
+    "kind": "native_project_l_macos_development_build",
+    "started_utc": "2026-10-21T11:51:55.893076+00:00",
+    "finished_utc": "2026-10-21T11:52:34.046159+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "chromium_version": "155.0.8059.85",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "downstream_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+      "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+      "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+      "0ad10222609ff5ab234d01a058596b7f59b0e561",
+      "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+      "1572c96833a21f9455fcf6fe71054da7d52a629f",
+      "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+      "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+      "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+      "667bb322004adedf9ae8b68e562bce587ba95800",
+      "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+      "652be67af41a5946100521f06581fc0da6d9cc24",
+      "02221874320fa91f6a38641fdc4345643abf48b2",
+      "cdc16c15be97949e1b15243c1dde9eca60f4beb6",
+      "79f69b9070700593d0998ae19c1560d17b4a8a65",
+      "6eca4d94e59e8b5cdb92e26851ba31418291ba30",
+      "59eff066c0c115c2998ee76262f31c454814e02f",
+      "aa1479c65ff830ce49cc0f53eac6d4148a1a4ddf",
+      "5fab90f3ff0ef8f5b739be2336687d8657b35f8c",
+      "d2fc251c0f28e9f3ae73aafa02ff2439cd41b577",
+      "a498c161f44b9c302a252c4c2173c72615351381",
+      "76563e75a502fec64886ed0a09051e7aa7610f77",
+      "ea4b7443f33809ba0fa91c3818e7a2b9355e1a45",
+      "3bb9aff3a72864514fa16da897931a77e3dbb71f",
+      "8899e60d2ca25e9f8480be5e0b2febb0d9e861d9",
+      "d169ef5c3f9ab6f29b5ab9e038690615748d41eb",
+      "c24bd767ef62e2b3cfbc74bbb1ed00edc078cdd0",
+      "6e49ee2c104f88214660b0dd10dc03f3a64df0ee",
+      "0411797b1faca2a70ff36ec7f48912aa1c68448a",
+      "7dcad5474d6c8b41b24d251549a328fd30505095",
+      "6b4a23b97a20af2ddf2d05fb642bf2193718a932",
+      "f78831b949c4b439a0fd0163f35cc86d2539877b",
+      "471c06047c27a070a37e1f80562f6102ce9800e2",
+      "ac9a96c72450fbd0d2274acbcee50df606bbfe59",
+      "93787ae4e341c3deb9e5b30cf5d56a0edc44ee5a",
+      "1ed12bd7cf4382f7e00436fa4c3e0aa0d5472bcd",
+      "5f5540c41c23d20a0dc150138033bc2de48f7de3",
+      "f6ea75b3812b4d07a54e1fadc774d55da664efbf",
+      "b16402790be8e741d88b022fa8c6effb5a8c9900",
+      "e746dff99c16e715d222d03d0c230b7841064010",
+      "b7370214d9e5f41459d7bf6c15d032db2a3731fc",
+      "db3b3630de4780be6529e7939379d81d267179e6",
+      "009a55d7bdbae46504798a681aca477048f6fa95"
+    ],
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
+    "gn_args": "# Native Project L development identity; local component app, no public signing.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\nbranding_file_path = \"//project_l/BRANDING\"\n",
+    "jobs": 2,
+    "target": "mac-arm64",
+    "component_build": true,
+    "public_release": false,
+    "branding_applied": true,
+    "product_version": "0.1.0-dev.1",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "plist_identity": {
+      "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
+      "CFBundleShortVersionString": "0.1.0",
+      "CFBundleVersion": "1",
+      "ProjectLChromiumVersion": "155.0.8059.85",
+      "CrProductDirName": "Project L Browser Dev"
+    },
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app"
+  },
+  "build_record_sha256": "74491df3fde87cad525c3bc193dc8735c4d9e5a494f798ebae74eb4a7cb293ad",
+  "component_artifacts": [
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libchrome_dll.dylib",
+      "sha256": "1f3b2e4f41c38d49b369598dc60edafcb8b4f74d394d70da225dc17f5908f272",
+      "bytes": 173971824
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libbrowser_ui_views.dylib",
+      "sha256": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708",
+      "bytes": 320048
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/resources.pak",
+      "sha256": "dbf4813a9c97cb52883cf08e958e5cea6e3f3aea93ef33076a723929c237a4d5",
+      "bytes": 20463558
+    }
+  ],
+  "last_incremental_build": {
+    "elapsed": "23.89s",
+    "steps": 4,
+    "jobs": 2,
+    "result": "passed",
+    "log_basename": "refinement-shortcut-activation-build.log",
+    "not_a_full_build_or_browser_performance_benchmark": true
+  },
+  "verification_method": "Native application accessibility/input automation, inspected unedited screenshots, local build/process/source inspection. Tooling tests are separate from browser observations.",
+  "runtime_observations": [
+    {
+      "check": "Live providers",
+      "result": "passed_bounded",
+      "detail": "A Lantern query returned actual open-tab, bookmark and local-history rows. Bookmark and history rows opened the Alpha fixture in new foreground tabs. Final real Example Domain tab/history rows were observed again. Provider actions were first exercised at patch 0042; category filtering and final UI at 0044–0047."
+    },
+    {
+      "check": "Existing tab/window ownership",
+      "result": "passed_bounded",
+      "detail": "From a disposable second window, an Example Domain tab result activated its original window/group without increasing that group tab count. Targets resolve live WebContents ownership; stale-target lifecycle stress remains unqualified."
+    },
+    {
+      "check": "Category filtering",
+      "result": "passed_bounded",
+      "detail": "Native buttons returned Tabs-only, History-only, Bookmarks-only and Actions-only rows for suitable queries. Private UI exposes only All/Tabs/Actions. The earlier dropdown did not pass and was removed."
+    },
+    {
+      "check": "Command keyboard and native action",
+      "result": "passed_bounded",
+      "detail": "Down selection and Return execution observed; Find in page opened the actual native find bar. Tab reached All then Tabs; Space selected Tabs and returned query focus. End remained in the query after the category-menu replacement."
+    },
+    {
+      "check": "Dismissal focus",
+      "result": "passed_bounded",
+      "detail": "Escape restored a fixture input (before to beforeafter). After patch 0046, the same exact-input check passed on the internal start page and temporary text was cleared. Custom restoration now excludes deactivation/inactive owners."
+    },
+    {
+      "check": "Shortcut validation and persistence",
+      "result": "passed_bounded",
+      "detail": "Editor rejected Cmd+Shift+B, duplicate chords and the proposed focus F chord reserved by a macOS Search the Web service. Apply saved command G/focus X combinations; the remapped command opened search and survived clean restart. Reset restored command P/focus X; subsequent launches showed those defaults."
+    },
+    {
+      "check": "Shortcut editor interaction",
+      "result": "passed_bounded",
+      "detail": "Name filtering found the native History reference. Cancel left saved commands unchanged. Final editor Tab traversal reached Apply. An unsaved G edit survived a new-window round trip; reactivation retained it and Cancel left the saved P binding unchanged. Private Apply/Reset were disabled."
+    },
+    {
+      "check": "Private provider isolation",
+      "result": "passed_bounded",
+      "detail": "Private Nocturne search matched its actual private tab, while regular Lantern data returned no matches. Normal search did not find the private visit. Final private Example search returned no normal-profile matches and only three permitted category buttons."
+    },
+    {
+      "check": "Focus layout",
+      "result": "passed_bounded",
+      "detail": "Native normal/private tabs hide and restore; rail, address, secure site information and private indicator remain accessible. Cmd+T/L worked in private focus mode. A new window did not inherit focus mode, and the original retained its temporary state. Saved sidebar width/collapse comparison passed after enter/exit and clean quit."
+    },
+    {
+      "check": "Window/fullscreen/restart",
+      "result": "passed_bounded",
+      "detail": "Native fullscreen entry and native-menu exit were observed, as was half-width focus layout. After quitting with focus active, the next launch started focus off. Broader display/short-height/drag and session restoration matrices are not qualified."
+    },
+    {
+      "check": "Light/dark and Customize",
+      "result": "passed_bounded",
+      "detail": "Final category buttons and shortcut editor were captured/inspected in light and dark native appearance. A live light preview was canceled to restore saved dark appearance; final app is in the original registered space with its three tabs. The new start hint remains accurate after shortcut remapping."
+    },
+    {
+      "check": "Identity and security architecture",
+      "result": "preserved_source_scope",
+      "detail": "Bundle/profile/Keychain inputs and encryption/sandbox/site-isolation/certificate code were unchanged in this slice. No insecure flags or assertion/static-analysis suppressions. Full credential/security lifecycle testing was not repeated."
+    }
+  ],
+  "failures_and_repairs": [
+    {
+      "failure": "Initial command compile failed on the pinned combobox item-model API",
+      "repair": "0037 corrected the API; initial command integration then built in 25.05s / four steps."
+    },
+    {
+      "failure": "Shared-header changes caused broad rebuild invalidation",
+      "repair": "Builds were stopped cleanly before edits; 0040–0041 localized the hook/restored header bytes. Subsequent integration built in 10m55.49s / 245 steps with two jobs."
+    },
+    {
+      "failure": "Proposed default focus shortcut conflicted with a native macOS service",
+      "repair": "0042 changed the default to Cmd+Option+Shift+X after validating free alternatives. No reserved binding was overridden."
+    },
+    {
+      "failure": "Native category-menu keyboard automation crashed PID 61114 at MenuController::SelectByChar, menu_controller.cc:3591, at 17:05 local",
+      "repair": "0044 removed the nested menu from this surface in favor of native buttons; 0045 made controls keyboard-focusable. Button filters, Tab/Space and End were exercised without another observed crash. Underlying upstream MenuController was not weakened."
+    },
+    {
+      "failure": "Editor Tab automation dismissed the deactivating popup",
+      "repair": "0045 added explicit keyboard focusability, 0046 bounded command focus restoration, and 0047 retained pending edits on deactivation with a dedicated activated editor anchor. Final Tab-to-Apply and pending-edit window-round-trip checks passed."
+    },
+    {
+      "failure": "Some popup captures were cropped by the automation window-union representation",
+      "repair": "Synchronized accessibility/screenshot captures were used for final popup visual inspection. Cropped captures were not counted as clipping passes."
+    }
+  ],
+  "known_limitations": [
+    "Native crash Restore duplicated a saved-space group during this stage. No ambiguous recovered tabs were deleted. Reconciliation between saved-space startup and delayed native recovery needs investigation before release; full session restoration is not passed.",
+    "Only command-search and focus shortcuts are editable here. Established bindings remain native/read-only in the guide. OS symbolic hotkeys, user system remappings, non-US layouts/IME and complete VoiceOver behavior remain unqualified.",
+    "At most eight tab/bookmark/history results per source; saved-page navigation is limited to valid HTTP/HTTPS URLs without embedded credentials. Native bookmark/history managers remain available.",
+    "Broad stale-tab stress, focus-mode extension/permission anchoring, high contrast/reduced transparency, crash/low-memory recovery and performance/security-update qualification remain open.",
+    "Appearance preview crash rollback is not journaled. Existing broader network-connection inventory and credential lifecycle work remains open. This component development app is not a signed/notarized distributable."
+  ],
+  "tooling_checks": {
+    "project_configuration": "passed",
+    "python_tooling_tests": 53,
+    "native_shortcut_grammar_cases": 116,
+    "patch_hash_and_tree_replays": 47,
+    "authoring_native_pairs": 3,
+    "native_source_whitespace": "passed",
+    "broad_browser_unit_or_performance_suite": "not_run",
+    "appearance_parser_cases": "prior 50-case evidence reused; parser unchanged in this slice"
+  },
+  "cleanup_and_boundaries": {
+    "fixture_bookmark_and_test_tabs": "removed/closed through native UI only",
+    "preexisting_data": "not discarded; recovered state retained",
+    "fixture_server": "stopped",
+    "pending_preview_or_editor": "none",
+    "root_and_native_commits": "local only",
+    "push_or_public_release": "not performed"
+  },
+  "default_controls": {
+    "command_search": "Cmd+Shift+P",
+    "focus_mode": "Cmd+Option+Shift+X",
+    "editor": "Keyboard shortcuts rail button or command-search action"
+  },
+  "launch_command": "python3 scripts/product.py launch",
+  "local_logs": [
+    "refinement-command-search-build.log",
+    "refinement-command-search-repair-build.log",
+    "refinement-shortcuts-focus-final-build.log",
+    "refinement-command-category-buttons-build.log",
+    "refinement-command-keyboard-build.log",
+    "refinement-command-dismissal-build.log",
+    "refinement-shortcut-activation-build.log",
+    "product-launch.log"
+  ],
+  "captures": [
+    {
+      "local_path_relative_to_repository": "reports/local/refinement/commands-categories-dark-final.jpg",
+      "sha256": "2c3715f138055f694c31c2631d070182ab9b1f2c8f860b39c1cedcbb6dc7b145",
+      "bytes": 86929,
+      "source_head_at_capture": "009a55d7bdbae46504798a681aca477048f6fa95",
+      "visual_inspected": true,
+      "not_committed": true
+    },
+    {
+      "local_path_relative_to_repository": "reports/local/refinement/commands-categories-light-final.jpg",
+      "sha256": "970310a821b22239c98bd21abea4e73ffff6ce3585dca31718f32655ef1d2488",
+      "bytes": 87443,
+      "source_head_at_capture": "009a55d7bdbae46504798a681aca477048f6fa95",
+      "visual_inspected": true,
+      "not_committed": true
+    },
+    {
+      "local_path_relative_to_repository": "reports/local/refinement/shortcut-editor-light-final.jpg",
+      "sha256": "ce6869a7ecb27f6e6b916e847d791098934d64637a459f8af173a3b33aa6a3cd",
+      "bytes": 118220,
+      "source_head_at_capture": "009a55d7bdbae46504798a681aca477048f6fa95",
+      "visual_inspected": true,
+      "not_committed": true
+    },
+    {
+      "local_path_relative_to_repository": "reports/local/refinement/focus-webpage-dark-final.jpg",
+      "sha256": "ea33d0d20368371d2c303125da2fa299e04f1320819b8bd24b56871a18a470aa",
+      "bytes": 353812,
+      "source_head_at_capture": "009a55d7bdbae46504798a681aca477048f6fa95",
+      "visual_inspected": true,
+      "not_committed": true
+    },
+    {
+      "local_path_relative_to_repository": "reports/local/refinement/commands-private-final.jpg",
+      "sha256": "d6e97c0a26e5bbc179b16853a534b33d6227fe3d56d6e7c0adb64adda75ffdac",
+      "bytes": 50972,
+      "source_head_at_capture": "009a55d7bdbae46504798a681aca477048f6fa95",
+      "visual_inspected": false,
+      "not_committed": true
+    }
+  ]
+}

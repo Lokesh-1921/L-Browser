@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "kind": "observed_native_l_browser_redesign_slice",
+  "checked_on": "2026-10-20",
+  "recorded_utc": "2026-10-20T17:34:57.113551+00:00",
+  "full_redesign_complete": false,
+  "public_release": false,
+  "stage": "Native rail/real tabs/commands/local start/appearance studio; bounded development acceptance only",
+  "host": {
+    "hardware": "MacBook Pro M4",
+    "architecture": "arm64",
+    "memory_gib": 16,
+    "macos": "27.0.1 (26A434)",
+    "xcode": "27.1 (27A9275)",
+    "sdk": "27.0"
+  },
+  "build": {
+    "schema_version": 1,
+    "kind": "native_project_l_macos_development_build",
+    "started_utc": "2026-10-20T17:24:33.629999+00:00",
+    "finished_utc": "2026-10-20T17:25:09.117250+00:00",
+    "chromium_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "chromium_version": "155.0.8059.85",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "downstream_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+      "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+      "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+      "0ad10222609ff5ab234d01a058596b7f59b0e561",
+      "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+      "1572c96833a21f9455fcf6fe71054da7d52a629f",
+      "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+      "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+      "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+      "667bb322004adedf9ae8b68e562bce587ba95800",
+      "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+      "652be67af41a5946100521f06581fc0da6d9cc24",
+      "02221874320fa91f6a38641fdc4345643abf48b2",
+      "cdc16c15be97949e1b15243c1dde9eca60f4beb6"
+    ],
+    "original_series_commits": [
+      "2af7487dd9d1dfd9853fc1ad75c5bc0541be8532",
+      "f1c87736e3b0a52d28dc6a4c487f723ead205ea8",
+      "fbfe994038bea24ad6386a9c7fd8666fbab2212b",
+      "5db865e0b5884239f8cce2d480522ac57bf0eeb0",
+      "ed134eb9d9fbb215dd04015e8f43ee546f68f39a",
+      "599a6f2ad2395f66d7bd03b0e5db4f1a40a06f02",
+      "817ab27c435ec7452e51060dc8da98e42a8cf7bd",
+      "0ad10222609ff5ab234d01a058596b7f59b0e561",
+      "836589e88f91893ab0bd0d67e5f3a517c64ec9c0",
+      "1572c96833a21f9455fcf6fe71054da7d52a629f",
+      "d2d8ee174c73d408160e10c009cb07b1152b77ed",
+      "8d6aa4c2c0a035b9640c42ec90a2289d01887c39",
+      "f4eda3b216a6f0ea0990a3edd133cb092fb709cc",
+      "667bb322004adedf9ae8b68e562bce587ba95800",
+      "ecab3fbf47a3b5810d8a143d55124706378cf1db",
+      "652be67af41a5946100521f06581fc0da6d9cc24",
+      "02221874320fa91f6a38641fdc4345643abf48b2",
+      "cdc16c15be97949e1b15243c1dde9eca60f4beb6"
+    ],
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
+    "gn_args": "# Native Project L development identity; local component app, no public signing.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\nbranding_file_path = \"//project_l/BRANDING\"\n",
+    "jobs": 2,
+    "target": "mac-arm64",
+    "component_build": true,
+    "public_release": false,
+    "branding_applied": true,
+    "product_version": "0.1.0-dev.1",
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "plist_identity": {
+      "CFBundleIdentifier": "dev.lokesh.projectl.browser.dev",
+      "CFBundleShortVersionString": "0.1.0",
+      "CFBundleVersion": "1",
+      "ProjectLChromiumVersion": "155.0.8059.85",
+      "CrProductDirName": "Project L Browser Dev"
+    },
+    "launch_verified": false,
+    "keychain_runtime_verified": false,
+    "app_path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app"
+  },
+  "build_record_sha256": "cc400f291695ce5266a65e83906cdd9880fef0ebd5fa52d2bc488e1164b3a363",
+  "component_artifacts": [
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libchrome_dll.dylib",
+      "sha256": "c6638506523c82898fdaa51c878dae9b360f9d556967c004e318a977d9812d60",
+      "bytes": 173847664
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/libbrowser_ui_views.dylib",
+      "sha256": "cee16273c27026d081f399e9f5cb3dc5d157fc6db23a6d3565978a58464ca708",
+      "bytes": 320048
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/resources.pak",
+      "sha256": "0601aa8344d721e4f005baf4662dd03c6b6bbbf0b5aa7f4d902f167e1a79d5f6",
+      "bytes": 20458281
+    },
+    {
+      "path_relative_to_chromium_src": "out/ProjectLArm64Dev/Project L Browser.app/Contents/Frameworks/Project L Browser Framework.framework/Versions/155.0.8059.85/Resources/chrome_100_percent.pak",
+      "sha256": "02e0afbc5aca7dc611275126d9f031a4056b08b3c1a245100745e427bc413ab8",
+      "bytes": 534197
+    }
+  ],
+  "source_head": "cdc16c15be97949e1b15243c1dde9eca60f4beb6",
+  "source_tree": "c14b2126eaeb78b63fc150d0f2c722e91693d7c9",
+  "patch_count": 18,
+  "checks": [
+    {
+      "id": "native-build",
+      "status": "PASS",
+      "actual": "Guarded native arm64 incremental build, two jobs, 22.38 seconds / 3 Siso steps on final source. Existing output reused; no source download or full rebuild."
+    },
+    {
+      "id": "provenance-and-patch-replay",
+      "status": "PASS",
+      "actual": "All 18 ordered binary/text patches replayed from the pinned base using a disposable index. Every intermediate full tree equals series.json; native worktree clean."
+    },
+    {
+      "id": "native-version-profile",
+      "status": "PASS",
+      "actual": "Final running chrome://version shows Chromium 155.0.8059.85 arm64, own executable and Project L Browser Dev/Default. Launch has --no-default-browser-check only, plus upstream empty flag-switch markers; no user-data-dir or security bypass."
+    },
+    {
+      "id": "https-and-start-navigation",
+      "status": "PASS",
+      "actual": "Real Example Domain HTTPS rendered, including navigation through the local start-page field. Native site information exposes correct example.com, Connection is secure, Cookies and site data and Site settings."
+    },
+    {
+      "id": "start-navigation-boundary",
+      "status": "PASS",
+      "actual": "javascript:void(0) entered through the internal start-page field was refused with a visible message; page stayed on its internal origin."
+    },
+    {
+      "id": "native-tabs",
+      "status": "PARTIAL",
+      "actual": "Cmd+T/W/Shift+T, real titles, context menus, pin/unpin, sidebar collapse/expand and native context-menu move to New Window observed. The moved page retained its current DOM state. Coordinate drag attempts did not establish reordering; drag/detach/merge and large-list qualification remain unverified."
+    },
+    {
+      "id": "commands",
+      "status": "PASS",
+      "actual": "Native filtered action interface opens with Shift+Cmd+P in expanded/collapsed sidebar. Enter executed Downloads, no-results state appeared, Escape dismissed and restored focus. Native omnibox keeps navigation/history/bookmark/search suggestions; this bubble filters browser actions only."
+    },
+    {
+      "id": "studio-focus",
+      "status": "PASS",
+      "actual": "Native rail opens/reopens the same studio route, focuses the selected appearance radio, and Escape restores the page button. Removed the duplicate quick settings bubble. Complete keyboard traversal of all studio controls reached Keep changes."
+    },
+    {
+      "id": "appearance-transfer",
+      "status": "PARTIAL",
+      "actual": "Earlier builds with the same parser/handler accepted a valid six-field v1 import, refused an extra history field without changes, and downloaded an exact six-field export verified by file contents. 25 parser cases pass. No full UI malformed-file matrix or native browser_tests run."
+    },
+    {
+      "id": "appearance-persistence",
+      "status": "PASS",
+      "actual": "System/light/dark UI and native colors observed across integration. Light/dark preview, Cancel snapshot restoration, width changes and clock toggles observed. Final clean restart retained dark/288/clock/destinations. Local original PNG decoded, previewed, saved and restored visually after restart; then removed and light restored."
+    },
+    {
+      "id": "clean-restart-and-restoration",
+      "status": "PASS",
+      "actual": "After final source build, native menu Quit exited; read-only profile metadata reported exit_type Normal. Fresh guarded launch had no Restore pages warning. Cmd+Shift+T restored the prior two-tab window. No force-crash/low-memory qualification."
+    },
+    {
+      "id": "window-layout",
+      "status": "PARTIAL",
+      "actual": "Actual screenshots inspected at 3496x2260 and 1750x2260 Retina pixels. Final narrow start page and studio fit without clipping. Collapse/expand, native Move & Resize/Fill and earlier fullscreen enter/exit observed. Traffic lights present in AX; precise dragging/mixed-display/short-height behavior unverified."
+    },
+    {
+      "id": "private-window",
+      "status": "PARTIAL",
+      "actual": "Earlier integration showed unmistakable native Incognito window/page and no normal-profile studio entry. The typed internal studio remains unavailable to off-record/guest profiles. Full private storage regression on final artifact not rerun; prior identity isolation report remains separate."
+    },
+    {
+      "id": "bookmarks-download-access",
+      "status": "PASS",
+      "actual": "Final rail opened real bookmark manager and existing named development bookmark in Other Bookmarks. Commands opened real Download History with prior fixture download and appearance export. No new interrupted-download test."
+    },
+    {
+      "id": "keychain",
+      "status": "PARTIAL",
+      "actual": "Native namespace source is unchanged from accepted identity. Metadata-only lookup found own Project L Browser Dev Safe Storage/service account; no secret requested or printed. Full credential and signed-upgrade lifecycle remains unrun."
+    },
+    {
+      "id": "default-token-contrast",
+      "status": "PASS",
+      "actual": "Computed WCAG luminance ratios: normal text/surface light 14.68:1, dark 12.68:1; accent/surface light 5.43:1, dark 8.47:1. Token calculation only, not a complete rendered/custom-color/high-contrast or VoiceOver audit."
+    },
+    {
+      "id": "tooling",
+      "status": "PASS",
+      "actual": "check_project.py and 50 focused Python tests; 25 appearance parser cases; native git log --check; authoring copies exactly equal compiled native source resources. Tooling tests do not establish browser compatibility."
+    },
+    {
+      "id": "bundle-prefix-audit",
+      "status": "PASS",
+      "actual": "Final 10 native root/framework/helper Info.plist bundle identifiers retain the independent Project L prefix. Main arm64 check performed by guarded build; full shipped-executable audit is a future release gate."
+    }
+  ],
+  "repaired_failures": [
+    "Initial C++ type/delegate/container and native singleton API compilation failures fixed in separate patches; checks retained.",
+    "Strict TypeScript record access and WebUI import lint failures fixed without weakening compiler or lint.",
+    "A theme change with omnibox suggestions open caused an actual debug popup-state crash. Fixed by closing through OmniboxPopupCloser before native frame regeneration; original state validation retained.",
+    "Initial native file-picker JSON filter blocked valid selection; removed the advisory filter while preserving strict content and Mojo validation.",
+    "Studio hash-route reopening and omnibox focus takeover were reproduced and repaired; repeated final native rail open/Escape now passes.",
+    "An earlier narrow-window capture clipped; final 1750x2260 start/studio screenshots fit. CUA selector/menu timing issues limit attributing the old capture to a browser regression.",
+    "One launch reported an unclean prior exit during development. Subsequent explicit menu quit, exit metadata and fresh restart passed; cause not established, broader crash/regression checks still required."
+  ],
+  "not_implemented": [
+    "Named spaces and persistent space organization",
+    "Density and typography choices",
+    "Toolbar action selection/right sidebar placement",
+    "Configurable command shortcut and dedicated focus mode",
+    "Cloud sync and accounts",
+    "Signed updater/non-component release/DMG/signing/notarization"
+  ],
+  "not_run": [
+    "Real drag/reorder/detach/merge acceptance",
+    "Full extension popup/API compatibility and permission/TCC dialogs",
+    "VoiceOver and complete keyboard/macOS high contrast/reduced transparency matrix",
+    "Full malformed/oversize wallpaper UI matrix",
+    "Crash/low-memory/session recovery matrix",
+    "Secure password/passkey/Keychain lock/deny/signed upgrades",
+    "Network inventory and performance benchmarks",
+    "Full Chromium native unit/browser tests"
+  ],
+  "screenshots_local_only": [
+    "start-light-verified.jpg",
+    "start-dark-unified.jpg",
+    "studio-light-verified.jpg",
+    "studio-narrow-dark.jpg",
+    "sidebar-collapsed-verified.jpg",
+    "commands-collapsed-verified.jpg",
+    "narrow-unified.jpg",
+    "wallpaper-restored.jpg"
+  ],
+  "capture_note": "Actual native CUA accessibility and screenshots; local files remain ignored under reports/local/redesign. Observations span intermediate UI builds and final source. No profile, credential, binary or screenshot is committed. Native command-bubble capture has window-union sizing artifacts; command appearance is not fully qualified.",
+  "preservation": "Checkpoint branches in both repos, complete prior branded APFS output and privately backed-up pre-redesign profile retained outside Git. No reset, force push, release or public publication."
+}

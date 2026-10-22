@@ -1,0 +1,94 @@
+From 5fab90f3ff0ef8f5b739be2336687d8657b35f8c Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 03:50:44 +0530
+Subject: [PATCH] Register optional toolbar action mappings and paint labels
+ safely
+
+---
+ chrome/browser/ui/actions/chrome_actions.cc            | 10 ++++++++--
+ chrome/browser/ui/browser_actions.cc                   |  3 +++
+ .../ui/views/toolbar/pinned_action_toolbar_button.cc   |  4 ++++
+ .../new_tab_page_third_party_handler.cc                |  3 ++-
+ 4 files changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/actions/chrome_actions.cc b/chrome/browser/ui/actions/chrome_actions.cc
+index d55dd6e3cc..3a955f02db 100644
+--- a/chrome/browser/ui/actions/chrome_actions.cc
++++ b/chrome/browser/ui/actions/chrome_actions.cc
+@@ -22,7 +22,10 @@ void InitializeActionIdStringMapping() {
+   actions::ActionIdMap::AddActionIdToStringMappings(
+       base::flat_map<actions::ActionId, std::string>(
+           std::vector<std::pair<actions::ActionId, std::string>>{
+-              SIDE_PANEL_ACTION_IDS}));
++              SIDE_PANEL_ACTION_IDS
++              E(kActionShowBookmarkManager)
++              E(kActionShowHistory)
++              E(kActionFind)}));
+ 
+   actions::ActionIdMap::AddActionIdToStringMappings(
+       base::flat_map<actions::ActionId, std::string>(
+@@ -38,7 +41,10 @@ void InitializeActionIdStringMapping() {
+   actions::ActionIdMap::AddStringToActionIdMappings(
+       base::flat_map<std::string, actions::ActionId>(
+           std::vector<std::pair<std::string, actions::ActionId>>{
+-              SIDE_PANEL_ACTION_IDS}));
++              SIDE_PANEL_ACTION_IDS
++              E(kActionShowBookmarkManager)
++              E(kActionShowHistory)
++              E(kActionFind)}));
+ 
+   actions::ActionIdMap::AddStringToActionIdMappings(
+       base::flat_map<std::string, actions::ActionId>(
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index 8c6aed5ff1..fe8342d404 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -379,6 +379,9 @@ void BrowserActions::InitializeBrowserActions() {
+     if (auto* item = actions::ActionManager::Get().FindAction(id, root_action_item_)) {
+       item->SetProperty(actions::kActionItemPinnableKey,
+           static_cast<int>(actions::ActionPinnableState::kPinnable));
++      if (item->GetTooltipText().empty()) {
++        item->SetTooltipText(item->GetText());
++      }
+     }
+   }
+   AddListeners();
+diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
+index 14f9ef178a..1add8d501b 100644
+--- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
++++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
+@@ -48,6 +48,7 @@
+ #include "ui/gfx/geometry/insets.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/controls/button/button.h"
++#include "ui/views/controls/label.h"
+ #include "ui/views/controls/button/button_controller.h"
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/view_utils.h"
+@@ -141,6 +142,9 @@ void PinnedActionToolbarButton::UpdateProductLabel() {
+       action_id_ == kActionFind || action_id_ == kActionPrint ||
+       action_id_ == kActionCopyUrl;
+   if (!supported) { return; }
++  // Toolbar buttons animate on transparent layers; grayscale text remains crisp
++  // without sampling an opaque background that this layer does not provide.
++  label()->SetSubpixelRenderingEnabled(false);
+   auto* item = actions::ActionManager::Get().FindAction(
+       action_id_, BrowserActions::From(browser_)->root_action_item());
+   SetText(item && browser_->GetProfile()->GetPrefs()->GetBoolean(
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 7a9b671d3b..f488655ba3 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -263,7 +263,8 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+     model->MovePinnedAction(*LayoutActionId(name), target++);
+   }
+   }
+-  std::move(callback).Run(true);
++  std::move(callback).Run(
++      ReadAppearance()->toolbar_actions == value->toolbar_actions);
+ }
+ 
+ void NewTabPageThirdPartyHandler::Navigate(const std::string& text,
+-- 
+2.54.0 (Apple Git-157)
+

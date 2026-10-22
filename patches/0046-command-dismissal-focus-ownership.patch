@@ -1,0 +1,34 @@
+From db3b3630de4780be6529e7939379d81d267179e6 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:16:11 +0530
+Subject: [PATCH] Avoid restoring query focus into inactive browser windows or
+ newer dialogs
+
+---
+ .../browser/ui/views/frame/l_browser_commands_view.cc  | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index d3e3a47fea..749c9c30b9 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -160,9 +160,13 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void WindowClosing() override {
+     tracker_.TryCancelAll();
+     timer_.Stop();
+-    // Actions/navigation manage their own focus. Escape/close returns to the
+-    // exact prior native control, or the active page if it has disappeared.
+-    if (!executed_ && browser_->GetWidget()->IsVisible()) {
++    // Restore only explicit dismissal in the still-active owner. Losing focus
++    // can mean another window/dialog has opened; never steal its focus back.
++    const auto reason = GetWidget()->closed_reason();
++    const bool explicit_dismissal = reason == views::Widget::ClosedReason::kEscKeyPressed ||
++        reason == views::Widget::ClosedReason::kCloseButtonClicked;
++    auto* owner = browser_->GetWidget();
++    if (!executed_ && explicit_dismissal && owner && owner->IsVisible() && owner->IsActive()) {
+       if (auto* previous = previous_focus_.view(); previous && previous->IsDrawn())
+         previous->RequestFocus();
+       else if (auto* page = browser_->GetActiveWebContents()) page->Focus();
+-- 
+2.54.0 (Apple Git-157)
+

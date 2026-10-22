@@ -7,6 +7,7 @@ import plistlib
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import branding
 from branding_assets import apply_icons
@@ -207,7 +208,21 @@ def prepare_profile(product, home=Path.home()):
     return profile
 
 
-def launch(work, pins, product):
+def development_launch_command(executable, url=None):
+    # Default launches preserve normal startup/session behavior. A smoke-test
+    # page is an explicit option rather than an extra tab on every restart.
+    command = [str(executable), "--no-default-browser-check"]
+    if url is not None:
+        parsed = urlsplit(url)
+        if (len(url) > 4096 or any(ord(c) < 32 for c in url) or
+                parsed.scheme not in ("http", "https") or not parsed.hostname or
+                parsed.username is not None or parsed.password is not None):
+            raise ValueError("Launch URL must be an HTTP(S) address without credentials")
+        command.append(url)
+    return command
+
+
+def launch(work, pins, product, url=None):
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         raise ValueError("Product launch requires native Apple Silicon macOS")
     output = work / "chromium/src" / OUTPUT
@@ -223,7 +238,7 @@ def launch(work, pins, product):
     logs = work / "logs"
     logs.mkdir(exist_ok=True, mode=0o700)
     # No user-data-dir override: exercise the actual native CrProductDirName hook.
-    command = [str(executable), "--no-default-browser-check", "https://example.com"]
+    command = development_launch_command(executable, url)
     with (logs / "product-launch.log").open("ab") as stream:
         process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
     write_json(output / "project-l-product-launch-request.json", {"requested_utc": now(), "pid": process.pid,
@@ -237,6 +252,7 @@ def main():
     parser.add_argument("--work", type=Path, default=Path.home() / "project-l-work")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--reuse-baseline", action="store_true")
+    parser.add_argument("--url", help="Optional HTTP(S) page for a development smoke check")
     args = parser.parse_args()
     try:
         if not 1 <= args.jobs <= 16:
@@ -249,7 +265,7 @@ def main():
         elif args.action == "build":
             build(work, pins, product, args.jobs, args.reuse_baseline)
         else:
-            launch(work, pins, product)
+            launch(work, pins, product, args.url)
         return 0
     except (ValueError, OSError, KeyError, subprocess.SubprocessError, plistlib.InvalidFileException) as error:
         print(f"STOP: {error}", file=sys.stderr)
