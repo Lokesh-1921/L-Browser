@@ -15,7 +15,7 @@ have compiled and received the bounded runtime checks below. No public release.
 - **156 dependency sync completed successfully. Clean baseline build is running**,
   PID47080/tool session63817; siso50837 uses two jobs, log
   `~/project-l-work/logs/engine-156-baseline-build.log`. Latest observation:
-  ~19,700 actions at52minutes,148GiB free; remaining action count is dynamic,
+  ~20,500 actions at55minutes,147GiB free; remaining action count is dynamic,
   not an ETA. No candidate build record or runtime pass yet. Native branch
   `codex/engine-baseline-156.0.8078.48`, exact unmodified source
   **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. State marker outside Git
@@ -54,15 +54,26 @@ have compiled and received the bounded runtime checks below. No public release.
   profile. Eight guard cases and **121 Python tests** plus validator pass. Actual
   launch attempt during compilation refused on the active operation lock (exit1),
   preserving state and creating no candidate profile/browser. This is a tested
-  refusal, not successful156 launch. Code/tests/docs are pending final audit/push
-  for this second coherent tooling checkpoint; no native edits or rebuild started.
+  refusal, not successful156 launch. Code checkpoint
+  **a440057c93050cc34a32682cda586f05b7225b54** confirmed pushed normally to the
+  same private feature branch. All78 patch hashes and retained native product
+  head/tree match the series. No native edits or duplicate rebuild started.
   Test log `~/project-l-work/logs/candidate-launch-tests.log`.
 - Exact next: inspect existing candidate process/log/state before any operation.
   If still running, monitor rather than start another build. Once stage=built,
   run `python3 scripts/engine_update.py launch` (no downloads) to check provenance
-  and launch Chromium.app with its separate owned candidate profile; inspect actual version,
+  and launch Chromium.app with its separate owned candidate profile; inspect
+  actual version,
   HTTPS navigation, tabs/private behavior/security UI before porting78 patches.
   If build failed, preserve all partial outputs and fix its actual failure.
+- Final process check: stage=building, no candidate completion record and no
+  recorded FAILED/STOP result; siso continues. Owned test browser/server are closed;
+  independent split fixture servers72886/72887 remain unchanged. No unfinished
+  source edits; only this handoff update follows the confirmed code push. Current
+  root branch `codex/l-browser-native-redesign`; latest exact handoff commit is
+  available with `git log -1 --oneline`. Keep the Mac powered/awake; existing
+  caffeinate already accompanies the build. Build log can be watched with
+  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"`.
 - Existing product launch: `cd /Users/human/Downloads/HumanBP` then
   `python3 scripts/product.py launch` (preserved155, not156). Full26-section task
   remains unfinished; security upgrade gates production protection work.
