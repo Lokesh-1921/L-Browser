@@ -1,0 +1,41 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "engine candidate fetch and virtual patch applicability",
+  "candidate_version": "156.0.8078.48",
+  "candidate_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "fetched_tag_matches": true,
+  "virtual_assessment": {
+    "exit_code": 2,
+    "result": "port_required",
+    "first_failing_patch": "0001-native-macos-identity.patch",
+    "conflicting_path": "chrome/app/chromium_strings.grd",
+    "patches_applied": 0,
+    "source_modified": false
+  },
+  "prior_product_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "prior_product_patches": 78,
+  "active_lock_changed": false,
+  "candidate_baseline_branch_selected": true,
+  "candidate_build_run": false,
+  "guard_regressions": {
+    "workflow": 8,
+    "dependency_transition_and_inventory": 6,
+    "all_python_tests": 105,
+    "project_validator": "pass"
+  },
+  "first_sync_attempt": "stopped before dependency downloads on expected gitlink transitions; repaired and resumed",
+  "limitations": [
+    "Dependency sync is in progress; not a success claim",
+    "No candidate native build or runtime result",
+    "First failing patch only; remaining ports not yet assessed in order",
+    "Critical security-fix applicability remains unresolved and blocks release"
+  ],
+  "official_metadata_reviewed_on": "2026-10-22",
+  "dependency_precheck": {
+    "existing_git_roots_checked": 151,
+    "method": "bounded AST/literal inventory, direct Git; no DEPS evaluation",
+    "gclient_recurse_side_effect_discovered": true,
+    "downloading_precheck_stopped": true,
+    "explicit_sync_now_in_progress": true
+  }
+}

@@ -125,4 +125,40 @@ Git may retain newly written loose objects. Exit0 means clean virtual applicatio
 new clean baseline, compilation and runtime qualification. First test coverage
 includes unchanged real index/HEAD/files on success and conflict, dirty-source and
 bad-hash refusal. Active-base assessment reproduced the known78-patch product tree.
-Candidate156 assessment remains pending its revision fetch at this checkpoint.
+Actual156 assessment returned2 at the first branding patch: the upstream strings
+context changed. The source was not modified; porting awaits the clean baseline.
+
+## Guarded native candidate baseline
+
+`config/engine-update-candidate.json` is a reviewed candidate, **not the active
+build lock**. `engine_update.py` uses the existing source/dependencies and retains
+the product branch/output, active lock and ordinary workspace marker. It records
+candidate ownership/recovery outside Git, refuses concurrent operations and source
+edits, and uses a separate output with two compilation jobs. Pre-sync permits
+unstaged dependency commit-pointer transitions only; every repository's source
+and staged changes are still checked. The pinned `gclient recurse --scm=git` can
+download changed GCS packages before executing its command. This workflow instead
+reads `.gclient_entries` as bounded AST/literal data and checks existing Git roots
+directly, without evaluating DEPS or downloading during the cleanliness check. Post-sync/pre-build checks remain strict.
+The first transition-guard failure was corrected before dependency synchronization.
+
+Inspect process/log state before any continuation. From the management repository:
+
+```sh
+python3 scripts/engine_update.py inspect
+caffeinate -i python3 scripts/engine_update.py sync --allow-downloads
+caffeinate -i python3 scripts/engine_update.py build --allow-downloads
+```
+
+Run dependent commands only after the previous process succeeds. Explicit flags
+acknowledge that sync/hooks can transfer severalGiB or more; a new output can use
+50–80GiB and a full two-job build can take hours. Planning policies require120GiB
+free before sync and100GiB before build; these are local headroom policies, not
+upstream minimums. Do not start an ordinary product build on the candidate branch.
+The existing recorded155 app remains launchable. Do not automatically switch back
+and resync older dependencies; preserve the candidate state for inspection.
+
+After clean candidate compilation, use an owned separate profile for native
+launch/rendering/version/architecture checks. Only then port reviewed product
+patches on an integration branch, record exact trees/hashes, rebuild and run
+regressions before advancing the active lock/marker. No release or signing occurs.

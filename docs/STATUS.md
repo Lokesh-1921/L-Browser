@@ -1,11 +1,63 @@
 # Current progress — L Browser
 
-Updated **2026-10-22**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-23**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — engine candidate compatibility assessment
+## Active checkpoint — clean156 engine update drill
+
+- Root **ff703191eb6afd52e241e703b2bb215eeefcbb23** confirmed pushed to private
+  `codex/l-browser-native-redesign`. Existing product native checkpoint
+  **616daf6f9f73fe43c7d27e868e1086d49929184d** and78 patches retained on its
+  original branch; tested155 product/baseline outputs and all profiles untouched.
+- Candidate fetch completed, official tag156.0.8078.48 matches
+  **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. Git pack storage increased
+  from1.36GiB to1.55GiB; no second checkout. Actual isolated assessment returned2:
+  port required at0001 `chrome/app/chromium_strings.grd` context. No product patch
+  was applied to the new source. New baseline/build/runtime still unverified.
+- Native source is now on **codex/engine-baseline-156.0.8078.48** at that exact
+  unmodified commit, selected by guarded engine-update workflow. Active lock and
+  original workspace marker remain155 intentionally. Do not run ordinary product
+  build against this candidate branch; existing product launch remains separate.
+- First guarded sync stopped before downloads because old dependency gitlink
+  commits appeared modified after selecting156. Transition guard repaired: permit
+  only unstaged dependency revision differences during pre-sync, still reject all
+  staged changes and actual file/untracked edits in every recursed repository.
+  Strict root/dependency cleanliness is required after sync and before building.
+  Six real temporary-Git transition/inventory regressions and8 workflow safety
+  tests pass; all**105 Python tests** + project validator pass. Failed attempts
+  retained. Pinned gclient recurse was found to fetch GCS dependencies even with
+  --scm=git; its owned precheck group was stopped with SIGINT. No partial data was
+  deleted. Direct AST/literal-only inventory now checks151 existing Git roots
+  without evaluating DEPS/downloading; then explicit gclient sync runs separately.
+- **One explicit sync is running** PID44304/tool session51145, log
+  `~/project-l-work/logs/engine-156-sync-direct.log`; stopped precheck log
+  `engine-156-sync-resume.log`; initial guard failure `engine-156-sync.log`;
+  completed fetch `engine-156-candidate-fetch.log`.171GiB free at latest check.
+  Stage/owner/recovery marker outside Git:
+  `~/project-l-work/.project-l-engine-update.json` (currently source_selected).
+  No browser/native build active. Independent split servers72886/72887 verified
+  still running and preserved; no protection-fixture server active.
+- Current uncommitted: `engine_update.py`, candidate config, transition checker
+  enhancement/tests and docs/evidence, pending audit/normal checkpoint push.
+  This is baseline-staging tooling, not a completed engine-upgrade claim. Licensing,
+  profile/Keychain and security boundaries retained.
+  Output target is a separate `out/UpstreamArm64-156.0.8078.48`, two jobs. Sync/hook
+  downloads may be severalGiB or more; baseline output budget50–80GiB/hours, with
+  explicit120GiB pre-sync/100GiB pre-build free-space policy.180GiB free at start.
+- Exact next: inspect running sync/log first; do not duplicate. On success marker
+  says synced_no_hooks and strict checks pass. Then, from this repository, run
+  `caffeinate -i python3 scripts/engine_update.py build --allow-downloads >
+  ~/project-l-work/logs/engine-156-baseline-build.log 2>&1`. Inspect actual result,
+  launch clean candidate with its own disposable profile and verify before porting
+  product patches or changing active lock. Never reset source/dependency changes.
+- Existing app: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. This still launches the recorded155 product,
+  not a newly built156. Full26-section task remains active/unfinished; engine
+  upgrade is a security gate ahead of the remaining protection/service features.
+
+## Previous checkpoint — engine candidate compatibility assessment
 
 - Root **4f339fa52920a7b8882f5ad7936ee8e878d56a0d** confirmed pushed to the private
   redesign branch. Native **616daf6f9f73fe43c7d27e868e1086d49929184d**, clean,
