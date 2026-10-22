@@ -81,3 +81,6 @@ service-account*.json
 *.tar.gz
 *.tar.xz
 *.7z
+
+# Chromium compiles the disposable DNR fixture in place; preserve it locally.
+/tests/fixtures/protection/dnr/_metadata/

@@ -22,3 +22,14 @@ providers, update checks and external policies, target audience and relevant
 jurisdictional review. No compliance certification is implied. Hosting/account
 choices and actual binary/network behavior are unresolved. No Play Data safety
 submission is part of this release target.
+
+
+Development notebook: user-entered notes/tasks are stored at the internal start-
+page origin in the current normal Chromium profile. Saves retain up to eight older
+versions for recovery. Contents are not sent to a product server and do not enter
+appearance exports. This is browser profile storage, not a Keychain-encrypted note
+vault. Unsaved drafts are held in memory; ordinary close warnings do not establish
+crash recovery. Clearing browser storage/profile data can remove notes and recovery
+versions. Removing current text does not immediately erase prior retained versions.
+The notebook is unavailable in private windows; release-wide privacy/network auditing
+remains unfinished. No forensic erasure or remote backup is promised.

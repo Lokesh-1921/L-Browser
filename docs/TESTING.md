@@ -244,3 +244,63 @@ values must reject before preview; v3 import must retain newer sizes/lock.
 
 Capture real screenshots. Full VoiceOver, multiple displays, OS contrast/motion,
 crash rollback and extended pointer-device qualification remain separate gates.
+
+
+## Local notebook
+
+Run `node --experimental-strip-types tests/notebook_model_test.mts` and
+`node --experimental-strip-types tests/appearance_color_test.mts` from this root.
+These do not establish IndexedDB or native accessibility behavior.
+
+Use only an owned disposable profile for notebook contents. Save note/task fixtures,
+complete/reorder/remove tasks, clear and save, then restore a previous version and
+save again. An unsaved Escape/Close must retain the editor; native tab closure must
+warn. With two tabs, keep one dirty and save the other: review the conflict without
+losing either draft/version. Check Use latest / recover draft and explicit replacement.
+Restart and inspect actual contents/order. A second profile must remain empty;
+private windows/direct internal URL must not expose this normal-profile notebook.
+Test an aborted real transaction and malformed/future record only with reversible
+disposable fixtures; retain raw content, disable writing and restore test data afterward.
+Capture light/dark/narrow and inspect focus. Full quota/eviction/power-loss/VoiceOver
+qualification remains separate. No personal notes belong in evidence or source control.
+
+## Optional notebook widget / appearance v5
+
+Run `node --experimental-strip-types tests/notebook_refresh_test.mts`, the notebook
+model checks and existing widget/appearance checks above. Five production refresh
+regressions exercise late responses, retired reads/errors and visible resumption.
+The geometry suite now covers three widgets (615 checks), controller suite 18 and
+appearance suite 90, including v1–v5 migration and rejected private-content fields.
+
+In an owned profile: Customize → Widgets → Local notebook → Apply. Save a note/task
+fixture in the existing editor. Verify compact preview, another tab's save after
+switching, hide/preview-Cancel/re-enable without data loss, pointer and keyboard
+resize, lock/history, Cancel and normal restart. Arrange widgets must focus its
+selector. Export v5 has exactly 33 allowed fields; native v4 GUI import must retain
+notebook visibility and all four geometry fields. Recheck private windows, narrow
+layouts and light/dark, and keep OS VoiceOver qualification separate from AX labels.
+No notebook contents or raw screenshots are source inputs.
+
+## Protection engine seam and filter-data contract
+
+Run `python3 -m unittest discover -s tests -p test_protection_fixture.py` (8 tests)
+and `python3 -m unittest discover -s tests -p test_filter_pack.py` (11). Follow
+[the fixture instructions](../tests/fixtures/protection/README.md) only in an owned
+profile. Baseline must first allow all controlled requests. Then inspect actual
+received labels with the original DNR fixture: normal network run 9→3 labels,
+worker fetch 1→0, generated/cache responses still200. Client errors/load events alone
+are insufficient proof. The compiled six-rule fixture must preserve these outcomes.
+Match a resource path as a main frame and verify navigation is not blocked; verify
+the test extension is absent from private mode. Cleanup worker/cache, remove fixture
+and restore Developer mode before closing. Never call this a shipped blocker,
+network/privacy completion, cosmetic filtering, maintained lists or a performance test.
+
+## Engine freshness checker
+
+`python3 -m unittest discover -s tests -p test_upstream_freshness.py` covers
+numeric ordering, duplicate/zero rollout rows, missing/unknown status, invalid
+metadata, response bounds and exit-code behavior. On 22 October the online command
+returned **2** for newer active releases despite the unchanged pin still matching
+its official tag. This is expected attention, not an infrastructure failure.
+No native rebuild is appropriate for this standalone metadata check. Candidate
+156 clean baseline, patch port, build and runtime regression checks remain unrun.

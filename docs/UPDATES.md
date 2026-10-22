@@ -19,6 +19,38 @@ No automation/monitor was silently created. Use `python3 scripts/check_upstream.
 --online` and review desktop announcements/actual nonzero Mac serving fractions.
 Never select numerically highest early/zero-rollout versions automatically.
 
+The checker exits **0** only when the pinned tag matches and the inspected sample
+contains the pin at nonzero rollout with no newer active version or unknown
+fraction; **2** means security/freshness review is needed; **1** means metadata
+verification failed or the pinned tag does not match. A matching immutable tag
+alone is not a freshness pass. The small release sample is not a vulnerability
+applicability assessment or proof of security. The command never changes the lock.
+
+### Open engine review — 22 October 2026
+
+Official Mac arm64 metadata now includes active **156.0.8078.48**. The
+[October 20 stable announcement](https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02018666648.html)
+lists critical security fixes. Their applicability to the current 155 build has
+not been fully triaged; unknown applicability is a release blocker, not a pass.
+The current development build remains 155.0.8059.85; do not call it current stable.
+
+Candidate tag **156.0.8078.48** resolves to
+`d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`. Its Mac build inputs still declare
+SDK 26.5/build 25F70 and SDK minimum 15. Native Apple Silicon development remains
+supported. SDK 27 compatibility was demonstrated only for our existing 155 build;
+it requires a new real build for 156. SDK minimum is not runtime qualification.
+Only small official metadata/instruction reads have run. No source/toolchain sync,
+new baseline, patch port, native build or lock update has run for this candidate.
+
+Before integration, retain the current 77-patch checkpoint and build evidence,
+inspect storage (179 GiB free at assessment) and process state, then execute the
+clean-upstream/patch-port drill below on a separate integration branch. Reuse the
+existing source/dependencies; do not overwrite the current feature branch or
+assume patches apply. Retain the tested output until the new baseline and product
+pass. Budget additional output/dependency space and hours of build time; the
+current output alone occupies about 51 GiB. Recheck current official release
+metadata before selecting the final candidate.
+
 For each update: assess applicable public advisories, resolve the new stable tag,
 read that revision's Mac/Arm/SDK requirements, propose a reviewed lock/tool update,
 preserve old branches/evidence and create a new integration branch from the pin.

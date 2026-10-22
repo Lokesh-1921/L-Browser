@@ -1,0 +1,26 @@
+From f2b946a91deac8cdfd1ab7b90c8e8609cdc8a308 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 15:29:53 +0530
+Subject: [PATCH] Reserve native start page resource IDs for modular notebook
+ resources
+
+---
+ tools/gritsettings/resource_ids.spec | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index c90c7c5e55..d9c841861f 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -645,7 +645,7 @@
+     "includes": [4420],
+   },
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/new_tab_page_third_party/resources.grd": {
+-    "META": {"sizes": {"includes": [10]}},
++    "META": {"sizes": {"includes": [32]}},
+     "includes": [4440],
+   },
+   "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/new_tab_shared/resources.grd": {
+-- 
+2.54.0 (Apple Git-157)
+

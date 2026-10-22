@@ -1,0 +1,345 @@
+From 9c3a07eb9bea0e374127a30b01cb3f451e627bdd Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 15:27:39 +0530
+Subject: [PATCH] Add private local notebook with version recovery and
+ conflict-safe saves
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |   3 +
+ .../new_tab_page_third_party.html             |  34 +++++-
+ .../new_tab_page_third_party.ts               |   8 +-
+ .../notebook_model.ts                         |  56 +++++++++
+ .../notebook_store.ts                         |  31 +++++
+ .../new_tab_page_third_party/notebook_view.ts | 109 ++++++++++++++++++
+ 6 files changed, 238 insertions(+), 3 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/notebook_model.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/notebook_store.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 74e809d0ca..5e23a7dd9e 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -17,6 +17,9 @@ build_webui("build") {
+     "widget_layout.ts",
+     "widget_editor.ts",
+     "local_video.ts",
++    "notebook_model.ts",
++    "notebook_store.ts",
++    "notebook_view.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 648b176c24..1dc999bc49 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -149,6 +149,25 @@
+     .canvas-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;} .canvas-buttons span {font-size:12px;margin-right:6px;}
+     #canvas-status {min-height:1em;font-size:12px;color:var(--muted);}
+     button:disabled {opacity:.5;cursor:default;}
++    #notebook {width:min(760px,calc(100vw - 32px));}
++    #notebook .notebook-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;}
++    #notebook-fields {padding:0;border:0;margin:20px 0;min-width:0;}
++    #notebook label {display:block;color:var(--muted);font-size:12px;margin-bottom:8px;}
++    #notebook textarea {font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;resize:vertical;min-height:150px;width:100%;padding:12px;color:var(--ink);background:var(--well);border:1px solid var(--edge);border-radius:10px;}
++    #notebook textarea:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
++    #notebook h3 {font-size:14px;margin:24px 0 10px;}
++    #notebook-task {min-width:0;flex:1;padding:8px;background:none;border:0;}
++    #notebook-tasks {padding:0;list-style:none;display:grid;gap:8px;}
++    #notebook-tasks li {display:flex;gap:6px;align-items:center;}
++    #notebook-tasks input[type=text] {min-width:60px;flex:1;padding:8px;background:var(--well);}
++    #notebook-tasks button {padding:6px 9px;}
++    #notebook-count,#notebook-empty {font-size:12px;color:var(--muted);}
++    #notebook details {border-top:1px solid var(--edge);padding-top:14px;margin-top:20px;}
++    #notebook summary {cursor:pointer;}
++    #notebook-status {min-height:1.5em;font-size:12px;}
++    #notebook-save {background:var(--accent);color:var(--action-ink,#fff);border-color:var(--accent);}
++    #notebook-conflict {padding:12px;border:1px solid var(--accent);border-radius:10px;}
++    #notebook-saved-preview {white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;}
+     .scene-footer { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px solid var(--edge); font-size:11px; color:var(--muted); } .scene-footer .hint { margin:0; }
+     .flow-presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; } .flow-presets button { text-align:start; background:var(--well); border-color:var(--edge); padding:12px; } .flow-presets strong,.flow-presets span { display:block; } .flow-presets span { font-size:10px; color:var(--muted); margin-top:5px; } .flow-presets button[aria-pressed=true] { border-color:var(--accent); }
+     #sections { flex-wrap:wrap; } #sections button { flex:1 0 28%; }
+@@ -162,7 +181,7 @@
+   <div id="wallpaper"></div>
+   <div id="live-wallpaper" hidden aria-hidden="true"><video id="video-wallpaper" muted loop playsinline preload="metadata" disablepictureinpicture></video><img id="video-poster" alt=""></div>
+   <main class="scene-page">
+-    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
++    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="open-notebook">Notebook</button><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
+     <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
+     <form id="navigation" role="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Where will you go next?"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
+     <section id="destinations" aria-label="Destinations"><h2>YOUR DESTINATIONS</h2><cr-most-visited reflow-on-overflow></cr-most-visited></section>
+@@ -185,6 +204,19 @@
+     <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · Commands in the rail</span></footer>
+     <p id="message" role="status" aria-live="polite"></p>
+   </main>
++  <dialog id="notebook" aria-labelledby="notebook-title" aria-describedby="notebook-privacy">
++    <div class="notebook-heading"><div><h2 id="notebook-title">Your notebook</h2><p id="notebook-privacy">Notes and tasks stay in this profile on this Mac. Save explicitly; they are excluded from theme exports.</p></div><button id="notebook-close">Close</button></div>
++    <fieldset id="notebook-fields" disabled>
++      <label for="notebook-note">Notes</label><textarea id="notebook-note" maxlength="8192" placeholder="Make room for an idea…"></textarea>
++      <h3>Checklist</h3><p id="notebook-empty">A clear list. Add what matters next.</p><ul id="notebook-tasks" aria-label="Checklist"></ul>
++      <form id="notebook-add"><input id="notebook-task" aria-label="New task" maxlength="256" autocomplete="off" placeholder="Add a task"><button type="submit">Add task</button></form>
++    </fieldset>
++    <p id="notebook-count"></p>
++    <section id="notebook-conflict" aria-label="Saved-version conflict" hidden><h3>Another tab saved first</h3><p>Your draft is unchanged. Review the latest saved text, then choose. Saving your draft keeps this saved text in version history.</p><pre id="notebook-saved-preview"></pre><div class="actions"><button id="notebook-latest">Use latest saved</button><button id="notebook-overwrite">Save my draft as next version</button></div></section>
++    <div class="actions"><button id="notebook-save">Save notes and tasks</button><button id="notebook-held" hidden>Recover this tab’s draft</button><button id="notebook-discard" hidden>Close without saving</button></div>
++    <p id="notebook-status" role="status" aria-live="polite"></p>
++    <details><summary>Saved versions and recovery</summary><p>Up to eight previous saves are kept locally. Restoring loads a draft; Save keeps it. Clearing a draft does not erase saved versions. Clearing browser site data can remove this notebook and its versions.</p><label for="notebook-versions">Previous saved version</label><select id="notebook-versions"></select><div class="actions"><button id="notebook-restore">Restore version to draft</button><button id="notebook-clear">Clear draft</button></div></details>
++  </dialog>
+   <dialog id="studio" aria-labelledby="studio-title">
+     <header class="studio-header"><div><h2 id="studio-title">Customize</h2><p>Shape a browser that feels like yours.</p></div></header>
+     <div class="flow-presets" role="group" aria-label="Scene presets"><button data-preset="crimson"><strong>Crimson Flow</strong><span>Obsidian · currents · focus</span></button><button data-preset="focus"><strong>Focus</strong><span>Still · minimal · calm</span></button></div>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 558ace1661..35b4c8be64 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -6,6 +6,7 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
+ import type {VideoAsset} from './local_video.js';
+ import {WidgetEditor} from './widget_editor.js';
++import {NotebookView} from './notebook_view.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+@@ -17,6 +18,7 @@ function element<T extends HTMLElement>(id:string):T {
+   const value=document.getElementById(id); assert(value); return value as T;
+ }
+ const studio=element<HTMLDialogElement>('studio');
++const notebookRoot=element<HTMLDialogElement>('notebook');
+ const query=element<HTMLInputElement>('query');
+ let current:Appearance;
+ let original:Appearance|null=null;
+@@ -416,12 +418,14 @@ for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated
+ const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
+ const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+ const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
++const notebook=new NotebookView(notebookRoot,updateScene);
++element('open-notebook').addEventListener('click',()=>void notebook.open());
+ function updateScene() {
+   if(!current) {return;}
+-  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
++  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&!notebookRoot.open&&
+       !element('widget-canvas').contains(document.activeElement));
+   scene.update(!videoAsset&&current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
+-      studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
++      studio.open||canvasEditing||notebookRoot.open||element('widget-canvas').contains(document.activeElement));
+ }
+ element('widget-canvas').addEventListener('focusin',updateScene);
+ element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_model.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_model.ts
+new file mode 100644
+index 0000000000..cbd5f6ba53
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_model.ts
+@@ -0,0 +1,56 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++// Private user data. Never include this model in appearance import/export.
++export interface Task {id:string;text:string;done:boolean;}
++export interface NotebookContent {note:string;tasks:Task[];}
++export interface NotebookSnapshot {revision:number;savedAt:number;content:NotebookContent;}
++export interface NotebookRecord {version:1;current:NotebookSnapshot;history:NotebookSnapshot[];}
++const exact=(v:Record<string,unknown>,keys:string[])=>Object.keys(v).sort().join()===keys.sort().join();
++function object(value:unknown):Record<string,unknown> {
++  if(!value||typeof value!=='object'||Array.isArray(value)){throw Error('Invalid notebook data. Stored data was retained.');}
++  return value as Record<string,unknown>;
++}
++export function validateContent(value:unknown):NotebookContent {
++  const v=object(value);
++  if(!exact(v,['note','tasks'])||typeof v['note']!=='string'||v['note'].length>8192||
++      new TextEncoder().encode(v['note']).length>32768||!Array.isArray(v['tasks'])||v['tasks'].length>32) {
++    throw Error('Use a note up to 8,192 characters and at most 32 tasks.');
++  }
++  const ids=new Set<string>();const tasks:Task[]=v['tasks'].map(value=>{
++    const t=object(value);
++    if(!exact(t,['id','text','done'])||typeof t['id']!=='string'||!/^[a-f0-9-]{36}$/.test(t['id'])||ids.has(t['id'])||
++        typeof t['text']!=='string'||!t['text'].trim()||t['text'].length>256||typeof t['done']!=='boolean') {
++      throw Error('Tasks need unique identifiers and 1–256 characters each.');
++    }
++    ids.add(t['id']);return {id:t['id'],text:t['text'],done:t['done']};
++  });
++  return {note:v['note'],tasks};
++}
++export const emptyContent=():NotebookContent=>({note:'',tasks:[]});
++export const emptyRecord=():NotebookRecord=>({version:1,current:{revision:0,savedAt:0,content:emptyContent()},history:[]});
++const integer=(n:unknown)=>Number.isSafeInteger(n)&&Number(n)>=0;
++function snapshot(value:unknown):NotebookSnapshot {
++  const v=object(value);
++  if(!exact(v,['revision','savedAt','content'])||!integer(v['revision'])||!integer(v['savedAt'])||Number(v['savedAt'])>8640000000000000){throw Error('Invalid saved notebook version. Stored data was retained.');}
++  return {revision:v['revision'] as number,savedAt:v['savedAt'] as number,content:validateContent(v['content'])};
++}
++export function validateRecord(value:unknown):NotebookRecord {
++  if(value===undefined){return emptyRecord();}
++  const v=object(value);
++  if(!exact(v,['version','current','history'])||v['version']!==1||!Array.isArray(v['history'])||v['history'].length>8){throw Error('Unsupported notebook format. Stored data was retained.');}
++  const current=snapshot(v['current']),history=v['history'].map(snapshot);
++  let revision=current.revision;
++  for(const item of history){if(item.revision<=0||item.revision>=revision){throw Error('Invalid notebook version order. Stored data was retained.');}revision=item.revision;}
++  return {version:1,current,history};
++}
++export class NotebookConflict extends Error {
++  record:NotebookRecord;
++  constructor(record:NotebookRecord){super('Another tab saved first. Review the saved version before replacing it.');this.record=record;}
++}
++export function nextRecord(raw:unknown,expectedRevision:number,content:unknown,now=Date.now()):NotebookRecord {
++  const prior=validateRecord(raw),next=validateContent(content);
++  if(!integer(expectedRevision)||prior.current.revision!==expectedRevision){throw new NotebookConflict(prior);}
++  if(!integer(now)||now===0||now>8640000000000000||prior.current.revision===Number.MAX_SAFE_INTEGER){throw Error('Could not create a notebook version.');}
++  if(JSON.stringify(prior.current.content)===JSON.stringify(next)){return prior;}
++  return {version:1,current:{revision:prior.current.revision+1,savedAt:now,content:next},
++    history:[...(prior.current.revision?[prior.current]:[]),...prior.history].slice(0,8)};
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_store.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_store.ts
+new file mode 100644
+index 0000000000..399e897dbd
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_store.ts
+@@ -0,0 +1,31 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {nextRecord,validateRecord} from './notebook_model.js';
++import type {NotebookContent,NotebookRecord} from './notebook_model.js';
++async function database():Promise<IDBDatabase> {
++  return new Promise((resolve,reject)=>{
++    const r=indexedDB.open('l-browser-private-notebook',1);
++    r.onupgradeneeded=()=>r.result.createObjectStore('state');
++    r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result);};
++    r.onerror=()=>reject(Error('Local notebook storage is unavailable. No changes were saved.'));
++    r.onblocked=()=>reject(Error('Close older notebook tabs and try again.'));
++  });
++}
++export async function readNotebook():Promise<NotebookRecord> {
++  const db=await database();
++  try{return await new Promise((resolve,reject)=>{
++    const tx=db.transaction('state','readonly'),r=tx.objectStore('state').get('current');
++    tx.oncomplete=()=>{try{resolve(validateRecord(r.result));}catch(e){reject(e);}};
++    tx.onabort=()=>reject(Error('Could not read the notebook. Stored data was retained.'));
++  });}finally{db.close();}
++}
++export async function saveNotebook(expected:number,content:NotebookContent):Promise<NotebookRecord> {
++  const db=await database();
++  try{return await new Promise((resolve,reject)=>{
++    // Compare and write in the same serialized transaction, including history.
++    const tx=db.transaction('state','readwrite',{durability:'strict'}),store=tx.objectStore('state');
++    const r=store.get('current');let result:NotebookRecord;let failure:unknown;
++    r.onsuccess=()=>{try{result=nextRecord(r.result,expected,content);store.put(result,'current');}catch(e){failure=e;tx.abort();}};
++    tx.oncomplete=()=>resolve(result);
++    tx.onabort=()=>reject(failure||Error('Notebook could not be saved. Check free storage; the previous version was retained.'));
++  });}finally{db.close();}
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+new file mode 100644
+index 0000000000..7b6c054133
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+@@ -0,0 +1,109 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {emptyContent,emptyRecord,NotebookConflict,validateContent} from './notebook_model.js';
++import type {NotebookContent,NotebookRecord} from './notebook_model.js';
++import {readNotebook,saveNotebook} from './notebook_store.js';
++export class NotebookView {
++  private record:NotebookRecord=emptyRecord();private draft:NotebookContent=emptyContent();
++  private held:NotebookContent|null=null;private conflict:NotebookRecord|null=null;
++  private busy=false;private ready=false;private channel:BroadcastChannel|null=null;
++  private root:HTMLDialogElement;private changed:()=>void;
++  private el<T extends HTMLElement>(id:string):T{return document.getElementById(id) as T;}
++  constructor(root:HTMLDialogElement,changed:()=>void){
++    this.root=root;this.changed=changed;
++    this.el('notebook-note').addEventListener('input',()=>{this.draft.note=this.el<HTMLTextAreaElement>('notebook-note').value;this.controls();});
++    this.el('notebook-save').addEventListener('click',()=>void this.save(false));
++    this.el('notebook-overwrite').addEventListener('click',()=>void this.save(true));
++    this.el('notebook-latest').addEventListener('click',()=>{
++      if(!this.conflict){return;}this.held=structuredClone(this.draft);this.record=this.conflict;this.draft=structuredClone(this.record.current.content);this.conflict=null;this.render();this.note('Loaded the newer saved version. Recover this tab’s draft if needed.');
++    });
++    this.el('notebook-held').addEventListener('click',()=>{if(this.held){this.draft=this.held;this.held=null;this.render();this.note('Recovered this tab’s draft. Save to keep it.');}});
++    this.el('notebook-add').addEventListener('submit',e=>{e.preventDefault();
++      const input=this.el<HTMLInputElement>('notebook-task'),text=input.value.trim();
++      if(!text||this.draft.tasks.length>=32){this.note('Enter a task; at most 32 tasks can be saved.');return;}
++      this.draft.tasks.push({id:crypto.randomUUID(),text,done:false});input.value='';this.renderTasks();this.controls();input.focus();
++    });
++    this.el('notebook-restore').addEventListener('click',()=>{
++      const i=Number(this.el<HTMLSelectElement>('notebook-versions').value),item=this.record.history[i];
++      if(item){this.held=structuredClone(this.draft);this.draft=structuredClone(item.content);this.render();this.note('Previous version loaded as a draft. Save to restore it; your opening draft can be recovered.');}
++    });
++    this.el('notebook-clear').addEventListener('click',()=>{this.held=structuredClone(this.draft);this.draft=emptyContent();this.render();this.note('Cleared this draft. Save to keep it; saved versions remain available.');});
++    this.el('notebook-close').addEventListener('click',()=>this.close(false));
++    this.el('notebook-discard').addEventListener('click',()=>this.close(true));
++    root.addEventListener('cancel',e=>{e.preventDefault();this.close(false);});
++    root.addEventListener('close',()=>{this.channel?.close();this.channel=null;this.changed();});
++    window.addEventListener('beforeunload',e=>{if(this.root.open&&this.dirty()){e.preventDefault();e.returnValue='';}});
++    window.addEventListener('pagehide',e=>{if(!e.persisted){this.channel?.close();this.channel=null;}});
++  }
++  private dirty(){return JSON.stringify(this.draft)!==JSON.stringify(this.record.current.content);}
++  private note(text:string){this.el('notebook-status').textContent=text;}
++  async open(){
++    if(this.root.open){this.el('notebook-note').focus();return;}
++    this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
++    try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');this.el('notebook-note').focus();}
++    catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
++    finally{this.busy=false;this.controls();}
++    if(this.root.open){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());}
++  }
++  private async external(){
++    if(this.busy||!this.ready||!this.root.open){return;}
++    try{const record=await readNotebook();if(record.current.revision===this.record.current.revision){return;}
++      if(this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
++      else{this.record=record;this.draft=structuredClone(record.current.content);this.render();this.note('Updated from another tab.');}
++    }catch(e){this.note(e instanceof Error?e.message:'Could not refresh notebook.');}
++  }
++  private async save(replace:boolean){
++    if(this.busy||!this.ready||(!replace&&this.conflict)){return;}
++    this.busy=true;this.controls();
++    try{const content=validateContent(this.draft);const base=replace?this.conflict!.current.revision:this.record.current.revision;
++      this.record=await saveNotebook(base,content);this.draft=structuredClone(this.record.current.content);this.conflict=null;this.held=null;
++      this.channel?.postMessage(this.record.current.revision);this.render();this.note('Saved on this Mac. Earlier saved versions remain below.');
++    }catch(e){if(e instanceof NotebookConflict){this.conflict=e.record;}this.note(e instanceof Error?e.message:'Could not save notebook.');}
++    finally{this.busy=false;this.controls();}
++  }
++  private close(discard:boolean){
++    if(this.busy){return;}
++    if(!discard&&this.dirty()){this.note('Unsaved changes. Save them, keep editing, or choose Close without saving.');this.el('notebook-discard').hidden=false;return;}
++    this.root.close();this.el('open-notebook').focus();
++  }
++  private render(){
++    this.el<HTMLTextAreaElement>('notebook-note').value=this.draft.note;this.renderTasks();
++    const select=this.el<HTMLSelectElement>('notebook-versions');select.replaceChildren();
++    this.record.history.forEach((item,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`Version ${item.revision} · ${new Date(item.savedAt).toLocaleString()}`;select.append(o);});
++    this.controls();
++  }
++  private renderTasks(){
++    const list=this.el('notebook-tasks');list.replaceChildren();
++    this.draft.tasks.forEach((task,index)=>{
++      const row=document.createElement('li'),done=document.createElement('input'),text=document.createElement('input');
++      done.type='checkbox';done.checked=task.done;done.setAttribute('aria-label',`Complete task ${index+1}`);
++      done.addEventListener('change',()=>{task.done=done.checked;this.controls();});
++      text.type='text';text.value=task.text;text.maxLength=256;text.setAttribute('aria-label',`Task ${index+1}`);
++      text.addEventListener('input',()=>{task.text=text.value;this.controls();});row.append(done,text);
++      for(const [label,delta] of [['Move up',-1],['Move down',1],['Remove',0]] as const){
++        const button=document.createElement('button');button.type='button';button.textContent=delta<0?'↑':delta>0?'↓':'×';button.setAttribute('aria-label',`${label} task ${index+1}`);
++        button.disabled=delta!==0&&(index+delta<0||index+delta>=this.draft.tasks.length);
++        button.addEventListener('click',()=>{if(delta===0){this.held=structuredClone(this.draft);this.draft.tasks.splice(index,1);}else{const other=this.draft.tasks[index+delta]!;this.draft.tasks[index+delta]=task;this.draft.tasks[index]=other;}this.renderTasks();this.controls();this.el<HTMLButtonElement>('notebook-save').focus();});row.append(button);
++      }
++      list.append(row);
++    });
++    this.el('notebook-empty').hidden=this.draft.tasks.length!==0;
++  }
++  private controls(){
++    const disabled=this.busy||!this.ready;
++    this.el<HTMLTextAreaElement>('notebook-note').disabled=disabled;
++    this.el<HTMLFieldSetElement>('notebook-fields').disabled=disabled;
++    this.el<HTMLButtonElement>('notebook-save').disabled=disabled||!this.dirty()||!!this.conflict;
++    this.el<HTMLButtonElement>('notebook-clear').disabled=disabled;
++    this.el<HTMLButtonElement>('notebook-close').disabled=this.busy;
++    this.el<HTMLButtonElement>('notebook-restore').disabled=disabled||!this.record.history.length;
++    this.el<HTMLSelectElement>('notebook-versions').disabled=disabled||!this.record.history.length;
++    this.el('notebook-held').hidden=!this.held;this.el('notebook-discard').hidden=!this.dirty();
++    this.el('notebook-conflict').hidden=!this.conflict;
++    this.el<HTMLButtonElement>('notebook-overwrite').disabled=disabled;
++    this.el<HTMLButtonElement>('notebook-latest').disabled=disabled;
++    this.el<HTMLButtonElement>('notebook-held').disabled=disabled;
++    const other=this.conflict?.current.content;
++    this.el('notebook-saved-preview').textContent=other?other.note+'\n\n'+other.tasks.map(t=>(t.done?'☑ ':'☐ ')+t.text).join('\n'):'';
++    this.el('notebook-count').textContent=`${this.draft.note.length.toLocaleString()} / 8,192 characters · ${this.draft.tasks.length} / 32 tasks${this.dirty()?' · Unsaved':''}`;
++  }
++}
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,8 @@
+! Copyright 2026 Lokesh. Original fixture data: all rights reserved.
+! Controlled loopback filters only; not a maintained public protection list.
+|http://localhost:53443/probe/tracker$third-party,xmlhttprequest,script,image,subdocument
+|http://127.0.0.1:53443/probe/tracker$third-party,xmlhttprequest,script,image,subdocument
+|ws://localhost:53443/probe/tracker-websocket$websocket
+|http://127.0.0.1:53443/probe/tracker-worker$xmlhttprequest
+@@|http://127.0.0.1:53443/probe/allowed$xmlhttprequest
+|http://127.0.0.1:53443/probe/allowed$xmlhttprequest

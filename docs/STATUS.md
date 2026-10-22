@@ -5,7 +5,233 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — clock/timer layout foundation
+## Active checkpoint — security freshness guard
+
+- Full 26-section task remains active. Root **223b0eb** filtering foundation is
+  confirmed pushed; same private feature branch and licensing. Native remains
+  **603388d792bda512ef941c47facc95f41eba8f4f**, clean, 77 captured/replay-verified
+  patches. Existing app/profile/Keychain and animation regression coverage retained.
+- Corrected upstream checker: matching tag alone cannot return a freshness pass
+  while newer versions serve. Numeric ordering, nonzero rollout deduplication,
+  missing/unknown fractions, malformed metadata and 2 MiB response bound tested.
+  Actual official check returned **2**, matching155 pin but active156.0.8078.48,
+  .47 and155.0.8059.86. No automatic lock change.
+- Official October20 announcement lists critical fixes; applicability to155 is
+  unresolved and blocks release. Candidate156.0.8078.48 exact SHA and Mac/Arm/SDK
+  instructions reviewed; see UPDATES/SOURCES. No candidate source/toolchain sync,
+  baseline, patch port or build performed. SDK27 success on155 does not prove156.
+- **80 Python tests** and project validator pass. Existing native build reused;
+  no unnecessary Chromium rebuild for tooling. Native output51GiB,179GiB free.
+  [Sanitized evidence](../reports/verified/2026-10-22-upstream-review.json).
+- No build/app/download/test/replay running. Earlier owned protection servers were
+  stopped; independent split servers72886/72887 on53441/53442 preserved. Local
+  metadata/logs ignored under `reports/local/services/`; native last build log
+  `~/project-l-work/logs/ai-eligibility-build.log` remains the successful build.
+- Current uncommitted: checker/tests, docs/evidence and ignore for native-generated
+  disposable DNR fixture index. The generated index remains locally, never staged.
+  Pending audit/ordinary checkpoint push; no native uncommitted changes.
+- Lokesh **authorized the development component identity** on22October. Exact next:
+  checkpoint security guard; create only that key outside Git, retain private key
+  with restricted permissions, commit public key/ID metadata only. Continue native
+  protection adapter while keeping unfinished controls hidden. Public app/update
+  signing remains a separate decision. Engine upgrade/clean baseline/patch-port
+  drill is now a high-priority open gate; preserve working155 outputs and history.
+- Launch existing app: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. No setup/download or insecure flags needed.
+
+## Previous checkpoint — bounded filtering foundation
+
+- Full consolidated task remains active/unfinished. Same private feature branch,
+  licensing, profile/Keychain/security and native tree/output. Root **4e44662** AI
+  gate confirmed pushed; earlier **72f403e** notebook widget pushed. Native remains
+  **603388d792bda512ef941c47facc95f41eba8f4f**, 77 exact-replay-verified patches.
+- Original strict network-filter compiler: bounded UTF-8/lines/rules/patterns/domain
+  scopes, typed resources/party/scopes/case and exception priority. Unsupported
+  restrictions **or exceptions reject the whole input**, no partial pack/install.
+  No data download, third-party source/list, cosmetic/scriptlet/regex execution,
+  new signing key or production protection UI. This is foundation, not a blocker.
+- Actual native engine fixture: baseline9 received network labels→3 under filtering;
+  first-party allowed, selected third-party fetch/script/image/frame/redirect/socket
+  blocked; exception priority and matching main-frame navigation pass. Worker
+  generated/CacheStorage200 remain; its network fetch1→0 received labels. Private
+  window excludes fixture and allows baseline; no private extension permission.
+  Compiler-produced6-rule output loaded and network/worker cases retested passed.
+- Safety/format checks **8+11**, all **72 Python** tests + project validator and JS
+  syntax pass. Reused already verified native binary; no unnecessary full rebuild.
+  Exact fixture output comparison passes. [Evidence](../reports/verified/2026-10-22-protection-foundation.json).
+- Investigated official Chromium DNR, Brave MPL and EasyList CC/GPL data terms
+  (2026-10-22, sources in ARCHITECTURE); no dependency/list adopted or original
+  code relicensed. DNR component is the first candidate. Pinned native source
+  requires own public key/allowlist identity, and shares normal/private rulesets;
+  private exceptions/counters need explicit ephemeral tab/context handling.
+  GPC upstream force/test gates are not yet a product setting; none enabled.
+- Cleanup verified: fixture removed, Developer mode off, fixture worker/cache
+  removed and owned browser quit normally. Owned servers31473 and32800 stopped
+  with SIGINT and sessions completed. No build/browser/download/test/replay active.
+  Existing independent split servers72886/72887 on53441/53442 remain preserved.
+  Raw captures ignored `reports/local/protection/`; logs
+  `~/project-l-work/logs/protection-fixture.log`, `protection-compiled-fixture.log`.
+  Native build logs remain `ai-eligibility-build.log`, `notebook-widget-final-build.log`.
+- Current root changes: filtering compiler/tests/fixtures, architecture/registry/
+  testing/status and sanitized evidence, pending final audit/normal checkpoint push.
+  No native uncommitted changes. Privacy data/media/logs/profiles/binaries excluded.
+- Exact next: audit/commit/push this coherent foundation, then implement native
+  profile-owned protection adapter over RulesMonitorService and a reviewed packaged
+  rule format, with explicit private ephemeral exceptions and counters. Resolve own
+  component identity without creating signing keys outside the explicit decision
+  boundary; no copied vendor key/allowlist bypass. Keep product controls hidden
+  until adapter/lists/normal-private semantics and runtime fixtures pass. C still
+  needs licensed maintained list/coverage, cosmetic subset, site modes/exceptions,
+  real counters, authenticated update/rollback and overhead/site compatibility.
+- Launch normal app: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Fixture continuation:
+  `python3 tests/fixtures/protection/serve.py --port 53443` then owned profile URL
+  `http://127.0.0.1:53443/`; do not reuse regular browsing data. Inspect processes
+  first. Full 26-section acceptance remains tracked in FEATURE-STATUS crosswalk.
+
+## Previous checkpoint — unconfigured AI service eligibility
+
+- Continuing all master requirements on `codex/l-browser-native-redesign`. Widget
+  checkpoint **72f403e** confirmed pushed normally, repository still PRIVATE.
+  Native **603388d792bda512ef941c47facc95f41eba8f4f**, **77 patches**. No accounts,
+  provider, keys, dependencies, identity/profile/Keychain or security changes.
+- Fixed the actually observed upstream AI Mode button/placeholder during new-tab
+  load. Native embedder configuration now disables this unconfigured capability
+  and its startup/scheduled/direct eligibility requests, including with cached
+  response/experiment settings. Ordinary search provider configuration is retained.
+- Native build PASS **7m43.67s / 209 steps / 2 jobs**, log
+  `~/project-l-work/logs/ai-eligibility-build.log`. Initial dependency estimate was
+  1709; native restat reduced actual work. No second build/download was started.
+- Actual app: Cmd+T and sidebar New tab show normal navigation placeholder with
+  no AI button; private new tab likewise; ordinary HTTPS rendered. Bounded default-
+  mode diagnostic NetLog parsed after normal quit: 9040 events/163 URL events,
+  zero inspected `/async/folae` endpoint events. Other upstream destinations remain
+  unresolved in NETWORK-INVENTORY; not an absence-of-all-traffic claim. Diagnostic
+  logging switch raised upstream notice; normal restart omitted it. Debug eligibility
+  page refused by its existing gate; gate kept and check not counted as a pass.
+- Native **77 ordered patch/hash/tree replay PASS**, temporary index removed.
+  Project validator passes. No full component/browser-test
+  executable rebuilt or unit-result claim for this small native gate.
+- Test app running only owned `local-video-20261022`, without logging option.
+  Regular profile closed. No build/download active. New independent protection
+  fixture PID31473/session8981 on loopback53443; log
+  `~/project-l-work/logs/protection-fixture.log`; prior split servers preserved.
+- Independent in-progress stage C work: original request/worker/WebSocket fixture,
+  8 server-safety tests pass; native DNR engine/license assessment in ARCHITECTURE.
+  No blocker/list/provider incorporated or misleading production protection UI.
+- Exact next: finish 77-patch replay and source/private audit, commit/push the AI
+  gate checkpoint; immediately run owned-profile baseline/DNR fixture cases, then
+  remove fixture/restore Developer mode and document observed allow/block semantics.
+  Continue native protection adapter only after these semantics and license gates.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  No diagnostic flags needed. Remaining full master sections are tracked in the
+  capability crosswalk; this checkpoint does not complete the product.
+
+## Previous checkpoint — optional notebook widget and refresh lifecycle
+
+- Continuing the full consolidated brief, stage B; no setup/identity/profile/Keychain/
+  licensing/security or visibility change. Same feature branch. Previous root
+  `e24d7aa` confirmed pushed. Native **`9f248957a5e1f796fc47af56ef349fdc6d2d2784`**,
+  **76 patches** (0075 layout/prefs, 0076 refresh/focus). Root **72f403ee42ea238ee3033fd4cb541a48ad0dbeb5** pushed normally; remote SHA matched and PRIVATE retained.
+- One optional widget over the existing private notebook: saved excerpt, actual
+  tasks/completion count, same editor/store. Shared three-widget collision/resize/
+  grid/keyboard/lock/Undo system; appearance **v5, 33 fields**, v1–v4 migration.
+  Hidden/disabled closed widgets release channels and own no polling. Newest-read
+  generation prevents stale response/error replacement; notifications while busy
+  refresh afterward. This is an inspected race repair with a deterministic test,
+  not a claim of having reproduced user data loss.
+- Actual app: saved size/visibility/content survived normal restart, Arrange focuses
+  selector, notebook pointer resize **384×336→432×384**, Cancel restores saved size;
+  keyboard size and Undo/Redo, shared lock, hide Apply/enable Cancel/re-enable Apply,
+  save through same editor, new tab, hidden-tab refresh after switching. Actual
+  v4 import retained all five v5 fields. Actual v5 export **731 bytes / 33 keys**,
+  no notebook/media/browsing contents. Private page excludes widgets. HTTPS page
+  rendered. Dark/light inspected; attempted native narrow-menu automation did not
+  establish a new final-build narrow pass, retained as open OS matrix rather than
+  claiming menu invocation equals resize. Prior narrow evidence remains separate.
+- Final native build PASS **12.49s / 15 steps / 2 jobs**, after first widget build
+  PASS **52.51s / 39**. Logs `~/project-l-work/logs/notebook-widget-build.log` and
+  `notebook-widget-final-build.log`. Initial pointer attempts used wrong coordinates;
+  actual pointer trace calibrated Retina mapping before successful resize.
+- Checks: 615 geometry, 18 controller, 90 appearance/migration/export, 5 refresh,
+  50 notebook, 867 contrast, 29 scene, 47 media, 21 timer, 53 Python + validator PASS.
+  Exact **76 patch/hash/tree replay + 13 authoring pairs PASS**, using a temporary index.
+- Owned browser quit normally; regular profile remained closed and untouched.
+  Profiles and generated test notes/media stay outside Git. Raw captures/fixture
+  export in ignored `reports/local/notebook-widget/`. Independent split servers
+  72886/72887, ports 53441/53442 preserved. No build/download/test/replay remains active.
+- Limits: broader crash/quota/VoiceOver/OS modes, preset library, utility panels and
+  remaining master capabilities unfinished. No complete accessibility/release claim.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Customize → Widgets → Local notebook → Apply; Arrange widgets for shared layout.
+- Exact next: completed 76-patch/13-authoring-pair replay; audit/commit/push this coherent
+  checkpoint, then immediately inspect unavailable upstream AI/service entry points
+  observed during initial new-tab/private loading; suppress unsupported affordances
+  through appropriate product eligibility, preserving normal search/navigation.
+  Continue stage C filtering architecture/license investigation and deterministic
+  request fixtures. Do not incorporate third-party source/lists before licensing.
+
+## Previous checkpoint — private notebook foundation
+
+- Objective: continue every consolidated requirement in verified stages, not stop
+  after one checkpoint. Root began `107a6ed`, same private feature branch
+  `codex/l-browser-native-redesign`; no setup, new checkout, identity/profile/
+  Keychain/license/security change or release. Native **`94718db5d98c25b48794afb3f48479c2fd84042a`**,
+  **74 reproducible patches**. Root **e24d7aa1c48c9de54ee808bae679d46c7e07bce3** pushed normally; remote SHA matched and repository remained PRIVATE.
+- Added original modular local notebook: notes up to 8,192 characters, 32 editable,
+  reorderable/checkable tasks; explicit saves, eight previous saved versions,
+  recoverable clear/removal/draft replacement, stale-save conflict review. Native
+  appearance exports contain no notebook content. No new service/dependency or
+  encryption claim; this is profile-local browser storage, not Keychain-protected notes.
+- Actual runtime: save, task complete/reorder, saved-clear/version restoration,
+  Escape retention, native tab-close warning/Cancel, new-tab and normal-restart
+  persistence; dirty-tab conflict/recover-local-draft and clean-tab update. Initial
+  note focus was attempted while disabled; final build focuses enabled Notes.
+  Actual aborted IndexedDB write preserved the record; strict durability request
+  observed. Unsupported version disabled editing/saving; fixture marker restored
+  and all note/task content retained. One automation Close match selected a tab
+  instead of the panel; no data-loss outcome was treated as a pass.
+- Light/dark and actual 1750×2260 narrow native window inspected without clipped
+  task controls. Separate owned profile opens empty; Incognito excludes Notebook
+  and direct internal URL returns ERR_INVALID_URL. This is not a full profile/
+  extension/VoiceOver/crash-isolation audit. Raw captures stay ignored in
+  `reports/local/notebook/`. [Evidence](../reports/verified/2026-10-22-notebook.json).
+- Build: first GRIT attempt failed at 13 resources / 10 allocated. Increasing the
+  reservation caused broad resource-ID churn; that build was interrupted cleanly.
+  Chromium's native WebUI bundler now preserves the original allocation and modular
+  authoring. Bundle build PASSED **2m27.31s / 829 steps / 2 jobs**; final focus/
+  filled-action contrast build PASSED **11.32s / 15 steps / 2 jobs**. Logs under
+  `~/project-l-work/logs/`: `notebook-panel-build.log` (failed),
+  `notebook-resource-build.log` (interrupted), `notebook-bundle-build.log`,
+  `notebook-focus-build.log`. Earlier attempts remain honest history, not rewritten.
+- Checks: **50** notebook model/history/conflict, **867** accent/surface/filled-action
+  contrast, preserved **237** geometry/**14** controller/**77** appearance/**29**
+  scene/**47** media/**21** timer; **53** Python + project validator PASS.
+  Exact **74 ordered patch/hash/tree replay** and **12 authoring pairs** PASS.
+  One test invocation used the wrong cwd; corrected root invocation passed.
+- No build/download/test/browser active. Both owned test profiles quit normally:
+  `~/project-l-work/profiles/local-video-20261022` retains generated video, widget
+  layout and disposable notebook; `local-video-isolation-20261022` notebook remains
+  empty. Existing independent split servers 72886/72887 on 53441/53442 preserved.
+  During interruption the regular profile opened; user closed it explicitly before
+  isolated testing continued. No test edits were made there.
+- Limits: notebook panel only so far; spatial widget integration comes next.
+  Unsaved drafts are memory-only with close warnings, not crash recovery. Corrupt/
+  future stored data is retained/refused, not automatically repaired. Retained
+  versions are bounded and browser storage clearing can remove them. Full OS
+  accessibility, long-running storage/quota/eviction and crash/power-loss matrix open.
+- Launch: `cd /Users/human/Downloads/HumanBP` then `python3 scripts/product.py launch`.
+  Start page → Notebook; Save notes and tasks explicitly. Recovery is under Saved
+  versions and recovery. Keep component app inside its output tree.
+- Exact next (immediately after the checkpoint push): add optional notebook widget
+  visibility/geometry to the one native appearance/layout system and versioned
+  migrations; generalize collision handling for three real widgets. Reuse this
+  notebook store/editor, no second data implementation. Verify resize/keys/Cancel/
+  restart, hidden work cancellation and exports without content; build with two
+  jobs only after checking no prior build is active. Then continue customization/
+  accessibility and stage C protection-engine/license investigation.
+
+## Previous checkpoint — clock/timer layout foundation
 
 - Consolidated brief, stage B: shared widget geometry/editor delivered in bounded
   scope. Start root `c39f074`; current branch `codex/l-browser-native-redesign`.

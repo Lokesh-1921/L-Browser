@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "L Browser loopback protection fixture",
+  "version": "1.0",
+  "description": "Deterministic local-network rules for disposable testing only. No product blocker or remote lists.",
+  "permissions": ["declarativeNetRequest"],
+  "declarative_net_request": {
+    "rule_resources": [{"id": "local_fixture", "enabled": true, "path": "rules.json"}]
+  }
+}

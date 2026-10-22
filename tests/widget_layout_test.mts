@@ -24,4 +24,10 @@ for(let i=0;i<100;i++){history.push({...d,timerX:i});}
 let count=0;while(history.canUndo){history.undo();++count;}check(()=>assert.equal(count,50,'editing history bounded at 50 changes'));
 history.begin(d);check(()=>assert.equal(history.canUndo,false,'new edit session resets history'));
 check(()=>assert.throws(()=>history.push({...d,timerHeight:100000})));
+for(const width of [1,180,264,500,800,1180,2400])for(const h of [264,360,456])for(const x of [0,500,1000])for(const y of [0,500,1000]) {
+ const v={...d,clockX:x,clockY:y,timerX:1000-x,timerY:1000-y,notebookX:x,notebookY:y,notebookHeight:h};
+ const r=layoutWidgets(v,width,360,['clock','timer','notebook']);
+ check(()=>{const values=Object.values(r.rects);for(const a of values){assert.ok(a.x>=0&&a.x+a.width<=width+.01);assert.ok(a.y>=0&&a.y+a.height<=r.height+.01);for(const b of values){if(a!==b){assert.equal(overlaps(a,b),false);}}}});
+ const edited=changeWidget(v,'notebook','move',48,24,width,r.height,['clock','timer','notebook']);check(()=>assert.ok(validLayout(edited)));
+}
 console.log(`PASS: ${cases} widget geometry, safety, responsive and editing-history checks`);

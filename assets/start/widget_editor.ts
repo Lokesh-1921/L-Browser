@@ -1,7 +1,7 @@
 // Copyright 2026 Lokesh. Original contributions: all rights reserved.
-import {changeWidget,layoutDefaults,layoutWidgets,LayoutHistory,pickLayout} from './widget_layout.js';
+import {changeWidget,layoutDefaults,layoutWidgets,LayoutHistory,pickLayout,widgetIds,widgetElement,widgetName} from './widget_layout.js';
 import type {WidgetId,WidgetLayout} from './widget_layout.js';
-interface State extends WidgetLayout {showClock:boolean;showTimer:boolean;}
+interface State extends WidgetLayout {showClock:boolean;showTimer:boolean;showNotebook:boolean;}
 interface Adapter {state:()=>State;draft:(v:WidgetLayout)=>void;commit:(v:WidgetLayout)=>void;begin:()=>void;cancel:()=>void;}
 export class WidgetEditor {
   private canvas:HTMLElement;private panel:HTMLElement;private adapter:Adapter;
@@ -10,7 +10,7 @@ export class WidgetEditor {
   private abort=new AbortController();private observer:ResizeObserver;
   constructor(canvas:HTMLElement,panel:HTMLElement,adapter:Adapter) {
     this.canvas=canvas;this.panel=panel;this.adapter=adapter;const signal=this.abort.signal;
-    for(const id of ['clock','timer'] as const) {
+    for(const id of widgetIds) {
       for(const kind of ['move','resize'] as const) {
         const handle=this.el(`${id}-${kind==='move'?'handle':'resize'}`);
         handle.addEventListener('click',()=>{if(!this.editing){this.selected=id;this.adapter.begin();}else{this.selected=id;this.render();}},{signal});
@@ -54,7 +54,7 @@ export class WidgetEditor {
     window.addEventListener('pagehide',e=>{if(!e.persisted){this.abort.abort();this.observer.disconnect();}},{signal});
   }
   private el<T extends HTMLElement>(id:string):T {return document.getElementById(id) as T;}
-  private visible():WidgetId[] {const s=this.adapter.state();return [...(s?.showClock?['clock' as const]:[]),...(s?.showTimer?['timer' as const]:[])];}
+  private visible():WidgetId[] {const s=this.adapter.state();return [...(s?.showClock?['clock' as const]:[]),...(s?.showTimer?['timer' as const]:[]),...(s?.showNotebook?['notebook' as const]:[])];}
   private baseHeight(){return 360;}
   begin(){this.editing=true;this.history.begin(this.adapter.state());this.render();this.el('canvas-widget').focus();}
   end(){this.endGesture(false);this.editing=false;this.render();}
@@ -68,7 +68,7 @@ export class WidgetEditor {
     const dx=key==='ArrowLeft'?-24*multiple:key==='ArrowRight'?24*multiple:0;
     const dy=key==='ArrowUp'?-24*multiple:key==='ArrowDown'?24*multiple:0;
     this.apply(changeWidget(this.adapter.state(),this.selected,kind,dx,dy,this.canvas.clientWidth,this.baseHeight(),this.visible()));
-    this.note(`${this.selected==='clock'?'Clock':'Timer'} ${kind==='move'?'position':'size'} updated.`);
+    this.note(`${widgetName(this.selected)} ${kind==='move'?'position':'size'} updated.`);
   }
   private moveGesture(e:PointerEvent){
     const g=this.gesture;if(!g||g.pointer!==e.pointerId){return;}
@@ -86,17 +86,17 @@ export class WidgetEditor {
     const s=this.adapter.state();if(!s){return;}
     const visible=this.visible();if(!visible.includes(this.selected)){this.selected=visible[0]||'timer';}
     const minimums:Partial<Record<WidgetId,number>>={};
-    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock');
+    for(const id of visible){const el=this.el(widgetElement(id));
       el.style.width=Math.min(this.canvas.clientWidth,s[`${id}Width`])+'px';
       el.style.minHeight=s[`${id}Height`]+'px';minimums[id]=el.offsetHeight;
     }
     const result=layoutWidgets(s,this.canvas.clientWidth,this.baseHeight(),visible,'clock',minimums);
     const height=Math.ceil(result.height)+'px';if(this.canvas.style.height!==height){this.canvas.style.height=height;}
-    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock'),r=result.rects[id]!;
+    for(const id of visible){const el=this.el(widgetElement(id)),r=result.rects[id]!;
       el.style.left=r.x+'px';el.style.top=r.y+'px';
       el.toggleAttribute('data-selected',this.editing&&this.selected===id);
     }
-    for(const id of ['clock','timer'] as const){const locked=s.widgetLayoutLocked;
+    for(const id of widgetIds){const locked=s.widgetLayoutLocked;
       this.el<HTMLButtonElement>(`${id}-resize`).hidden=!this.editing;
       this.el<HTMLButtonElement>(`${id}-resize`).disabled=locked;
       this.el<HTMLButtonElement>(`${id}-handle`).disabled=this.editing&&locked;
@@ -110,6 +110,6 @@ export class WidgetEditor {
     this.el<HTMLButtonElement>('canvas-undo').disabled=!this.history.canUndo||!!this.gesture;
     this.el<HTMLButtonElement>('canvas-redo').disabled=!this.history.canRedo||!!this.gesture;
     for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-adjust]')) {b.disabled=s.widgetLayoutLocked||visible.length===0||!!this.gesture;}
-    this.el('canvas-size').textContent=visible.length?`${this.selected==='clock'?'Clock':'Timer'}: ${s[`${this.selected}Width`]} × ${s[`${this.selected}Height`]} px`:'Enable a widget in Customize → Widgets.';
+    this.el('canvas-size').textContent=visible.length?`${widgetName(this.selected)}: ${s[`${this.selected}Width`]} × ${s[`${this.selected}Height`]} px`:'Enable a widget in Customize → Widgets.';
   }
 }

@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>L Browser protection fixture</title>
+<style>body{font:16px/1.6 system-ui;max-width:900px;margin:48px auto;padding:24px;background:#141117;color:#f5eff2}button{font:inherit;padding:10px 16px;margin:8px 8px 8px 0}pre{white-space:pre-wrap}iframe{width:260px;height:80px;border:1px solid #b9adb5}li{padding:4px}a{color:#ff8da0}</style>
+<h1>Protection request fixture</h1><p>Only loopback requests, started explicitly. This is test infrastructure, not the L Browser protection center. Use a disposable profile. Results report browser outcomes and actual server hits; they do not infer why a request failed.</p>
+<p>127.0.0.1 and localhost are different sites. Two ports alone would test different origins, not third-party classification.</p>
+<button id="run">Run request cases</button><button id="worker">Run service-worker cases</button><button id="cleanup">Remove this fixture’s worker/cache</button>
+<p id="status" role="status">Ready. No test requests started.</p><ol id="results"></ol><div id="frames"></div><h2>Actual received request labels</h2><pre id="events">No run yet.</pre>
+<script type="module" src="app.js"></script></html>

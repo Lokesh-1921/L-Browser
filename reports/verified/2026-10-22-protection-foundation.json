@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-22",
+  "native_head": "603388d792bda512ef941c47facc95f41eba8f4f",
+  "patch_count": 77,
+  "scope": "Experimental strict filter compiler and native network-engine fixtures; no shipped protection center",
+  "reused_build": "AI-gate build463.67s/209steps/2jobs; no unnecessary new Chromium build for fixture-only work",
+  "observed": [
+    "Unfiltered actual browser fetch/script/image/frame/redirect/WebSocket cases reach server:9fixed labels.",
+    "Native DNR original fixture permits first-party allowed/tracker fetch and redirect source; blocks third-party target/resources/socket:3received labels.",
+    "Higher-priority allow over overlapping block succeeds. Matching tracker-frame main-frame URL renders and reaches server.",
+    "Worker-generated and CacheStorage responses return200; native network fetch goes from200/one received label to failure/zero labels.",
+    "Private window has no fixture access and baseline requests succeed; no private permission granted.",
+    "Compiler-produced six-rule fixture loaded in native browser without error; request/worker outcomes reproduced.",
+    "Fixture worker/cache cleaned; extension removed, Developer mode off, owned app quit normally."
+  ],
+  "automated": {
+    "server_safety_tests": 8,
+    "filter_pack_tests": 11,
+    "total_python_tests": 72,
+    "project_validator": "pass",
+    "javascript_syntax": "pass",
+    "exact_compiler_fixture": "pass"
+  },
+  "limits": [
+    "No browser-owned component, native protection UI, maintained provider/list, cosmetic filtering, remote updates or production counter.",
+    "No full format equivalence: unsupported restrictions/exceptions reject entire input with no partial ruleset.",
+    "Normal/private ruleset sharing requires native ephemeral context handling before integration.",
+    "No real-site protection or overhead claims."
+  ],
+  "licensing": "Original code and loopback data only; Chromium obligations retained. Third-party engine/list terms investigated but no incorporation or original-code relicensing."
+}

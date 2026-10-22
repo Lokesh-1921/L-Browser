@@ -1,6 +1,6 @@
 # macOS arm64 feature matrix
 
-Updated 2026-10-21. The native baseline and Project L identity have passed bounded
+Updated 2026-10-22. The native baseline and Project L identity have passed bounded
 browsing smoke tests; see [actual identity results](../reports/verified/2026-10-20-macos-identity.json).
 A = available in upstream desktop architecture, C = configuration/integration,
 D = development, E = external service/rights, F = deferred, U = unsupported in
@@ -25,10 +25,10 @@ each applicable row still needs its complete tests on the release candidate.
 | Toolbar action/layout customization | C/D, bounded development observed | Six optional native actions, order/labels, constrained editing, presets and reversible preview. GUI palette/keyboard/native overflow and Cancel passed; broad action/drag matrix remains open. Essential navigation/site identity protected; arbitrary placement unsupported |
 | New-tab wallpaper/shortcuts/search | C/D, partial | Internal local start page, real custom links and native HTTP/HTTPS classification; local bounded wallpaper needs broader malformed-file testing |
 | Optional network widgets | F | No services/widgets in first release |
-| Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; Customize v2 import/export/reset with strict 15-field schema and v1 migration; 50 parser cases pass. Native GUI acceptance is separate |
+| Settings search/reset/validated non-sensitive transfer | C/D, partial | Upstream settings search retained; Customize v5 import/export/reset with strict 33-field schema and v1–v4 migration; 90 parser checks pass. Native GUI acceptance is separate |
 | Vertical tabs | A/C, development observed | Real upstream TabStripModel/Views sidebar default, collapse/resize/pin/unpin observed; physical reorder confirmed by Lokesh; detach/merge/large-list qualification pending |
-| Named spaces | D, development observed | Native saved-group adapter, real membership, name/icon/accent/order, safe unregister and selected-space restart; same profile storage. Crash Restore duplication is observed; reconciliation and broader restore/drag/VoiceOver matrices remain open |
-| Two-page split view | F | Existing upstream controls are retained but not product-qualified for lifecycle/session/permission/focus behavior |
+| Named spaces | D, development observed | Native saved-group adapter, real membership, name/icon/accent/order, safe unregister and selected-space restart; same profile storage. Crash Restore duplication was repaired with a bounded regression; broader restore/drag/VoiceOver matrices remain open |
+| Two-page split view | A/C/D, partial | Native split commands and real panes have bounded layout/focus/permission/download/session evidence; broader lifecycle/VoiceOver/media still unqualified |
 | Keyboard shortcuts/command search | A/C/D, development observed | Native local tab/bookmark/history/action providers, category filtering and keyboard execution; two configurable product shortcuts with conflict checks, Apply/Cancel/reset and restart persistence. Established shortcuts remain native/read-only in the guide |
 | Focus mode | C/D, development observed | Temporary per-window native layout hides tabs, preserves rail/origin/navigation and saved sidebar state. Normal/private/window/fullscreen/narrow checks are bounded in STATUS |
 | Trackpad gestures/native menus/Retina/appearance | A/C | Verify scroll, back/forward, full screen, multiple displays/scales and reduced motion |
