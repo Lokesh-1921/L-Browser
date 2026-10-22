@@ -5,7 +5,41 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — bounded filtering foundation
+## Active checkpoint — security freshness guard
+
+- Full 26-section task remains active. Root **223b0eb** filtering foundation is
+  confirmed pushed; same private feature branch and licensing. Native remains
+  **603388d792bda512ef941c47facc95f41eba8f4f**, clean, 77 captured/replay-verified
+  patches. Existing app/profile/Keychain and animation regression coverage retained.
+- Corrected upstream checker: matching tag alone cannot return a freshness pass
+  while newer versions serve. Numeric ordering, nonzero rollout deduplication,
+  missing/unknown fractions, malformed metadata and 2 MiB response bound tested.
+  Actual official check returned **2**, matching155 pin but active156.0.8078.48,
+  .47 and155.0.8059.86. No automatic lock change.
+- Official October20 announcement lists critical fixes; applicability to155 is
+  unresolved and blocks release. Candidate156.0.8078.48 exact SHA and Mac/Arm/SDK
+  instructions reviewed; see UPDATES/SOURCES. No candidate source/toolchain sync,
+  baseline, patch port or build performed. SDK27 success on155 does not prove156.
+- **80 Python tests** and project validator pass. Existing native build reused;
+  no unnecessary Chromium rebuild for tooling. Native output51GiB,179GiB free.
+  [Sanitized evidence](../reports/verified/2026-10-22-upstream-review.json).
+- No build/app/download/test/replay running. Earlier owned protection servers were
+  stopped; independent split servers72886/72887 on53441/53442 preserved. Local
+  metadata/logs ignored under `reports/local/services/`; native last build log
+  `~/project-l-work/logs/ai-eligibility-build.log` remains the successful build.
+- Current uncommitted: checker/tests, docs/evidence and ignore for native-generated
+  disposable DNR fixture index. The generated index remains locally, never staged.
+  Pending audit/ordinary checkpoint push; no native uncommitted changes.
+- Lokesh **authorized the development component identity** on22October. Exact next:
+  checkpoint security guard; create only that key outside Git, retain private key
+  with restricted permissions, commit public key/ID metadata only. Continue native
+  protection adapter while keeping unfinished controls hidden. Public app/update
+  signing remains a separate decision. Engine upgrade/clean baseline/patch-port
+  drill is now a high-priority open gate; preserve working155 outputs and history.
+- Launch existing app: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. No setup/download or insecure flags needed.
+
+## Previous checkpoint — bounded filtering foundation
 
 - Full consolidated task remains active/unfinished. Same private feature branch,
   licensing, profile/Keychain/security and native tree/output. Root **4e44662** AI

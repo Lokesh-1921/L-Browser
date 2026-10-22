@@ -82,3 +82,20 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   after actual shader compilation failed. `-showComponent` reported build 27A266a
   uninstalled; the download command reported 838.9 MB. Installation outcome is
   recorded separately in current status, not inferred from starting the command.
+
+## Security freshness review — 22 October 2026
+
+- [Mac arm64 active release sample](https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20):
+  duplicate zero-fraction rows coexist with nonzero rows; 156.0.8078.48 is active.
+  The checker deduplicates nonzero versions and compares numeric components.
+- [October 20 desktop stable announcement](https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02018666648.html):
+  newer stable announcement includes critical fixes. Applicability triage for our
+  older engine is incomplete; no affected-CVE or safety conclusion is invented.
+- [Candidate tag](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48?format=JSON):
+  `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`.
+  Candidate [Mac instructions](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48/docs/mac_build_instructions.md),
+  [Apple Silicon instructions](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48/docs/mac_arm64.md),
+  [official SDK inputs](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48/build/config/mac/mac_sdk.gni)
+  and [SDK minimum](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48/build/config/mac/mac_sdk_overrides.gni)
+  were read through official Gitiles JSON/TEXT responses. SDK 26.5/build25F70,
+  minimum SDK15; no new build, runtime-minimum or SDK27 compatibility claim.

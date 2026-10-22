@@ -19,6 +19,10 @@ The full redesign is unfinished;
 spaces now have bounded native checks; broader accessibility and compatibility
 qualification remains open.
 
+**Engine update review open (22 October 2026):** the tested build remains
+155.0.8059.85; newer stable releases require security triage and an upgrade drill.
+See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
+
 **Development stage:** no signed/notarized public app, installer, automatic updater
 or download website is available. See [current results and limits](docs/STATUS.md).
 

@@ -294,3 +294,13 @@ Match a resource path as a main frame and verify navigation is not blocked; veri
 the test extension is absent from private mode. Cleanup worker/cache, remove fixture
 and restore Developer mode before closing. Never call this a shipped blocker,
 network/privacy completion, cosmetic filtering, maintained lists or a performance test.
+
+## Engine freshness checker
+
+`python3 -m unittest discover -s tests -p test_upstream_freshness.py` covers
+numeric ordering, duplicate/zero rollout rows, missing/unknown status, invalid
+metadata, response bounds and exit-code behavior. On 22 October the online command
+returned **2** for newer active releases despite the unchanged pin still matching
+its official tag. This is expected attention, not an infrastructure failure.
+No native rebuild is appropriate for this standalone metadata check. Candidate
+156 clean baseline, patch port, build and runtime regression checks remain unrun.

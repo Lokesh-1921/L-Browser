@@ -1,0 +1,39 @@
+{
+  "checked_on": "2026-10-22",
+  "scope": "metadata tooling and upgrade assessment, not a native engine upgrade",
+  "root_base": "223b0ebaec10f14b2b7fb399818b553675ff6767",
+  "native_head": "603388d792bda512ef941c47facc95f41eba8f4f",
+  "patch_count": 77,
+  "active_engine": "155.0.8059.85",
+  "active_lock_changed": false,
+  "online_exit_code": 2,
+  "pin_tag_matches": true,
+  "newer_nonzero_versions": [
+    "156.0.8078.48",
+    "156.0.8078.47",
+    "155.0.8059.86"
+  ],
+  "candidate": {
+    "version": "156.0.8078.48",
+    "commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+    "official_sdk": "26.5",
+    "official_sdk_build": "25F70",
+    "sdk_minimum": "15",
+    "native_arm_instructions_read": true,
+    "build_run": false,
+    "patch_port_run": false
+  },
+  "automated": {
+    "focused_tests": 8,
+    "all_python_tests": 80,
+    "project_validator": "pass"
+  },
+  "native_build": "reused existing build; no changed native source",
+  "release_gate": "critical-fix applicability unresolved; engine update drill required",
+  "limitations": [
+    "No claim that a particular CVE affects155 without triage",
+    "Metadata sample is not a complete vulnerability assessment",
+    "No new dependency/source sync or candidate build",
+    "SDK27 compatibility for156 unverified"
+  ]
+}
