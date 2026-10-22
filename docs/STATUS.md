@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Active checkpoint — clean156 build and independent profile checks
 
-- Root prior checkpoint **e1c6a150b8edaac86fb570e1460dbd6c5c49c8ec** confirmed
+- Profile-fixture checkpoint **e1bc5954b7ebf6a56569c01dfd25ebc4df629769** confirmed
   pushed to private `codex/l-browser-native-redesign`. Same licensing and native
   product checkpoint **616daf6f9f73fe43c7d27e868e1086d49929184d**, 78 captured
   patches. No native source edit or duplicate setup/build. Original155 outputs,
@@ -15,7 +15,7 @@ have compiled and received the bounded runtime checks below. No public release.
 - **156 dependency sync completed successfully. Clean baseline build is running**,
   PID47080/tool session63817; siso50837 uses two jobs, log
   `~/project-l-work/logs/engine-156-baseline-build.log`. Latest observation:
-  ~18,000 actions at47minutes,148GiB free; remaining action count is dynamic,
+  ~19,700 actions at52minutes,148GiB free; remaining action count is dynamic,
   not an ETA. No candidate build record or runtime pass yet. Native branch
   `codex/engine-baseline-156.0.8078.48`, exact unmodified source
   **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. State marker outside Git
@@ -47,12 +47,20 @@ have compiled and received the bounded runtime checks below. No public release.
   Owned profiles retained outside Git; own fixture data cleared. Independent split
   servers72886/72887 preserved. Test log
   `~/project-l-work/logs/profile-isolation-tests.log`; fixture log
-  `profile-isolation-fixture.log`. Only new fixture/tests and sanitized docs/evidence
-  are uncommitted at this checkpoint, pending audit/ordinary push.
+  `profile-isolation-fixture.log`. Fixture/tests and sanitized evidence are committed
+  and confirmed pushed. Native patch set remains unchanged and captured.
+- Candidate-launch tooling added: completed-stage/source/build/hash/GN/identity/
+  actual arm64 checks, duplicate process refusal and separate owned version/SHA
+  profile. Eight guard cases and **121 Python tests** plus validator pass. Actual
+  launch attempt during compilation refused on the active operation lock (exit1),
+  preserving state and creating no candidate profile/browser. This is a tested
+  refusal, not successful156 launch. Code/tests/docs are pending final audit/push
+  for this second coherent tooling checkpoint; no native edits or rebuild started.
+  Test log `~/project-l-work/logs/candidate-launch-tests.log`.
 - Exact next: inspect existing candidate process/log/state before any operation.
-  If still running, monitor and continue independent guarded-launch/tooling work.
-  Once stage=built, verify app hash/arm64/version and clean source, launch
-  Chromium.app with a separate owned candidate profile; inspect actual version,
+  If still running, monitor rather than start another build. Once stage=built,
+  run `python3 scripts/engine_update.py launch` (no downloads) to check provenance
+  and launch Chromium.app with its separate owned candidate profile; inspect actual version,
   HTTPS navigation, tabs/private behavior/security UI before porting78 patches.
   If build failed, preserve all partial outputs and fix its actual failure.
 - Existing product launch: `cd /Users/human/Downloads/HumanBP` then

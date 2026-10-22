@@ -39,8 +39,10 @@ Candidate tag **156.0.8078.48** resolves to
 SDK 26.5/build 25F70 and SDK minimum 15. Native Apple Silicon development remains
 supported. SDK 27 compatibility was demonstrated only for our existing 155 build;
 it requires a new real build for 156. SDK minimum is not runtime qualification.
-Only small official metadata/instruction reads have run. No source/toolchain sync,
-new baseline, patch port, native build or lock update has run for this candidate.
+Subsequent23October drill: the exact candidate was fetched into the existing
+repository, dependencies synced successfully, and its separate clean arm64 build
+is compiling with two jobs. No successful candidate build/launch, product port or
+active lock update is claimed yet; see STATUS for the live process/log checkpoint.
 
 Before integration, retain the current captured-patch checkpoint and build evidence,
 inspect storage (179 GiB free at assessment) and process state, then execute the
@@ -158,8 +160,31 @@ upstream minimums. Do not start an ordinary product build on the candidate branc
 The existing recorded155 app remains launchable. Do not automatically switch back
 and resync older dependencies; preserve the candidate state for inspection.
 
-After clean candidate compilation, use an owned separate profile for native
-launch/rendering/version/architecture checks. Only then port reviewed product
+After clean candidate compilation, from the management repository run:
+
+```sh
+python3 scripts/engine_update.py inspect
+python3 scripts/engine_update.py launch
+```
+
+Launch acquires the existing operation lock without waiting; it refuses active
+sync/builds, incomplete state, changed source/GN/DEPS/revision-record/app hashes,
+wrong version/identity/architecture or a duplicate candidate process. Its new
+owned profile is `~/project-l-work/profiles/engine-baseline-156.0.8078.48` for this
+candidate; unowned, differently marked or symlinked paths are refused. The marker
+records the exact candidate SHA. It never reuses regular/product/old-baseline data
+and never changes the active lock or marks runtime checks passed. Logs and request
+records remain outside Git. This is local provenance checking of the main
+executable/recorded inputs, not verification of every component library/helper or
+public artifact authentication. No download/build is initiated by launch.
+
+In the actual window, verify HTTPS rendering/navigation, Cmd+T/close/reopen,
+`chrome://version` engine/revision/profile path, new normal/private windows, resize,
+fullscreen and site information. Inspect `chrome://gpu` and
+`chrome://process-internals/#site-isolation` as platform diagnostics; neither a
+process nor a screenshot proves a complete sandbox audit. Verify private fixture
+separation without accessing regular profiles. Quit normally and check restart.
+Record failures/skips honestly in dated evidence. Only then port reviewed product
 patches on an integration branch, record exact trees/hashes, rebuild and run
 regressions before advancing the active lock/marker. No release or signing occurs.
 

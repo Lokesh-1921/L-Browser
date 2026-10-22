@@ -234,9 +234,93 @@ def build(work, data, approved):
     print('Clean candidate compiled. Launch/browsing and product patch port remain unverified. Active lock unchanged.')
 
 
+def candidate_executable(work, data, state):
+    """Read-only provenance gate; a partial app in a running output is not launchable."""
+    if state['stage'] != 'built':
+        raise ValueError('Candidate compilation has not completed; inspect the existing build log')
+    pins = browser.lock()
+    if state['prior_lock_commit'] != pins['chromium_commit']:
+        raise ValueError('Active lock advanced; preserve candidate provenance and inspect')
+    src = selected_source(work, state)
+    output = src / state['output']
+    if output.resolve() != output:
+        raise ValueError('Candidate output contains a symlink; preserve and inspect')
+    app = output / 'Chromium.app'
+    executable = app / 'Contents/MacOS/Chromium'
+    record = json.loads((output / 'project-l-candidate-build.json').read_text())
+    expected = {'kind': 'candidate_unmodified_upstream_macos_baseline',
+                'chromium_commit': data['chromium_commit'],
+                'chromium_version': data['chromium_version'],
+                'depot_tools_commit': pins['depot_tools_commit'],
+                'architecture': 'arm64', 'component_build': True,
+                'public_release': False, 'patches_applied': False,
+                'app_path': str(app)}
+    if not isinstance(record, dict) or any(type(record.get(k)) is not type(v) or record.get(k) != v for k, v in expected.items()):
+        raise ValueError('Candidate build record differs from reviewed inputs')
+    args = (ROOT / 'config/gn/macos-baseline.gn').read_text()
+    if record.get('gn_args') != args or (output / 'args.gn').read_text() != args:
+        raise ValueError('Candidate GN arguments changed; preserve and inspect')
+    for path, field in [(executable, 'executable_sha256'), (src / 'DEPS', 'deps_sha256'),
+                        (output / 'project-l-dependency-revisions.json', 'dependency_revisions_sha256')]:
+        if browser.sha256_file(path) != record.get(field):
+            raise ValueError('Candidate build provenance hash differs: ' + field)
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    if (info.get('CFBundleIdentifier') != 'org.chromium.Chromium' or
+            info.get('CFBundleExecutable') != 'Chromium' or
+            info.get('CFBundleShortVersionString') != data['chromium_version'] or
+            browser.run(['xcrun', 'lipo', '-archs', str(executable)], src, capture=True).strip() != 'arm64'):
+        raise ValueError('Candidate app identity/version/architecture differs')
+    return executable
+
+
+def candidate_profile(work, data):
+    profile = work / 'profiles' / ('engine-baseline-' + data['chromium_version'])
+    if profile.resolve() != profile:
+        raise ValueError('Candidate profile symlink refused; preserve existing data')
+    marker = profile / '.project-l-profile.json'
+    identity = {'schema_version': 1, 'purpose': 'isolated-engine-candidate-baseline',
+                'chromium_commit': data['chromium_commit'], 'chromium_version': data['chromium_version']}
+    if profile.exists():
+        if not marker.is_file() or marker.is_symlink() or json.loads(marker.read_text()) != identity:
+            raise ValueError('Refusing an unowned or different candidate profile; preserve it')
+    else:
+        profile.parent.mkdir(parents=True, exist_ok=True)
+        profile.mkdir(mode=0o700)
+        with marker.open('x') as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            json.dump(identity, stream, indent=2); stream.write('\n')
+    profile.chmod(0o700)
+    return profile
+
+
+def launch(work, data):
+    state = validate_state(json.loads((work / STATE).read_text()), data)
+    executable = candidate_executable(work, data, state)
+    processes = subprocess.check_output(['ps', '-axo', 'command='], text=True)
+    if any(line == str(executable) or line.startswith(str(executable) + ' ') for line in processes.splitlines()):
+        raise ValueError('Candidate Chromium is already running; inspect its existing window')
+    profile = candidate_profile(work, data)
+    logs = work / 'logs'; logs.mkdir(exist_ok=True, mode=0o700)
+    command = [str(executable), '--user-data-dir=' + str(profile),
+               '--no-default-browser-check', 'https://example.com']
+    with (logs / 'engine-candidate-launch.log').open('ab') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT,
+                                   env=browser.environment(work), start_new_session=True)
+    output = executable.parents[3]
+    with tempfile.NamedTemporaryFile(mode='w', dir=output, prefix='project-l-candidate-launch.', delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump({'requested_utc': browser.now(), 'pid': process.pid,
+                   'chromium_commit': data['chromium_commit'], 'command': command,
+                   'window_verified': False, 'browsing_verified': False}, stream, indent=2)
+        stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+    temporary.replace(output / 'project-l-candidate-launch-request.json')
+    print('Candidate launch requested with a separate owned profile. Inspect actual HTTPS rendering, chrome://version, private windows and security diagnostics; a process is not acceptance. Active lock unchanged.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['inspect', 'sync', 'build'])
+    parser.add_argument('action', choices=['inspect', 'sync', 'build', 'launch'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
     parser.add_argument('--allow-downloads', action='store_true')
     parser.add_argument('--wait-for-sync', action='store_true',
@@ -253,7 +337,10 @@ def main():
         else:
             with operation_lock(work, wait=args.wait_for_sync):
                 require_idle(work)
-                (sync if args.action == 'sync' else build)(work, data, args.allow_downloads)
+                if args.action == 'launch':
+                    launch(work, data)
+                else:
+                    (sync if args.action == 'sync' else build)(work, data, args.allow_downloads)
         return 0
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print('STOP: ' + str(error) + '. Preserve source/output and inspect the update state/log before resuming.', file=sys.stderr)

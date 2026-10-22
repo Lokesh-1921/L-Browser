@@ -330,7 +330,8 @@ All13 focused filter tests pass. This is input handling, not new filtering cover
 isolated-Git safety cases for candidate assessment. It creates only temporary test
 repositories, preserves the real index/worktree, and never downloads sources.
 Actual active155-base assessment reproduced the reviewed78-patch product tree;
-candidate156 assessment stopped at the first branding-patch context conflict. A virtual apply is not a build.
+candidate156 assessment stopped at the first branding-patch context conflict.
+A virtual apply is not a build.
 
 ## Engine update staging guards — 23 October
 
@@ -342,7 +343,9 @@ transitions from staged/source changes; check children independently; reject
 inventory code, traversal and symlink escape. Default cleanliness remains strict.
 The actual direct inventory checked151 existing Git roots and reached explicit
 sync. The build-lock ordering case confirms a waiting build cannot acquire the active
-sync lock early. Candidate sync subsequently completed; clean compilation is active, with launch/port pending. These are separate from the Python checks. The first transition refusal and stopped GCS-downloading precheck are
+sync lock early. Candidate sync subsequently completed; clean compilation is active,
+with launch/port pending. These are separate from the Python checks. The first
+transition refusal and stopped GCS-downloading precheck are
 retained as failed/interrupted attempts, not relabeled as passes.
 
 
@@ -359,3 +362,15 @@ without purging directories. Regular browser data was never read or changed.
 [Evidence](../reports/verified/2026-10-23-profile-isolation.json) lists limits,
 including unqualified passwords/extensions/permissions/network state and startup
 navigation timing. The concurrently compiling156 baseline is not covered.
+
+
+## Candidate launch gate — 23 October
+
+`python3 -m unittest discover -s tests -p test_candidate_launch.py -v` runs eight
+filesystem-backed guard tests: partial/wrong/changed builds, actual architecture
+probe result, owned profiles and symlink refusal, duplicate process refusal, and
+request records that explicitly leave runtime acceptance false. Process creation
+is mocked; no native build or browser is claimed by these tests. All121 Python
+checks plus project validator pass. An actual `engine_update.py launch` attempt
+while the existing156 build holds its lock returned1 (already running), preserving
+update state and creating no profile/browser. Successful156 launch remains pending.
