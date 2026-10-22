@@ -14,7 +14,9 @@ have compiled and received the bounded runtime checks below. No public release.
 - Native HEAD **`1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc`**, **70 patches**.
   0069 adds native v4 prefs/Mojo validation and modular geometry/editor; 0070
   recovers unfinished gestures and gives editing a focused composition. Root
-  checkpoint prepared locally; commit/push still pending the staged audit.
+  checkpoint **`b78033e2cee1c2a4a58dd4184f81f468b4b950ae` pushed** normally;
+  remote SHA matched. GitHub PRIVATE confirmed. Staged audit: 18 text files /
+  300,152 bytes, no secret-pattern, binary, oversized or excluded-path additions.
 - Clock/timer move + resize through real pointer handles, keyboard and click
   alternatives; 24px edit steps, bounded sizes, collision avoidance/responsive
   stacking, lock, undoable reset and 50-change editing history. Only layout fields
@@ -48,18 +50,40 @@ have compiled and received the bounded runtime checks below. No public release.
 - Limits: two widgets only. Notes/checklist, widget collection/presets, alignment
   guides beyond the grid, complete VoiceOver/OS contrast/motion/transparency,
   extreme zoom/multiple displays/input-device matrix and process-crash rollback
-  remain unfinished. Native split inactive-pane AX/focus and broad extensions
-  remain qualification/repair gates. No new resource/energy superiority claim.
+  remain unfinished. The earlier split inactive-pane observation did not reproduce
+  in the follow-up below; full VoiceOver and broad extensions remain qualification
+  gates. No new resource/energy superiority claim.
 - Launch normal profile: `cd /Users/human/Downloads/HumanBP` then
   `python3 scripts/product.py launch`. Open Arrange widgets; if explicitly locked,
   uncheck Lock layout. Resize/move or use buttons; Apply changes/Cancel changes.
   Keep the component app in its output tree.
-- Exact next action: inspect the known inactive split-pane focus/accessibility
-  defect using `docs/FEATURE-STATUS.md`, prior split evidence and the existing
-  `MultiContentsView` integration; reproduce on the running test app before editing.
-  Repair core focus/AX behavior before adding private notes/checklist widgets.
-  Then continue stage B; protection-engine/license evaluation is stage C. No new
-  checkout or full rebuild is needed. Inspect processes before any incremental
+- Follow-up runtime retest on the same 70-patch binary: actual inactive links in
+  both side-by-side panes route the address bar/focus correctly, also with the
+  omnibox focused; stacked top-pane activation passed. The earlier stale/blank
+  observation **did not reproduce**, so no speculative native focus change was
+  made. Initial restored pages were pending, then completed; not counted early.
+  Orientation required same-call result activation because the transient command
+  bubble dismisses on automation deactivation. Prior failure report is retained.
+- Existing no-permission extension fixture loaded only in the owned split profile.
+  Stacked split popup rendered, accepted temporary text, keyboard Tab/Return
+  executed its button, Escape returned focus to Orchard. Private window had no
+  fixture action. Fixture removed and Developer mode restored off, then owned app
+  quit normally. No personal data or private access was granted. This is bounded
+  fixture evidence, not marketplace/update/host-permission compatibility or full
+  VoiceOver qualification. No new build needed for this unchanged-source retest.
+  See `reports/verified/2026-10-22-split-focus-retest.json`; raw captures ignored
+  in `reports/local/split-retest/`. No new captured stderr log for the `open` launch.
+- Split test profile preserved at `~/project-l-work/profiles/split-check-20261021`;
+  no browser/build/test/download active. Independent fixture servers unchanged.
+- Exact next action: stage B, add a bounded private notes/checklist data model
+  before exposing more widgets. Read `flow_widgets.ts`, `widget_layout.ts`,
+  `widget_editor.ts` and the existing IndexedDB ownership pattern in `local_video.ts`;
+  define versioned data validation, deletion/recovery and concurrent-tab handling.
+  Reuse the appearance adapter solely for visibility/layout; exclude note/task
+  contents from exports. Build/launch/test only after exporting new native commits.
+  The split issue stays a monitored non-reproduction rather than a proven fix.
+  Then protection-engine/license evaluation (stage C); no infrastructure decision
+  blocks local work. Inspect processes before incremental
   `caffeinate -i python3 scripts/product.py build --jobs 2`.
 
 ## Previous checkpoint — bounded local WebM wallpapers

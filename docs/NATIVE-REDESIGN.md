@@ -348,3 +348,16 @@ changes. Static/hidden/page retirement still cancel all scheduled work. Twenty-n
 production-class regression checks cover lifecycle and caching. Short browser-tree
 and renderer measurements are in the dated performance report, with workload,
 shared-RSS caveats and the first unsettled Still sample retained.
+
+### Split focus follow-up, 22 October
+
+On the current 70-patch binary, inactive links in both side-by-side panes selected
+that pane and updated its URL; the test also passed with native omnibox focus.
+Stacked top-pane activation passed. Both real pages rendered after initial restore
+loading completed. The earlier stale UI observation did not reproduce, and no
+speculative focus change was made. It remains a monitored case, with full
+VoiceOver qualification open. The existing permission-free extension fixture
+opened in stacked view, handled keyboard input/activation and dismissed to the
+active document. This does not qualify other extension APIs or lifecycle paths.
+The fixture was removed and Developer mode restored afterward. See the dated
+retest evidence; previous failure records remain intact.
