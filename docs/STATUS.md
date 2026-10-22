@@ -5,7 +5,57 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — unconfigured AI service eligibility
+## Active checkpoint — bounded filtering foundation
+
+- Full consolidated task remains active/unfinished. Same private feature branch,
+  licensing, profile/Keychain/security and native tree/output. Root **4e44662** AI
+  gate confirmed pushed; earlier **72f403e** notebook widget pushed. Native remains
+  **603388d792bda512ef941c47facc95f41eba8f4f**, 77 exact-replay-verified patches.
+- Original strict network-filter compiler: bounded UTF-8/lines/rules/patterns/domain
+  scopes, typed resources/party/scopes/case and exception priority. Unsupported
+  restrictions **or exceptions reject the whole input**, no partial pack/install.
+  No data download, third-party source/list, cosmetic/scriptlet/regex execution,
+  new signing key or production protection UI. This is foundation, not a blocker.
+- Actual native engine fixture: baseline9 received network labels→3 under filtering;
+  first-party allowed, selected third-party fetch/script/image/frame/redirect/socket
+  blocked; exception priority and matching main-frame navigation pass. Worker
+  generated/CacheStorage200 remain; its network fetch1→0 received labels. Private
+  window excludes fixture and allows baseline; no private extension permission.
+  Compiler-produced6-rule output loaded and network/worker cases retested passed.
+- Safety/format checks **8+11**, all **72 Python** tests + project validator and JS
+  syntax pass. Reused already verified native binary; no unnecessary full rebuild.
+  Exact fixture output comparison passes. [Evidence](../reports/verified/2026-10-22-protection-foundation.json).
+- Investigated official Chromium DNR, Brave MPL and EasyList CC/GPL data terms
+  (2026-10-22, sources in ARCHITECTURE); no dependency/list adopted or original
+  code relicensed. DNR component is the first candidate. Pinned native source
+  requires own public key/allowlist identity, and shares normal/private rulesets;
+  private exceptions/counters need explicit ephemeral tab/context handling.
+  GPC upstream force/test gates are not yet a product setting; none enabled.
+- Cleanup verified: fixture removed, Developer mode off, fixture worker/cache
+  removed and owned browser quit normally. Owned servers31473 and32800 stopped
+  with SIGINT and sessions completed. No build/browser/download/test/replay active.
+  Existing independent split servers72886/72887 on53441/53442 remain preserved.
+  Raw captures ignored `reports/local/protection/`; logs
+  `~/project-l-work/logs/protection-fixture.log`, `protection-compiled-fixture.log`.
+  Native build logs remain `ai-eligibility-build.log`, `notebook-widget-final-build.log`.
+- Current root changes: filtering compiler/tests/fixtures, architecture/registry/
+  testing/status and sanitized evidence, pending final audit/normal checkpoint push.
+  No native uncommitted changes. Privacy data/media/logs/profiles/binaries excluded.
+- Exact next: audit/commit/push this coherent foundation, then implement native
+  profile-owned protection adapter over RulesMonitorService and a reviewed packaged
+  rule format, with explicit private ephemeral exceptions and counters. Resolve own
+  component identity without creating signing keys outside the explicit decision
+  boundary; no copied vendor key/allowlist bypass. Keep product controls hidden
+  until adapter/lists/normal-private semantics and runtime fixtures pass. C still
+  needs licensed maintained list/coverage, cosmetic subset, site modes/exceptions,
+  real counters, authenticated update/rollback and overhead/site compatibility.
+- Launch normal app: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Fixture continuation:
+  `python3 tests/fixtures/protection/serve.py --port 53443` then owned profile URL
+  `http://127.0.0.1:53443/`; do not reuse regular browsing data. Inspect processes
+  first. Full 26-section acceptance remains tracked in FEATURE-STATUS crosswalk.
+
+## Previous checkpoint — unconfigured AI service eligibility
 
 - Continuing all master requirements on `codex/l-browser-native-redesign`. Widget
   checkpoint **72f403e** confirmed pushed normally, repository still PRIVATE.

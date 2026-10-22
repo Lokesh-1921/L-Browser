@@ -280,3 +280,17 @@ selector. Export v5 has exactly 33 allowed fields; native v4 GUI import must ret
 notebook visibility and all four geometry fields. Recheck private windows, narrow
 layouts and light/dark, and keep OS VoiceOver qualification separate from AX labels.
 No notebook contents or raw screenshots are source inputs.
+
+## Protection engine seam and filter-data contract
+
+Run `python3 -m unittest discover -s tests -p test_protection_fixture.py` (8 tests)
+and `python3 -m unittest discover -s tests -p test_filter_pack.py` (11). Follow
+[the fixture instructions](../tests/fixtures/protection/README.md) only in an owned
+profile. Baseline must first allow all controlled requests. Then inspect actual
+received labels with the original DNR fixture: normal network run 9→3 labels,
+worker fetch 1→0, generated/cache responses still200. Client errors/load events alone
+are insufficient proof. The compiled six-rule fixture must preserve these outcomes.
+Match a resource path as a main frame and verify navigation is not blocked; verify
+the test extension is absent from private mode. Cleanup worker/cache, remove fixture
+and restore Developer mode before closing. Never call this a shipped blocker,
+network/privacy completion, cosmetic filtering, maintained lists or a performance test.

@@ -107,6 +107,8 @@ accessibility, performance, signed upgrades and minimum macOS support need broad
 verification. Restricted Google services, Sync, DRM and proprietary codecs are not
 configured or promised. Background connections still require an inventory.
 Sandboxing, site isolation, certificate validation and native encryption are retained.
+A strict experimental filter compiler and deterministic network fixtures now probe
+Chromium’s existing filtering engine; a built-in protection center is not yet shipped.
 
 ## Repository structure
 

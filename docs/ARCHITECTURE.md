@@ -252,3 +252,83 @@ request and actual abort retention were observed separately; no universal sudden
 power-loss guarantee is inferred from the API. The native build uses Chromium's
 existing WebUI bundler to keep modular sources within the original resource-ID
 reservation; no new build framework or runtime dependency was introduced.
+
+## Protection engine decision — initial integration seam
+
+**2026-10-22, native macOS/pinned Chromium; investigation and original fixture only.**
+The next protection implementation should first reuse Chromium's declarative
+network-request (DNR) matcher, with a browser-owned component and native site UI,
+rather than create a second interception path inside Network Service. This is a
+provisional integration choice pending the deterministic runtime acceptance below;
+it does not ship a blocker through this document or through a test extension.
+The product must work without the user installing an extension, and controls stay
+hidden until the native adapter, filtering, exceptions and lifecycle are verified.
+
+Inspected local seams: `extensions/browser/api/declarative_net_request/` includes
+RulesetManager, RulesMonitorService, RequestAction and ActionTracker;
+`extensions/browser/api/web_request/web_request_api.h` owns supported request proxies,
+including WebSocket paths. ActionTracker resets per-document/tab records and exposes
+matched actions, but its counts include more than blocking; do not relabel a raw
+match count as blocked ads. Candidate native adapter must count actual selected
+block decisions only, by bounded local category metadata, without storing URLs or
+transmitting browsing data. No production observer/counter hook is implemented yet.
+
+| Candidate | License / maintenance boundary | Decision and gaps |
+|---|---|---|
+| Existing Chromium DNR | Chromium's license/third-party obligations already apply; security maintenance follows our exact engine pin | First candidate: network evaluation, explicit resource types, priorities and exceptions. Rules limited by native engine bounds. Service-worker generated/CacheStorage responses do not traverse this hook; worker network fetches do. Original cosmetic-selector handling is a separate constrained component, never the sole network protection. |
+| Brave adblock-rust | MPL 2.0; covered source/file obligations remain separate from original proprietary files | Not incorporated. More complete filter-format engine, but adds a Rust/FFI/update/dependency surface. Retain as fallback if DNR cannot meet necessary semantics; review exact release/dependencies before adoption. |
+| EasyList/EasyPrivacy data | Repository default dual GPLv3-or-later / CC BY-SA3-or-later, with externally referenced exceptions | Not incorporated. A separate attributed CC BY-SA data pack is a candidate; derived/converted data retains applicable sharing obligations. Original app code is not relicensed by this investigation. Exact source revisions, notices, conversion coverage, exception files and distribution terms must be reviewed before bundling. |
+
+Primary sources checked **2026-10-22**:
+[Chromium DNR API](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest),
+[Chromium license](https://chromium.googlesource.com/chromium/src/+/main/LICENSE),
+[adblock-rust license](https://github.com/brave/adblock-rust/blob/master/LICENSE),
+[Mozilla MPL FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/),
+[EasyList license statement](https://easylist.to/pages/licence.html),
+[CC BY-SA3 legal text](https://creativecommons.org/licenses/by-sa/3.0/legalcode.en).
+This is an engineering dependency assessment, not permission to erase required
+notices or a certification of all future distribution combinations.
+
+Required first adapter gates: main-frame/subresource/frame/redirect/first-party/
+third-party/WebSocket/worker-fetch allow-and-block fixtures; precedence and site
+exceptions; normal/private/profile isolation; tab/window/navigation lifetime;
+strict bounded data parsing with unsupported-filter accounting; safe cosmetic
+selector subset; actual counter attribution; measured CPU/memory/site compatibility.
+The loopback fixture under `tests/fixtures/protection/` establishes observable
+requests and deliberate worker bypass cases before a product claim. It never reads
+ordinary browsing data. Its tiny unpacked DNR fixture probes the existing engine,
+not a substitute for the native product.
+
+List-update requirements remain a release gate: version/hash/provenance/license and
+conversion report, hard byte/rule/regex limits, reject executable filters, validate
+before atomic install, keep last-known-good data, recover partial writes and reject
+downgrades/unauthenticated remote data. Initially only reviewed packaged data may
+ship; no remote update endpoint, provider, key or hosting was selected. A later
+independent updater must reuse maintained signature verification, not invent crypto.
+Standard/stricter/temporary-off and per-site exceptions must expose their actual
+behavior; no permanent-ad-blocking/anonymity or blanket fingerprinting claims.
+
+The original `scripts/filter_pack.py` now prototypes a **strict network-only subset**
+with byte/line/rule/pattern/domain bounds, request exception priority, domain/party/
+resource conditions and deterministic source hashes. Any unsupported restriction
+or exception rejects the whole pack; no partial pack is emitted. This deliberately
+refuses regex/cosmetic/scriptlets/important/document/rewrite options until properly
+implemented, rather than broadening a rule by dropping them. It downloads/installs
+nothing, has no production UI and does not yet qualify third-party maintained lists.
+The six original loopback filters reproduced exactly and their compiled rules were
+loaded into native Chromium for actual allow/block/worker checks. Current format
+reference checked **2026-10-22**: [ABP current filter documentation](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters); the older cheatsheet labels itself outdated.
+
+Further pinned-source inspection: `ComponentLoader::Add` requires an own component
+public key and allowlisted identity; do not copy another product's key, follow old
+1024-bit example commands blindly, or bypass the allowlist. This is separate from
+Developer ID/notarization and authenticated update keys. `RulesMonitorService` is
+shared between normal/off-record contexts: private exceptions/counters require
+explicit ephemeral tab/context scoping, not writes to shared persistent dynamic
+rules. This is a privacy acceptance gate for the native adapter. `ActionTracker`
+has a supported service accessor, but raw matches include allow actions.
+
+GPC inspection found existing Blink/content support plus force/test/UniversalOptOut
+gates in this pin; it is not a finished L Browser profile preference. Frame/worker
+network paths and live preference propagation must be verified together before a
+product control is shown. No test/force flag was enabled as a substitute.
