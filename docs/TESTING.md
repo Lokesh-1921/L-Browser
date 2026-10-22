@@ -330,7 +330,7 @@ All13 focused filter tests pass. This is input handling, not new filtering cover
 isolated-Git safety cases for candidate assessment. It creates only temporary test
 repositories, preserves the real index/worktree, and never downloads sources.
 Actual active155-base assessment reproduced the reviewed78-patch product tree;
-candidate156 assessment awaits fetch completion. A virtual apply is not a build.
+candidate156 assessment stopped at the first branding-patch context conflict. A virtual apply is not a build.
 
 ## Engine update staging guards — 23 October
 
@@ -342,6 +342,20 @@ transitions from staged/source changes; check children independently; reject
 inventory code, traversal and symlink escape. Default cleanliness remains strict.
 The actual direct inventory checked151 existing Git roots and reached explicit
 sync. The build-lock ordering case confirms a waiting build cannot acquire the active
-sync lock early. Full candidate sync/build/launch remains pending, separate from106 Python
-passes. The first transition refusal and stopped GCS-downloading precheck are
+sync lock early. Candidate sync subsequently completed; clean compilation is active, with launch/port pending. These are separate from the Python checks. The first transition refusal and stopped GCS-downloading precheck are
 retained as failed/interrupted attempts, not relabeled as passes.
+
+
+## Profile/private storage boundary — 23 October
+
+Follow [the owned loopback fixture](../tests/fixtures/profile-isolation/README.md).
+Seven automated cases test Host/Origin boundaries, bounded mutation, fixed assets,
+CSP and exclusion of arbitrary cookie values; they do not prove browser isolation.
+Actual native155 checks used two new local profiles, mock session labels and an
+explicit popup. Cookie/local/IndexedDB/cache/worker markers stayed separate, private
+markers disappeared after all private windows closed, and both normal contexts
+persisted through normal quit/restart. Scoped cleanup was checked in both profiles
+without purging directories. Regular browser data was never read or changed.
+[Evidence](../reports/verified/2026-10-23-profile-isolation.json) lists limits,
+including unqualified passwords/extensions/permissions/network state and startup
+navigation timing. The concurrently compiling156 baseline is not covered.

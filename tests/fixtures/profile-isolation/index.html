@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>L Browser isolation fixture</title><link rel="stylesheet" href="/fixture/style.css">
+<main><p class="eyebrow">LOCAL TEST INFRASTRUCTURE</p><h1>Profile and private-session isolation</h1>
+<p>Use only an owned disposable profile. These labels are artificial test data, not credentials. Spaces within one profile intentionally share these stores.</p>
+<label>Fixture context <select id="label"><option value="alpha">alpha</option><option value="beta">beta</option><option value="private">private</option></select></label>
+<div class="actions"><button id="seed">Save fixture label</button><button id="check">Read fixture stores</button><button id="popup">Open same-context popup</button><button id="clear">Remove only fixture data</button></div>
+<p id="status" role="status">Ready. Click Read to inspect only this fixture's named keys.</p><pre id="result" aria-label="Fixture store results">No check yet.</pre>
+<p>Checks JavaScript/HttpOnly session cookies, localStorage, IndexedDB, CacheStorage and a scoped service worker. This does not qualify password storage, extensions, permissions, all network caches or containers.</p></main><script type="module" src="/fixture/app.js"></script></html>

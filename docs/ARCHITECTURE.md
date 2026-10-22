@@ -359,3 +359,18 @@ before and after normal restart, DNR-only permission and no background listeners
 or worker keepalives. HTTP fixture traffic remained baseline9 labels in both
 normal/private windows with zero rules. That does **not** qualify private filtering
 or prove an exception policy. Required upstream licenses remain unchanged.
+
+
+## Profile storage verification boundary — 23 October
+
+The owned profile-isolation fixture exercises upstream storage with two separate
+local profiles and private sessions, not a new container implementation. The155
+product kept artificial cookie/local/IndexedDB/cache/worker labels separate; an
+explicit popup inherited its owning context, normal data persisted after restart
+and a fresh private session discarded the previous private labels. No real account
+or credential is involved. Spaces remain organizational and share profile storage.
+The server serves fixed loopback resources only, with Host/Origin validation,
+bounded allowlisted labels, no CORS and no request logging. Its worker intercepts
+only its own state endpoint. Cleanup names only fixture stores. Tests neither read
+nor export regular profile data. Full account, network-state, permission and
+extension isolation remain distinct gates; these observations do not qualify156.

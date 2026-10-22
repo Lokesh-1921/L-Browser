@@ -1,0 +1,54 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "bounded profile/private storage fixture on preserved155 product; not156 baseline acceptance",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "profile_scope": "new owned disposable data root, two local profiles; regular profile untouched",
+  "stores": [
+    "JavaScript cookie",
+    "HttpOnly mock-session cookie",
+    "localStorage",
+    "IndexedDB",
+    "CacheStorage",
+    "scoped service-worker cache read"
+  ],
+  "observed": {
+    "fresh_normal_empty": true,
+    "alpha_seed_all_stores": true,
+    "explicit_popup_inherits_alpha": true,
+    "fresh_private_empty": true,
+    "private_seed_separate": true,
+    "normal_alpha_unchanged": true,
+    "all_private_closed_then_new_private_empty": true,
+    "second_local_profile_initially_empty": true,
+    "second_profile_beta_separate": true,
+    "native_profile_menu_switch": true,
+    "normal_quit_process_exit_checked": true,
+    "normal_restart_alpha_persists": true,
+    "normal_restart_beta_persists": true,
+    "beta_fixture_cleanup_preserves_alpha": true,
+    "scoped_fixture_cleanup_and_reload_empty_both_profiles": true
+  },
+  "automated": {
+    "fixture_safety_tests": 7,
+    "javascript_syntax": "pass",
+    "all_python_tests": 113,
+    "project_validator": "pass"
+  },
+  "screenshots": "Captured and visually inspected locally; raw screenshots ignored, not committed",
+  "cleanup": {
+    "owned_browser_quit_normally": true,
+    "owned_fixture_server_stopped": true,
+    "profile_directories_preserved": true,
+    "fixture_marker_data_removed": true
+  },
+  "limitations": [
+    "No real credentials/accounts used: mock session labels only",
+    "No password/passkey, permission, extension or complete network-state qualification",
+    "No same-window containers; spaces remain organizational",
+    "No crash or arbitrary tab/form restoration assertion",
+    "Initial navigation during native new-window initialization sometimes required resubmission after the start document settled; not fixed by this fixture",
+    "156 sync succeeded, baseline compilation still active; no156 runtime or product-port pass"
+  ]
+}

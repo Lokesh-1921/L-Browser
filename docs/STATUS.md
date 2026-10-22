@@ -5,65 +5,59 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — clean156 engine update drill
+## Active checkpoint — clean156 build and independent profile checks
 
-- Code checkpoint **edcf6c1c08629b339e7ef8d4acf4bd39bdaac723** confirmed pushed to private
-  `codex/l-browser-native-redesign`. Existing product native checkpoint
-  **616daf6f9f73fe43c7d27e868e1086d49929184d** and78 patches retained on its
-  original branch; tested155 product/baseline outputs and all profiles untouched.
-- Candidate fetch completed, official tag156.0.8078.48 matches
-  **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. Git pack storage increased
-  from1.36GiB to1.55GiB; no second checkout. Actual isolated assessment returned2:
-  port required at0001 `chrome/app/chromium_strings.grd` context. No product patch
-  was applied to the new source. New baseline/build/runtime still unverified.
-- Native source is now on **codex/engine-baseline-156.0.8078.48** at that exact
-  unmodified commit, selected by guarded engine-update workflow. Active lock and
-  original workspace marker remain155 intentionally. Do not run ordinary product
-  build against this candidate branch; existing product launch remains separate.
-- First guarded sync stopped before downloads because old dependency gitlink
-  commits appeared modified after selecting156. Transition guard repaired: permit
-  only unstaged dependency revision differences during pre-sync, still reject all
-  staged changes and actual file/untracked edits in every recursed repository.
-  Strict root/dependency cleanliness is required after sync and before building.
-  Six real temporary-Git transition/inventory regressions and9 workflow safety
-  tests pass; all**106 Python tests** + project validator pass. Failed attempts
-  retained. Pinned gclient recurse was found to fetch GCS dependencies even with
-  --scm=git; its owned precheck group was stopped with SIGINT. No partial data was
-  deleted. Direct AST/literal-only inventory now checks151 existing Git roots
-  without evaluating DEPS/downloading; then explicit gclient sync runs separately.
-- **One explicit sync is running** PID44304/tool session51145, log
-  `~/project-l-work/logs/engine-156-sync-direct.log`; stopped precheck log
-  `engine-156-sync-resume.log`; initial guard failure `engine-156-sync.log`;
-  completed fetch `engine-156-candidate-fetch.log`.164GiB free at latest check.
-  **One dependent build is queued**, PID47080/tool session63817, waiting on the
-  sync lock; log `~/project-l-work/logs/engine-156-baseline-build.log`. At the final16-minute sync check no compiler
-  is active yet; request progress continues. Queued build revalidates successful sync, source/SDK/space and
-  refuses on failed sync; it never overlaps sync. Do not start a duplicate.
-  Stage/owner/recovery marker outside Git:
-  `~/project-l-work/.project-l-engine-update.json` (currently source_selected).
-  No browser/native build active. Independent split servers72886/72887 verified
-  still running and preserved; no protection-fixture server active.
-- All implementation/config/tests/patches/evidence changes are committed and
-  confirmed pushed. Only this final handoff update is pending its status commit;
-  no unfinished source edits. Root branch remains the private redesign branch.
-  This is baseline-staging tooling, not a completed engine-upgrade claim. Licensing,
-  profile/Keychain and security boundaries retained.
-  Output target is a separate `out/UpstreamArm64-156.0.8078.48`, two jobs. Sync/hook
-  downloads may be severalGiB or more; baseline output budget50–80GiB/hours, with
-  explicit120GiB pre-sync/100GiB pre-build free-space policy.180GiB free at start.
-- Exact next: inspect the existing sync **and queued build** processes/logs first;
-  monitor them while active. The queued command is already
-  `caffeinate -i python3 scripts/engine_update.py build --wait-for-sync --allow-downloads`.
-  It will compile only if sync succeeds and checks pass. Do not run another build.
-  When both exit, inspect `python3 scripts/engine_update.py inspect` and both logs.
-  If stage=built, launch/verify the new clean Chromium.app using an owned separate
-  candidate profile before porting product patches/changing active lock. If either
-  failed, preserve state/partial downloads and fix the actual log failure; do not
-  reset dependencies or rerun setup. Original product branch/output remain intact.
-- Existing app: `cd /Users/human/Downloads/HumanBP` then
-  `python3 scripts/product.py launch`. This still launches the recorded155 product,
-  not a newly built156. Full26-section task remains active/unfinished; engine
-  upgrade is a security gate ahead of the remaining protection/service features.
+- Root prior checkpoint **e1c6a150b8edaac86fb570e1460dbd6c5c49c8ec** confirmed
+  pushed to private `codex/l-browser-native-redesign`. Same licensing and native
+  product checkpoint **616daf6f9f73fe43c7d27e868e1086d49929184d**, 78 captured
+  patches. No native source edit or duplicate setup/build. Original155 outputs,
+  profiles and Keychain identity retained.
+- **156 dependency sync completed successfully. Clean baseline build is running**,
+  PID47080/tool session63817; siso50837 uses two jobs, log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Latest observation:
+  ~18,000 actions at47minutes,148GiB free; remaining action count is dynamic,
+  not an ETA. No candidate build record or runtime pass yet. Native branch
+  `codex/engine-baseline-156.0.8078.48`, exact unmodified source
+  **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. State marker outside Git
+  `~/project-l-work/.project-l-engine-update.json` says building. Sync log
+  `engine-156-sync-direct.log` records success; prior failures remain preserved.
+- Active lock/workspace marker intentionally still155. Do not apply patches,
+  change source/dependencies, switch branches or run ordinary product build while
+  candidate compilation is active. Candidate output
+  `out/UpstreamArm64-156.0.8078.48` remains separate. Virtual assessment already
+  found first patch0001 branding-string context conflict; port waits for clean
+  candidate compile/launch gate. Official SDK26.5 vs local27 compatibility still
+  needs this real build. No fake156 baseline/product acceptance.
+- Independent fixture milestone: preserved155 executable hash matched its build
+  record. New owned disposable root with two local profiles verified JavaScript/
+  HttpOnly cookies, localStorage, IndexedDB, CacheStorage and scoped worker markers
+  stay separate. Explicit popup inherits normal context; private starts empty,
+  remains separate and disappears after all private windows close. Both normal
+  profiles retain different markers after normal quit/restart. Scoped cleanup
+  checked without deleting directories or touching regular browser data.
+  [Evidence](../reports/verified/2026-10-23-profile-isolation.json); raw screenshots
+  visually inspected, ignored under `reports/local/profile-isolation/`.
+- Seven fixture safety tests, **113 Python tests**, JS syntax and project validator
+  pass. No native rebuild required for test-only infrastructure. These155 results
+  do not qualify156, real account authentication, password/passkey, extensions,
+  permissions, all network state or containers. Startup navigation sometimes
+  needed resubmission after the native new-window document settled; follow-up,
+  not silently counted as a pass. Spaces still share profile storage.
+- Owned test browser quit normally; server72924 stopped and session16230 exited0.
+  Owned profiles retained outside Git; own fixture data cleared. Independent split
+  servers72886/72887 preserved. Test log
+  `~/project-l-work/logs/profile-isolation-tests.log`; fixture log
+  `profile-isolation-fixture.log`. Only new fixture/tests and sanitized docs/evidence
+  are uncommitted at this checkpoint, pending audit/ordinary push.
+- Exact next: inspect existing candidate process/log/state before any operation.
+  If still running, monitor and continue independent guarded-launch/tooling work.
+  Once stage=built, verify app hash/arm64/version and clean source, launch
+  Chromium.app with a separate owned candidate profile; inspect actual version,
+  HTTPS navigation, tabs/private behavior/security UI before porting78 patches.
+  If build failed, preserve all partial outputs and fix its actual failure.
+- Existing product launch: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch` (preserved155, not156). Full26-section task
+  remains unfinished; security upgrade gates production protection work.
 
 ## Previous checkpoint — engine candidate compatibility assessment
 
