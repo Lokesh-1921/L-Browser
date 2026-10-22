@@ -474,5 +474,19 @@
     "tree": "6272c557b8251879860ad16f05f9e00f57f0ef32",
     "sha256": "783f1d0fb9097bbcf038546d46fbf8d8b1460336d674eb85b59fa2458141b8dc",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0069-two-widget-layout-editor.patch",
+    "commit": "e11788780cd4293504a550e0ae731d6c3f71aaff",
+    "tree": "a8030cd090e0a756ce9e97901299ef64a420257b",
+    "sha256": "54b117ef9cf17e342b798b8edf11501f73626081d6f94495a3f040929b52e743",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0070-recover-widget-gestures-and-focus-editor.patch",
+    "commit": "1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc",
+    "tree": "0129f38289f020eca5b8f451aad7fac1d179adb9",
+    "sha256": "62815c236f051924236363ad53512a7f398ccf7f9d1dbf528bcd708cace9c82b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

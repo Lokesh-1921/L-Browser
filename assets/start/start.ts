@@ -5,6 +5,7 @@ import {assert} from 'chrome://resources/js/assert.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
 import type {VideoAsset} from './local_video.js';
+import {WidgetEditor} from './widget_editor.js';
 import {FlowScene} from './flow_scene.js';
 import {FocusTimer} from './flow_widgets.js';
 import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
@@ -175,7 +176,7 @@ function render(state:Appearance) {
   document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset['accent']===state.accentColor));
   });
-  paintAccent(); renderActions(); updateClock(); positionTimer(); updateScene();
+  paintAccent(); renderActions(); updateClock(); widgetEditor.render(); updateScene();
 }
 function preview(state:Appearance):Promise<boolean> {
   if(closing) { return Promise.resolve(false); }
@@ -357,7 +358,7 @@ element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);
 element('export').addEventListener('click',()=>{
   const state=parseAppearance(JSON.stringify(current));
   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v3.json'; link.click();
+  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v4.json'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
 });
 element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
@@ -414,6 +415,7 @@ for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated
 }
 const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
 const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
 function updateScene() {
   if(!current) {return;}
   player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
@@ -424,12 +426,13 @@ function updateScene() {
 element('widget-canvas').addEventListener('focusin',updateScene);
 element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
 function setCanvasEditing(value:boolean) {
+  if(value){widgetEditor.begin();}else{widgetEditor.end();}
   canvasEditing=value; element('canvas-editor').hidden=!value;
   element('widget-canvas').toggleAttribute('data-editing',value);
   element('customize').toggleAttribute('disabled',value);
   element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
   element('arrange-canvas').toggleAttribute('disabled',value);
-  positionTimer();updateScene();
+  widgetEditor.render();updateScene();
 }
 async function beginCanvas() {
   if(canvasEditing) {return;}
@@ -439,52 +442,12 @@ async function beginCanvas() {
     render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
     originalWallpaper=wallpaper;originalVideo=cloneVideo(videoAsset);closing=false;
   } else {studio.close();clearStudioRoute();}
-  setCanvasEditing(true);element('timer-handle').focus();
+  setCanvasEditing(true);
 }
 element('arrange-canvas').addEventListener('click',()=>void beginCanvas());
 element('studio-arrange').addEventListener('click',()=>void beginCanvas());
 element('canvas-cancel').addEventListener('click',()=>void finish(false));
 element('canvas-apply').addEventListener('click',()=>void finish(true));
-function positionTimer() {
-  if(!current) {return;}
-  const canvas=element('widget-canvas'),widget=element('focus-timer'),clock=element('clock');
-  const stacked=!clock.hidden&&canvas.clientWidth<clock.offsetWidth+widget.offsetWidth+20;
-  const minHeight=stacked?`${clock.offsetHeight+widget.offsetHeight+32}px`:'260px';
-  if(canvas.style.minHeight!==minHeight) {canvas.style.minHeight=minHeight;}
-  const maxX=Math.max(0,canvas.clientWidth-widget.offsetWidth),maxY=Math.max(0,canvas.clientHeight-widget.offsetHeight);
-  let x=maxX*current.timerX/1000,y=maxY*current.timerY/1000;
-  if(!clock.hidden&&x<clock.offsetWidth+20&&y<clock.offsetHeight+20) {
-    if(maxX>=clock.offsetWidth+20) {x=clock.offsetWidth+20;}
-    else {y=Math.min(maxY,clock.offsetHeight+20);}
-  }
-  widget.style.left=`${x}px`;widget.style.top=`${y}px`;
-}
-new ResizeObserver(positionTimer).observe(element('widget-canvas'));
-const handle=element('timer-handle');
-handle.addEventListener('click',()=>{if(!canvasEditing) {void beginCanvas();}});
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&canvasEditing&&!drag) {event.preventDefault();void finish(false);}
-});
-let drag:{x:number;y:number}|null=null;
-handle.addEventListener('pointerdown',event=>{
-  if(!canvasEditing) {return;}event.preventDefault();handle.setPointerCapture(event.pointerId);
-  const rect=element('focus-timer').getBoundingClientRect();drag={x:event.clientX-rect.left,y:event.clientY-rect.top};
-});
-handle.addEventListener('pointermove',event=>{
-  if(!drag||!canvasEditing) {return;}
-  const canvas=element('widget-canvas'),widget=element('focus-timer'),bounds=canvas.getBoundingClientRect();
-  const normalize=(v:number,max:number)=>Math.max(0,Math.min(1000,Math.round(v/Math.max(1,max)*40)*25));
-  current={...current,timerX:normalize(event.clientX-bounds.left-drag.x,canvas.clientWidth-widget.offsetWidth),timerY:normalize(event.clientY-bounds.top-drag.y,canvas.clientHeight-widget.offsetHeight)};
-  positionTimer();
-});
-const endDrag=()=>{if(drag) {drag=null;void preview({...current});}};
-handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
-handle.addEventListener('keydown',event=>{
-  if(!canvasEditing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {return;}
-  event.preventDefault();const step=event.shiftKey?100:25;
-  const clamp=(v:number)=>Math.max(0,Math.min(1000,v));
-  void preview({...current,timerX:clamp(current.timerX+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),timerY:clamp(current.timerY+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0))});
-});
 callbackRouter.setTheme.addListener(theme=>{
   const html=document.documentElement; html.toggleAttribute('dark',theme.mostVisited.isDark);
   html.style.backgroundColor=theme.colorBackground; html.style.setProperty('--ink',skColorToRgba(theme.textColor));

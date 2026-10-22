@@ -61,8 +61,9 @@ merely to launch it. Keep component apps inside their complete output tree.
   local image/WebM wallpaper and editable destinations. Customize retains its layout presets
   and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
-  content corners, optional start modules and reversible preview. Version 3 settings
-  transfer validates appearance/layout only and migrates versions 1 and 2. Timer
+  content corners, optional start modules and reversible preview. Version 4 settings
+  transfer validates appearance/layout only and migrates versions 1–3. Clock and timer support bounded move/resize, lock, reset and editing-session
+  undo/redo with pointer, keyboard and button controls. Timer
   contents remain private local data and are excluded from appearance exports.
   Runtime coverage
   and untested cases are listed in STATUS; preview crash rollback is not journaled.

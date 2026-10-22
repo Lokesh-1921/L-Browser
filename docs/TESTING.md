@@ -62,7 +62,8 @@ test target. Keep targeted regression cases for preference migrations, off-recor
 writes, URL/intent handling, profile/workspace restoration and any blocker/updater.
 Run relevant presubmit/static-analysis checks rather than disabling them.
 
-No performance results exist. Compare like-for-like non-component configurations,
+Short component-build scene CPU samples are recorded in the dated reports; a full
+release-quality performance suite remains unrun. Compare like-for-like non-component configurations,
 macOS/RAM/power/thermal/network settings, profile/page/tab set and measured repeats.
 Report cold/warm startup separately, at least ten samples with median/p95/failures,
 UI-ready versus page-ready, process-tree memory/pressure/swap at idle/5/20 tabs,
@@ -210,3 +211,36 @@ page fullscreen/exit and explicitly configured full-session restart. Saved group
 and full-session restoration have different guarantees. Inactive-page AX activation,
 VoiceOver, extensions, media/capture, cross-window moves and broad recovery remain
 open; see the dated evidence instead of inferring passes from this checklist.
+
+
+## Widget editor / appearance v4
+
+From this repository root, with Node 26.0.0 (the tested local runtime):
+
+```sh
+node --experimental-strip-types tests/widget_layout_test.mts
+node --experimental-strip-types --import ./tests/register_ts.mjs tests/widget_editor_test.mts
+node --experimental-strip-types --import ./tests/register_ts.mjs tests/appearance_schema_test.mts
+node --experimental-strip-types tests/flow_scene_test.mts
+node --experimental-strip-types tests/local_video_test.mts
+node --experimental-strip-types tests/flow_timer_test.mts
+python3 -m unittest discover -s tests
+python3 scripts/check_project.py
+```
+
+The scoped test-only import hook resolves production TypeScript modules without
+emitting browser assets. GN still compiles the actual browser resources normally.
+Geometry/history checks do not establish native input, rendering or accessibility.
+
+In an owned normal test profile, use Arrange widgets. Drag both titles/corners;
+check keyboard arrows on titles/corners, click alternatives, selected widget,
+Undo/Redo and Cmd+Z/Shift+Cmd+Z. Lock must disable spatial edits and persist through
+Apply/restart; unlocking remains reachable. Restore layout must be undoable. Cancel
+restores opening geometry; closing an unsaved editor tab must roll back in another
+existing start page. Verify narrow stacking without saved-coordinate changes,
+light/dark, native HTTPS navigation and absence of normal widgets in private pages.
+Export v4: exactly 28 fields, no timer contents/media/private data. Invalid widget
+values must reject before preview; v3 import must retain newer sizes/lock.
+
+Capture real screenshots. Full VoiceOver, multiple displays, OS contrast/motion,
+crash rollback and extended pointer-device qualification remain separate gates.

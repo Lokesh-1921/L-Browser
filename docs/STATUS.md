@@ -5,7 +5,64 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — bounded local WebM wallpapers
+## Active checkpoint — clock/timer layout foundation
+
+- Consolidated brief, stage B: shared widget geometry/editor delivered in bounded
+  scope. Start root `c39f074`; current branch `codex/l-browser-native-redesign`.
+  Source/media/animation fixes, profile/Keychain identity, security and licensing
+  preserved. Same native Mac checkout/output, two jobs; no setup/download/release.
+- Native HEAD **`1fb32850280dcfcb7a4b8af65fffb43b35ebd9bc`**, **70 patches**.
+  0069 adds native v4 prefs/Mojo validation and modular geometry/editor; 0070
+  recovers unfinished gestures and gives editing a focused composition. Root
+  checkpoint prepared locally; commit/push still pending the staged audit.
+- Clock/timer move + resize through real pointer handles, keyboard and click
+  alternatives; 24px edit steps, bounded sizes, collision avoidance/responsive
+  stacking, lock, undoable reset and 50-change editing history. Only layout fields
+  participate in Undo; original timer contents and media remain separate/private.
+  Apply/Cancel/page-close use the existing one-owner native preview transaction.
+- Actual browser: timer pointer resize 264×288→288×312, clock pointer move,
+  keyboard resizing, Cmd+Z/Shift+Cmd+Z, click Undo/Redo, lock/reset/Cancel. Applied
+  geometry and lock survive restart. Closing an unsaved second editor tab restores
+  saved 288×312/locked state in the existing tab. Real narrow 1750×2260 capture
+  stacks without overlap; light/dark and HTTPS Example Domain inspected. Native
+  Incognito has no normal widgets/editor. [Evidence](../reports/verified/2026-10-22-widget-layout.json).
+- Actual v4 export: **617 bytes, 28 allowed fields**, no media/timer contents or
+  browsing data. Invalid size import rejected. A real v3 import retained v4 sizes
+  and lock; automated v1–v4 migration cases are separate evidence. Source-level
+  .js imports needed a scoped Node test resolver, now documented in TESTING.
+- First native build **52.19s / 39 steps**, final gesture build **9.53s / 14**,
+  both two jobs. Logs `~/project-l-work/logs/widget-layout-build.log` and
+  `widget-gesture-build.log`. First pointer automation left a gesture active;
+  Escape recovered it, window-level cleanup was added and the pointer retest
+  passed. No failed/intermediate menu/navigation state was counted as a pass.
+- Checks: **237** geometry/history, **14** production-controller interruption,
+  **77** appearance/migration/export, preserved **29** scene/**47** media/**21**
+  timer, **53** Python and project validator pass. Exact **70 patch/hash/tree**
+  replay and **8** authoring pairs pass. No full accessibility/security claim.
+- Current processes: owned test browser quit normally; no build/download/test is
+  running. Profile preserved at `~/project-l-work/profiles/local-video-20261022`:
+  clock 45/250/312×264, timer 1000/0/288×312, layout locked; generated VP9 retained.
+  Raw screenshots/exports stay ignored in `reports/local/widgets/` (actual export
+  also in Downloads). Existing loopback split servers 72886/72887 on ports
+  53441/53442 remain independent; preserve and inspect before reuse.
+- Limits: two widgets only. Notes/checklist, widget collection/presets, alignment
+  guides beyond the grid, complete VoiceOver/OS contrast/motion/transparency,
+  extreme zoom/multiple displays/input-device matrix and process-crash rollback
+  remain unfinished. Native split inactive-pane AX/focus and broad extensions
+  remain qualification/repair gates. No new resource/energy superiority claim.
+- Launch normal profile: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Open Arrange widgets; if explicitly locked,
+  uncheck Lock layout. Resize/move or use buttons; Apply changes/Cancel changes.
+  Keep the component app in its output tree.
+- Exact next action: inspect the known inactive split-pane focus/accessibility
+  defect using `docs/FEATURE-STATUS.md`, prior split evidence and the existing
+  `MultiContentsView` integration; reproduce on the running test app before editing.
+  Repair core focus/AX behavior before adding private notes/checklist widgets.
+  Then continue stage B; protection-engine/license evaluation is stage C. No new
+  checkout or full rebuild is needed. Inspect processes before any incremental
+  `caffeinate -i python3 scripts/product.py build --jobs 2`.
+
+## Previous checkpoint — bounded local WebM wallpapers
 
 - Objective: consolidated native Mac product brief, stage A. Animation repair and
   its regressions retained; same checkout/arm64 output/two jobs. Native identity,

@@ -104,9 +104,9 @@ PinnedToolbarActionsModel; optional actions do not replace site identity or
 navigation. Local wallpaper is committed separately on Apply and excluded from
 exports. Build/runtime acceptance of this integration is tracked in STATUS.
 
-Appearance/layout export v3 is a strictly validated 21-field document with six
-allowlisted native action names. Versions 1 and 2 preserve current values of newer
-layout/scene fields. No executable themes, custom CSS or ordinary-site access to
+Appearance/layout export v4 is a strictly validated 28-field document with six
+allowlisted native action names. Versions 1–3 preserve current values of newer
+layout/scene/widget fields. No executable themes, custom CSS or ordinary-site access to
 these APIs is supported.
 
 Named spaces use Chromium saved tab groups and focused-group layout. A
@@ -151,7 +151,7 @@ are not one crash-atomic transaction; preview process-crash rollback remains ope
 Only explicit file selection supplies bytes. No persistent file handle, filename
 or machine path is stored. CSP allows blob media/images on this internal origin;
 ordinary sites receive no new API or access. Guest/private pages do not expose it.
-Theme exports remain the exact v3 appearance allowlist and exclude all media,
+Theme exports use the strict versioned appearance allowlist (currently v4) and exclude all media,
 asset identifiers, playback settings and private widget content.
 
 Playback is muted and looping, pauses on hidden/freeze/pagehide, resumes on actual
@@ -172,3 +172,42 @@ origin storage, quota errors and eviction;
 is the historical platform capability, not current quota guidance. No sample code
 or third-party browser source was incorporated. Actual local integration evidence
 and limits belong in STATUS and the dated media report.
+
+
+## Widget geometry and editing (2026-10-22)
+
+Clock and timer geometry uses the existing profile PrefService/Mojo appearance
+state. Seven new fields extend v3 to v4; old timer positions keep their keys.
+Imports validate the entire document before preview and migrate v1–v3 with current
+newer fields as fallback. Exports contain layout only, with no clock reading,
+timer deadline, media identifier, notes or browser data. The shared preview-pref
+registry owns observation and Cancel/page-close rollback for the new fields too.
+
+`widget_layout.ts` holds pure bounded geometry and a 50-change editing history;
+`widget_editor.ts` handles controls and pointer/keyboard events. They do not store
+a second persistent layout. Pointer moves update a local draft; only gesture
+completion sends the native preview. Escape, pointer cancellation and focus loss
+restore the gesture opening state; window-level completion recovers outside-handle
+release. Layout history lives only for the current editing session and affects
+layout fields, never theme or timer contents. Apply keeps the native preview;
+Cancel/tab closure restores the opening preferences. Process-crash rollback remains
+unqualified and is not journaled.
+
+Clock/timer widths are 264–480 CSS pixels; heights 240–456 / 288–456. Edits snap
+to 24 CSS pixels (normalized positions may round by a pixel). The display clamps
+width to the viewport, retains intrinsic content height, and resolves collisions
+with a 16-pixel gap. Narrow stacking never writes responsive fallback coordinates
+to preferences. The clock has deterministic layout priority; an edited target is
+resolved around the other widget. Optional layout locking disables spatial edits;
+Undo, Reset and unlocking remain reachable. Editing hides optional start-page
+search/greeting/destinations temporarily, keeping native navigation and origin
+controls intact. There are no widgets over ordinary web pages.
+
+Single-click movement/size buttons complement dragging and keyboard handles.
+[W3C dragging guidance](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html),
+checked 2026-10-22 for the internal WebUI interaction, informed this choice; no
+complete WCAG/VoiceOver conformance claim. Automated controller tests and real
+native input evidence are recorded separately. Source-level tests use a scoped
+Node module hook for Chromium-style `.js` imports into TypeScript; tested on Node
+26.0.0. [Official hook API](https://nodejs.org/api/module.html#moduleregisterhooksoptions)
+checked 2026-10-22. No new runtime dependency or third-party source was incorporated.
