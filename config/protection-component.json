@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "purpose": "development-only browser-owned protection component identity",
+  "created_on": "2026-10-22",
+  "key_algorithm": "RSA-3072",
+  "public_key_format": "DER SubjectPublicKeyInfo",
+  "public_key_base64": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvY8r2lPlVEzc7WyotsZQl90kcx/rXCJZU5kz4bQSbOkJU15XJCyHUPddTC494mTeniZefUknnZ45cPJyuY/F+KWTFQsY2CzayFWOjPRihs1hVAc1Es+62XjJiyVdtmZrP3OR9US8qnZn2H9LL0z1uceepXB3zwhBDEyg8/ECx0Vx962CPT6QPBmlTZ3F2iQ5oCaoOhHKoIDJWr7ot1HSyQJNt+Z/gfxPZeW3a7+1Xk3A8snhYWOLFkCf+DRLiS/UaaZkmQP8/kMbubsZrApYzEavKSaBW6sBSGemcTzNtdB7j6j2i4dPgUoYoNEZSMaqyb+8+xl6LDNRf3UX0YnuFMaam5aQbxBkMmJfokXqLo5gPpNBcofXtZcklA+o+1AV6wlh17qMdxRiZL2uoDDpPndLvnwdREkzps/MjcNtpGFQ4OFt1bfqa3EwlN0NEXgu0IDN/4alJ0h881nSwSN4sAMTYLsml86MxHBrdD7ZFfErHsLUsl781AAamGDAmqKdAgMBAAE=",
+  "public_key_sha256": "f437d8a40b88aed1bf6dfe3410a19532188846df295ca979ca8d256e6ce9a8ac",
+  "extension_id": "pedhnikealiikonblpgnpodebakbjfdc",
+  "release_or_update_signing": false
+}

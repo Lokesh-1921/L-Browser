@@ -304,3 +304,19 @@ returned **2** for newer active releases despite the unchanged pin still matchin
 its official tag. This is expected attention, not an infrastructure failure.
 No native rebuild is appropriate for this standalone metadata check. Candidate
 156 clean baseline, patch port, build and runtime regression checks remain unrun.
+
+## Browser-owned protection identity
+
+`python3 -m unittest discover -s tests -p test_protection_identity.py` validates
+public encoding/hash/ID/policy and rejects changed keys, extra secret-path fields
+and wrong purpose/schema. OpenSSL checks the public SPKI. No private key is read
+by tests or builds. `python3 scripts/protection_identity.py` prints only the native
+public header; compare it to the patched `project_l/protection_component_identity.h`.
+The project validator checks the public record. No public-signing key is generated.
+
+Native0078 built with two jobs (19.05s/4 steps). In owned-profile
+`chrome://extensions-internals/`, inspect only our component's own ID/status and
+permissions, not user extension data. It remained enabled at the same ID after
+normal quit/restart. With zero rules, the loopback request fixture reached all9
+labels in normal/private windows. No private filtering, counter, real-site blocker
+or performance pass is inferred. No protection controls are shown yet.

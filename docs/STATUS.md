@@ -5,7 +5,44 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — security freshness guard
+## Active checkpoint — browser-owned protection identity
+
+- Full master brief remains active. Root **33b02f3** security guard confirmed
+  pushed, repository PRIVATE, same feature branch/licensing. Native now
+  **616daf6f9f73fe43c7d27e868e1086d49929184d**, clean, **78 captured patches**.
+- User explicitly authorized this development component identity. RSA-3072 private
+  key created outside Git, file0600/directory0700; only public SPKI/hash/derived ID
+  in source. Private key is not required for builds. No Mac release/update signing
+  credentials created. ID: `pedhnikealiikonblpgnpodebakbjfdc`.
+- Native Mac loader registers own allowlisted ManifestV3 component for regular
+  profiles. DNR-only permission; no scripts, host permissions, worker, update URL,
+  rules or production controls. `incognito:not_allowed` pending private adapter
+  qualification; no claim that the built-in protection center is complete.
+- Native build PASS **19.05s/4steps/2jobs**; actual diagnostics before/after clean
+  restart show COMPONENT/ENABLED/REQUIRE_KEY, expectedID/DNR permission, no listener
+  or worker keepalive. HTTP/redirect/frame/socket fixture retains baseline9labels
+  in normal/private windows. HTTPS rendered; actual screenshot inspected. Zero
+  rules means no filtering/isolation/exception/performance qualification implied.
+- **78 exact ordered patch/hash/tree replay PASS**, central public header matches
+  native. Four focused identity tests and all84 Python tests + project validator
+  pass. GN formatter ran; clang-format binary not installed at inspected paths,
+  no new tool downloaded and no formatter-pass claim. Compilation succeeded.
+- Security engine review remains blocking: tested engine155.0.8059.85, newer156
+  candidate reviewed; critical-fix applicability/clean baseline/port/build unrun.
+  Current source/output/profile/Keychain retained. No source/dependency download.
+- Current root changes: public identity/validator, patch0078+series, docs/evidence,
+  pending source/privacy audit/normal push. Native tree clean. No app/build/test/
+  download active. Owned protection server35958 stopped after fixture checks;
+  independent split servers72886/72887 preserved. Log
+  `~/project-l-work/logs/protection-component-build.log`; raw screenshots ignored
+  `reports/local/protection-component/`. [Evidence](../reports/verified/2026-10-22-protection-component.json).
+- Exact next: audit/commit/push this verified seam, then inspect the candidate
+  engine-update drill and native policy-service integration. Do not enable product
+  protection UI before packs/exceptions/counters and normal/private fixtures pass.
+  No new source tree needed. Launch existing app from this repository with
+  `python3 scripts/product.py launch`; use an owned disposable profile for fixtures.
+
+## Previous checkpoint — security freshness guard
 
 - Full 26-section task remains active. Root **223b0eb** filtering foundation is
   confirmed pushed; same private feature branch and licensing. Native remains

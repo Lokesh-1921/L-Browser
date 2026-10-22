@@ -1,0 +1,54 @@
+{
+  "checked_on": "2026-10-22",
+  "scope": "native component loading and public identity; no shipped blocker",
+  "root_base": "33b02f31c254382076eb6514faf6f4fe05ba53f4",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "patch_count": 78,
+  "component_id": "pedhnikealiikonblpgnpodebakbjfdc",
+  "development_identity_authorized": true,
+  "private_key_in_repository": false,
+  "private_key_build_input": false,
+  "private_key_permissions": "0600",
+  "private_directory_permissions": "0700",
+  "native_build": {
+    "result": "pass",
+    "seconds": 19.05,
+    "steps": 4,
+    "jobs": 2
+  },
+  "observed": {
+    "registry_status": "ENABLED",
+    "location": "COMPONENT",
+    "creation_flags": [
+      "REQUIRE_KEY"
+    ],
+    "active_api_permissions": [
+      "declarativeNetRequest"
+    ],
+    "host_permissions": [],
+    "background_event_listeners": 0,
+    "worker_keepalives": 0,
+    "same_id_after_clean_restart": true,
+    "normal_fixture_labels": 9,
+    "private_fixture_labels": 9,
+    "https_rendered": true
+  },
+  "automated": {
+    "identity_tests": 4,
+    "all_python_tests": 84,
+    "project_validator": "pass",
+    "exact_patch_tree_replay": 78,
+    "public_header_matches_config": true
+  },
+  "rules_installed": 0,
+  "protection_controls_exposed": false,
+  "limitations": [
+    "No filtering or exception/counter qualification with zero rules",
+    "Private manifest disallows access until adapter qualified",
+    "No maintained rule data or remote update provider",
+    "No Mac release or update signing keys created",
+    "Guest/system exclusion inspected in source; complete runtime matrix not run",
+    "clang-format unavailable locally; no formatting-tool pass claimed",
+    "Engine upgrade to156 remains an open release gate"
+  ]
+}

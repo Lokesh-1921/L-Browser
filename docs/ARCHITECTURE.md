@@ -332,3 +332,30 @@ GPC inspection found existing Blink/content support plus force/test/UniversalOpt
 gates in this pin; it is not a finished L Browser profile preference. Frame/worker
 network paths and live preference propagation must be verified together before a
 product control is shown. No test/force flag was enabled as a substitute.
+
+### Browser-owned component identity — 22 October
+
+Lokesh explicitly authorized one development component identity. OpenSSL generated
+an RSA-3072 key outside the repository; only the DER SubjectPublicKeyInfo public
+key, SHA-256 and Chromium-derived ID are in `config/protection-component.json`.
+ID derivation follows the pinned `components/crx_file/id_util.cc` (first16 SHA-256
+bytes, extension alphabet), not custom cryptography. `protection_identity.py`
+validates public metadata and deterministically renders the native constants.
+The private key is not a build input. Preserve it in its owner-only development
+identity directory outside Git; never substitute it for Developer ID or update
+signing. No public-signing/update credentials were created.
+
+The native Mac loader adds an own, exactly allowlisted Manifest V3 component in
+regular profiles. It requests only `declarativeNetRequest`, with no script, host
+permission, background worker, update URL, remote list or bundled rule. Its manifest
+sets `incognito: not_allowed`; the upstream utility checks this before the usual
+component-private allowance. Guest/system profiles are excluded by the loader.
+This is an inert, tested integration seam; no protection switch or blocking claim
+is exposed. The next native policy adapter still needs validated packs, selected
+block counters, site exceptions and private-window lifecycle qualification.
+
+Runtime diagnostics observed COMPONENT/ENABLED/REQUIRE_KEY at the expected own ID
+before and after normal restart, DNR-only permission and no background listeners
+or worker keepalives. HTTP fixture traffic remained baseline9 labels in both
+normal/private windows with zero rules. That does **not** qualify private filtering
+or prove an exception policy. Required upstream licenses remain unchanged.
