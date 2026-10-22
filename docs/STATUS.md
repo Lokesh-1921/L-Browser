@@ -35,10 +35,16 @@ have compiled and received the bounded runtime checks below. No public release.
 - Cleanup: fixture removed in native manager, Developer mode off, test browser
   quit normally and process exited. Owned interaction profile retained outside Git.
   Raw screenshots ignored under `reports/local/extension-layout/`; independent
-  split servers72886/72887 preserved. New docs/sanitized evidence pending checkpoint
-  audit/push; no native patch or app changes to export.
-- Next: checkpoint this verified matrix, continue independent profile/container
-  architecture inspection while monitoring the same build. Once stage=built,
+  split servers72886/72887 preserved. Verification checkpoint
+  **a4f67f4e1d4ef61b29ecab0bb716673eb424d36f** confirmed pushed normally to the
+  same private branch. No native patch or app changes to export.
+- ADR-CONTEXT-01 completed in existing ARCHITECTURE: source inspected in retained
+  155 and candidate156, official Mozilla/Chromium references checked23October.
+  Preserve supported profile/window boundaries; defer same-window containers
+  pending complete context/service/lifecycle architecture. Storage partitions
+  alone do not qualify permission/download/extension isolation. No UI, dependency,
+  license or security change; no native build/runtime acceptance from this ADR.
+- Next: monitor the existing build, then complete its actual baseline gate. Once stage=built,
   `python3 scripts/engine_update.py launch` validates/opens the clean candidate
   with its separate owned profile. Verify real browsing/version/private/restart
   before porting78 product patches; do not change active155 lock early.
