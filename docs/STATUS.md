@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Active checkpoint — clean156 engine update drill
 
-- Root **28a612f114415daccc50fa6c8933ecde14f1b17b** confirmed pushed to private
+- Code checkpoint **edcf6c1c08629b339e7ef8d4acf4bd39bdaac723** confirmed pushed to private
   `codex/l-browser-native-redesign`. Existing product native checkpoint
   **616daf6f9f73fe43c7d27e868e1086d49929184d** and78 patches retained on its
   original branch; tested155 product/baseline outputs and all profiles untouched.
@@ -36,15 +36,16 @@ have compiled and received the bounded runtime checks below. No public release.
   `engine-156-sync-resume.log`; initial guard failure `engine-156-sync.log`;
   completed fetch `engine-156-candidate-fetch.log`.164GiB free at latest check.
   **One dependent build is queued**, PID47080/tool session63817, waiting on the
-  sync lock; log `~/project-l-work/logs/engine-156-baseline-build.log`. No compiler
-  is active yet. Queued build revalidates successful sync, source/SDK/space and
+  sync lock; log `~/project-l-work/logs/engine-156-baseline-build.log`. At the final16-minute sync check no compiler
+  is active yet; request progress continues. Queued build revalidates successful sync, source/SDK/space and
   refuses on failed sync; it never overlaps sync. Do not start a duplicate.
   Stage/owner/recovery marker outside Git:
   `~/project-l-work/.project-l-engine-update.json` (currently source_selected).
   No browser/native build active. Independent split servers72886/72887 verified
   still running and preserved; no protection-fixture server active.
-- Current uncommitted: build-queue guard/test, docs/evidence update, pending
-  audit/normal checkpoint push. Candidate workflow/source checkpoint is pushed.
+- All implementation/config/tests/patches/evidence changes are committed and
+  confirmed pushed. Only this final handoff update is pending its status commit;
+  no unfinished source edits. Root branch remains the private redesign branch.
   This is baseline-staging tooling, not a completed engine-upgrade claim. Licensing,
   profile/Keychain and security boundaries retained.
   Output target is a separate `out/UpstreamArm64-156.0.8078.48`, two jobs. Sync/hook
