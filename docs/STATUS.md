@@ -5,7 +5,48 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — clean156 build and independent profile checks
+## Active continuation — popup/split qualification while156 compiles
+
+- Root code checkpoint **a440057c93050cc34a32682cda586f05b7225b54** and handoff
+  **8c9546a54fe917aa7e09d5fe775a46c897520cc9** confirmed pushed to private
+  `codex/l-browser-native-redesign`; working tree was clean at recovery. Attached
+  master brief re-read; capability inventory retained. No reset/restart/download,
+  extra native checkout, source edit or duplicate build.
+- Candidate156 sync succeeded; same build47080/siso50837 remains active with two
+  jobs, ~21,300 actions at72minutes and146GiB free. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Stage still building;
+  no completion record. Keep native source clean at the reviewed candidate SHA;
+  clean launch and patch port remain blocked on compilation.
+- Independent155 qualification used the existing permission-free popup fixture,
+  not a second implementation. New owned interaction profile; executable hash
+  matched its recorded build. Keyboard popup actions passed with collapsed tabs,
+  focus mode, narrow/overflow/native fullscreen, both split panes and stacked
+  split. Escape restored the corresponding split input. Both document values
+  survived separation. Default private access confirmed off and fixture absent
+  from a private page. Left-origin location prompt identified exact origin;
+  denied, no OS grant. No regular profile or default-browser change.
+  [Evidence](../reports/verified/2026-10-23-extension-layout.json).
+- Native edge drags were inconclusive, so macOS menu sizing used; no drag pass.
+  Early keys before asynchronous popup readiness were not passes; retried after
+  actual popup document observation. Bubble captures sometimes scale the parent;
+  pixel-level/multiple-display/VoiceOver and broad extension/API/TCC coverage stay
+  open. These are155 checks, not156 acceptance. Source/runtime unchanged; existing
+  121 Python results reused, focused syntax/validator run for documentation audit.
+- Cleanup: fixture removed in native manager, Developer mode off, test browser
+  quit normally and process exited. Owned interaction profile retained outside Git.
+  Raw screenshots ignored under `reports/local/extension-layout/`; independent
+  split servers72886/72887 preserved. New docs/sanitized evidence pending checkpoint
+  audit/push; no native patch or app changes to export.
+- Next: checkpoint this verified matrix, continue independent profile/container
+  architecture inspection while monitoring the same build. Once stage=built,
+  `python3 scripts/engine_update.py launch` validates/opens the clean candidate
+  with its separate owned profile. Verify real browsing/version/private/restart
+  before porting78 product patches; do not change active155 lock early.
+- Launch working155 app: `python3 scripts/product.py launch` from the repository.
+  Full master task remains unfinished. No publication/signing/visibility/license
+  changes authorized or made.
+
+## Previous checkpoint — clean156 build and independent profile checks
 
 - Profile-fixture checkpoint **e1bc5954b7ebf6a56569c01dfd25ebc4df629769** confirmed
   pushed to private `codex/l-browser-native-redesign`. Same licensing and native

@@ -122,8 +122,13 @@ component binaries. Reuse the existing output; no fresh source download is neede
 A successful compiler or parser test is not a substitute for any unrun GUI case.
 
 The local [popup fixture](../tests/fixtures/extension-popup/README.md) is available
-for a bounded no-permission extension popup/focus check. Its presence in source is
-not evidence that it was loaded or passed, and does not qualify other extensions.
+for a bounded no-permission extension popup/focus check. On23October the preserved
+155 product passed keyboard popup checks in collapsed/focus/narrow/fullscreen and
+both split/stacked panes; Escape restored the corresponding split input. Private
+access remained off, and the own fixture was removed with Developer mode restored.
+[Evidence](../reports/verified/2026-10-23-extension-layout.json) records scope and
+failed attempts. This does not qualify other extensions, VoiceOver, update routes,
+privileged extension APIs or156. Source presence alone is never a pass.
 
 ## Native spaces regression checks
 

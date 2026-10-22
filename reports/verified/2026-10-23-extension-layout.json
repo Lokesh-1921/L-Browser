@@ -1,0 +1,56 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "permission-free original popup fixture on preserved155 product; not broad extension or156 acceptance",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "fixture": "tests/fixtures/extension-popup",
+  "api_permissions": [],
+  "host_permissions": [],
+  "observed": {
+    "loaded_via_native_manager": true,
+    "fixture_interaction_keyboard": true,
+    "escape_closes_popup": true,
+    "collapsed_sidebar_popup": true,
+    "focus_mode_keyboard_popup": true,
+    "narrow_window_overflow_menu_access": true,
+    "narrow_window_keyboard_popup": true,
+    "native_fullscreen_keyboard_popup": true,
+    "private_fixture_access_off_in_details": true,
+    "private_page_has_no_fixture_button": true,
+    "split_left_and_right_keyboard_popups": true,
+    "split_escape_restores_corresponding_input": true,
+    "both_split_inputs_preserved": true,
+    "stacked_split_keyboard_popup": true,
+    "separate_views_preserves_both_documents": true,
+    "location_prompt_names_requesting_origin": true,
+    "location_denied_and_page_reports_denial": true
+  },
+  "conditions": {
+    "profile": "new owned disposable data root; regular profile untouched",
+    "private_access_enabled": false,
+    "location_granted": false,
+    "default_browser_changed": false,
+    "sizing": "macOS Window > Move & Resize > Left; Fill; native fullscreen",
+    "reused_existing_fixture": true,
+    "new_native_build_required": false
+  },
+  "screenshots": "Actual native captures inspected under ignored reports/local/extension-layout; some bubble captures show a scaled parent, limiting pixel-level assessment",
+  "automation": "Existing121 Python checks retained; no changed runtime code or new automated browser test claim",
+  "cleanup": {
+    "fixture_removed_in_native_manager": true,
+    "developer_mode_restored_off": true,
+    "owned_browser_quit_normally": true,
+    "profile_directory_preserved": true,
+    "existing_split_servers_preserved": true
+  },
+  "limitations": [
+    "No marketplace or extension update route tested",
+    "No page-reading/host/API permissions, content scripts, private opt-in, file access or extension commands qualified",
+    "No VoiceOver or full accessibility claim",
+    "Pointer edge dragging did not resize the window; native menu sizing used instead, no drag pass",
+    "Native popup creation is asynchronous; early chained input attempts were not passes and were retried only after popup document appeared",
+    "Only requesting left-pane location denial tested; no OS location grant or camera/microphone/screen sharing",
+    "156 clean build still running; same checks must be repeated after native port"
+  ]
+}
