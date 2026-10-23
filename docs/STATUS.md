@@ -30,11 +30,21 @@ have compiled and received the bounded runtime checks below. No public release.
   failed `returning-idle-155.json` preserved. Raw screenshots/probe summary ignored
   `reports/local/network-audit/`; test log `~/project-l-work/logs/netlog-summary-tests.log`.
   Fixture servers85049/90260 stopped; independent split servers72886/72887 retained.
-- Network tooling/docs/evidence await staged audit/commit/push. No app or new test
-  server currently running. Original156 build47080/siso50837 continues two jobs,
-  ~26,880 actions at2h7m build-reported time; no completion record/stage still building.
+- Network code checkpoint **7473fbc337a48f551954871872c70a4bbe354126** confirmed
+  pushed normally; remote branch SHA matched. Working tree was clean before this
+  handoff-only edit. All78 patch hashes and retained native product head/tree match;
+  candidate source is clean. No unfinished implementation edits, app or new test
+  server running. Original156 build47080/siso50837 continues two jobs, ~27,500
+  actions at2h10m build-reported time,145GiB free. No recent completion/failure
+  marker and no candidate completion record; stage still building.
   Log `~/project-l-work/logs/engine-156-baseline-build.log`. Keep exact clean candidate
   d0c02bfad08ec92a6ffcf989e53cd995e6381a4c, active155 lock and old outputs; no duplicate.
+- Existing build remains the native implementation gate; do not switch branches,
+  edit native source or start another compile/sync. Completed independent auth,
+  download, compiler and network milestones do not complete the26-section task.
+  Last native operation is still compiling, not assumed finished. Monitor with
+  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"` and inspect
+  state with `python3 scripts/engine_update.py inspect`.
 - Exact next: inspect ongoing build/log/state before any native action. Once built,
   `python3 scripts/engine_update.py launch` validates provenance and opens its owned
   candidate profile. Verify clean156 version/HTTPS/tabs/private/restart/security UI
