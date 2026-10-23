@@ -5,7 +5,47 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 clean baseline accepted; product port next
+## Active continuation —156 port rebuilt; unconfigured Lens gated
+
+- Clean156 baseline and native port compile/launch passed bounded checks. Root
+  `3c5ef14` confirmed pushed privately on `codex/l-browser-native-redesign` before
+  this checkpoint. Native branch `codex/l-browser-port-156.0.8078.48`, current
+  captured head `a318b80550dd7ebf38a89c9c435166ab976b108f`,81 patches, exact replay.
+  Original155 pin/78 patches/outputs/profiles/Keychain and whole clean156 APFS
+  checkpoint retained. No pin promotion or release claim; full26-section task open.
+- Patch0081 gates unconfigured Lens eligibility through its native entry controller.
+  Actual two-job incremental build PASS:2 actions/19.79s, full configured GN check,
+  native identity/arm64/provenance validated. App launch uses the owned candidate
+  root. Cmd+L on HTTPS no longer exposes Lens; ordinary Google search rendered real
+  results. No Lens action/upload invoked. This is not a full network/service audit.
+  [Evidence](../reports/verified/2026-10-23-engine-156-services.json).
+- Lokesh physically confirmed space creation. Normal quit/relaunch preserved
+  selected Port156 and its real tab. Automated space typing failures remain
+  distinct. Direct chrome://profile-picker/ renders cards/Add/Guest; the earlier
+  empty first-launch native picker still needs diagnosis and is not a startup pass.
+- Build tool now refuses main/helper processes using the candidate output before
+  output writes; actual live-app refusal observed, then normal Quit and successful
+  idle build.13 focused driver/161 Python tests,9 TypeScript authoring modules,
+  scene29/media47 regressions, validator and strict81-patch replay pass. These do
+  not establish156 animation/decoding/accessibility/runtime feature acceptance.
+- Owned app56299 currently open; recheck processes before launch/build. No compiler,
+  sync or download running. Independent old split servers preserved. Logs outside
+  Git: engine-156-lens-gate-build.log, engine-156-lens-gate-launch.log,
+  engine-156-active-app-refusal.log, engine-156-port-replay.json,
+  engine-156-port-driver-python-tests.log, engine-156-start-module-tests.log.
+  Screenshots ignored under reports/local/engine-156-product/.
+- Commands from this repository: `python3 scripts/engine_port.py inspect`;
+  `python3 scripts/engine_port.py launch` only when candidate closed; `build` only
+  idle. Owned profile ~/project-l-work/profiles/engine-product-156.0.8078.48.
+  Existing product.py launch remains preserved155. Build records retain
+  runtime_verified=false; dated runtime reports are separate bounded evidence.
+- Next: verify native picker workflow,156 normal/private fixture persistence,
+  motion/media/widget and extension/split regressions; inspect all26 inventory.
+  Export every new native change to candidate series before building. Do not
+  promote active pin until runtime/security gates pass. Update this handoff after
+  meaningful checks. No public publication/signing/visibility/licensing changes.
+
+## Previous checkpoint —156 clean baseline accepted; product port next
 
 - **Chromium156.0.8078.48 clean baseline built and passed bounded native launch
   checks** on23October. Original build exited successfully:56,893 actions,

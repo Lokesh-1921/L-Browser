@@ -1,0 +1,779 @@
+From 95f38a2e7ad233a6fa9f39ef4170f8fd60e4d233 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:38:09 +0530
+Subject: [PATCH] Add native persistent spaces over saved tab groups and
+ focused tabs
+
+---
+ chrome/browser/ui/BUILD.gn                    |   4 +
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   2 +
+ chrome/browser/ui/ui_features.cc              |  11 +-
+ .../ui/views/frame/l_browser_rail_view.cc     |   4 +
+ .../ui/views/frame/l_browser_spaces_view.cc   | 632 ++++++++++++++++++
+ .../ui/views/frame/l_browser_spaces_view.h    |  15 +
+ project_l/preference_names.h                  |   2 +
+ 7 files changed, 668 insertions(+), 2 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_spaces_view.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 8360b22243..5bfb8652e5 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3537,6 +3537,8 @@ static_library("ui") {
+       "views/frame/horizontal_tab_strip_region_view.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
++      "views/frame/l_browser_spaces_view.cc",
++      "views/frame/l_browser_spaces_view.h",
+       "views/frame/vertical_tab_strip_region_view.cc",
+       "views/frame/vertical_tab_strip_region_view.h",
+     ]
+@@ -3560,6 +3562,7 @@ static_library("ui") {
+       "//chrome/browser/preloading/bookmarkbar_preload",
+       "//chrome/browser/preloading/new_tab_page_preload",
+       "//chrome/browser/preloading/prerender",
++      "//chrome/browser/tab_group_sync:factories",
+       "//chrome/browser/ui:sad_tab",
+       "//chrome/browser/ui:sad_tab_impl",
+       "//chrome/browser/ui/actions",
+@@ -3634,6 +3637,7 @@ static_library("ui") {
+       "//chrome/browser/ui/views/apps/app_info_dialog:impl",
+       "//chrome/browser/ui/views/autofill:address_editor_view",
+       "//chrome/browser/ui/views/autofill:at_memory_promo_bubble_view",
++      "//components/saved_tab_groups/public",
+ 
+       # at_memory_promo_bubble_view_impl includes browser_view.h.
+       "//chrome/browser/ui/views/autofill:at_memory_promo_bubble_view_impl",
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index a564251b91..1f9a5c0b3b 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -21,6 +21,8 @@
+ namespace tabs {
+ 
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
++  registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
++  registry->RegisterStringPref(l_browser::prefs::kSelectedSpace, "");
+   registry->RegisterBooleanPref(l_browser::prefs::kStartShowClock, false);
+   registry->RegisterIntegerPref(l_browser::prefs::kLayoutVersion, 2);
+   registry->RegisterBooleanPref(l_browser::prefs::kLayoutEditing, false);
+diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
+index 562d852958..d65a43d097 100644
+--- a/chrome/browser/ui/ui_features.cc
++++ b/chrome/browser/ui/ui_features.cc
+@@ -551,9 +551,16 @@ BASE_FEATURE_PARAM(bool,
+ BASE_FEATURE(kAiOverlayDisableNavigationContext,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kTabGroupsFocusing, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_FEATURE(kTabGroupsFocusing,
++#if BUILDFLAG(IS_MAC)
++             base::FEATURE_ENABLED_BY_DEFAULT
++#else
++             base::FEATURE_DISABLED_BY_DEFAULT
++#endif
++);
+ 
+-BASE_FEATURE_PARAM(bool, kTabGroupsFocusFreezing, &kTabGroupsFocusing, true);
++// Switching organizational spaces does not opt users into background freezing.
++BASE_FEATURE_PARAM(bool, kTabGroupsFocusFreezing, &kTabGroupsFocusing, false);
+ 
+ bool IsTabGroupsFocusFreezingEnabled() {
+   return base::FeatureList::IsEnabled(kTabGroupsFocusing) &&
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 6a8b330bd2..c27d212196 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
+ 
+ #include <array>
+ #include <string>
+@@ -131,6 +132,9 @@ class LBrowserRail : public views::View {
+     GetViewAccessibility().SetName(u"L Browser tools");
+     auto* mark = AddChildView(std::make_unique<views::Label>(u"L"));
+     mark->SetPreferredSize(gfx::Size(32, 32));
++    if (auto spaces = CreateLBrowserSpacesView(browser_)) {
++      AddChildView(std::move(spaces));
++    }
+     commands_ = AddButton(u"Commands (⇧⌘P)", vector_icons::kSearchIcon,
+         base::BindRepeating(&LBrowserRail::ShowCommands, base::Unretained(this)));
+     AddCommand(u"Bookmarks", kBookmarkManagerIcon, IDC_SHOW_BOOKMARK_MANAGER);
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+new file mode 100644
+index 0000000000..166986cfe0
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -0,0 +1,632 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
++
++#include <algorithm>
++#include <array>
++#include <set>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "base/feature_list.h"
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/task/single_thread_task_runner.h"
++#include "base/uuid.h"
++#include "base/values.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
++#include "chrome/browser/ui/tabs/tab_group_model.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
++#include "chrome/browser/ui/ui_features.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "components/prefs/pref_change_registrar.h"
++#include "components/prefs/pref_service.h"
++#include "components/saved_tab_groups/public/saved_tab_group.h"
++#include "components/saved_tab_groups/public/tab_group_sync_service.h"
++#include "components/tab_groups/tab_group_visual_data.h"
++#include "project_l/preference_names.h"
++#include "ui/base/models/simple_combobox_model.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/combobox/combobox.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/widget/widget.h"
++
++namespace {
++constexpr size_t kMaxSpaces = 16;
++constexpr auto kIcons = std::to_array<const char16_t*>({u"◇", u"○", u"□", u"✦"});
++constexpr auto kColors = std::to_array<tab_groups::TabGroupColorId>({
++    tab_groups::TabGroupColorId::kPurple, tab_groups::TabGroupColorId::kBlue,
++    tab_groups::TabGroupColorId::kGreen, tab_groups::TabGroupColorId::kOrange,
++    tab_groups::TabGroupColorId::kGrey});
++
++struct Space {
++  std::string id;
++  std::string group;
++  std::u16string name;
++  int icon = 0;
++  tab_groups::TabGroupColorId color = kColors[0];
++};
++
++bool ValidName(const std::u16string& name) {
++  return !name.empty() && name.size() <= 48 &&
++         std::ranges::none_of(name, [](char16_t c) { return c < 0x20 || c == 0x7f; });
++}
++
++// Reject the complete document without rewriting it on malformed/future data.
++std::optional<std::vector<Space>> ReadSpaces(PrefService* prefs) {
++  const auto& data = prefs->GetDict(l_browser::prefs::kSpaces);
++  if (data.empty()) {
++    return std::vector<Space>();
++  }
++  const auto* items = data.FindList("items");
++  if (data.size() != 2 || data.FindInt("version") != 1 || !items ||
++      items->size() > kMaxSpaces) {
++    return std::nullopt;
++  }
++  std::vector<Space> result;
++  std::set<std::string> ids;
++  std::set<std::string> groups;
++  for (const auto& value : *items) {
++    const auto* row = value.GetIfDict();
++    if (!row || row->size() != 5) {
++      return std::nullopt;
++    }
++    const auto* id = row->FindString("id");
++    const auto* group = row->FindString("group");
++    const auto* title = row->FindString("name");
++    const auto icon = row->FindInt("icon");
++    const auto color = row->FindInt("color");
++    if (!id || !base::Uuid::ParseLowercase(*id).is_valid() || !group ||
++        (!group->empty() && !base::Uuid::ParseLowercase(*group).is_valid()) ||
++        !title || title->size() > 192 || !base::IsStringUTF8(*title) || !ValidName(base::UTF8ToUTF16(*title)) ||
++        !icon || *icon < 0 || *icon >= static_cast<int>(kIcons.size()) ||
++        !color || !tab_groups::GetTabGroupColorLabelMap().contains(
++                      static_cast<tab_groups::TabGroupColorId>(*color)) ||
++        !ids.insert(*id).second ||
++        (!group->empty() && !groups.insert(*group).second)) {
++      return std::nullopt;
++    }
++    result.push_back({*id, *group, base::UTF8ToUTF16(*title), *icon,
++                      static_cast<tab_groups::TabGroupColorId>(*color)});
++  }
++  return result;
++}
++
++void WriteSpaces(PrefService* prefs, const std::vector<Space>& spaces) {
++  base::ListValue items;
++  for (const auto& space : spaces) {
++    items.Append(base::DictValue()
++                     .Set("id", space.id)
++                     .Set("group", space.group)
++                     .Set("name", base::UTF16ToUTF8(space.name))
++                     .Set("icon", space.icon)
++                     .Set("color", static_cast<int>(space.color)));
++  }
++  prefs->SetDict(l_browser::prefs::kSpaces,
++                 base::DictValue().Set("version", 1).Set("items", std::move(items)));
++}
++
++class SpacesView;
++
++class SpacesBubble : public views::BubbleDialogDelegate {
++ public:
++  SpacesBubble(views::View* anchor, SpacesView* owner);
++  views::View* GetInitiallyFocusedView() override;
++
++ private:
++  void Populate();
++  void LoadSelection();
++  void Run(int action);
++  raw_ptr<SpacesView> owner_;
++  raw_ptr<views::Combobox> chooser_ = nullptr;
++  raw_ptr<ui::SimpleComboboxModel> chooser_model_ = nullptr;
++  raw_ptr<views::Textfield> name_ = nullptr;
++  raw_ptr<views::Combobox> icon_ = nullptr;
++  raw_ptr<views::Combobox> color_ = nullptr;
++  raw_ptr<views::Label> status_ = nullptr;
++  std::vector<Space> spaces_;
++};
++
++class SpacesView : public views::View,
++                   public TabStripModelObserver,
++                   public tab_groups::TabGroupSyncService::Observer {
++ public:
++  explicit SpacesView(BrowserView* browser)
++      : browser_(browser),
++        prefs_(browser->GetProfile()->GetPrefs()),
++        model_(browser->browser()->tab_strip_model()),
++        service_(tab_groups::TabGroupSyncServiceFactory::GetForProfile(
++            browser->GetProfile())) {
++    SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
++    GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
++    GetViewAccessibility().SetName(u"Spaces");
++    model_->AddObserver(this);
++    registrar_.Init(prefs_);
++    registrar_.Add(l_browser::prefs::kSpaces,
++                   base::BindRepeating(&SpacesView::ScheduleRefresh,
++                                       base::Unretained(this)));
++    service_->AddObserver(this);
++    Refresh();
++  }
++  ~SpacesView() override {
++    if (service_) {
++      service_->RemoveObserver(this);
++    }
++    if (model_) {
++      model_->RemoveObserver(this);
++    }
++  }
++
++  std::vector<Space> Spaces() const {
++    auto data = ReadSpaces(prefs_);
++    if (!data) {
++      return {};
++    }
++    for (auto& space : *data) {
++      if (auto group = service_->GetGroup(base::Uuid::ParseLowercase(space.group))) {
++        if (ValidName(group->title())) {
++          space.name = group->title();
++        }
++        space.color = group->color();
++      }
++    }
++    return *data;
++  }
++  std::string Selected() const {
++    if (!model_ || !model_->GetFocusedGroup()) {
++      return {};
++    }
++    auto group = service_->GetGroup(*model_->GetFocusedGroup());
++    for (const auto& space : Spaces()) {
++      if (group && space.group == group->saved_guid().AsLowercaseString()) {
++        return space.id;
++      }
++    }
++    return {};
++  }
++
++  // Every mutator validates before touching the actual tab model. No URLs or
++  // duplicate tab list are stored in the space registry.
++  bool Perform(int action, const std::string& id, std::u16string name,
++               int icon, size_t color) {
++    auto data = ReadSpaces(prefs_);
++    if (!ready_ || !service_ || !model_ || !data) {
++      return false;
++    }
++    restore_done_ = true;
++    base::TrimWhitespace(name, base::TRIM_ALL, &name);
++    auto it = std::ranges::find(*data, id, &Space::id);
++    if (action == 0 || action == 6) {  // Create / register current group.
++      if (data->size() >= kMaxSpaces || !ValidName(name) ||
++          icon < 0 || icon >= static_cast<int>(kIcons.size()) ||
++          color >= kColors.size()) {
++        return false;
++      }
++      Space space{base::Uuid::GenerateRandomV4().AsLowercaseString(), {}, name,
++                  icon, kColors[color]};
++      if (action == 6) {
++        auto local = model_->GetTabGroupForTab(model_->active_index());
++        auto group = local ? service_->GetGroup(*local) : std::nullopt;
++        if (!group || group->is_shared_tab_group() ||
++            std::ranges::any_of(*data, [&](const Space& s) {
++              return s.group == group->saved_guid().AsLowercaseString();
++            })) {
++          return false;
++        }
++        space.group = group->saved_guid().AsLowercaseString();
++        space.name = ValidName(group->title()) ? group->title() : name;
++        space.color = group->color();
++      }
++      data->push_back(space);
++      WriteSpaces(prefs_, *data);
++      return Select(space.id);
++    }
++    if (it == data->end()) {
++      return false;
++    }
++    if (action == 1) {  // Switch.
++      return Select(id);
++    }
++    if (action == 2) {  // Rename/style the real group, retaining membership.
++      if (!ValidName(name) || icon < 0 ||
++          icon >= static_cast<int>(kIcons.size()) || color >= kColors.size()) {
++        return false;
++      }
++      it->name = name;
++      it->icon = icon;
++      it->color = kColors[color];
++      WriteSpaces(prefs_, *data);
++      auto group = service_->GetGroup(base::Uuid::ParseLowercase(it->group));
++      if (group && group->local_group_id()) {
++        auto* owner = tab_groups::SavedTabGroupUtils::GetBrowserWithTabGroupId(
++            *group->local_group_id());
++        if (owner) {
++          owner->GetTabStripModel()->ChangeTabGroupVisuals(
++              *group->local_group_id(),
++              tab_groups::TabGroupVisualData(name, kColors[color]), true);
++        }
++      } else if (group) {
++        // Open through the existing session backend before changing visuals.
++        if (!Select(id)) {
++          return false;
++        }
++        return Perform(action, id, name, icon, color);
++      }
++      return true;
++    }
++    if (action == 3) {  // Move the current unpinned tab, in this window.
++      auto* contents = model_->GetActiveWebContents();
++      if (!contents || model_->IsTabPinned(model_->active_index())) {
++        return false;
++      }
++      auto local = Open(*it);
++      if (!local || !model_->group_model()->ContainsTabGroup(*local)) {
++        return false;  // Never steal a tab from a different window.
++      }
++      const int index = model_->GetIndexOfWebContents(contents);
++      if (!model_->ContainsIndex(index)) {
++        return false;
++      }
++      model_->SetFocusedGroup(std::nullopt);
++      model_->AddToExistingGroup({index}, *local, true);
++      return Select(id);
++    }
++    if (action == 4 || action == 5) {  // Registry order only.
++      const auto index = static_cast<size_t>(it - data->begin());
++      if ((action == 4 && index == 0) ||
++          (action == 5 && index + 1 == data->size())) {
++        return false;
++      }
++      std::swap((*data)[index], (*data)[action == 4 ? index - 1 : index + 1]);
++    } else if (action == 7) {  // Unregister, preserving all real tabs/groups.
++      if (Selected() == id) {
++        AllTabs();
++      }
++      data->erase(it);
++      if (prefs_->GetString(l_browser::prefs::kSelectedSpace) == id) {
++        prefs_->ClearPref(l_browser::prefs::kSelectedSpace);
++      }
++    } else {
++      return false;
++    }
++    WriteSpaces(prefs_, *data);
++    return true;
++  }
++
++  void AllTabs() {
++    restore_done_ = true;
++    if (model_) {
++      model_->SetFocusedGroup(std::nullopt);
++    }
++    prefs_->ClearPref(l_browser::prefs::kSelectedSpace);
++    ScheduleRefresh();
++  }
++  bool Select(const std::string& id) {
++    if (!ready_ || !model_) {
++      return false;
++    }
++    restore_done_ = true;
++    for (const auto& space : Spaces()) {
++      if (space.id != id) {
++        continue;
++      }
++      auto local = Open(space);
++      if (!local) {
++        return false;
++      }
++      auto* owner = tab_groups::SavedTabGroupUtils::GetBrowserWithTabGroupId(*local);
++      if (!owner) {
++        return false;
++      }
++      owner->GetTabStripModel()->SetFocusedGroup(*local);
++      tab_groups::SavedTabGroupUtils::FocusFirstTabOrWindowInOpenGroup(*local);
++      prefs_->SetString(l_browser::prefs::kSelectedSpace, id);
++      ScheduleRefresh();
++      return true;
++    }
++    return false;
++  }
++
++  void OnInitialized() override { ready_ = true; ScheduleRefresh(); }
++  void OnWillBeDestroyed() override {
++    service_->RemoveObserver(this);
++    service_ = nullptr;
++    ready_ = false;
++  }
++  void OnTabGroupAdded(const tab_groups::SavedTabGroup&,
++                       tab_groups::TriggerSource) override { ScheduleRefresh(); }
++  void OnTabGroupUpdated(const tab_groups::SavedTabGroup& group,
++                         tab_groups::TriggerSource) override {
++    auto data = ReadSpaces(prefs_);
++    if (data && ValidName(group.title())) {
++      for (auto& space : *data) {
++        if (space.group == group.saved_guid().AsLowercaseString() &&
++            (space.name != group.title() || space.color != group.color())) {
++          space.name = group.title();
++          space.color = group.color();
++          WriteSpaces(prefs_, *data);
++          break;
++        }
++      }
++    }
++    ScheduleRefresh();
++  }
++  void OnTabGroupRemoved(const base::Uuid&, tab_groups::TriggerSource) override {
++    ScheduleRefresh();  // Keep the empty space's identity and fallback metadata.
++  }
++  void OnTabGroupLocalIdChanged(const base::Uuid&,
++      const std::optional<tab_groups::LocalTabGroupID>&) override { ScheduleRefresh(); }
++  void OnTabStripModelChanged(TabStripModel*, const TabStripModelChange&,
++                              const TabStripSelectionChange&) override { ScheduleRefresh(); }
++  void OnTabGroupFocusChanged(std::optional<tab_groups::TabGroupId>,
++                              std::optional<tab_groups::TabGroupId>) override {
++    if (restore_done_ && model_ && !model_->closing_all()) {
++      prefs_->SetString(l_browser::prefs::kSelectedSpace, Selected());
++    }
++    ScheduleRefresh();
++  }
++  void OnTabStripModelDestroyed(TabStripModel*) override { model_ = nullptr; }
++
++ private:
++  std::optional<tab_groups::TabGroupId> Open(const Space& space) {
++    const auto guid = base::Uuid::ParseLowercase(space.group);
++    if (auto group = service_->GetGroup(guid)) {
++      if (group->is_shared_tab_group()) {
++        return std::nullopt;  // No collaboration/account integration here.
++      }
++      return tab_groups::SavedTabGroupUtils::OpenSavedTabGroup(
++          browser_->browser(), guid, tab_groups::OpeningSource::kOpenedFromRevisitUi,
++          service_);
++    }
++    // Explicit activation of a new/empty space. Existing tab data is never read
++    // from preferences or duplicated; Chromium creates and persists a real group.
++    model_->SetFocusedGroup(std::nullopt);
++    chrome::NewTab(browser_->browser());
++    const auto local = model_->AddToNewGroup({model_->active_index()});
++    model_->ChangeTabGroupVisuals(local,
++        tab_groups::TabGroupVisualData(space.name, space.color), true);
++    auto saved = service_->GetGroup(local);
++    if (!saved) {
++      return std::nullopt;  // Keep the created tab; never roll back by deleting it.
++    }
++    auto data = ReadSpaces(prefs_);
++    if (!data) {
++      return std::nullopt;
++    }
++    for (auto& item : *data) {
++      if (item.id == space.id) {
++        item.group = saved->saved_guid().AsLowercaseString();
++      }
++    }
++    WriteSpaces(prefs_, *data);
++    return local;
++  }
++  void ScheduleRefresh() {
++    if (refresh_pending_) {
++      return;
++    }
++    refresh_pending_ = true;
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE, base::BindOnce(&SpacesView::Refresh, weak_factory_.GetWeakPtr()));
++  }
++  void Refresh() {
++    refresh_pending_ = false;
++    if (!service_ || !model_ || model_->closing_all()) {
++      return;
++    }
++    const auto spaces = Spaces();
++    if (ready_ && !restore_done_) {
++      const auto selected = prefs_->GetString(l_browser::prefs::kSelectedSpace);
++      if (selected.empty()) {
++        restore_done_ = true;
++      }
++      for (const auto& space : spaces) {
++        auto group = service_->GetGroup(base::Uuid::ParseLowercase(space.group));
++        if (space.id == selected && group && group->local_group_id() &&
++            model_->group_model()->ContainsTabGroup(*group->local_group_id())) {
++          restore_done_ = true;
++          model_->SetFocusedGroup(*group->local_group_id());
++          break;
++        }
++      }
++    }
++    // Keep the manager's anchor stable for the lifetime of its popup.
++    if (!all_) {
++      all_ = AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&SpacesView::AllTabs, base::Unretained(this)), u"∞"));
++      all_->SetTooltipText(u"All tabs");
++      all_->GetViewAccessibility().SetName(u"All tabs");
++      slots_ = AddChildView(std::make_unique<views::View>());
++      slots_->SetLayoutManager(std::make_unique<views::BoxLayout>(
++          views::BoxLayout::Orientation::kVertical, gfx::Insets(), 4));
++      manage_ = AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&SpacesView::ShowManager, base::Unretained(this)), u"…"));
++      manage_->SetTooltipText(u"Spaces");
++      manage_->GetViewAccessibility().SetName(u"Spaces");
++    }
++    all_->SetPreferredSize(gfx::Size(32, 32));
++    manage_->SetPreferredSize(gfx::Size(32, 32));
++    all_->SetProminent(!model_->GetFocusedGroup());
++    slots_->RemoveAllChildViews();
++    // Six direct shortcuts keep the rail usable in short windows. All sixteen
++    // remain keyboard-reachable in the native manager's combobox.
++    for (size_t i = 0; i < std::min(spaces.size(), size_t{6}); ++i) {
++      const auto& space = spaces[i];
++      auto* button = slots_->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(base::IgnoreResult(&SpacesView::Select),
++                              base::Unretained(this), space.id), kIcons[space.icon]));
++      const bool selected = Selected() == space.id;
++      button->SetTooltipText(space.name);
++      button->GetViewAccessibility().SetName(
++          space.name + (selected ? u", selected space" : u", space"));
++      button->SetPreferredSize(gfx::Size(32, 32));
++      button->SetProminent(selected);
++    }
++    InvalidateLayout();
++  }
++  void ShowManager() {
++    if (widget_) {
++      widget_->Activate();
++      return;
++    }
++    bubble_ = std::make_unique<SpacesBubble>(manage_, this);
++    widget_ = views::BubbleDialogDelegate::CreateBubble(
++        bubble_.get(), base::BindOnce(&SpacesView::OnClosed, weak_factory_.GetWeakPtr()));
++    widget_->Show();
++  }
++  void OnClosed(views::Widget::ClosedReason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(widget_));
++    runner->DeleteSoon(FROM_HERE, std::move(bubble_));
++  }
++  raw_ptr<BrowserView> browser_;
++  raw_ptr<PrefService> prefs_;
++  raw_ptr<TabStripModel> model_;
++  raw_ptr<tab_groups::TabGroupSyncService> service_;
++  PrefChangeRegistrar registrar_;
++  bool ready_ = false;
++  bool restore_done_ = false;
++  bool refresh_pending_ = false;
++  raw_ptr<views::MdTextButton> all_ = nullptr;
++  raw_ptr<views::View> slots_ = nullptr;
++  raw_ptr<views::MdTextButton> manage_ = nullptr;
++  std::unique_ptr<SpacesBubble> bubble_;
++  std::unique_ptr<views::Widget> widget_;
++  base::WeakPtrFactory<SpacesView> weak_factory_{this};
++};
++
++SpacesBubble::SpacesBubble(views::View* anchor, SpacesView* owner)
++    : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP), owner_(owner) {
++  SetTitle(u"Spaces");
++  SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++  SetShowCloseButton(true);
++  set_margins(gfx::Insets(16));
++  auto* contents = SetContentsView(std::make_unique<views::View>());
++  contents->SetLayoutManager(std::make_unique<views::BoxLayout>(
++      views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++  auto add_label = [&](const std::u16string& text) {
++    auto* label = contents->AddChildView(std::make_unique<views::Label>(text));
++    label->SetMultiLine(true);
++    label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    label->SetPreferredSize(gfx::Size(380, 36));
++    return label;
++  };
++  add_label(u"Organize tabs within this profile. Spaces share cookies and logins.");
++  auto chooser_model = std::make_unique<ui::SimpleComboboxModel>(
++      std::vector<ui::SimpleComboboxModel::Item>{});
++  chooser_model_ = chooser_model.get();
++  chooser_ = contents->AddChildView(std::make_unique<views::Combobox>(std::move(chooser_model)));
++  chooser_->GetViewAccessibility().SetName(u"Choose a space");
++  chooser_->SetCallback(base::BindRepeating(&SpacesBubble::LoadSelection, base::Unretained(this)));
++  name_ = contents->AddChildView(std::make_unique<views::Textfield>());
++  name_->SetPlaceholderText(u"Space name (up to 48 characters)");
++  name_->GetViewAccessibility().SetName(u"Space name");
++  name_->SetPreferredSize(gfx::Size(380, 32));
++  auto add_combo = [&](std::vector<ui::SimpleComboboxModel::Item> items,
++                       const std::u16string& name) {
++    auto* combo = contents->AddChildView(std::make_unique<views::Combobox>(
++        std::make_unique<ui::SimpleComboboxModel>(std::move(items))));
++    combo->GetViewAccessibility().SetName(name);
++    return combo;
++  };
++  icon_ = add_combo({ui::SimpleComboboxModel::Item(u"◇ Diamond"),
++                    ui::SimpleComboboxModel::Item(u"○ Circle"),
++                    ui::SimpleComboboxModel::Item(u"□ Square"),
++                    ui::SimpleComboboxModel::Item(u"✦ Star")}, u"Space icon");
++  color_ = add_combo({ui::SimpleComboboxModel::Item(u"Iris"),
++                     ui::SimpleComboboxModel::Item(u"Blue"),
++                     ui::SimpleComboboxModel::Item(u"Green"),
++                     ui::SimpleComboboxModel::Item(u"Clay"),
++                     ui::SimpleComboboxModel::Item(u"Graphite")}, u"Space accent");
++  const auto labels = std::to_array<const char16_t*>({
++      u"New space", u"Switch to space", u"Save details", u"Move current tab here",
++      u"Move earlier", u"Move later", u"Use current group", u"Remove space"});
++  for (const auto& pair : {std::pair{0, 2}, std::pair{1, 3}, std::pair{4, 5}, std::pair{6, 7}}) {
++    auto* row = contents->AddChildView(std::make_unique<views::View>());
++    row->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++    for (int action : {pair.first, pair.second}) {
++      row->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&SpacesBubble::Run, base::Unretained(this), action), labels[action]));
++    }
++  }
++  add_label(u"Remove space keeps its tabs and group in All tabs. Pinned tabs stay global.");
++  status_ = add_label(u"New space opens a start tab. Move uses an unpinned tab in this window.");
++  Populate();
++}
++
++views::View* SpacesBubble::GetInitiallyFocusedView() { return chooser_; }
++
++void SpacesBubble::Populate() {
++  spaces_ = owner_->Spaces();
++  std::vector<ui::SimpleComboboxModel::Item> items;
++  items.emplace_back(u"Choose a space or create one");
++  size_t selected = 0;
++  for (size_t i = 0; i < spaces_.size(); ++i) {
++    const auto& space = spaces_[i];
++    items.emplace_back(std::u16string(kIcons[space.icon]) + u"  " + space.name);
++    if (space.id == owner_->Selected()) {
++      selected = i + 1;
++    }
++  }
++  chooser_model_->UpdateItemList(std::move(items));
++  chooser_->SetSelectedIndex(selected);
++  LoadSelection();
++}
++
++void SpacesBubble::LoadSelection() {
++  size_t selected = chooser_->GetSelectedIndex().value_or(0);
++  if (selected == 0 || selected > spaces_.size()) {
++    name_->SetText(u"");
++    return;
++  }
++  const auto& space = spaces_[selected - 1];
++  name_->SetText(space.name);
++  icon_->SetSelectedIndex(space.icon);
++  auto color = std::ranges::find(kColors, space.color);
++  color_->SetSelectedIndex(color == kColors.end() ? 0 : color - kColors.begin());
++}
++
++void SpacesBubble::Run(int action) {
++  size_t index = chooser_->GetSelectedIndex().value_or(0);
++  const std::string id = index > 0 && index <= spaces_.size() ? spaces_[index - 1].id : "";
++  bool ok = owner_->Perform(action, id, std::u16string(name_->GetText()),
++                            icon_->GetSelectedIndex().value_or(0),
++                            color_->GetSelectedIndex().value_or(0));
++  if (ok && (action == 1 || action == 3 || action == 0 || action == 6)) {
++    GetWidget()->Close();
++    return;
++  }
++  if (ok) {
++    Populate();
++  }
++  status_->SetText(ok ? u"Saved. Tabs and browsing data are preserved." :
++      u"Choose a space and a valid name. Moves require an unpinned tab in this window; up to 16 spaces.");
++  SizeToContents();
++}
++}  // namespace
++
++std::unique_ptr<views::View> CreateLBrowserSpacesView(BrowserView* browser) {
++  if (browser->GetProfile()->IsOffTheRecord() || browser->GetProfile()->IsGuestSession() ||
++      !browser->browser()->tab_strip_model()->SupportsTabGroups() ||
++      !base::FeatureList::IsEnabled(features::kTabGroupsFocusing) ||
++      !tab_groups::SavedTabGroupUtils::IsEnabledForProfile(browser->GetProfile()) ||
++      !tab_groups::TabGroupSyncServiceFactory::GetForProfile(browser->GetProfile())) {
++    return nullptr;
++  }
++  return std::make_unique<SpacesView>(browser);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+new file mode 100644
+index 0000000000..006c733337
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -0,0 +1,15 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SPACES_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SPACES_VIEW_H_
++
++#include <memory>
++
++class BrowserView;
++namespace views {
++class View;
++}
++
++// Normal-profile organization over Chromium's real, persisted tab groups.
++std::unique_ptr<views::View> CreateLBrowserSpacesView(BrowserView* browser);
++
++#endif  // CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SPACES_VIEW_H_
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+index f1fae2b4e5..eef077ffff 100644
+--- a/project_l/preference_names.h
++++ b/project_l/preference_names.h
+@@ -2,6 +2,8 @@
+ #ifndef PROJECT_L_PREFERENCE_NAMES_H_
+ #define PROJECT_L_PREFERENCE_NAMES_H_
+ namespace l_browser::prefs {
++inline constexpr char kSpaces[] = "l_browser.spaces.registry";
++inline constexpr char kSelectedSpace[] = "l_browser.spaces.selected";
+ inline constexpr char kStartShowClock[] = "l_browser.start.show_clock";
+ inline constexpr char kLayoutVersion[] = "l_browser.layout.version";
+ inline constexpr char kLayoutEditing[] = "l_browser.layout.editing";
+-- 
+2.54.0 (Apple Git-157)
+

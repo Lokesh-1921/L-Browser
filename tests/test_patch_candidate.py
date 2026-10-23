@@ -15,7 +15,7 @@ class CandidatePatchTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.src = self.root / 'src'; self.src.mkdir()
         self.g('init', '-q')
         self.g('config', 'user.name', 'Fixture'); self.g('config', 'user.email', 'fixture@example.invalid')
@@ -94,6 +94,30 @@ class CandidatePatchTests(unittest.TestCase):
         self.assertEqual(result['result'], 'applies_cleanly')
         self.assertEqual(result['applied_patch_count'], 1)
         self.assertEqual(result['candidate_product_tree'], self.g('rev-parse', self.product+'^{tree}').decode().strip())
+        self.assertEqual(self.snapshot(), before)
+
+    def test_separate_port_series_replays_without_changing_active_series(self):
+        port = self.root / 'patches/engine-fixture'
+        port.mkdir()
+        (port / '0001.patch').write_bytes(self.raw)
+        active = (self.root / 'patches/series.json').read_bytes()
+        (port / 'series.json').write_bytes(active)
+        before = self.snapshot()
+        result = assess(self.src, self.base, self.root, series_path=port / 'series.json')
+        self.assertEqual(result['result'], 'applies_cleanly')
+        self.assertEqual(result['series_file'], 'patches/engine-fixture/series.json')
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual((self.root / 'patches/series.json').read_bytes(), active)
+
+    def test_external_or_symlink_series_refused(self):
+        external = self.root / 'external.json'
+        external.write_text('[]')
+        link = self.root / 'patches/linked.json'
+        link.symlink_to(external)
+        before = self.snapshot()
+        for path in [external, link]:
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'regular file inside'):
+                assess(self.src, self.base, self.root, series_path=path)
         self.assertEqual(self.snapshot(), before)
 
     def test_conflict_is_attention_without_source_mutation(self):

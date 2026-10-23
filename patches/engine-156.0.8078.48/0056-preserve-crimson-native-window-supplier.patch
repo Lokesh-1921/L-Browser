@@ -1,0 +1,39 @@
+From 43d2f03762f5b09086d6361941f3a23a021c327b Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:48:55 +0530
+Subject: [PATCH] Preserve the Crimson theme supplier through native window
+ color key creation
+
+---
+ chrome/browser/ui/views/frame/browser_widget.cc | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
+index 6a221594b0..0671c92377 100644
+--- a/chrome/browser/ui/views/frame/browser_widget.cc
++++ b/chrome/browser/ui/views/frame/browser_widget.cc
+@@ -15,6 +15,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/themes/custom_theme_supplier.h"
+ #include "chrome/browser/themes/theme_service.h"
++#include "chrome/browser/themes/l_browser_theme_supplier.h"
+ #include "chrome/browser/themes/theme_service_factory.h"
+ #include "chrome/browser/ui/browser_init_state.h"
+ #include "chrome/browser/ui/browser_manager_service.h"
+@@ -492,7 +493,12 @@ ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
+   CHECK(theme_service);
+ 
+   key = theme_service->GetColorProviderKey(key, profile);
+-  key.custom_theme = GetCustomTheme();
++  auto custom_theme = GetCustomTheme();
++  // Keep the explicit product supplier supplied by ThemeService when the
++  // widget has no own override. Preserve all other upstream theme semantics.
++  if (custom_theme || key.custom_theme != GetLBrowserCrimsonThemeSupplier()) {
++    key.custom_theme = std::move(custom_theme);
++  }
+ 
+   // Re-apply Widget overrides because GetColorProviderKey might have
+   // overwritten them.
+-- 
+2.54.0 (Apple Git-157)
+

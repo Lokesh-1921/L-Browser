@@ -1,0 +1,101 @@
+From 28005b17f2c1e69a883de07134032f12931b8fb9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 16:56:51 +0530
+Subject: [PATCH] Use Chromium156 native group focus lifecycle APIs
+
+---
+ .../browser/ui/views/frame/l_browser_commands_view.cc  | 10 ++++++++--
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc   |  6 +++++-
+ chrome/browser/ui/views/frame/l_browser_spaces_view.cc | 10 +++++-----
+ 3 files changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index a347c14926..ec55c7a26d 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -370,8 +370,14 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       if (!model->ContainsIndex(tab)) { Search(); return; }
+       executed_ = true;
+       GetWidget()->Close();
+-      if (model->GetFocusedGroup() && model->GetFocusedGroup() != model->GetTabGroupForTab(tab))
+-        model->SetFocusedGroup(model->GetTabGroupForTab(tab));
++      if (model->GetFocusedGroup() &&
++          model->GetFocusedGroup() != model->GetTabGroupForTab(tab)) {
++        if (auto group = model->GetTabGroupForTab(tab)) {
++          model->EnterFocusMode(*group);
++        } else {
++          model->ExitFocusMode();
++        }
++      }
+       model->ActivateTabAt(tab);
+       owner->GetWindow()->Activate();
+       result.tab->Focus();
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index f79e467443..a16a9d2fd3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -202,7 +202,11 @@ class LBrowserRail : public views::View {
+         if (model->ContainsIndex(index)) {
+           if (model->GetFocusedGroup() &&
+               model->GetFocusedGroup() != model->GetTabGroupForTab(index)) {
+-            model->SetFocusedGroup(model->GetTabGroupForTab(index));
++            if (auto group = model->GetTabGroupForTab(index)) {
++              model->EnterFocusMode(*group);
++            } else {
++              model->ExitFocusMode();
++            }
+           }
+           model->ActivateTabAt(index);
+           owner->GetWindow()->Activate();
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index b9d4ec5cc1..002c6f365b 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -348,7 +348,7 @@ class SpacesView : public views::View,
+       if (!model_->ContainsIndex(index)) {
+         return false;
+       }
+-      model_->SetFocusedGroup(std::nullopt);
++      model_->ExitFocusMode();
+       model_->AddToExistingGroup({index}, *local, true);
+       // Opening the target can activate its first tab. Keep the moved page
+       // active after membership changes, using its actual WebContents identity.
+@@ -380,7 +380,7 @@ class SpacesView : public views::View,
+   void AllTabs() {
+     restore_done_ = true;
+     if (model_) {
+-      model_->SetFocusedGroup(std::nullopt);
++      model_->ExitFocusMode();
+     }
+     prefs_->ClearPref(l_browser::prefs::kSelectedSpace);
+     ScheduleRefresh();
+@@ -402,7 +402,7 @@ class SpacesView : public views::View,
+       if (!owner) {
+         return false;
+       }
+-      owner->GetTabStripModel()->SetFocusedGroup(*local);
++      owner->GetTabStripModel()->EnterFocusMode(*local);
+       tab_groups::SavedTabGroupUtils::FocusFirstTabOrWindowInOpenGroup(*local);
+       prefs_->SetString(l_browser::prefs::kSelectedSpace, id);
+       ScheduleRefresh();
+@@ -477,7 +477,7 @@ class SpacesView : public views::View,
+     }
+     // Explicit activation of a new/empty space. Existing tab data is never read
+     // from preferences or duplicated; Chromium creates and persists a real group.
+-    model_->SetFocusedGroup(std::nullopt);
++    model_->ExitFocusMode();
+     chrome::NewTab(browser_->browser(), NewTabTypes::kNewTabCommand);
+     const auto local = model_->AddToNewGroup({model_->active_index()});
+     model_->ChangeTabGroupVisuals(local,
+@@ -534,7 +534,7 @@ class SpacesView : public views::View,
+         if (group && group->local_group_id()) {
+           if (model_->group_model()->ContainsTabGroup(*group->local_group_id())) {
+             restore_done_ = true;
+-            model_->SetFocusedGroup(*group->local_group_id());
++            model_->EnterFocusMode(*group->local_group_id());
+           }
+           // If already open elsewhere, its own window handles restoration.
+           // Never activate it or duplicate tabs from a new/unrelated window.
+-- 
+2.54.0 (Apple Git-157)
+

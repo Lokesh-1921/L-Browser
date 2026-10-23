@@ -1,0 +1,46 @@
+From 82065ee49d7633bde8098bd2d0873330bf55e333 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:50:40 +0530
+Subject: [PATCH] Use explicit native theme pointer ownership and retain the
+ local image layer
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.html    | 2 +-
+ chrome/browser/ui/views/frame/browser_widget.cc               | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index dfea52cbca..9eb250082c 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -140,8 +140,8 @@
+   </style>
+ </head>
+ <body>
+-  <div id="wallpaper"></div>
+   <div id="scene-background" aria-hidden="true"><canvas id="flow-canvas"></canvas></div>
++  <div id="wallpaper"></div>
+   <main class="scene-page">
+     <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
+     <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
+diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
+index 0671c92377..6eaa2aee39 100644
+--- a/chrome/browser/ui/views/frame/browser_widget.cc
++++ b/chrome/browser/ui/views/frame/browser_widget.cc
+@@ -493,11 +493,11 @@ ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
+   CHECK(theme_service);
+ 
+   key = theme_service->GetColorProviderKey(key, profile);
+-  auto custom_theme = GetCustomTheme();
++  auto* custom_theme = GetCustomTheme();
+   // Keep the explicit product supplier supplied by ThemeService when the
+   // widget has no own override. Preserve all other upstream theme semantics.
+   if (custom_theme || key.custom_theme != GetLBrowserCrimsonThemeSupplier()) {
+-    key.custom_theme = std::move(custom_theme);
++    key.custom_theme = custom_theme;
+   }
+ 
+   // Re-apply Widget overrides because GetColorProviderKey might have
+-- 
+2.54.0 (Apple Git-157)
+

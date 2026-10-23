@@ -1,0 +1,256 @@
+From a36b702a76a0ba3ceba1ccb050378b463d483f4e Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 16:30:36 +0530
+Subject: [PATCH] Keep keyboard and focus integration local to native frame
+ components
+
+---
+ .../browser/global_keyboard_shortcuts_mac.h   |  4 --
+ .../browser/global_keyboard_shortcuts_mac.mm  | 35 --------------
+ chrome/browser/ui/BUILD.gn                    |  2 +
+ chrome/browser/ui/views/frame/browser_view.cc | 10 ----
+ chrome/browser/ui/views/frame/browser_view.h  |  2 -
+ .../ui/views/frame/l_browser_rail_view.cc     | 11 ++++-
+ .../frame/l_browser_shortcut_conflicts_mac.h  |  7 +++
+ .../frame/l_browser_shortcut_conflicts_mac.mm | 47 +++++++++++++++++++
+ .../views/frame/l_browser_shortcuts_view.cc   |  2 +-
+ 9 files changed, 66 insertions(+), 54 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
+
+diff --git a/chrome/browser/global_keyboard_shortcuts_mac.h b/chrome/browser/global_keyboard_shortcuts_mac.h
+index 77adcd5c26..e8801d1471 100644
+--- a/chrome/browser/global_keyboard_shortcuts_mac.h
++++ b/chrome/browser/global_keyboard_shortcuts_mac.h
+@@ -8,7 +8,6 @@
+ #include <stddef.h>
+ 
+ #include <vector>
+-#include <string>
+ 
+ #if defined(__OBJC__)
+ @class NSEvent;
+@@ -81,9 +80,6 @@ bool EventUsesPerformKeyEquivalent(NSEvent* event);
+ bool GetDefaultMacAcceleratorForCommandId(int command_id,
+                                           ui::Accelerator* accelerator);
+ 
+-// Checks current native menu equivalents and established Chromium mappings.
+-std::u16string GetLBrowserShortcutConflict(const ui::Accelerator& accelerator);
+-
+ // For testing purposes.
+ const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu();
+ 
+diff --git a/chrome/browser/global_keyboard_shortcuts_mac.mm b/chrome/browser/global_keyboard_shortcuts_mac.mm
+index 59a5eb0a4f..1bbe4c5fab 100644
+--- a/chrome/browser/global_keyboard_shortcuts_mac.mm
++++ b/chrome/browser/global_keyboard_shortcuts_mac.mm
+@@ -11,7 +11,6 @@
+ #include "base/check.h"
+ #include "base/feature_list.h"
+ #include "base/no_destructor.h"
+-#include "base/strings/sys_string_conversions.h"
+ #include "build/buildflag.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #import "chrome/browser/app_controller_mac.h"
+@@ -274,37 +273,3 @@ bool GetDefaultMacAcceleratorForCommandId(int command_id,
+     *accelerator = *default_nsmenu_equivalent;
+   return default_nsmenu_equivalent != nullptr;
+ }
+-
+-// L Browser bindings cannot replace established application/menu shortcuts.
+-namespace {
+-NSMenuItem* FindLBrowserMenuConflict(NSMenu* menu,
+-                                   KeyEquivalentAndModifierMask* equivalent) {
+-  const NSUInteger mask = NSEventModifierFlagCommand | NSEventModifierFlagShift |
+-      NSEventModifierFlagOption | NSEventModifierFlagControl;
+-  for (NSMenuItem* item in menu.itemArray) {
+-    if (item.keyEquivalent.length &&
+-        [item.keyEquivalent.lowercaseString isEqualToString:equivalent.keyEquivalent.lowercaseString] &&
+-        (item.keyEquivalentModifierMask & mask) == (equivalent.modifierMask & mask))
+-      return item;
+-    if (item.submenu) {
+-      if (auto* found = FindLBrowserMenuConflict(item.submenu, equivalent)) return found;
+-    }
+-  }
+-  return nil;
+-}
+-}  // namespace
+-std::u16string GetLBrowserShortcutConflict(const ui::Accelerator& accelerator) {
+-  auto* equivalent = ui::GetKeyEquivalentAndModifierMaskFromAccelerator(accelerator);
+-  if (auto* item = FindLBrowserMenuConflict(NSApp.mainMenu, equivalent))
+-    return u"Reserved by the native menu: " + base::SysNSStringToUTF16(item.title);
+-  for (const auto& [command, reserved] : *AcceleratorsCocoa::GetInstance()) {
+-    if (reserved == accelerator) return u"Reserved by an established browser command.";
+-  }
+-  for (const auto& shortcut : GetShortcutsNotPresentInMainMenu()) {
+-    if (AcceleratorFromShortcut(shortcut) == accelerator)
+-      return u"Reserved by an established browser shortcut.";
+-  }
+-  if (accelerator.key_code() == ui::VKEY_Q)
+-    return u"Q combinations are reserved for macOS quit and session controls.";
+-  return {};
+-}
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 3ffd0f65cd..6e4183d597 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3539,6 +3539,8 @@ static_library("ui") {
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
++      "views/frame/l_browser_shortcut_conflicts_mac.h",
++      "views/frame/l_browser_shortcut_conflicts_mac.mm",
+       "views/frame/l_browser_shortcuts_view.cc",
+       "views/frame/l_browser_shortcuts_view.h",
+       "views/frame/l_browser_spaces_view.cc",
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index d3c554c77a..b15d52a01d 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -1362,16 +1362,6 @@ views::View* BrowserView::contents_container() {
+   return multi_contents_view_;
+ }
+ 
+-void BrowserView::ToggleLBrowserFocusMode() {
+-  auto* controller = tabs::VerticalTabStripStateController::From(browser_);
+-  if (vertical_tab_strip_region_view_ && controller && controller->ShouldDisplayVerticalTabs()) {
+-    vertical_tab_strip_region_view_->SetLBrowserFocusMode(!IsLBrowserFocusMode());
+-  }
+-}
+-bool BrowserView::IsLBrowserFocusMode() const {
+-  return vertical_tab_strip_region_view_ && vertical_tab_strip_region_view_->IsLBrowserFocusMode();
+-}
+-
+ TabStripRegionView* BrowserView::tab_strip_view() const {
+   auto* controller = tabs::VerticalTabStripStateController::From(browser_);
+   if (vertical_tab_strip_region_view_ && controller &&
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index cb10b27f65..3efe6f3b0d 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -273,8 +273,6 @@ class BrowserView : public BrowserWindow,
+   // Returns either the Horizontal or Vertical TabStrip.
+   TabStripRegionView* tab_strip_view() const;
+ 
+-  void ToggleLBrowserFocusMode();
+-  bool IsLBrowserFocusMode() const;
+ 
+   // Test only function. When the VerticalTabs feature is enabled,
+   // `vertical_tab_strip_container_` will have a value for normal tabbed
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 9d46a94b45..5519bb2435 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -24,6 +24,8 @@
+ #include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
++#include "ui/views/view_utils.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -112,14 +114,19 @@ class LBrowserRail : public views::View {
+     commands_->GetViewAccessibility().SetName(name);
+     UpdateFocusLabel();
+   }
++  bool IsFocusMode() const {
++    auto* region = views::AsViewClass<VerticalTabStripRegionView>(browser_->tab_strip_view());
++    return region && region->IsLBrowserFocusMode();
++  }
+   void UpdateFocusLabel() {
+-    const auto name = std::u16string(browser_->IsLBrowserFocusMode()
++    const auto name = std::u16string(IsFocusMode()
+         ? u"Exit focus mode (" : u"Enter focus mode (") + shortcuts_[1].GetShortcutText() + u")";
+     focus_button_->SetTooltipText(name);
+     focus_button_->GetViewAccessibility().SetName(name);
+   }
+   void ToggleFocus() {
+-    browser_->ToggleLBrowserFocusMode();
++    if (auto* region = views::AsViewClass<VerticalTabStripRegionView>(browser_->tab_strip_view()))
++      region->SetLBrowserFocusMode(!region->IsLBrowserFocusMode());
+     UpdateFocusLabel();
+   }
+   void ShowShortcuts() {
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h
+new file mode 100644
+index 0000000000..c1eb2c8ed5
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h
+@@ -0,0 +1,7 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SHORTCUT_CONFLICTS_MAC_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SHORTCUT_CONFLICTS_MAC_H_
++#include <string>
++namespace ui { class Accelerator; }
++std::u16string GetLBrowserShortcutConflict(const ui::Accelerator& accelerator);
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
+new file mode 100644
+index 0000000000..3bfe9a9dab
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
+@@ -0,0 +1,47 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h"
++#import <AppKit/AppKit.h>
++#include "base/strings/sys_string_conversions.h"
++#include "chrome/browser/global_keyboard_shortcuts_mac.h"
++#include "chrome/browser/ui/cocoa/accelerators_cocoa.h"
++#include "ui/base/accelerators/accelerator.h"
++#import "ui/base/accelerators/platform_accelerator_cocoa.h"
++#import "ui/events/keycodes/keyboard_code_conversion_mac.h"
++
++// L Browser bindings cannot replace established application/menu shortcuts.
++namespace {
++NSMenuItem* FindLBrowserMenuConflict(NSMenu* menu,
++                                   KeyEquivalentAndModifierMask* equivalent) {
++  const NSUInteger mask = NSEventModifierFlagCommand | NSEventModifierFlagShift |
++      NSEventModifierFlagOption | NSEventModifierFlagControl;
++  for (NSMenuItem* item in menu.itemArray) {
++    if (item.keyEquivalent.length &&
++        [item.keyEquivalent.lowercaseString isEqualToString:equivalent.keyEquivalent.lowercaseString] &&
++        (item.keyEquivalentModifierMask & mask) == (equivalent.modifierMask & mask))
++      return item;
++    if (item.submenu) {
++      if (auto* found = FindLBrowserMenuConflict(item.submenu, equivalent)) return found;
++    }
++  }
++  return nil;
++}
++}  // namespace
++std::u16string GetLBrowserShortcutConflict(const ui::Accelerator& accelerator) {
++  auto* equivalent = ui::GetKeyEquivalentAndModifierMaskFromAccelerator(accelerator);
++  if (auto* item = FindLBrowserMenuConflict(NSApp.mainMenu, equivalent))
++    return u"Reserved by the native menu: " + base::SysNSStringToUTF16(item.title);
++  for (const auto& [command, reserved] : *AcceleratorsCocoa::GetInstance()) {
++    if (reserved == accelerator) return u"Reserved by an established browser command.";
++  }
++  for (const auto& shortcut : GetShortcutsNotPresentInMainMenu()) {
++    if (ui::Accelerator(ui::KeyboardCodeFromKeyCode(shortcut.vkey_code),
++        (shortcut.command_key ? ui::EF_COMMAND_DOWN : 0) |
++        (shortcut.shift_key ? ui::EF_SHIFT_DOWN : 0) |
++        (shortcut.opt_key ? ui::EF_ALT_DOWN : 0) |
++        (shortcut.cntrl_key ? ui::EF_CONTROL_DOWN : 0)) == accelerator)
++      return u"Reserved by an established browser shortcut.";
++  }
++  if (accelerator.key_code() == ui::VKEY_Q)
++    return u"Q combinations are reserved for macOS quit and session controls.";
++  return {};
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index f18836ab63..258235bc8e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -9,7 +9,7 @@
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/values.h"
+ #include "chrome/app/chrome_command_ids.h"
+-#include "chrome/browser/global_keyboard_shortcuts_mac.h"
++#include "chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "components/prefs/pref_service.h"
+-- 
+2.54.0 (Apple Git-157)
+

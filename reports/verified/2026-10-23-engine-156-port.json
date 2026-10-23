@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "native_source_port_replay_only",
+  "upstream_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "upstream_version": "156.0.8078.48",
+  "native_branch": "codex/l-browser-port-156.0.8078.48",
+  "native_head": "28005b17f2c1e69a883de07134032f12931b8fb9",
+  "native_tree": "5079dd175330b6bbb8b81b6919b3a8d0db3b8bd8",
+  "original_product_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "original_series_retained": true,
+  "ported_commits": 78,
+  "series_file": "patches/engine-156.0.8078.48/series.json",
+  "exact_index_replay_passed": true,
+  "source_unchanged_by_replay": true,
+  "gn_generation_passed": true,
+  "compile": {
+    "result": "pass",
+    "resumed_run_elapsed": "9m30.40s",
+    "completed_actions": 730,
+    "jobs": 2,
+    "subsequent_guarded_build": "pass,0 actions,4.36s",
+    "executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+    "native_head": "28005b17f2c1e69a883de07134032f12931b8fb9",
+    "architecture": "arm64"
+  },
+  "product_runtime": "bounded_smoke_only_with_open_gates_not_promoted",
+  "baseline_archive": "out/UpstreamArm64-156.0.8078.48-CleanCheckpoint",
+  "conflict_resolution": [
+    "0001: rebrand current156 message bodies; retain upstream message removals and revised copy.",
+    "0005/0034/0039: keep156 delegated vertical-sidebar layout and organizer focus, reserve utility-rail width and hide real tab content in focus mode; no obsolete FlexLayout restoration.",
+    "0009/0020: move profile-wide width/collapse preference listeners into156 VerticalTabStripStateControllerImpl; retain abstract interface.",
+    "0005/0028/0036: retain156 GN target/source splits; add only product rail/spaces/command sources instead of reintroducing moved upstream implementation files.",
+    "0027: retain browser-view-header dependency and add product-token dependency."
+  ],
+  "limitations": [
+    "Source applicability and exact replay do not establish API compatibility, successful compilation, runtime behavior or security freshness.",
+    "Active155 lock and series unchanged until complete156 product acceptance.",
+    "Baseline Revision field remains zeros; follow up build metadata separately."
+  ],
+  "integration_commits": 2,
+  "candidate_patch_count": 80,
+  "gn_header_dependency_check": {
+    "result": "pass",
+    "targets_checked": 36119,
+    "targets_total": 36399,
+    "limits": "GN uses upstream check_targets/no_check_targets; not compiler/runtime verification"
+  },
+  "integration_fixes": [
+    "Promote own Crimson theme header to themes public API; add direct product-token dependencies to themes, native pinned-toolbar and vertical-tab targets; add direct ntp_tiles:pref_names dependency.",
+    "First compile interrupted gracefully after687 completed/zero failed actions because full GN check identified5 boundary errors; retained objects reused for subsequent compilation.",
+    "Patch0080 migrates7 removed SetFocusedGroup calls to native EnterFocusMode/ExitFocusMode, preserving optional-group semantics; four affected native UI objects compiled in12.57s."
+  ],
+  "continuation_tool": {
+    "script": "scripts/engine_port.py",
+    "focused_safety_tests": 12,
+    "all_python_tests": 160,
+    "actual_inspect": "passed80 exact native history/trees, patch hashes, baseline association/archive/source/tool checks",
+    "actual_concurrent_build_attempt": "refused before preflight/output changes; no duplicate compiler",
+    "complete_build_record_path": "actually_exercised_after_success,zero-action_validation_pass",
+    "limits": "main executable/input provenance only, not whole-bundle authentication or runtime acceptance"
+  },
+  "upstream_refresh": {
+    "checked_on": "2026-10-23",
+    "active_155_tag_matches": true,
+    "newer_nonzero_versions": [
+      "156.0.8078.48",
+      "156.0.8078.47",
+      "155.0.8059.86"
+    ],
+    "active_lock_remains_155": true,
+    "security_review_required": true,
+    "announcement_fetch": "HTTP429, no new advisory-content verification"
+  },
+  "runtime_observed": [
+    "Candidate launched with independent dev bundle and owned engine-product profile; chrome://version showed156.0.8078.48 arm64 and exact candidate executable/profile paths. Chromium attribution retained.",
+    "Native Crimson frame/rail/real vertical tabs, local start page/ribbons/clock/timer rendered; screenshot visually inspected. Motion cadence/performance and video/widget regressions are not yet requalified on156.",
+    "HTTPS example.com rendered. Cmd+T opened the local start page; multiple owned normal windows opened/closed.",
+    "Native command shortcut opened categories and real tabs/actions. Typed example returned actual tab/history results; Port156 bookmark query returned real saved bookmark. Some other input attempts dismissed panels and are recorded as unqualified.",
+    "Focus-mode shortcut hid optional sidebar content, retained webpage and Cmd+L/currentURL/site controls, and restored the sidebar."
+  ],
+  "runtime_not_verified": [
+    "First launch displayed an empty native profile-picker window. File \u2192 New Window opened the working browser; empty picker was closed. Fresh-start behavior needs diagnosis; not a pass.",
+    "Spaces panel opens with correct profile/storage explanation, but automated typing repeatedly dismisses it. Physical-input check pending; no156 create/switch/persistence pass.",
+    "Omnibox exposed Ask Google about this page (Lens) despite unconfigured services. No action invoked. Inspect and gate before promotion.",
+    "Private/Keychain/session restart, themes/media/widgets/split/extension/accessibility and security matrix need156 regressions."
+  ]
+}

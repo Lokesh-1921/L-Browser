@@ -1,0 +1,52 @@
+From 023f8a11f07a352552e9ba96a18325c268ae54e6 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 03:55:18 +0530
+Subject: [PATCH] Restore keyboard focus through action editing and clean
+ toolbar labels
+
+---
+ .../new_tab_page_third_party.ts                     | 13 ++++++++++++-
+ chrome/browser/ui/browser_actions.cc                |  1 +
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index efe618c292..f3fc9a6f10 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -95,9 +95,20 @@ function renderActions() {
+   const palette=element('toolbar-palette'); palette.replaceChildren();
+   toolbarActions.filter(name=>!current.toolbarActions.includes(name)).forEach(name=>{
+     const button=document.createElement('button'); button.textContent=`+ ${actionNames[name]}`;
++    button.id=`palette-${name}`;
+     button.addEventListener('click',()=>void preview({...current,toolbarActions:[...current.toolbarActions,name]})); palette.append(button);
+   });
+-  if (focused) { document.getElementById(focused)?.focus(); }
++  if (focused) {
++    let target=document.getElementById(focused) as HTMLButtonElement|null;
++    if (!target || target.disabled) {
++      const added=focused.startsWith('palette-')?focused.slice(8):null;
++      const removed=/^action-(.+)-(Earlier|Later|Remove)$/.exec(focused)?.[1];
++      target=document.getElementById(added?`action-${added}-Remove`:
++          `palette-${removed}`) as HTMLButtonElement|null;
++      if(!target && removed) { target=document.getElementById(`action-${removed}-Remove`) as HTMLButtonElement|null; }
++    }
++    target?.focus();
++  }
+ }
+ function moveAction(name:string,target:number) {
+   if(target<0 || target>=current.toolbarActions.length) { return; }
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index df090089bf..90e0f7741f 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -399,6 +399,7 @@ void BrowserActions::InitializeBrowserActions() {
+     if (auto* item = actions::ActionManager::Get().FindAction(id, root_action_item_)) {
+       item->SetProperty(actions::kActionItemPinnableKey,
+           static_cast<int>(actions::ActionPinnableState::kPinnable));
++      item->SetText(GetCleanTitleAndTooltipText(item->GetText()));
+       if (item->GetTooltipText().empty()) {
+         item->SetTooltipText(item->GetText());
+       }
+-- 
+2.54.0 (Apple Git-157)
+

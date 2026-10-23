@@ -233,3 +233,77 @@ startup/library warnings and limits are in the
 Active155 pin and all78 original patches remain unchanged; next is a separate
 reviewed156 port and product build/runtime acceptance. This is not public release
 or engine-security triage completion.
+
+### Separate156 source port —23October
+
+The78 original155 patches/branch remain intact. A separate
+`patches/engine-156.0.8078.48/series.json` records the78 ported commits, individual
+patch hashes/trees and original commit mappings. Read its README before replay;
+this machine already has the integration branch, so do not apply twice.
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --series patches/engine-156.0.8078.48/series.json
+```
+
+The existing assessment tool defaults to the active155 series. Its explicit series
+option confines files to the repository patches directory and refuses symlinks;
+all application remains in a temporary index. Actual78-patch replay matches the
+captured final tree exactly.13 focused cases and all148 Python tests passed.
+Nine reviewed conflict points preserve upstream156 message removals, new sidebar
+layout/controller ownership and GN target separation. No upstream security change
+was intentionally reverted to make an old product hunk fit. This source review is
+not proof of comprehensive security compatibility.
+
+GN generation passed and a two-job incremental product compile is running; source
+and runtime acceptance are separate. The clean156 output was preserved as a whole
+APFS clone before reusing its original build directory. Do not run active155
+product tooling against the156 source: the active lock/series remain unchanged
+until product build/runtime verification. Dated
+[port evidence](../reports/verified/2026-10-23-engine-156-port.json) and STATUS
+record the actual state, log and next action.
+
+### Product-port continuation guards
+
+`python3 scripts/engine_port.py inspect` validates the separate captured port's
+exact linear history/trees, every patch hash/branding input, baseline evidence and
+archive, current DEPS/gclient, active workspace and depot_tools pin. It does not
+infer completion from an app directory or change the active lock.
+
+After checking that no compiler/download is active:
+
+```sh
+python3 scripts/engine_port.py build
+```
+
+The driver refuses concurrent operations and insufficient headroom, runs full GN
+header checks and two-job incremental compilation using the retained original156
+output, then repeats input validation and verifies app identity/version/arm64 before
+recording local provenance. It performs no sync/hooks/pin promotion. Failed commands
+or changed inputs cannot write a new success record. Actual complete-build recording
+and product runtime acceptance are still pending; bounded safety tests are separate
+from observed browser behavior. Do not start this while the current full build runs.
+
+The first port compile exposed missing explicit GN dependencies and the removed
+SetFocusedGroup API. Patches0079/0080 resolve those using156 ownership and lifecycle
+APIs. Full GN check and four affected native objects now pass; full app still builds.
+All original155 patch bytes/history remain intact. Git treats format-patch context
+whitespace as patch syntax; strict isolated replay still rejects source whitespace
+errors. Current official metadata was refreshed23October with the same reviewed156
+version serving; the active155 lock remains behind. Announcement retrieval returned
+HTTP429, so advisory-detail triage is still open.
+
+### Ported product compile and bounded smoke —23October
+
+The80-patch candidate now compiles. Resumed full build:730actions/9m30.40s; guarded
+continuation then validated the graph with zero compile actions in4.36s and wrote
+provenance. `python3 scripts/engine_port.py launch` verifies the exact record/source/
+app and opens an owned isolated product-candidate profile through Launch Services.
+It refuses an existing L Browser process or unowned/symlink profile and never marks
+runtime accepted.12 driver safety cases and160 Python tests pass.
+
+Actual native frame/start, HTTPS, real tabs, bounded command providers and focus-mode
+behavior work. Initial profile-picker content was empty; native New Window opened
+the working browser. Spaces input/private/restart/media/Keychain and broader matrix
+remain open. Patch0081 now gates unconfigured Lens eligibility, with actual omnibox and ordinary search checks. Active pin stays155.
+See the dated port report and current STATUS; successful compilation is not a
+completed security upgrade or public-release acceptance.

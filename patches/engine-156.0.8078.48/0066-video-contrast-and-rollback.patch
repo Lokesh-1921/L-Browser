@@ -1,0 +1,99 @@
+From 62424deeb44490b3db5699d90c26ead978292863 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 00:49:34 +0530
+Subject: [PATCH] Keep video text contrast bounded and restore image state on
+ rejected completion
+
+---
+ .../resources/new_tab_page_third_party/local_video.ts    | 4 ++--
+ .../new_tab_page_third_party.html                        | 9 +++++----
+ .../new_tab_page_third_party/new_tab_page_third_party.ts | 7 ++++---
+ 3 files changed, 11 insertions(+), 9 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/local_video.ts b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+index b891af696f..d644265ccd 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/local_video.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+@@ -6,13 +6,13 @@ export interface VideoSettings {
+   overlay:number; blur:number; speed:number; paused:boolean;
+ }
+ export const videoDefaults:VideoSettings={version:1,fit:'cover',x:50,y:50,
+-  brightness:70,overlay:65,blur:0,speed:1,paused:false};
++  brightness:70,overlay:75,blur:0,speed:1,paused:false};
+ export function validateVideoSettings(value:unknown):VideoSettings {
+   if(!value||typeof value!=='object'||Array.isArray(value)) {throw new Error('Invalid video settings.');}
+   const v=value as Record<string,unknown>;
+   if(Object.keys(v).sort().join()!==Object.keys(videoDefaults).sort().join()||v['version']!==1||
+       !['cover','contain'].includes(v['fit'] as string)||typeof v['paused']!=='boolean') {throw new Error('Invalid video settings.');}
+-  for(const [key,min,max] of [['x',0,100],['y',0,100],['brightness',20,100],['overlay',60,90],['blur',0,12],['speed',.5,1.5]] as const) {
++  for(const [key,min,max] of [['x',0,100],['y',0,100],['brightness',20,100],['overlay',75,90],['blur',0,12],['speed',.5,1.5]] as const) {
+     if(typeof v[key]!=='number'||!Number.isFinite(v[key])||v[key]<min||v[key]>max) {throw new Error('Invalid video settings.');}
+   }
+   return {...v} as unknown as VideoSettings;
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 3a2f2de98a..fa41af247f 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -19,9 +19,10 @@
+     #wallpaper { position:fixed; inset:0; background:center/cover no-repeat; opacity:.18; pointer-events:none; }
+     #live-wallpaper { position:fixed;inset:0;pointer-events:none;background:var(--well);overflow:hidden; }
+     #live-wallpaper video,#live-wallpaper img { width:100%;height:100%;object-fit:cover; }
+-    #live-wallpaper::after { content:'';position:absolute;inset:0;background:rgb(0 0 0 / var(--video-overlay,.65)); }
+-    :root:not([dark]) #live-wallpaper::after { background:rgb(255 250 252 / var(--video-overlay,.65)); }
++    #live-wallpaper::after { content:'';position:absolute;inset:0;background:rgb(0 0 0 / var(--video-overlay,.75)); }
++    :root:not([dark]) #live-wallpaper::after { background:rgb(255 250 252 / max(var(--video-overlay,.75),.85)); }
+     @media(forced-colors:active) { #live-wallpaper {display:none!important;} }
++    :root[has-video]:not([dark]) { --muted:#67515f; }
+     main { position:relative; width:min(720px,calc(100% - 64px)); margin:clamp(48px,14vh,160px) auto 48px; }
+     header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:38px; }
+     h1 { font-size:34px; font-weight:550; letter-spacing:-1.1px; margin:0; }
+@@ -224,11 +225,11 @@
+         <label class="field">Horizontal focal point<input id="video-x" type="range" min="0" max="100"></label>
+         <label class="field">Vertical focal point<input id="video-y" type="range" min="0" max="100"></label>
+         <label class="field">Brightness<input id="video-brightness" type="range" min="20" max="100"></label>
+-        <label class="field">Readable overlay<input id="video-overlay" type="range" min="60" max="90"></label>
++        <label class="field">Readable overlay<input id="video-overlay" type="range" min="75" max="90"></label>
+         <label class="field">Blur<input id="video-blur" type="range" min="0" max="12"></label>
+         <label class="field">Playback speed<select id="video-speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+         <label class="field">Pause and show poster<input id="video-paused" type="checkbox"></label>
+-        <p class="notice">Muted loop. Hidden/minimized pages pause. Still performance, reduced motion and forced colors override playback. Only this start page can access its stored media. Clearing its browser storage removes the copy.</p>
++        <p class="notice">Muted loop. A minimum 75% overlay (85% in light appearance) protects text contrast. Hidden/minimized pages pause. Still performance, reduced motion and forced colors override playback. Only this start page can access its stored media. Clearing its browser storage removes the copy.</p>
+       </div>
+     </section>
+     <section id="panel-motion" role="tabpanel" aria-labelledby="section-motion" hidden>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 3014d1e2cf..3952bea8d3 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -28,6 +28,7 @@ let importingVideo=false,mediaRevision=0;
+ const mediaChannel=new BroadcastChannel('l-browser-local-media-v1');
+ function cloneVideo(a:VideoAsset|null):VideoAsset|null {return a?{...a,settings:{...a.settings}}:null;}
+ function showVideo(asset:VideoAsset|null) {
++  document.documentElement.toggleAttribute('has-video',!!asset);
+   videoAsset=cloneVideo(asset);player.set(videoAsset);renderVideoControls();updateScene();
+ }
+ async function loadVideo() {
+@@ -56,9 +57,9 @@ function displayWallpaper(value:string|null) {
+   element('wallpaper').style.backgroundImage=value?`url("${value}")`:'none';
+ }
+ function loadWallpaper() { try { displayWallpaper(localStorage.getItem(wallpaperKey)); } catch {} }
+-function saveWallpaper():boolean {
++function saveWallpaper(value=wallpaper):boolean {
+   try {
+-    if (wallpaper) { localStorage.setItem(wallpaperKey,wallpaper); }
++    if (value) { localStorage.setItem(wallpaperKey,value); }
+     else { localStorage.removeItem(wallpaperKey); }
+     return true;
+   } catch { announce('Wallpaper storage is full. Remove the image or Cancel to restore your settings.'); return false; }
+@@ -305,7 +306,7 @@ async function finish(apply:boolean) {
+   if(apply && !previewSaved) { closing=false; return; }
+   if(apply) {try {await writeVideo(videoAsset);if(!saveWallpaper()){await writeVideo(originalVideo);closing=false;return;}} catch(e) {announce(e instanceof Error?e.message:'Could not save video.');closing=false;return;}}
+   const result=await handler.finishCustomization(apply);
+-  if(!result.accepted) { if(apply){await writeVideo(originalVideo);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
++  if(!result.accepted) { if(apply){await writeVideo(originalVideo);saveWallpaper(originalWallpaper);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+   if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
+   if(apply){mediaChannel.postMessage('changed');}
+   studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+-- 
+2.54.0 (Apple Git-157)
+

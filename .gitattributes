@@ -1,0 +1,3 @@
+# A format-patch context line can contain only its required leading space.
+# Preserve patch bytes; check source whitespace during strict patch replay instead.
+patches/**/*.patch -whitespace

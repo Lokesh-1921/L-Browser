@@ -1,0 +1,571 @@
+From 2a642051b5e97c99345a2ac354899330e3a9a450 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 19:51:40 +0530
+Subject: [PATCH] Integrate optional local notebook into native v5 appearance
+ and shared widget layout
+
+---
+ .../appearance_schema.ts                      | 20 ++++++-----
+ .../new_tab_page_third_party.html             | 15 ++++++--
+ .../new_tab_page_third_party.ts               | 21 +++++++----
+ .../new_tab_page_third_party/notebook_view.ts | 36 +++++++++++++------
+ .../new_tab_page_third_party/widget_editor.ts | 18 +++++-----
+ .../new_tab_page_third_party/widget_layout.ts | 36 +++++++++++--------
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |  5 +++
+ .../new_tab_page_third_party.mojom            |  5 +++
+ .../new_tab_page_third_party_handler.cc       | 24 ++++++++++---
+ project_l/flow_prefs.h                        |  5 +++
+ 10 files changed, 130 insertions(+), 55 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+index 4f7c51891b..ec156c5629 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+@@ -4,6 +4,7 @@ import type {WidgetLayout} from './widget_layout.js';
+ export const toolbarActions = ['bookmarks','history','downloads','find','print','copy-url'] as const;
+ export interface Appearance extends WidgetLayout {
+   version: number;
++  showNotebook:boolean;
+   colorScheme: number;
+   accentColor: string;
+   sidebarWidth: number;
+@@ -26,7 +27,7 @@ export interface Appearance extends WidgetLayout {
+   timerY: number;
+ }
+ export const appearanceDefaults: Appearance = {
+-  ...layoutDefaults, version:4, colorScheme:0, accentColor:'', sidebarWidth:288,
++  ...layoutDefaults, version:5, showNotebook:false, colorScheme:0, accentColor:'', sidebarWidth:288,
+   showClock:false, showShortcuts:true, density:0, toolbarActions:[],
+   toolbarLabels:false, contentRadius:8, reduceMotion:false,
+   sidebarCollapsed:false, showBookmarksBar:false, showGreeting:true,
+@@ -37,7 +38,9 @@ const legacyKeys = ['version','colorScheme','accentColor','sidebarWidth','showCl
+ const keys = Object.keys(appearanceDefaults);
+ const flowKeys = ['visualStyle','sceneMode','sceneQuality','showTimer','timerX','timerY'];
+ const widgetKeys=['clockX','clockY','clockWidth','clockHeight','timerWidth','timerHeight','widgetLayoutLocked'];
+-const v3Keys=keys.filter(key=>!widgetKeys.includes(key));
++const notebookKeys=['showNotebook','notebookX','notebookY','notebookWidth','notebookHeight'];
++const v4Keys=keys.filter(key=>!notebookKeys.includes(key));
++const v3Keys=v4Keys.filter(key=>!widgetKeys.includes(key));
+ const v2Keys = v3Keys.filter(key=>!flowKeys.includes(key));
+ // Flat, bounded data with one allowlisted string array. No URLs or executable content.
+ export function parseAppearance(text: string, fallback: Appearance = appearanceDefaults): Appearance {
+@@ -49,7 +52,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     throw new Error('Expected an appearance object.');
+   }
+   const data = value as Record<string, unknown>;
+-  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : data['version'] === 3 ? v3Keys : keys;
++  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : data['version'] === 3 ? v3Keys : data['version'] === 4 ? v4Keys : keys;
+   if (Object.keys(data).length !== expected.length ||
+       !expected.every(key => Object.prototype.hasOwnProperty.call(data,key))) {
+     throw new Error('Unknown or missing appearance fields.');
+@@ -65,7 +68,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     } else if (c==='"') { quoted=true; }
+     else if (c===':') { ++members; }
+   }
+-  if (members!==expected.length || ![1,2,3,4].includes(data['version'] as number) ||
++  if (members!==expected.length || ![1,2,3,4,5].includes(data['version'] as number) ||
+       !Number.isInteger(data['colorScheme']) || ![0,1,2].includes(data['colorScheme'] as number) ||
+       typeof data['accentColor']!=='string' || !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
+       !Number.isInteger(data['sidebarWidth']) || (data['sidebarWidth'] as number)<224 ||
+@@ -75,7 +78,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+   }
+   if (data['version']===1) {
+     // Legacy imports do not overwrite layout choices that did not exist in v1.
+-    return parseAppearance(JSON.stringify({...fallback,...data,version:4,toolbarActions:[...fallback.toolbarActions]}));
++    return parseAppearance(JSON.stringify({...fallback,...data,version:5,toolbarActions:[...fallback.toolbarActions]}));
+   }
+   const actions=data['toolbarActions'];
+   if (!Number.isInteger(data['density']) || ![0,1].includes(data['density'] as number) ||
+@@ -89,7 +92,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     throw new Error('Invalid or unsupported layout values.');
+   }
+   if(data['version']===2) {
+-    return parseAppearance(JSON.stringify({...fallback,...data,version:4}));
++    return parseAppearance(JSON.stringify({...fallback,...data,version:5}));
+   }
+   if(!Number.isInteger(data['visualStyle']) || ![0,1].includes(data['visualStyle'] as number) ||
+       !Number.isInteger(data['sceneMode']) || ![0,1].includes(data['sceneMode'] as number) ||
+@@ -98,7 +101,8 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+       !['timerX','timerY'].every(key=>Number.isInteger(data[key]) && (data[key] as number)>=0 && (data[key] as number)<=1000)) {
+     throw new Error('Invalid or unsupported scene values.');
+   }
+-  if(data['version']===3) {return parseAppearance(JSON.stringify({...fallback,...data,version:4}));}
+-  if(!validLayout(data as unknown as WidgetLayout)) {throw new Error('Invalid widget layout values.');}
++  if(data['version']===3) {return parseAppearance(JSON.stringify({...fallback,...data,version:5}));}
++  if(data['version']===4) {return parseAppearance(JSON.stringify({...fallback,...data,version:5}));}
++  if(typeof data['showNotebook']!=='boolean'||!validLayout(data as unknown as WidgetLayout)) {throw new Error('Invalid widget layout values.');}
+   return {...data,toolbarActions:[...actions]} as unknown as Appearance;
+ }
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index f223385bd5..e26568b6a7 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -149,6 +149,11 @@
+     .canvas-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;} .canvas-buttons span {font-size:12px;margin-right:6px;}
+     #canvas-status {min-height:1em;font-size:12px;color:var(--muted);}
+     button:disabled {opacity:.5;cursor:default;}
++    #notebook-preview {font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
++    #notebook-task-preview {padding:0;list-style:none;font-size:12px;line-height:1.6;}
++    #notebook-task-preview li {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
++    #notebook-summary {font-size:11px;color:var(--muted);}
++    #notebook-widget .widget-handle {margin-bottom:12px;}
+     #notebook {width:min(760px,calc(100vw - 32px));}
+     #notebook .notebook-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;}
+     #notebook-fields {padding:0;border:0;margin:20px 0;min-width:0;}
+@@ -192,11 +197,16 @@
+         <div id="timer-value" role="timer" aria-label="Time remaining">25:00</div><label class="timer-duration">Minutes<input id="timer-minutes" type="number" min="1" max="90" value="25" aria-label="Focus duration in minutes"></label>
+         <div class="timer-actions"><button id="timer-toggle">Start focus</button><button id="timer-reset">Reset</button></div><p id="timer-message" role="status" aria-live="polite"></p><button id="timer-resize" class="widget-resize" aria-label="Resize focus timer" aria-describedby="canvas-note" hidden>↘</button>
+       </article>
++      <article id="notebook-widget" class="flow-widget" hidden aria-label="Local notebook">
++        <button id="notebook-handle" class="widget-handle" aria-label="Move notebook" aria-describedby="canvas-note"><span class="widget-kicker">YOUR NOTEBOOK</span><span aria-hidden="true">⠿</span></button>
++        <p id="notebook-preview">Make room for an idea.</p><ul id="notebook-task-preview" aria-label="Saved tasks preview"></ul><p id="notebook-summary">Notes and tasks · saved on this Mac</p><button id="notebook-edit">Open notebook</button>
++        <button id="notebook-resize" class="widget-resize" aria-label="Resize notebook" aria-describedby="canvas-note" hidden>↘</button>
++      </article>
+     </section>
+     <section id="canvas-editor" aria-label="Widget layout editor" hidden>
+       <div class="canvas-heading"><h2>Edit widgets</h2><label><input id="canvas-lock" type="checkbox"> Lock layout</label></div>
+       <p id="canvas-note">Drag a title or corner. Arrow keys move a focused title; arrows on a corner resize. Shift takes larger steps. Use the buttons below without dragging. Escape cancels a drag, then the editing session.</p>
+-      <div class="canvas-controls"><label>Widget <select id="canvas-widget"><option value="clock">Clock</option><option value="timer">Focus timer</option></select></label><output id="canvas-size"></output></div>
++      <div class="canvas-controls"><label>Widget <select id="canvas-widget"><option value="clock">Clock</option><option value="timer">Focus timer</option><option value="notebook">Notebook</option></select></label><output id="canvas-size"></output></div>
+       <div class="canvas-buttons"><span>Move</span><button data-adjust="move:ArrowLeft" aria-label="Move widget left">←</button><button data-adjust="move:ArrowRight" aria-label="Move widget right">→</button><button data-adjust="move:ArrowUp" aria-label="Move widget up">↑</button><button data-adjust="move:ArrowDown" aria-label="Move widget down">↓</button><span>Size</span><button data-adjust="resize:ArrowLeft">Narrower</button><button data-adjust="resize:ArrowRight">Wider</button><button data-adjust="resize:ArrowUp">Shorter</button><button data-adjust="resize:ArrowDown">Taller</button></div>
+       <p id="canvas-status" role="status" aria-live="polite"></p>
+       <div class="actions"><button id="canvas-undo">Undo</button><button id="canvas-redo">Redo</button><button id="canvas-reset">Restore layout</button><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div>
+@@ -290,6 +300,7 @@
+     <section id="panel-widgets" role="tabpanel" aria-labelledby="section-widgets" hidden>
+       <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
+       <label class="field">Focus timer<input id="show-timer" type="checkbox"></label>
++      <label class="field">Local notebook<input id="show-notebook" type="checkbox"></label>
+       <label class="field">Heading and introduction<input id="show-greeting" type="checkbox"></label>
+       <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
+       <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer state stays on this Mac, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
+@@ -300,7 +311,7 @@
+     </section>
+     <p id="studio-message" role="status" aria-live="polite"></p>
+     <footer class="studio-footer"><div class="actions"><button id="export">Export</button><button id="import">Import…</button><button id="reset">Reset all</button></div><div class="actions"><button id="cancel">Cancel</button><button id="apply">Apply</button></div></footer>
+-    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 4 exports include supported appearance/layout preferences only.</p>
++    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 5 exports include supported appearance/layout preferences only.</p>
+   </dialog>
+   <input id="appearance-file" type="file" hidden>
+   <input id="video-file" type="file" accept="video/webm,.webm" hidden>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 8ada76e3ee..e58694be2a 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -143,7 +143,11 @@ function render(state:Appearance) {
+   for(const [id,value] of [['visual-style',state.visualStyle],['scene-mode',state.sceneMode],['scene-quality',state.sceneQuality]] as const) {element<HTMLSelectElement>(id).value=String(value);}
+   element<HTMLInputElement>('show-timer').checked=state.showTimer;
+   element('focus-timer').hidden=!state.showTimer;
+-  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!canvasEditing;
++  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!state.showNotebook&&!canvasEditing;
++  element('notebook-widget').hidden=!state.showNotebook;
++  element('open-notebook').hidden=!state.showNotebook;
++  element<HTMLInputElement>('show-notebook').checked=state.showNotebook;
++  notebook.setWidgetEnabled(state.showNotebook);
+   element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
+   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+     button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
+@@ -195,6 +199,7 @@ const settingsIndex=[
+   ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
+   ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
+   ['Focus timer','widgets','#show-timer','clock countdown'],
++  ['Local notebook','widgets','#show-notebook','notes checklist tasks private local'],
+   ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
+   ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
+   ['Custom accent','appearance','#accent','color picker'],
+@@ -318,7 +323,7 @@ element('accent').addEventListener('change',()=>void preview({...current,accentC
+ element('neutral').addEventListener('click',()=>void preview({...current,accentColor:''}));
+ document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>button.addEventListener('click',()=>void preview({...current,accentColor:button.dataset['accent']!})));
+ element('width').addEventListener('input',()=>void preview({...current,sidebarWidth:Number(element<HTMLInputElement>('width').value)}));
+-for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
++for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-notebook','showNotebook'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
+   ['reduce-motion','reduceMotion'],['sidebar-collapsed','sidebarCollapsed'],['show-bookmarks','showBookmarksBar'],['show-greeting','showGreeting']] as const) {
+   element(id).addEventListener('change',()=>void preview({...current,[key]:element<HTMLInputElement>(id).checked}));
+ }
+@@ -329,9 +334,9 @@ const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWi
+ element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
+ document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+   const name=button.dataset['preset'];
+-  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
+-    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
+-    name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
++  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showNotebook:true,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
++    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
++    name==='essential'?{...essentialLayout,showNotebook:false,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
+     name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
+       showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
+     {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
+@@ -349,7 +354,7 @@ element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);
+ element('export').addEventListener('click',()=>{
+   const state=parseAppearance(JSON.stringify(current));
+   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
+-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v4.json'; link.click();
++  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v5.json'; link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
+ });
+ element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
+@@ -408,7 +413,7 @@ const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>(
+ const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+ const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
+ const notebook=new NotebookView(notebookRoot,updateScene);
+-element('open-notebook').addEventListener('click',()=>void notebook.open());
++for(const id of ['open-notebook','notebook-edit']){element(id).addEventListener('click',()=>void notebook.open());}
+ function updateScene() {
+   if(!current) {return;}
+   player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&!notebookRoot.open&&
+@@ -423,6 +428,8 @@ function setCanvasEditing(value:boolean) {
+   canvasEditing=value; element('canvas-editor').hidden=!value;
+   element('widget-canvas').toggleAttribute('data-editing',value);
+   element('customize').toggleAttribute('disabled',value);
++  element('open-notebook').toggleAttribute('disabled',value);
++  element('notebook-edit').toggleAttribute('disabled',value);
+   element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
+   element('arrange-canvas').toggleAttribute('disabled',value);
+   widgetEditor.render();updateScene();
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+index 3e3e11772f..84c2c1ceb7 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+@@ -6,6 +6,7 @@ export class NotebookView {
+   private record:NotebookRecord=emptyRecord();private draft:NotebookContent=emptyContent();
+   private held:NotebookContent|null=null;private conflict:NotebookRecord|null=null;
+   private busy=false;private ready=false;private channel:BroadcastChannel|null=null;
++  private widgetEnabled=false;private disposed=false;
+   private root:HTMLDialogElement;private changed:()=>void;
+   private el<T extends HTMLElement>(id:string):T{return document.getElementById(id) as T;}
+   constructor(root:HTMLDialogElement,changed:()=>void){
+@@ -30,9 +31,24 @@ export class NotebookView {
+     this.el('notebook-close').addEventListener('click',()=>this.close(false));
+     this.el('notebook-discard').addEventListener('click',()=>this.close(true));
+     root.addEventListener('cancel',e=>{e.preventDefault();this.close(false);});
+-    root.addEventListener('close',()=>{this.channel?.close();this.channel=null;this.changed();});
++    root.addEventListener('close',()=>{this.lifecycle();this.changed();});
+     window.addEventListener('beforeunload',e=>{if(this.root.open&&this.dirty()){e.preventDefault();e.returnValue='';}});
+-    window.addEventListener('pagehide',e=>{if(!e.persisted){this.channel?.close();this.channel=null;}});
++    document.addEventListener('visibilitychange',()=>this.lifecycle());
++    window.addEventListener('pageshow',()=>this.lifecycle());
++    window.addEventListener('pagehide',e=>{if(!e.persisted){this.disposed=true;}this.channel?.close();this.channel=null;});
++  }
++  setWidgetEnabled(value:boolean){if(this.widgetEnabled===value){return;}this.widgetEnabled=value;this.lifecycle();}
++  private lifecycle(){
++    if(this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){
++      this.channel?.close();this.channel=null;return;
++    }
++    if(!this.channel){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());void this.external();}
++  }
++  private renderWidget(){
++    this.el('notebook-preview').textContent=this.record.current.content.note.slice(0,220)||'Make room for an idea.';
++    const tasks=this.record.current.content.tasks,list=this.el('notebook-task-preview');list.replaceChildren();
++    for(const task of tasks.slice(0,3)){const item=document.createElement('li');item.textContent=(task.done?'✓ ':'○ ')+task.text;list.append(item);}
++    this.el('notebook-summary').textContent=tasks.length?`${tasks.filter(t=>t.done).length} of ${tasks.length} tasks complete`:'Notes and tasks · saved on this Mac';
+   }
+   private dirty(){return JSON.stringify(this.draft)!==JSON.stringify(this.record.current.content);}
+   private note(text:string){this.el('notebook-status').textContent=text;}
+@@ -42,14 +58,14 @@ export class NotebookView {
+     try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');}
+     catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
+     finally{this.busy=false;this.controls();if(this.ready&&this.root.open&&document.hasFocus()){this.el('notebook-note').focus();}}
+-    if(this.root.open){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());}
++    this.lifecycle();
+   }
+   private async external(){
+-    if(this.busy||!this.ready||!this.root.open){return;}
+-    try{const record=await readNotebook();if(record.current.revision===this.record.current.revision){return;}
+-      if(this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
+-      else{this.record=record;this.draft=structuredClone(record.current.content);this.render();this.note('Updated from another tab.');}
+-    }catch(e){this.note(e instanceof Error?e.message:'Could not refresh notebook.');}
++    if(this.busy||this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){return;}
++    try{const record=await readNotebook();if(this.disposed){return;}if(record.current.revision===this.record.current.revision){this.renderWidget();return;}
++      if(this.root.open&&this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
++      else{this.record=record;this.draft=structuredClone(record.current.content);if(this.root.open){this.render();this.note('Updated from another tab.');}else{this.renderWidget();}}
++    }catch(e){this.note(e instanceof Error?e.message:'Could not refresh notebook.');this.el('notebook-summary').textContent='Notebook unavailable. Open it to inspect the problem.';}
+   }
+   private async save(replace:boolean){
+     if(this.busy||!this.ready||(!replace&&this.conflict)){return;}
+@@ -63,13 +79,13 @@ export class NotebookView {
+   private close(discard:boolean){
+     if(this.busy){return;}
+     if(!discard&&this.dirty()){this.note('Unsaved changes. Save them, keep editing, or choose Close without saving.');this.el('notebook-discard').hidden=false;return;}
+-    this.root.close();this.el('open-notebook').focus();
++    this.root.close();this.el(this.el('open-notebook').hidden?'customize':'open-notebook').focus();
+   }
+   private render(){
+     this.el<HTMLTextAreaElement>('notebook-note').value=this.draft.note;this.renderTasks();
+     const select=this.el<HTMLSelectElement>('notebook-versions');select.replaceChildren();
+     this.record.history.forEach((item,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`Version ${item.revision} · ${new Date(item.savedAt).toLocaleString()}`;select.append(o);});
+-    this.controls();
++    this.controls();this.renderWidget();
+   }
+   private renderTasks(){
+     const list=this.el('notebook-tasks');list.replaceChildren();
+diff --git a/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+index 1e5d91fd3e..860fa2610e 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+@@ -1,7 +1,7 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+-import {changeWidget,layoutDefaults,layoutWidgets,LayoutHistory,pickLayout} from './widget_layout.js';
++import {changeWidget,layoutDefaults,layoutWidgets,LayoutHistory,pickLayout,widgetIds,widgetElement,widgetName} from './widget_layout.js';
+ import type {WidgetId,WidgetLayout} from './widget_layout.js';
+-interface State extends WidgetLayout {showClock:boolean;showTimer:boolean;}
++interface State extends WidgetLayout {showClock:boolean;showTimer:boolean;showNotebook:boolean;}
+ interface Adapter {state:()=>State;draft:(v:WidgetLayout)=>void;commit:(v:WidgetLayout)=>void;begin:()=>void;cancel:()=>void;}
+ export class WidgetEditor {
+   private canvas:HTMLElement;private panel:HTMLElement;private adapter:Adapter;
+@@ -10,7 +10,7 @@ export class WidgetEditor {
+   private abort=new AbortController();private observer:ResizeObserver;
+   constructor(canvas:HTMLElement,panel:HTMLElement,adapter:Adapter) {
+     this.canvas=canvas;this.panel=panel;this.adapter=adapter;const signal=this.abort.signal;
+-    for(const id of ['clock','timer'] as const) {
++    for(const id of widgetIds) {
+       for(const kind of ['move','resize'] as const) {
+         const handle=this.el(`${id}-${kind==='move'?'handle':'resize'}`);
+         handle.addEventListener('click',()=>{if(!this.editing){this.selected=id;this.adapter.begin();}else{this.selected=id;this.render();}},{signal});
+@@ -54,7 +54,7 @@ export class WidgetEditor {
+     window.addEventListener('pagehide',e=>{if(!e.persisted){this.abort.abort();this.observer.disconnect();}},{signal});
+   }
+   private el<T extends HTMLElement>(id:string):T {return document.getElementById(id) as T;}
+-  private visible():WidgetId[] {const s=this.adapter.state();return [...(s?.showClock?['clock' as const]:[]),...(s?.showTimer?['timer' as const]:[])];}
++  private visible():WidgetId[] {const s=this.adapter.state();return [...(s?.showClock?['clock' as const]:[]),...(s?.showTimer?['timer' as const]:[]),...(s?.showNotebook?['notebook' as const]:[])];}
+   private baseHeight(){return 360;}
+   begin(){this.editing=true;this.history.begin(this.adapter.state());this.render();this.el('canvas-widget').focus();}
+   end(){this.endGesture(false);this.editing=false;this.render();}
+@@ -68,7 +68,7 @@ export class WidgetEditor {
+     const dx=key==='ArrowLeft'?-24*multiple:key==='ArrowRight'?24*multiple:0;
+     const dy=key==='ArrowUp'?-24*multiple:key==='ArrowDown'?24*multiple:0;
+     this.apply(changeWidget(this.adapter.state(),this.selected,kind,dx,dy,this.canvas.clientWidth,this.baseHeight(),this.visible()));
+-    this.note(`${this.selected==='clock'?'Clock':'Timer'} ${kind==='move'?'position':'size'} updated.`);
++    this.note(`${widgetName(this.selected)} ${kind==='move'?'position':'size'} updated.`);
+   }
+   private moveGesture(e:PointerEvent){
+     const g=this.gesture;if(!g||g.pointer!==e.pointerId){return;}
+@@ -86,17 +86,17 @@ export class WidgetEditor {
+     const s=this.adapter.state();if(!s){return;}
+     const visible=this.visible();if(!visible.includes(this.selected)){this.selected=visible[0]||'timer';}
+     const minimums:Partial<Record<WidgetId,number>>={};
+-    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock');
++    for(const id of visible){const el=this.el(widgetElement(id));
+       el.style.width=Math.min(this.canvas.clientWidth,s[`${id}Width`])+'px';
+       el.style.minHeight=s[`${id}Height`]+'px';minimums[id]=el.offsetHeight;
+     }
+     const result=layoutWidgets(s,this.canvas.clientWidth,this.baseHeight(),visible,'clock',minimums);
+     const height=Math.ceil(result.height)+'px';if(this.canvas.style.height!==height){this.canvas.style.height=height;}
+-    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock'),r=result.rects[id]!;
++    for(const id of visible){const el=this.el(widgetElement(id)),r=result.rects[id]!;
+       el.style.left=r.x+'px';el.style.top=r.y+'px';
+       el.toggleAttribute('data-selected',this.editing&&this.selected===id);
+     }
+-    for(const id of ['clock','timer'] as const){const locked=s.widgetLayoutLocked;
++    for(const id of widgetIds){const locked=s.widgetLayoutLocked;
+       this.el<HTMLButtonElement>(`${id}-resize`).hidden=!this.editing;
+       this.el<HTMLButtonElement>(`${id}-resize`).disabled=locked;
+       this.el<HTMLButtonElement>(`${id}-handle`).disabled=this.editing&&locked;
+@@ -110,6 +110,6 @@ export class WidgetEditor {
+     this.el<HTMLButtonElement>('canvas-undo').disabled=!this.history.canUndo||!!this.gesture;
+     this.el<HTMLButtonElement>('canvas-redo').disabled=!this.history.canRedo||!!this.gesture;
+     for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-adjust]')) {b.disabled=s.widgetLayoutLocked||visible.length===0||!!this.gesture;}
+-    this.el('canvas-size').textContent=visible.length?`${this.selected==='clock'?'Clock':'Timer'}: ${s[`${this.selected}Width`]} × ${s[`${this.selected}Height`]} px`:'Enable a widget in Customize → Widgets.';
++    this.el('canvas-size').textContent=visible.length?`${widgetName(this.selected)}: ${s[`${this.selected}Width`]} × ${s[`${this.selected}Height`]} px`:'Enable a widget in Customize → Widgets.';
+   }
+ }
+diff --git a/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts b/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
+index 5c24d9015b..0b3d023436 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
+@@ -1,38 +1,44 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ // Geometry and bounded editing history only. The native appearance prefs own state.
+-export type WidgetId='clock'|'timer';
++export const widgetIds=['clock','timer','notebook'] as const;
++export type WidgetId=typeof widgetIds[number];
++export const widgetElement=(id:WidgetId)=>id==='timer'?'focus-timer':id==='notebook'?'notebook-widget':'clock';
++export const widgetName=(id:WidgetId)=>id==='clock'?'Clock':id==='timer'?'Timer':'Notebook';
+ export interface WidgetLayout {
+   clockX:number;clockY:number;clockWidth:number;clockHeight:number;
+   timerX:number;timerY:number;timerWidth:number;timerHeight:number;widgetLayoutLocked:boolean;
++  notebookX:number;notebookY:number;notebookWidth:number;notebookHeight:number;
+ }
+ export const layoutDefaults:WidgetLayout={clockX:0,clockY:0,clockWidth:312,clockHeight:264,
+-  timerX:1000,timerY:0,timerWidth:264,timerHeight:288,widgetLayoutLocked:false};
++  timerX:1000,timerY:0,timerWidth:264,timerHeight:288,widgetLayoutLocked:false,
++  notebookX:500,notebookY:1000,notebookWidth:336,notebookHeight:312};
+ export const layoutKeys=Object.keys(layoutDefaults) as (keyof WidgetLayout)[];
+ export function pickLayout(v:WidgetLayout):WidgetLayout {return Object.fromEntries(layoutKeys.map(k=>[k,v[k]])) as unknown as WidgetLayout;}
+ export function validLayout(v:WidgetLayout):boolean {
+-  return typeof v.widgetLayoutLocked==='boolean'&&(['clock','timer'] as const).every(id=>
++  return typeof v.widgetLayoutLocked==='boolean'&&widgetIds.every(id=>
+     ['X','Y'].every(s=>{const n=v[`${id}${s}` as keyof WidgetLayout];return Number.isInteger(n)&&Number(n)>=0&&Number(n)<=1000;})&&
+     Number.isInteger(v[`${id}Width`])&&v[`${id}Width`]>=264&&v[`${id}Width`] <=480&&
+-    Number.isInteger(v[`${id}Height`])&&v[`${id}Height`] >=(id==='clock'?240:288)&&v[`${id}Height`] <=456);
++    Number.isInteger(v[`${id}Height`])&&v[`${id}Height`] >=(id==='clock'?240:id==='timer'?288:264)&&v[`${id}Height`] <=456);
+ }
+ export interface Rect {x:number;y:number;width:number;height:number;}
+ const clamp=(v:number,max:number)=>Math.max(0,Math.min(Math.max(0,max),v));
+ export const overlaps=(a:Rect,b:Rect,gap=16)=>a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;
+-export function layoutWidgets(v:WidgetLayout,width:number,baseHeight:number,visible:WidgetId[],priority:WidgetId='clock',minimums:Partial<Record<WidgetId,number>>={}) {
++export function layoutWidgets(v:WidgetLayout,width:number,baseHeight:number,visible:WidgetId[],priority:WidgetId='clock',minimums:Partial<Record<WidgetId,number>>={},edited?:WidgetId) {
+   width=Math.max(1,width);let height=Math.max(1,baseHeight,...visible.map(id=>Math.max(v[`${id}Height`],minimums[id]||0)));
+   const rects:Partial<Record<WidgetId,Rect>>={};
+-  const order=[priority,priority==='clock'?'timer':'clock'] as WidgetId[];
+-  for(const id of order.filter(id=>visible.includes(id))) {
++  const order=[priority,...widgetIds.filter(id=>id!==priority)].filter(id=>visible.includes(id)&&id!==edited);
++  if(edited&&visible.includes(edited)){order.push(edited);}
++  for(const id of order) {
+     const w=Math.min(width,v[`${id}Width`]),h=Math.max(v[`${id}Height`],minimums[id]||0);
+     const r:Rect={x:(width-w)*v[`${id}X`]/1000,y:(height-h)*v[`${id}Y`]/1000,width:w,height:h};
+-    const other=Object.values(rects)[0];
+-    if(other&&overlaps(r,other)) {
+-      const options=[{...r,x:other.x+other.width+16},{...r,x:other.x-r.width-16},
+-        {...r,y:other.y+other.height+16},{...r,y:other.y-r.height-16}]
+-        .filter(p=>p.x>=0&&p.x+p.width<=width&&p.y>=0&&p.y+p.height<=height&&!overlaps(p,other));
++    const placed=Object.values(rects);
++    if(placed.some(other=>overlaps(r,other))) {
++      const options=placed.flatMap(other=>[{...r,x:other.x+other.width+16},{...r,x:other.x-r.width-16},
++        {...r,y:other.y+other.height+16},{...r,y:other.y-r.height-16}])
++        .filter(p=>p.x>=0&&p.x+p.width<=width&&p.y>=0&&p.y+p.height<=height&&!placed.some(other=>overlaps(p,other)));
+       options.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y));
+       if(options[0]) {Object.assign(r,options[0]);}
+-      else {r.x=clamp(r.x,width-r.width);r.y=other.y+other.height+16;height=Math.max(height,r.y+r.height);}
++      else {r.x=clamp(r.x,width-r.width);r.y=Math.max(...placed.map(p=>p.y+p.height))+16;height=Math.max(height,r.y+r.height);}
+     }
+     rects[id]=r;
+   }
+@@ -44,7 +50,7 @@ export function changeWidget(v:WidgetLayout,id:WidgetId,kind:'move'|'resize',dx:
+   const snap=(n:number)=>Math.round(n/24)*24;
+   if(kind==='resize') {
+     next[`${id}Width`]=clamp(snap(v[`${id}Width`]+dx)-264,216)+264;
+-    const min=id==='clock'?240:288;
++    const min=id==='clock'?240:id==='timer'?288:264;
+     next[`${id}Height`]=clamp(snap(v[`${id}Height`]+dy)-min,456-min)+min;
+   } else {
+     next[`${id}X`]=Math.round(clamp(snap(before.x+dx),width-before.width)/Math.max(1,width-before.width)*1000);
+@@ -52,7 +58,7 @@ export function changeWidget(v:WidgetLayout,id:WidgetId,kind:'move'|'resize',dx:
+   }
+   // During an edit the other widget keeps priority. Responsive fallback never
+   // mutates saved preferences; edits persist the resolved target position.
+-  const resolved=layoutWidgets(next,width,height,visible,id==='clock'?'timer':'clock');const r=resolved.rects[id]!;
++  const resolved=layoutWidgets(next,width,height,visible,'clock',{},id);const r=resolved.rects[id]!;
+   next[`${id}X`]=Math.round(r.x/Math.max(1,width-r.width)*1000);
+   next[`${id}Y`]=Math.round(r.y/Math.max(1,resolved.height-r.height)*1000);
+   return next;
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index e588fb6690..24cb09b0b4 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -35,6 +35,11 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterIntegerPref(l_browser::flow::kTimerWidth, 264);
+   registry->RegisterIntegerPref(l_browser::flow::kTimerHeight, 288);
+   registry->RegisterBooleanPref(l_browser::flow::kWidgetLocked, false);
++  registry->RegisterBooleanPref(l_browser::flow::kNotebook, false);
++  registry->RegisterIntegerPref(l_browser::flow::kNotebookX, 500);
++  registry->RegisterIntegerPref(l_browser::flow::kNotebookY, 1000);
++  registry->RegisterIntegerPref(l_browser::flow::kNotebookWidth, 336);
++  registry->RegisterIntegerPref(l_browser::flow::kNotebookHeight, 312);
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
+   registry->RegisterStringPref(l_browser::prefs::kSelectedSpace, "");
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+index 13a7569e02..2e4d4996ca 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+@@ -65,6 +65,11 @@ struct Appearance {
+   int32 timer_width;
+   int32 timer_height;
+   bool widget_layout_locked;
++  bool show_notebook;
++  int32 notebook_x;
++  int32 notebook_y;
++  int32 notebook_width;
++  int32 notebook_height;
+ };
+ 
+ // Browser-side handler for requests from WebUI page.
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 19cf3ddf0e..9a827302e2 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -69,7 +69,9 @@ constexpr auto kPreviewPrefs = std::to_array<const char*>({
+     l_browser::flow::kStyle, l_browser::flow::kScene, l_browser::flow::kQuality,
+     l_browser::flow::kTimer, l_browser::flow::kTimerX, l_browser::flow::kTimerY,
+     l_browser::flow::kClockX, l_browser::flow::kClockY, l_browser::flow::kClockWidth, l_browser::flow::kClockHeight, l_browser::flow::kTimerWidth, l_browser::flow::kTimerHeight,
+-    l_browser::flow::kWidgetLocked,
++    l_browser::flow::kWidgetLocked, l_browser::flow::kNotebook,
++    l_browser::flow::kNotebookX, l_browser::flow::kNotebookY,
++    l_browser::flow::kNotebookWidth, l_browser::flow::kNotebookHeight,
+     l_browser::prefs::kLayoutVersion, prefs::kBrowserColorScheme, prefs::kPinnedActions,
+     prefs::kVerticalTabsUncollapsedWidth, prefs::kVerticalTabsCollapsedState,
+     bookmarks::prefs::kShowBookmarkBar,
+@@ -125,7 +127,7 @@ NewTabPageThirdPartyHandler::ReadAppearance() {
+   auto value = new_tab_page_third_party::mojom::Appearance::New();
+   auto* theme = ThemeServiceFactory::GetForProfile(profile_);
+   auto* prefs = profile_->GetPrefs();
+-  value->version = 4;
++  value->version = 5;
+   value->color_scheme = static_cast<int>(theme->GetBrowserColorScheme());
+   if (auto color = theme->GetUserColor()) {
+     value->accent_color = base::StringPrintf("#%06x", *color & 0x00ffffff);
+@@ -145,6 +147,11 @@ NewTabPageThirdPartyHandler::ReadAppearance() {
+   value->timer_width = std::clamp(prefs->GetInteger(l_browser::flow::kTimerWidth), 264, 480);
+   value->timer_height = std::clamp(prefs->GetInteger(l_browser::flow::kTimerHeight), 288, 456);
+   value->widget_layout_locked = prefs->GetBoolean(l_browser::flow::kWidgetLocked);
++  value->show_notebook = prefs->GetBoolean(l_browser::flow::kNotebook);
++  value->notebook_x = std::clamp(prefs->GetInteger(l_browser::flow::kNotebookX), 0, 1000);
++  value->notebook_y = std::clamp(prefs->GetInteger(l_browser::flow::kNotebookY), 0, 1000);
++  value->notebook_width = std::clamp(prefs->GetInteger(l_browser::flow::kNotebookWidth), 264, 480);
++  value->notebook_height = std::clamp(prefs->GetInteger(l_browser::flow::kNotebookHeight), 264, 456);
+   value->show_clock = prefs->GetBoolean(l_browser::prefs::kStartShowClock);
+   value->show_shortcuts = prefs->GetBoolean(ntp_prefs::kNtpShortcutsVisible);
+   value->density = prefs->GetInteger(l_browser::prefs::kDensity) == 1 ? 1 : 0;
+@@ -237,9 +244,13 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+     valid_actions &= LayoutActionId(name).has_value() && seen.insert(name).second;
+   }
+   if (!preview_snapshot_ || !profile_->IsRegularProfile() ||
+-      value->version != 4 || value->visual_style < 0 || value->visual_style > 1 ||
++      value->version != 5 || value->visual_style < 0 || value->visual_style > 1 ||
+       value->scene_mode < 0 || value->scene_mode > 1 ||
+       value->scene_quality < 0 || value->scene_quality > 2 ||
++      value->notebook_x < 0 || value->notebook_x > 1000 ||
++      value->notebook_y < 0 || value->notebook_y > 1000 ||
++      value->notebook_width < 264 || value->notebook_width > 480 ||
++      value->notebook_height < 264 || value->notebook_height > 456 ||
+       value->clock_x < 0 || value->clock_x > 1000 ||
+       value->clock_y < 0 || value->clock_y > 1000 ||
+       value->clock_width < 264 || value->clock_width > 480 ||
+@@ -273,7 +284,7 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+   prefs->SetInteger(prefs::kVerticalTabsUncollapsedWidth, value->sidebar_width);
+   prefs->SetBoolean(l_browser::prefs::kStartShowClock, value->show_clock);
+   prefs->SetBoolean(ntp_prefs::kNtpShortcutsVisible, value->show_shortcuts);
+-  prefs->SetInteger(l_browser::prefs::kLayoutVersion, 4);
++  prefs->SetInteger(l_browser::prefs::kLayoutVersion, 5);
+   prefs->SetInteger(l_browser::flow::kScene, value->scene_mode);
+   prefs->SetInteger(l_browser::flow::kQuality, value->scene_quality);
+   prefs->SetBoolean(l_browser::flow::kTimer, value->show_timer);
+@@ -286,6 +297,11 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+   prefs->SetInteger(l_browser::flow::kTimerWidth, value->timer_width);
+   prefs->SetInteger(l_browser::flow::kTimerHeight, value->timer_height);
+   prefs->SetBoolean(l_browser::flow::kWidgetLocked, value->widget_layout_locked);
++  prefs->SetBoolean(l_browser::flow::kNotebook, value->show_notebook);
++  prefs->SetInteger(l_browser::flow::kNotebookX, value->notebook_x);
++  prefs->SetInteger(l_browser::flow::kNotebookY, value->notebook_y);
++  prefs->SetInteger(l_browser::flow::kNotebookWidth, value->notebook_width);
++  prefs->SetInteger(l_browser::flow::kNotebookHeight, value->notebook_height);
+   prefs->SetInteger(l_browser::prefs::kDensity, value->density);
+   prefs->SetBoolean(l_browser::prefs::kToolbarLabels, value->toolbar_labels);
+   prefs->SetInteger(l_browser::prefs::kContentRadius, value->content_radius);
+diff --git a/project_l/flow_prefs.h b/project_l/flow_prefs.h
+index 76cadb482e..11d520fd71 100644
+--- a/project_l/flow_prefs.h
++++ b/project_l/flow_prefs.h
+@@ -15,5 +15,10 @@ inline constexpr char kClockHeight[] = "l_browser.flow.clock_height";
+ inline constexpr char kTimerWidth[] = "l_browser.flow.timer_width";
+ inline constexpr char kTimerHeight[] = "l_browser.flow.timer_height";
+ inline constexpr char kWidgetLocked[] = "l_browser.flow.widget_locked";
++inline constexpr char kNotebook[] = "l_browser.flow.notebook";
++inline constexpr char kNotebookX[] = "l_browser.flow.notebook_x";
++inline constexpr char kNotebookY[] = "l_browser.flow.notebook_y";
++inline constexpr char kNotebookWidth[] = "l_browser.flow.notebook_width";
++inline constexpr char kNotebookHeight[] = "l_browser.flow.notebook_height";
+ }  // namespace l_browser::flow
+ #endif
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,270 @@
+From 60e6512782761b907aea8be398533523436d3766 Mon Sep 17 00:00:00 2001
+From: Project L Browser tooling <project-l@localhost>
+Date: Tue, 20 Oct 2026 12:21:13 +0530
+Subject: [PATCH] Brand native first-run vector logos and component product
+ copy
+
+---
+ chrome/app/theme/chromium/product_logo.svg    |   8 ++-
+ chrome/app/theme/chromium/product_logo_24.png | Bin 759 -> 1125 bytes
+ .../theme/chromium/product_logo_animation.svg |  48 +++---------------
+ components/components_chromium_strings.grd    |  40 +++++++--------
+ 4 files changed, 33 insertions(+), 63 deletions(-)
+
+diff --git a/chrome/app/theme/chromium/product_logo.svg b/chrome/app/theme/chromium/product_logo.svg
+index 5e0b254b8d..3cb2a4229b 100644
+--- a/chrome/app/theme/chromium/product_logo.svg
++++ b/chrome/app/theme/chromium/product_logo.svg
+@@ -1 +1,7 @@
+-<svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)"><path d="M128 191.995c35.346 0 64-28.654 64-64 0-35.347-28.654-64-64-64-35.346 0-64 28.654-64 64 0 35.346 28.654 64 64 64Z" fill="#fff"/><path d="M96.01 183.41a63.681 63.681 0 0 1-23.42-23.43l-.007.004-55.425-96a128.027 128.027 0 0 0 110.841 192.018l55.436-96.018a63.985 63.985 0 0 1-16.465 18.775 64.007 64.007 0 0 1-70.96 4.651Z" fill="#669DF6"/><path d="M191.991 127.984a63.683 63.683 0 0 1-8.581 31.996l.007.004-55.426 96a128.029 128.029 0 0 0 110.872-192H127.991a64 64 0 0 1 64 64Z" fill="#AECBFA"/><path d="M128 180c28.719 0 52-23.281 52-52s-23.281-52-52-52-52 23.281-52 52 23.281 52 52 52Z" fill="#1A73E8"/><path d="M95.99 72.59a63.684 63.684 0 0 1 32.001-8.566v-.008h110.851A128.035 128.035 0 0 0 127.991.026 128.028 128.028 0 0 0 17.13 63.999l55.436 96.018a64.003 64.003 0 0 1 4.65-70.961A64 64 0 0 1 95.991 72.59Z" fill="#1967D2"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h256v256H0z"/></clipPath></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
++  <!-- Original Project L Browser monogram, 2026; no third-party logo artwork. -->
++  <defs><linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292f5c"/><stop offset="1" stop-color="#0e1224"/></linearGradient></defs>
++  <rect x="88" y="88" width="848" height="848" rx="190" fill="url(#ink)" stroke="#777fff" stroke-opacity=".25" stroke-width="3"/>
++  <path d="M354 308V680Q354 712 386 712H678" fill="none" stroke="#e8edff" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
++  <rect x="576" y="308" width="134" height="90" rx="45" fill="#858fff"/>
++</svg>
+diff --git a/chrome/app/theme/chromium/product_logo_24.png b/chrome/app/theme/chromium/product_logo_24.png
+index d883fde3daa7e0715d56e2742a50922d3550f7b5..772a608f0e1b79c03157971c6f63ba65669638e6 100644
+GIT binary patch
+delta 1104
+zcmV-W1h4z|1?32kB!2;OQb$4nuFf3k0000uWmrjOO-%qQ0000800D<-00aO400961
+z02%-Q00002paK8{000010000OpaTE|000010000O00000!Tnd4000BqNkl<ZNDY-$
+z&r4KM6h8OOX!u(rl~Q9UA;?S%5!_Tep@^V$%V-g_u!Vm?;D4$=B7%0Ul%R!B?IKG`
+zXk8lS7)d#fHa73xzVDp-#!)Qjj_<v5?>Xl?-#O>rs}qqNp2LPaZ1Ep!;V@mkZt;Hs
+z>s(bl=&u18pr#lc9L!aG-`(c6o(B?=Cg+@l;PKEl=r@Fvk|G9A8353GNp~bopYN78
+zZmq7q-OX?bu76n+3Wa=CPCjkz9Jne93ScOM_jof1KKf-KtYJZalsWMAuyx|sf0fox
+z6^kD#Tu$&Xh-+xQ@T3jkboSAhP8q0Wz(53Na71KO$^a%fZQ$F}*m~@7hPzjyBtMxk
+zGhj01Lr??D7;9Fbm1Sof%}#AyG8qFfgCWR+E)mz1rhip{p{@Y*sPFx$+wyGgkqi%?
+z*((QwqEtr0nEN^(Bbhc4lh_DQVTrUXF-2uf`O4)9X>V_n@v#x$F*pHJ>FgYkYd2=(
+z`pt*Z*FOp!Na3N6mJ4<^Dh?&8Y5;gEb1JedlEhT}Y6Eo|<apmXIRRjflZA0v`TRz!
+zr0kiUXMbxAS9cI6Op`%qNfs<bHYi(J7$}vGOLMaM^Q$B-Co9VfreoFEF9a}J43G~o
+z1CNPi0C@Y=(nJ{DEI^1EFv#+!*9NG&hYhBgMu8p45wprOKmkhDQH?0Wkj8OnNDavB
+zXcsfAf$jyMuhRf@_Uu6#d10=Os?esBhYkg|41aYSGDohd0eCARS~4Q(u;GRqdw?w9
+zV2!kfX2#LYSZj|AT(bl<%hsr{bo4V4tW3flPzbnAtU*c^<uN0|V~|y3nbn#0jvGQ9
+zVy?8~+-iciXAgo-HO<U`n94@sWo&Fz?%lhC3AX@CV}Jx(TzoGtU%Vo3dYRtbIA;$y
+zynkjuN2aOFV7j(e#G&etk&$72%y$1fO;eeexFqGREoE+{Bj*Dp(knNnOJ?LUGxJcU
+zr>CU1w;MZSKd>bcWMSc*f@^7z1T%D66u$IK9BpSR{iiRk;yP%qHIKnG5P+FkJc#wX
+zNM-1<vQeUcl55!BD1JG?1A#NmNWnQ@oqwk?Gq!SJ&NW_U{NjP_ewie&t{0x#2AuF@
+zzJ@E()xk+iOV^Rk-u|WZceR_v(3B$>cZHUX0qSMyX&Vn8{{!aojo)_5-_Mpx+tqy;
+zl*`|L|0r#o$Ne%33fnM71u)ng;`1*tJkDW5h3b+d2`o!K-#lB9ouN``i}kh22ub#d
+zPTJeJsj<j`Z{RM7vI&2A$9usg2$sqCZkBW&w`sj^7UTeUEqJu8T{yJQE}weY?EV0H
+WIv7<@xr}lE0000<MNUMnLSTYMhwyIz
+
+delta 735
+zcmV<50wDe62=@h$B!3BTNLh0L01ejw01ejxLMWSf00081Nkl<ZNXM;~PfHt76vcn@
+zW*Xy|rm3;m*rX~_Nm2-c9VlH`3et_mMYfua1%qq1UApiqB%mA9FCcVLkV0KZL8M@*
+z+FGbVYZ|a>Z5wNw8N0|NBqlHZsb@F5H}|}I?mhQCg*x!Xmw(%VA)pWF1zPN-9bgHV
+z2cBmVk+dv^QYY{PFwEJI0-n_(QfdSr1`>eI`H%zRnM5QdCGf?UNA2MMgLozpNmdcq
+zC!gVR5G!V)lxe<l0a@zF70x6gX$|1fUH`<w+O~dVT2(u{U4roeFFipw0bhatAa`tT
+z?^)`4)*^4!B!AF>iD-hDGCGxO2R61cyS&}pt=Kit?qG7PlVb#Pi#b*|^8kbb8vXZl
+z8g-S0k0w8lj%As2Xm+2|)_R>!+3)=LW0p=nIo8R>w#nf1Ugd8qf8pgJvm<UEbUS(V
+zJ}=8;NZ2Mq2!%+;jnc~afR|$ggVP66p$DfAI6O4D(|;;tTl$3UPym`eE^b|Q0?-q5
+zGq;#KwVHE_Ic|ES1ihln{sn1n7d`_%y`*_PtZwG<G%2#>mMUsjlao-Zo6CZ*2Ulh3
+z{a(Ige_Nq|c4~l7Kx6-xw2O9xJrygUsVW~bLi8J_`>x;6`MPh(mY0M*a;xy-or$KY
+z%#O(AntvT}<7`k_&q@jAOGc~d5|6^z;|B71v)X8ej;5)+Ud>}kYfOg%Fglf+k<EVB
+z6?hWS2>Mlg-a=1gzFDkonY{UI67;LmJ0fa0Vnu=r4ZDXyl}3jm9d=Q}krn{Sr+ONQ
+zpC@=%i;x8eh(`@ay4a@JB&oBKXaYLr;~^e399XGxA5cb;1Y&lIQiR(Cnp#tqSk!PN
+zPa2IABq<<lU*uJ|=2U2F7PT(@aQVsWzAB2ai(m0<x!<MYX;LblEk(U+;UC;e)+9dU
+R{uBTJ002ovPDHLkV1hqbS7ZPH
+
+diff --git a/chrome/app/theme/chromium/product_logo_animation.svg b/chrome/app/theme/chromium/product_logo_animation.svg
+index 3b0ebc6520..3cb2a4229b 100644
+--- a/chrome/app/theme/chromium/product_logo_animation.svg
++++ b/chrome/app/theme/chromium/product_logo_animation.svg
+@@ -1,43 +1,7 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+-  <g opacity="1" style="mix-blend-mode:normal">
+-    <defs>
+-      <clipPath id="a" width="200%" height="200%" x="-50%" y="-50%">
+-        <path fill="#fff" d="M0 160V0h160v160z" clip-rule="nonzero" />
+-      </clipPath>
+-    </defs>
+-    <g clip-path="url(#a)">
+-      <g transform="matrix(0 -1 1 0 .01 160)">
+-        <g id="b" opacity="0" style="mix-blend-mode:normal">
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#669DF6" fill-opacity="1" fill-rule="nonzero" d="M59.994 74.641a39.8 39.8 0 0 1-14.637-14.643l-.004.002L10.712 0a80.017 80.017 0 0 0 69.275 120.011l34.648-60.01a39.99 39.99 0 0 1-24.288 18.637 40.004 40.004 0 0 1-30.353-3.997z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(0 39.973)" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#AECBFA" fill-opacity="1" fill-rule="nonzero" d="M40 40a39.802 39.802 0 0 1-5.363 19.998l.004.002L0 120A80.018 80.018 0 0 0 69.295 0H0a40 40 0 0 1 40 40z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(79.983 39.973)" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#1967D2" fill-opacity="1" fill-rule="nonzero" d="M49.288 45.352a39.802 39.802 0 0 1 20-5.354v-.005h69.282A80.022 80.022 0 0 0 69.288 0 80.017 80.017 0 0 0 0 39.982l34.647 60.011a40.002 40.002 0 0 1 14.641-54.64z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(10.694)" />
+-          </g>
+-        </g>
+-      </g>
+-      <g transform="translate(40 39.997)">
+-        <g id="c" opacity="0" style="mix-blend-mode:normal">
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#FFF" fill-opacity="1" fill-rule="nonzero" d="M40 80c22.091 0 40-17.909 40-40S62.091 0 40 0 0 17.909 0 40s17.909 40 40 40z" opacity="1" style="mix-blend-mode:NORMAL" />
+-          </g>
+-          <g style="mix-blend-mode:normal">
+-            <path fill="#1A73E8" fill-opacity="1" fill-rule="nonzero" d="M32.5 65C50.45 65 65 50.45 65 32.5S50.45 0 32.5 0 0 14.55 0 32.5 14.55 65 32.5 65z" opacity="1" style="mix-blend-mode:NORMAL" transform="translate(7.5 7.503)" />
+-          </g>
+-        </g>
+-      </g>
+-    </g>
+-  </g>
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="rotate" values="0 79.9912 79.9923;0 79.9912 79.9923;90 79.9912 79.9923" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="79.9912 79.9923;79.9912 79.9923;79.9912 79.9923" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="scale" values="1 1;1 1;0.5625 0.5625" />
+-  <animateTransform additive="sum" attributeName="transform" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="-79.9912 -79.9923;-79.9912 -79.9923;-79.9912 -79.9923" />
+-  <animate attributeName="opacity" fill="freeze" calcMode="spline" dur="1s" href="#b" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" values="0;0;1" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="40 40.0001;40 40.0001;40 40.0001" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="scale" values="0.3 0.3;2 2;0.56 0.56" />
+-  <animateTransform additive="sum" fill="freeze" attributeName="transform" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" type="translate" values="-40 -40.0001;-40 -40.0001;-40 -40.0001" />
+-  <animate attributeName="opacity" fill="freeze" calcMode="spline" dur="1s" href="#c" keySplines="0.5 0.35 0.15 1;0.5 0.35 0.15 1" keyTimes="0;0.5;1" repeatCount="1" values="0;1;1" />
++<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
++  <!-- Original Project L Browser monogram, 2026; no third-party logo artwork. -->
++  <defs><linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292f5c"/><stop offset="1" stop-color="#0e1224"/></linearGradient></defs>
++  <rect x="88" y="88" width="848" height="848" rx="190" fill="url(#ink)" stroke="#777fff" stroke-opacity=".25" stroke-width="3"/>
++  <path d="M354 308V680Q354 712 386 712H678" fill="none" stroke="#e8edff" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
++  <rect x="576" y="308" width="134" height="90" rx="45" fill="#858fff"/>
+ </svg>
+diff --git a/components/components_chromium_strings.grd b/components/components_chromium_strings.grd
+index 154a930642..997be7b9e4 100644
+--- a/components/components_chromium_strings.grd
++++ b/components/components_chromium_strings.grd
+@@ -196,7 +196,7 @@
+       <if expr="not is_android and not is_ios">
+         <message name="IDS_ERRORPAGES_SUGGESTION_NETWORK_PREDICTION_BODY" desc="When a page fails to load, sometimes we suggest disabling predicting network actions.  These are details below a header for non Android devices.">
+           Go to
+-          the Chromium menu &gt;
++          the Project L Browser menu &gt;
+           <ph name="SETTINGS_TITLE">&lt;span&gt;$1&lt;/span&gt;<ex>Settings</ex></ph>
+           &gt;
+           <ph name="ADVANCED_TITLE">&lt;span&gt;$2&lt;/span&gt;<ex>Under the Hood</ex></ph>
+@@ -205,12 +205,12 @@
+           again for improved performance.
+         </message>
+         <message name="IDS_ERRORPAGES_SUGGESTION_FIREWALL_CONFIG_HEADER" desc="When a webpage fails to load, in some cases we suggest reconfiguring the firewall.  This is a header above some details.">
+-          Allow Chromium to access the network in your firewall or antivirus
++          Allow Project L Browser to access the network in your firewall or antivirus
+           settings.
+         </message>
+       </if>
+       <message name="IDS_ERRORPAGES_SUMMARY_BLOCKED_BY_CLIENT" desc="Summary in the error page when a request is blocked by the browser.">
+-        This page has been blocked by Chromium
++        This page has been blocked by Project L Browser
+       </message>
+       <if expr="is_macosx">
+         <message name="IDS_ERRORPAGES_SUGGESTION_PROXY_DISABLE_PLATFORM" desc="macOS instructions for disabling use of a proxy server.">
+@@ -223,7 +223,7 @@
+       <if expr="is_linux">
+         <message name="IDS_ERRORPAGES_SUGGESTION_PROXY_DISABLE_PLATFORM" desc="Linux instructions for disabling use of a proxy server.">
+           Go to
+-          the Chromium menu &gt;
++          the Project L Browser menu &gt;
+           <ph name="SETTINGS_TITLE">&lt;span&gt;$1&lt;/span&gt;<ex>Settings</ex></ph>
+           &gt;
+           <ph name="SYSTEM_TITLE">&lt;span&gt;$2&lt;/span&gt;<ex>System</ex></ph>
+@@ -235,7 +235,7 @@
+       <if expr="is_win">
+         <message name="IDS_ERRORPAGES_SUGGESTION_PROXY_DISABLE_PLATFORM" desc="Windows instructions for disabling use of a proxy server.">
+           Go to
+-          the Chromium menu &gt;
++          the Project L Browser menu &gt;
+           <ph name="SETTINGS_TITLE">&lt;span&gt;$1&lt;/span&gt;<ex>Settings</ex></ph>
+           &gt;
+           <ph name="SYSTEM_TITLE">&lt;span&gt;$2&lt;/span&gt;<ex>System</ex></ph>
+@@ -246,17 +246,17 @@
+           and deselect &quot;Automatically detect settings&quot;.
+         </message>
+         <message name="IDS_PAYMENTS_AUTOFILL_MANDATORY_REAUTH_PROMPT" desc="Message to be displayed to the user in the device authentication prompt when they click on the mandatory auth toggle on the Payments settings page, irrespective to enable or disable it. When mandatory auth toggle is enabled, we would authenticate the user before autofilling in the payment details.">
+-          Chromium is trying to modify settings for filling payment methods.
++          Project L Browser is trying to modify settings for filling payment methods.
+         </message>
+         <message name="IDS_PAYMENTS_AUTOFILL_EDIT_CARD_MANDATORY_REAUTH_PROMPT" desc="Message to be displayed to the user in the device authentication prompt when they try to edit a local card on the Payments settings page if the mandatory auth toggle is enabled. If the user auth was succesful, we would then show the edit card dialog.">
+-          Chromium is trying to edit payment methods.
++          Project L Browser is trying to edit payment methods.
+         </message>
+       </if>
+ 
+       <!-- About Flags UI -->
+       <if expr="not is_chromeos">
+         <message name="IDS_FLAGS_UI_RELAUNCH_NOTICE" desc="Notifies the user that they need to relaunch Chromium. Shown next to a button that says 'Relaunch Now'.">
+-          Your changes will take effect the next time you relaunch Chromium.
++          Your changes will take effect the next time you relaunch Project L Browser.
+         </message>
+       </if>
+       <if expr="is_chromeos">
+@@ -267,25 +267,25 @@
+ 
+       <!-- chrome://crashes strings -->
+       <message name="IDS_CRASH_DISABLED_MESSAGE" desc="The explanatory message for chrome://crashes when crash reporting is disabled">
+-        Crash reporting is not available in Chromium.
++        Crash reporting is not available in Project L Browser.
+       </message>
+ 
+       <!-- Version UI -->
+       <message name="IDS_SHORT_PRODUCT_LOGO_ALT_TEXT" desc="Alt text for the Chromium logo image.">
+-        Chromium logo
++        Project L Browser logo
+       </message>
+ 
+       <message name="IDS_VERSION_UI_LICENSE" desc="The label below the copyright message, containing the URLs.">
+-        Chromium is made possible by the <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1" aria-description="$3"&gt;</ph>Chromium<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> open source project and other <ph name="BEGIN_LINK_OSS">&lt;a target="_blank" href="$2" aria-description="$3"&gt;</ph>open source software<ph name="END_LINK_OSS">&lt;/a&gt;</ph>.
++        Project L Browser is made possible by the <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1" aria-description="$3"&gt;</ph>Project L Browser<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> open source project and other <ph name="BEGIN_LINK_OSS">&lt;a target="_blank" href="$2" aria-description="$3"&gt;</ph>open source software<ph name="END_LINK_OSS">&lt;/a&gt;</ph>.
+       </message>
+ 
+       <if expr="is_chromeos">
+         <message name="IDS_VERSION_UI_LICENSE_CHROMIUM" desc="The label below the copyright message, containing the link to the Chromium project.">
+-          Chromium is made possible by the <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1"&gt;</ph>Chromium<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> open source project.
++          Project L Browser is made possible by the <ph name="BEGIN_LINK_CHROMIUM">&lt;a target="_blank" href="$1"&gt;</ph>Project L Browser<ph name="END_LINK_CHROMIUM">&lt;/a&gt;</ph> open source project.
+         </message>
+ 
+         <message name="IDS_VERSION_UI_LICENSE_OTHER" desc="The label below the copyright message, containing the link to other open source software.">
+-          Chromium is also made possible by other <ph name="BEGIN_LINK_OSS">&lt;a href='#'&gt;</ph>open source software<ph name="END_LINK_OSS">&lt;/a&gt;</ph>.
++          Project L Browser is also made possible by other <ph name="BEGIN_LINK_OSS">&lt;a href='#'&gt;</ph>open source software<ph name="END_LINK_OSS">&lt;/a&gt;</ph>.
+         </message>
+       </if>
+ 
+@@ -298,36 +298,36 @@
+         </then>
+         <else>
+           <message name="IDS_PAGE_INFO_INTERNAL_PAGE" desc="Message to display in the page info bubble when the page you are on is a chrome:// page or about:something.">
+-            You're viewing a secure Chromium page
++            You're viewing a secure Project L Browser page
+           </message>
+         </else>
+       </if>
+ 
+       <!-- Session Crash -->
+       <message name="IDS_SESSION_CRASHED_VIEW_MESSAGE" desc="Message shown when the last session didn't exit cleanly.">
+-        Chromium didn't shut down correctly.
++        Project L Browser didn't shut down correctly.
+       </message>
+ 
+       <!-- Device Chooser Prompt -->
+       <message name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH" desc="Text shown in the Chooser when browser does not have Bluetooth permission. The '&#10;' is a newline character to force the desired line wrapping.">
+-        Chromium needs Bluetooth access to continue &#10; pairing. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK">$1<ex>Open Preferences</ex></ph>
++        Project L Browser needs Bluetooth access to continue &#10; pairing. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK">$1<ex>Open Preferences</ex></ph>
+       </message>
+ 
+       <!-- Internal debug pages disabled interstitial. -->
+       <message name="IDS_INTERNAL_DEBUG_PAGES_DISABLED_BODY" desc="This is the text, with a link, that appears below the heading for the page that appears when the user attempts to load an internal developer debugging page when such pages are disabled by a pref. It instructs the user on how to enable the pref if they wish.">
+-        These pages are intended for use by Chromium developers, and may not be actively maintained or tested. To enable them, navigate to <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>chrome://chrome-urls<ph name="LINK_END">&lt;/a&gt;</ph>, click the button to enable debug pages, and then navigate to this page again.
++        These pages are intended for use by Project L Browser developers, and may not be actively maintained or tested. To enable them, navigate to <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>chrome://chrome-urls<ph name="LINK_END">&lt;/a&gt;</ph>, click the button to enable debug pages, and then navigate to this page again.
+       </message>
+ 
+       <!-- Desktop-to-Mobile Promo Notifications -->
+       <if expr="not is_android">
+         <message name="IDS_IOS_DESKTOP_PASSWORD_PROMO_NOTIFICATION_TITLE" desc="The title for the iOS desktop Password promo notification.">
+-          Chromium Tip: Save Passwords
++          Project L Browser Tip: Save Passwords
+         </message>
+         <message name="IDS_IOS_DESKTOP_SAFE_BROWSING_PROMO_NOTIFICATION_TITLE" desc="The title for the iOS desktop Enhanced Safe Browsing promo notification.">
+-          Chromium Tip: Enhanced Safe Browsing
++          Project L Browser Tip: Enhanced Safe Browsing
+         </message>
+         <message name="IDS_IOS_DESKTOP_LENS_PROMO_NOTIFICATION_TITLE" desc="The title for the iOS desktop Lens promo notification.">
+-          Chromium Tip: Search With Lens
++          Project L Browser Tip: Search With Lens
+         </message>
+       </if>
+     </messages>
+-- 
+2.54.0 (Apple Git-157)
+

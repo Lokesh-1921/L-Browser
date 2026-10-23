@@ -1,0 +1,26 @@
+From 7724230cd2620fe9c7cd9829c86848d8356fd5f3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:30:51 +0530
+Subject: [PATCH] Separate appearance type imports for native WebUI lint
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts       | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 188c4c2f46..b2549c7660 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -3,7 +3,8 @@
+ import 'chrome://resources/cr_components/most_visited/most_visited.js';
+ import {assert} from 'chrome://resources/js/assert.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+-import {parseAppearance, type Appearance} from './appearance_schema.js';
++import type {Appearance} from './appearance_schema.js';
++import {parseAppearance} from './appearance_schema.js';
+ import {BrowserProxy} from './browser_proxy.js';
+ 
+ const {callbackRouter, handler} = BrowserProxy.getInstance();
+-- 
+2.54.0 (Apple Git-157)
+

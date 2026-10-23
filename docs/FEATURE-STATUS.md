@@ -10,12 +10,12 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
 passed. Maintained rules are ongoing obligations, not features that can be checked
-off forever. The working product evidence is155; candidate156 clean build/launch passed bounded checks; product port is next.
+off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with first-run/service/interaction gates still open.
 The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; product port not finished. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 81-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
@@ -34,7 +34,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
 | 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Save-panel failure open; signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
-| 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated. No AI subsystem or provider selected; no claim of working AI. |
+| 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately. No AI subsystem or provider selected; no claim of working AI. |
 | 21 | Maintenance/release | Incomplete | Pins/replay/build/update tooling and security review active.156 port/security triage, license/network inventory, Developer ID/notarization/DMG and authenticated updater remain release gates. |
 | 22 | Architecture/security rules | Maintained, continuing | One Chromium engine/native models, typed prefs, modular scene/media/notebook code, import validation and preserved security defenses. Every new module/patch still requires review. |
 | 23 | Execution order | In progress | A bounded motion/media milestones complete; B partial; C foundation; D/E/F/G partial; H incomplete. Engine-security baseline gates new native changes; independent qualification continues. |
@@ -168,7 +168,7 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 | MAC-01 (§18): menus/traffic lights/drag/resize/fullscreen/Retina/appearance/Keychain/files/share/default/external/multidisplay | Preserved and partly verified | Native frame/identity reports; wider accessibility, default registration, share, multiple displays, signed-app TCC/external-link matrix unverified. Local development signing is not release signing. |
 | SERVICES-02 (§19–20): sync/mobile/collaboration/translation/aliases/breach/reputation/VPN/AI/DRM | External dependency / Deferred | Existing service table; no provider/accounts/cost or data transfer chosen. Each needs provider/data/auth/cost/license/operations/failure record before UI. Upstream AI/sign-in affordances need cleanup; no product AI capability claimed. |
 | NET-01 (§3,19–21): actual background/service network inventory and truthful privacy material | Partial155 capture verified; complete attribution unverified | Returning-profile native export recorded12 HTTPS request-start events over74.397s on local start page. `netlog_summary.py` defaults to aggregate-only and includes only explicitly reviewed exact hosts. No request-success/payload/telemetry-free claim. First-start/private/search/conditional flows, precise callers and provider terms remain gates; repeat156. |
-| RELEASE-01 (§21): pin/security monitoring/replay/licenses/build/rebase, release blockers/signing/signed updates/failure rollback/privacy/changelog | Maintained tooling/docs, release incomplete | `docs/UPDATES.md`, `RELEASE.md`, license notices and patch replay. 156 candidate fetched, first patch conflict recorded and guarded dependency sync completed (23October); clean156 compilation still active and native baseline/port/runtime unverified. Complete dependency/network inventory, Developer ID/notarization/stapling and authenticated update/rollback remain gates. No public app/site/release submitted. |
+| RELEASE-01 (§21): pin/security monitoring/replay/licenses/build/rebase, release blockers/signing/signed updates/failure rollback/privacy/changelog | Maintained tooling/docs, release incomplete | `docs/UPDATES.md`, `RELEASE.md`, license notices and patch replay. 156 clean baseline built/launched;81-patch native port compiled and bounded smoke/service checks passed (23October). Broader runtime/security qualification and pin promotion remain open. Complete dependency/network inventory, Developer ID/notarization/stapling and authenticated update/rollback remain gates. No public app/site/release submitted. |
 
 The execution order remains A→B→C→D→E→F→G→H, with independent investigation
 allowed while a native build is running. A bounded milestone pass never completes

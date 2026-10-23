@@ -1,0 +1,35 @@
+From 7ba1d6204dfba8d2be203c948eff638abb33d940 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 01:00:39 +0530
+Subject: [PATCH] Release completed media previews and pause wallpapers during
+ widget interaction
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts      | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 3952bea8d3..db5a79aac7 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -309,6 +309,7 @@ async function finish(apply:boolean) {
+   if(!result.accepted) { if(apply){await writeVideo(originalVideo);saveWallpaper(originalWallpaper);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+   if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
+   if(apply){mediaChannel.postMessage('changed');}
++  originalVideo=null;originalWallpaper=null;original=null;
+   studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+ }
+ window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
+@@ -415,7 +416,8 @@ const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>(
+ const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+ function updateScene() {
+   if(!current) {return;}
+-  player.enable(current.sceneQuality!==0&&!current.reduceMotion);
++  player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
++      !element('widget-canvas').contains(document.activeElement));
+   scene.update(!videoAsset&&current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
+       studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
+ }
+-- 
+2.54.0 (Apple Git-157)
+
