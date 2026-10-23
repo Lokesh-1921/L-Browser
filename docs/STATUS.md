@@ -28,7 +28,9 @@ have compiled and received the bounded runtime checks below. No public release.
 - Eleven focused assessment tests and all146 Python checks pass; project validator
   and diff checks pass. Earlier nine TypeScript modules/scene29/appearance90/media47
   and notebook/widget regressions remain valid (authoring modules unchanged).
-  Tooling/assessment + comparison updates awaiting final staged audit/commit/push.
+  Tooling/assessment + comparison checkpoint
+  **3a4e06d0ffbc6a0a167041e7cf43fc14027f4cba** confirmed pushed normally; remote
+  branch SHA matched. Working tree clean before this handoff-only edit.
 - Cleanup: both owned product/upstream browsers quit normally/process exits checked.
   Upstream profile retained outside Git, no account/default/credential permission
   change; fixture reading entry removed. Own server3358 stopped/session88304 exited0;
@@ -42,7 +44,13 @@ have compiled and received the bounded runtime checks below. No public release.
   `~/project-l-work/logs/engine-156-baseline-build.log`. Preserve clean candidate
   d0c02bfad08ec92a6ffcf989e53cd995e6381a4c and active155 lock/old outputs. Do not
   switch branches, edit compiling source or start another build/sync.
-- Exact next: checkpoint verified assessment work, inspect running build/log/state.
+- No unfinished implementation edits or new app/fixture server left running.
+  The full26-section brief is not complete; next native implementation remains
+  blocked on the existing clean build, as required by AGENTS.md. Existing source
+  stays clean on `codex/engine-baseline-156.0.8078.48`; never duplicate its work.
+- Exact next: inspect running build/log/state with
+  `python3 scripts/engine_update.py inspect` and
+  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"`.
   Once stage=built, `python3 scripts/engine_update.py launch` validates/opens clean
   candidate in owned profile. Actually verify version/HTTPS/tabs/private/restart/
   security diagnostics, then resolve branding and port78 patches in reviewable
