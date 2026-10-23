@@ -132,3 +132,16 @@ Checked again **19 October 2026** after actual dependency checkout errors:
 - [ABP current filter guide](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters):
   rechecked anchor/exception/resource semantics; no example lists or vendor source copied.
   No full ABP/uBO compatibility or third-party-list adoption claim.
+
+
+## Native network capture — 23 October 2026
+
+- [Chromium NetLog instructions](https://www.chromium.org/for-testers/providing-network-details/):
+  native exporter workflow, keeping its tab open and stopping explicitly, sensitive
+  capture limits and startup diagnostics. No external upload/viewer used.
+- Pinned155 source inspected for capture-mode/constants and endpoint candidates:
+  `content/browser/network_service_instance_impl.cc`, `net/log/net_log_capture_mode.h`,
+  `net/log/net_log_util.cc`, `google_apis/gcm/engine/gservices_settings.cc`,
+  `components/component_updater/component_updater_url_constants.cc`,
+  `components/activity_reporter/constants.h`. Default mode is best-effort stripping,
+  not a reason to share raw logs; endpoint constants are not complete attribution.

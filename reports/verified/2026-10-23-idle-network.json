@@ -1,0 +1,64 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "returning owned normal profile, local start page idle on preserved155; partial network inventory",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "capture": {
+    "ui": "native chrome://net-export Start/Stop, confirmed Log file written",
+    "mode": "Strip private information / Default JSON",
+    "profile": "owned interaction profile only; regular app/profile closed",
+    "visible_document": "local new-tab page; no website/search input/private/extension action during capture",
+    "event_span_seconds": 74.397
+  },
+  "summary": {
+    "schema_version": 1,
+    "events_total": 3957,
+    "request_start_events": 12,
+    "unique_request_sources": 12,
+    "reviewed_hosts": {
+      "android.clients.google.com": 2,
+      "dns.google": 6,
+      "safebrowsing.googleapis.com": 1,
+      "update.googleapis.com": 1,
+      "www.google.com": 2
+    },
+    "schemes": {
+      "https": 12
+    },
+    "unlisted_host_start_events": 0,
+    "unparsed_start_events": 0,
+    "meaning": "URL_REQUEST_START_JOB begin events, not proven successful requests or payload transmissions",
+    "event_span_seconds": 74.397,
+    "route_classes": {
+      "GCM registration endpoint": 2,
+      "unattributed path": 3,
+      "component/activity update endpoint": 1,
+      "DNS-over-HTTPS endpoint": 6
+    }
+  },
+  "automated": {
+    "summary_safety_tests": 5,
+    "all_python_tests": 140,
+    "project_validator": "pass"
+  },
+  "failed_attempt": {
+    "method": "bounded startup diagnostic flags",
+    "result": "empty output after normal quit, unusable; no network conclusion",
+    "remediation": "restarted without diagnostic flags and used native exporter; cause not established"
+  },
+  "cleanup": {
+    "native_logging_stopped": true,
+    "owned_browser_quit_normally": true,
+    "regular_profiles_untouched": true,
+    "raw_capture_outside_git_owner_only": true
+  },
+  "limitations": [
+    "Not a first-start or complete network inventory",
+    "Request-start events are not proof of successful network transmission or payload contents",
+    "Three route paths and precise callers/triggers/retention/provider eligibility remain unresolved",
+    "Source endpoint constants suggest GCM/update/DoH categories; this is not full attribution",
+    "No privacy, DNS, security or provider setting changed; no telemetry-free claim",
+    "No156/runtime port, broad private/performance or external packet capture qualification"
+  ]
+}

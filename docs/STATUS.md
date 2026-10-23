@@ -5,39 +5,45 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — protection input guards and clean156 build
+## Active continuation — network evidence and clean156 build
 
-- Branch `codex/l-browser-native-redesign`; **b629de8** HTTP-auth and **f7fc244**
-  download milestones confirmed pushed normally to the private remote. Actual155
-  checks/evidence remain bounded; no156 acceptance from them. Owned browsers and
-  servers85049/90260 closed, download preference restored; all profile/files retained
-  outside Git. Existing independent split servers72886/72887 preserved.
-- Protection compiler defect reproduced before editing: `!#` directives ignored,
-  potentially merging branches; control separators split input into rules; forbidden
-  DNR wildcard-domain anchor accepted. Now reject the whole pack, with no condition/
-  include evaluation, download or partial installation. Four new cases;17 focused,
-  all135 Python checks and validator pass. Original six browser fixture rules remain
-  identical. No native change/rebuild needed; no new installed protection claim.
-  [Evidence](../reports/verified/2026-10-23-filter-syntax-guards.json).
-- Compiler changes/docs/evidence await final staged audit/commit/push. No native
-  uncommitted changes;78 product patches retained. Raw probe/test output ignored:
-  `reports/local/filter-syntax-probe.json`,
-  `~/project-l-work/logs/filter-syntax-guard-tests.log`. Download test/server logs
-  remain `download-fixture-tests.log`/`download-fixture.log` under that log directory.
-- Original156 build47080/siso50837 remains active with two jobs, ~25,270 actions at
-  1h57m build-reported time. State=building, no completion record. Log
-  `~/project-l-work/logs/engine-156-baseline-build.log`; preserve source candidate
-  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c, active155 lock and prior outputs. No
-  second compile, source mutation, sync or checkout. Native port cannot start until
-  clean candidate compilation and real baseline launch pass.
-- Exact next: inspect process/log/state, then when built run
-  `python3 scripts/engine_update.py launch`. Verify actual clean156 version, HTTPS,
-  tabs/private/restart/security diagnostics before porting78 patches. First branding
-  conflict is already recorded by virtual assessment; do not change the active pin
-  or mistake that assessment for a successful port. Production protection adapter,
-  session/Peek/accessibility/release and other master requirements remain unfinished.
-- Existing product launch: `python3 scripts/product.py launch` from this repository
-  (preserved155). No signing/publication/visibility/license changes.
+- Root `codex/l-browser-native-redesign`: **b629de8** HTTP-auth, **f7fc244**
+  download recovery and **2b38bd89baf4a68149ff96b269f693549ce73553** filter-syntax
+  guards confirmed pushed to the private remote. Native78 patches, animation/media/
+  widget work, old outputs/profiles/Keychain retained; no native changes.
+- Independent privacy milestone: original NetLog summarizer omits all hosts by
+  default and never exports URLs/queries/headers/userinfo; exact reviewed-host opt-in,
+  16MiB read limit and non-echoing errors. Five safety tests, all140 Python checks
+  and project validator pass. It does not capture/intercept traffic or prove success.
+- Actual155 native exporter, returning owned normal profile/local start page,
+  Strip private information JSON:3,957 events,12 HTTPS request starts in74.397s.
+  Reviewed hosts: android.clients.google.com2, dns.google6, update.googleapis.com1,
+  www.google.com2, safebrowsing.googleapis.com1. No user website/search input/private
+  action during capture. GCM/DoH/update fixed-route categories partially identified;
+  precise callers/payloads/outcomes/retention and3 routes remain unresolved. No
+  telemetry-free/protection-provider claim. [Evidence](../reports/verified/2026-10-23-idle-network.json).
+- Failed startup diagnostic produced an empty file; preserved, no network inference.
+  Restart without diagnostic flags and native Start/Stop succeeded, Log file written
+  observed. Native logging stopped, owned browser quit and process exit checked.
+  Raw capture owner-only outside Git:
+  `~/project-l-work/logs/network-audit-20261023/native-idle-155.json`;
+  failed `returning-idle-155.json` preserved. Raw screenshots/probe summary ignored
+  `reports/local/network-audit/`; test log `~/project-l-work/logs/netlog-summary-tests.log`.
+  Fixture servers85049/90260 stopped; independent split servers72886/72887 retained.
+- Network tooling/docs/evidence await staged audit/commit/push. No app or new test
+  server currently running. Original156 build47080/siso50837 continues two jobs,
+  ~26,880 actions at2h7m build-reported time; no completion record/stage still building.
+  Log `~/project-l-work/logs/engine-156-baseline-build.log`. Keep exact clean candidate
+  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c, active155 lock and old outputs; no duplicate.
+- Exact next: inspect ongoing build/log/state before any native action. Once built,
+  `python3 scripts/engine_update.py launch` validates provenance and opens its owned
+  candidate profile. Verify clean156 version/HTTPS/tabs/private/restart/security UI
+  before porting78 patches. First branding conflict already recorded virtually;
+  no active-pin promotion or production adapter before actual acceptance.
+- Product launch: `python3 scripts/product.py launch` from repository (preserved155).
+  Full26-section task remains incomplete; production protection, sessions/Peek,
+  broader accessibility and release work remain. No license/visibility/signing or
+  publication changes. Source push never backs up local profiles/apps/user files.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 

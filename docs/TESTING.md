@@ -422,3 +422,16 @@ validator pass. Original six checked fixture rules still reproduce byte-for-byte
 as JSON data. This developer compiler change needs no native rebuild or repeat of
 unchanged browser rules. Production list installation/UI and native156 qualification
 remain incomplete. See [sanitized evidence](../reports/verified/2026-10-23-filter-syntax-guards.json).
+
+
+## Sanitized network inventory tooling — 23 October
+
+Five `test_netlog_summary.py` checks verify bounded reads, strict event mapping,
+private-value suppression, exact reviewed-host opt-in and failure output without
+raw parsing diagnostics. All140 Python checks and validator pass. The tool is a
+local summarizer, not a capture engine or proof of transmissions. An actual native
+export on155 recorded12 HTTPS request starts in74.397seconds with only the local
+start page visible. Startup flag capture failed empty; native Start/Stop succeeded.
+No first-start, complete network or provider qualification claim. See the existing
+[network inventory](release-materials/NETWORK-INVENTORY.md#returning-profile-idle-capture--23-october-2026)
+and [sanitized evidence](../reports/verified/2026-10-23-idle-network.json).
