@@ -39,10 +39,12 @@ Candidate tag **156.0.8078.48** resolves to
 SDK 26.5/build 25F70 and SDK minimum 15. Native Apple Silicon development remains
 supported. SDK 27 compatibility was demonstrated only for our existing 155 build;
 it requires a new real build for 156. SDK minimum is not runtime qualification.
-Only small official metadata/instruction reads have run. No source/toolchain sync,
-new baseline, patch port, native build or lock update has run for this candidate.
+Subsequent23October drill: the exact candidate was fetched into the existing
+repository, dependencies synced successfully, and its separate clean arm64 build
+is compiling with two jobs. No successful candidate build/launch, product port or
+active lock update is claimed yet; see STATUS for the live process/log checkpoint.
 
-Before integration, retain the current 77-patch checkpoint and build evidence,
+Before integration, retain the current captured-patch checkpoint and build evidence,
 inspect storage (179 GiB free at assessment) and process state, then execute the
 clean-upstream/patch-port drill below on a separate integration branch. Reuse the
 existing source/dependencies; do not overwrite the current feature branch or
@@ -107,3 +109,116 @@ removing a faulty product patch on a safe current engine with a higher bundle
 version, not reissuing an older vulnerable engine. If safe maintenance cannot be
 sustained, stop advertising affected downloads and inform users while preserving
 required license/source access. Review the incident and add useful regressions.
+
+## Non-destructive patch compatibility assessment
+
+After fetching and verifying a reviewed candidate's exact commit in the existing
+source repository, run from this management repository:
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate <exact-reviewed-40-character-SHA>
+```
+
+The command validates patch hashes and applies the ordered series to a temporary
+Git index, stopping at the first conflict. It does not fetch, switch branches,
+change the real index/source/lock/dependencies, start a build or access profiles.
+Git may retain newly written loose objects. Exit0 means clean virtual application,
+2 means a port is needed,1 means assessment unavailable. Even exit0 requires the
+new clean baseline, compilation and runtime qualification. First test coverage
+includes unchanged real index/HEAD/files on success and conflict, dirty-source and
+bad-hash refusal. Active-base assessment reproduced the known78-patch product tree.
+Actual156 assessment returned2 at the first branding patch: the upstream strings
+context changed. The source was not modified; porting awaits the clean baseline.
+
+## Guarded native candidate baseline
+
+`config/engine-update-candidate.json` is a reviewed candidate, **not the active
+build lock**. `engine_update.py` uses the existing source/dependencies and retains
+the product branch/output, active lock and ordinary workspace marker. It records
+candidate ownership/recovery outside Git, refuses concurrent operations and source
+edits, and uses a separate output with two compilation jobs. Pre-sync permits
+unstaged dependency commit-pointer transitions only; every repository's source
+and staged changes are still checked. The pinned `gclient recurse --scm=git` can
+download changed GCS packages before executing its command. This workflow instead
+reads `.gclient_entries` as bounded AST/literal data and checks existing Git roots
+directly, without evaluating DEPS or downloading during the cleanliness check. Post-sync/pre-build checks remain strict.
+The first transition-guard failure was corrected before dependency synchronization.
+
+Inspect process/log state before any continuation. From the management repository:
+
+```sh
+python3 scripts/engine_update.py inspect
+caffeinate -i python3 scripts/engine_update.py sync --allow-downloads
+caffeinate -i python3 scripts/engine_update.py build --allow-downloads
+```
+
+Run dependent commands only after the previous process succeeds. Explicit flags
+acknowledge that sync/hooks can transfer severalGiB or more; a new output can use
+50–80GiB and a full two-job build can take hours. Planning policies require120GiB
+free before sync and100GiB before build; these are local headroom policies, not
+upstream minimums. Do not start an ordinary product build on the candidate branch.
+The existing recorded155 app remains launchable. Do not automatically switch back
+and resync older dependencies; preserve the candidate state for inspection.
+
+After clean candidate compilation, from the management repository run:
+
+```sh
+python3 scripts/engine_update.py inspect
+python3 scripts/engine_update.py launch
+```
+
+Launch acquires the existing operation lock without waiting; it refuses active
+sync/builds, incomplete state, changed source/GN/DEPS/revision-record/app hashes,
+wrong version/identity/architecture or a duplicate candidate process. Its new
+owned profile is `~/project-l-work/profiles/engine-baseline-156.0.8078.48` for this
+candidate; unowned, differently marked or symlinked paths are refused. The marker
+records the exact candidate SHA. It never reuses regular/product/old-baseline data
+and never changes the active lock or marks runtime checks passed. Logs and request
+records remain outside Git. This is local provenance checking of the main
+executable/recorded inputs, not verification of every component library/helper or
+public artifact authentication. No download/build is initiated by launch.
+
+In the actual window, verify HTTPS rendering/navigation, Cmd+T/close/reopen,
+`chrome://version` engine/revision/profile path, new normal/private windows, resize,
+fullscreen and site information. Inspect `chrome://gpu` and
+`chrome://process-internals/#site-isolation` as platform diagnostics; neither a
+process nor a screenshot proves a complete sandbox audit. Verify private fixture
+separation without accessing regular profiles. Quit normally and check restart.
+Record failures/skips honestly in dated evidence. Only then port reviewed product
+patches on an integration branch, record exact trees/hashes, rebuild and run
+regressions before advancing the active lock/marker. No release or signing occurs.
+
+A single dependent build may be queued with
+`python3 scripts/engine_update.py build --wait-for-sync --allow-downloads`.
+It waits on the existing guarded operation's file lock, then repeats readiness and
+completed-sync validation. It does not compile concurrently with sync; a failed
+sync leaves a stage the build refuses. Check processes before queueing; do not
+start multiple waiting builds. The lock-order regression proves a waiting build
+cannot enter early. This is a local dependent operation, not a scheduled monitor.
+
+
+### Read-only port surface map — 23 October
+
+While the original clean156 baseline compiles, the optional assessment can identify
+upstream changes among reviewed downstream patch paths without editing its checkout:
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --surface
+```
+
+Exit2 still means a real port is required. Current series touches112 paths;25 also
+changed upstream, including frame/layout, real vertical tabs, pinned actions,
+themes, resource IDs, component loader and AI eligibility. The first actual virtual
+apply still fails in `0001-native-macos-identity.patch` at
+`chrome/app/chromium_strings.grd`. No real source patch was applied. The map does
+not establish how many patches conflict, API compatibility or build/runtime success.
+It refuses an empty path set rather than scanning every upstream path and refuses
+rename/copy metadata requiring explicit review rather than emitting an incomplete
+map. Plain applicability assessment remains available without `--surface`.
+
+The candidate must finish compiling and pass its real clean baseline launch before
+native porting. Keep active155 lock, original outputs and captured78-patch history;
+never replace earlier patches in place or overwrite the working browser/profile.
+[Sanitized surface assessment](../reports/verified/2026-10-23-port-surface.json)
+records the exact current overlap and limits. This is maintenance tooling, not a
+completed security upgrade.

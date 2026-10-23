@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_LINES = 100_000
@@ -23,6 +24,8 @@ class FilterPackError(ValueError):
 
 
 def network_rule(line):
+    if line.startswith('!#'):
+        raise ValueError('unsupported-preprocessing-directive')
     if '#' in line:
         raise ValueError('cosmetic-or-executable-filter')
     allow = line.startswith('@@')
@@ -35,7 +38,7 @@ def network_rule(line):
             len(re.sub(r'[|^*]', '', pattern)) < 3):
         raise ValueError('invalid-or-unbounded-pattern')
     inside = pattern[2:] if pattern.startswith('||') else pattern[1:] if pattern.startswith('|') else pattern
-    if '|' in inside.rstrip('|') or inside.endswith('||'):
+    if pattern.startswith('||*') or '|' in inside.rstrip('|') or inside.endswith('||'):
         raise ValueError('unsupported-anchor')
     condition = {'urlFilter': pattern}
     included, excluded, seen = set(), set(), set()
@@ -88,6 +91,11 @@ def compile_filters(data):
     if not isinstance(data, bytes) or len(data) > MAX_BYTES:
         raise ValueError('Filter input must be UTF-8 bytes, at most 4 MiB.')
     text = data.decode('utf-8', errors='strict')
+    # splitlines() recognizes extra control/Unicode separators. Reject those
+    # before splitting so one unsupported rule cannot become two valid rules.
+    if any((ord(c) < 32 and c not in '\t\r\n') or c in '\x7f\x85\u2028\u2029'
+           for c in text):
+        raise ValueError('Unsupported control character or line separator.')
     lines = text.splitlines()
     if len(lines) > MAX_LINES:
         raise ValueError('Too many filter lines.')
@@ -95,7 +103,7 @@ def compile_filters(data):
     ignored = 0
     for number, raw in enumerate(lines, 1):
         line = raw.strip()
-        if not line or line.startswith('!') or re.fullmatch(r'\[Adblock Plus [0-9.]+\]', line):
+        if not line or (line.startswith('!') and not line.startswith('!#')) or re.fullmatch(r'\[Adblock Plus [0-9.]+\]', line):
             ignored += 1
             continue
         if line in seen:
@@ -121,13 +129,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path)
     args = parser.parse_args()
-    if args.input.stat().st_size > MAX_BYTES:
-        parser.error('Input exceeds 4 MiB.')
     try:
-        rules, report = compile_filters(args.input.read_bytes())
+        # Bound the read itself: a stat-before-read check races file growth.
+        with args.input.open('rb') as stream:
+            data = stream.read(MAX_BYTES + 1)
+        rules, report = compile_filters(data)
     except FilterPackError as error:
         print(json.dumps({'report': error.report}, indent=2))
         return 2
+    except (OSError, ValueError) as error:
+        print(json.dumps({'error': str(error), 'installable': False}), file=sys.stderr)
+        return 1
     print(json.dumps({'report': report, 'rules': rules}, indent=2))
     return 0
 

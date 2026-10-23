@@ -1,0 +1,26 @@
+// Copyright 2026 Lokesh. Original contributions: all rights reserved.
+const KEY='l-browser-isolation-fixture', COOKIE='l_browser_fixture_js', CACHE='l-browser-isolation-fixture';
+const LABELS=new Set(['alpha','beta','private']);
+const $=id=>document.getElementById(id);
+const clean=value=>value==null?null:LABELS.has(value)?value:'unexpected';
+function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open(KEY,1);r.onupgradeneeded=()=>r.result.createObjectStore('identity');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('IndexedDB open failed'));r.onblocked=()=>reject(Error('IndexedDB blocked'));});}
+async function idb(write,value){const db=await database();try{return await new Promise((resolve,reject)=>{const t=db.transaction('identity',write?'readwrite':'readonly');const s=t.objectStore('identity');const r=write?s.put(value,'context'):s.get('context');let result=null;r.onsuccess=()=>{result=r.result;};t.oncomplete=()=>resolve(write?null:clean(result));t.onabort=()=>reject(Error('IndexedDB transaction aborted'));t.onerror=()=>reject(Error('IndexedDB transaction failed'));});}finally{db.close();}}
+async function session(value){const options=value===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context:value})};const r=await fetch('/fixture/session',options);if(!r.ok){throw Error('Session fixture HTTP '+r.status);}return r.json();}
+async function worker(){await navigator.serviceWorker.register('/fixture/worker.js',{scope:'/fixture/'});await navigator.serviceWorker.ready;if(navigator.serviceWorker.controller){return;}await new Promise((resolve,reject)=>{const done=()=>{clearTimeout(timer);resolve();};const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',done);reject(Error('Worker did not take control'));},5000);navigator.serviceWorker.addEventListener('controllerchange',done,{once:true});});}
+async function read(){const cookies=new Map(document.cookie.split(';').filter(Boolean).map(x=>x.trim().split('=')));const cache=await caches.open(CACHE);const cached=await cache.match('/fixture/record');const registration=await navigator.serviceWorker.getRegistration(location.href);const own=registration?.active?.scriptURL===location.origin+'/fixture/worker.js';let workerValue=null;if(own&&navigator.serviceWorker.controller){const r=await fetch('/fixture/worker-state');if(r.ok){workerValue=clean((await r.json()).context);}}const result={javascriptCookie:clean(cookies.get(COOKIE)),httpOnlySession:clean((await session()).context),localStorage:clean(localStorage.getItem(KEY)),indexedDB:await idb(false),cacheStorage:cached?clean((await cached.json()).context):null,serviceWorkerRegistered:!!own,serviceWorkerContext:workerValue};$('result').textContent=JSON.stringify(result,null,2);return result;}
+async function busy(fn){for(const b of document.querySelectorAll('button')){b.disabled=true;}try{await fn();$('status').textContent='Finished. Values above come from this browser context.';}catch(error){$('status').textContent='FAILED: '+error.message;}finally{for(const b of document.querySelectorAll('button')){b.disabled=false;}}}
+$('seed').onclick=()=>busy(async()=>{const value=$('label').value;if(!LABELS.has(value)){throw Error('Unknown fixture label');}await session(value);document.cookie=COOKIE+'='+value+'; Max-Age=3600; SameSite=Strict; Path=/fixture/';localStorage.setItem(KEY,value);await idb(true,value);const cache=await caches.open(CACHE);await cache.put('/fixture/record',new Response(JSON.stringify({context:value}),{headers:{'Content-Type':'application/json'}}));await worker();await read();});
+$('check').onclick=()=>busy(read);
+$('auth').onclick=()=>busy(async()=>{
+  const response=await fetch('/fixture/auth');
+  if(response.status===401){
+    $('auth-result').textContent='No fixture authentication. Challenge cancelled or credentials refused.';
+    return;
+  }
+  if(!response.ok){throw Error('HTTP authentication check failed: '+response.status);}
+  const data=await response.json();
+  if(!LABELS.has(data.context)){throw Error('Invalid authentication fixture response');}
+  $('auth-result').textContent='Authenticated fixture context: '+data.context;
+});
+$('popup').onclick=()=>{const child=window.open('/fixture/child','l-browser-isolation-child','popup,width=820,height=720');$('status').textContent=child?'Popup opened. Read its fixture stores, then close it normally.':'Popup blocked; inspect native policy. No bypass enabled.';};
+$('clear').onclick=()=>busy(async()=>{await session(null);document.cookie=COOKIE+'=; Max-Age=0; SameSite=Strict; Path=/fixture/';localStorage.removeItem(KEY);const db=await database();db.close();await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(KEY);r.onsuccess=resolve;r.onerror=()=>reject(Error('Fixture database removal failed'));r.onblocked=()=>reject(Error('Close other fixture pages before cleanup'));});await caches.delete(CACHE);const r=await navigator.serviceWorker.getRegistration(location.href);if(r?.active?.scriptURL===location.origin+'/fixture/worker.js'){await r.unregister();}$('result').textContent='Only named fixture data removed. Close fixture pages to release the worker.';});

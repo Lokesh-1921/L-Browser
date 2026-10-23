@@ -1,0 +1,70 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "preserved155 native reader, reading list, find and print preview; PDF export not passed",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "fixture": "tests/fixtures/profile-isolation/article.html",
+  "observed": {
+    "actual_article_rendered": true,
+    "native_find_exact_phrase_one_result": true,
+    "context_menu_reader_extracts_paragraphs_headings": true,
+    "reader_light_and_dark_visually_inspected": true,
+    "reader_serif_font_and_size_change": true,
+    "reader_very_loose_line_height": true,
+    "reader_close_restores_original_page": true,
+    "reading_list_add_unread": true,
+    "reading_list_mark_read": true,
+    "normal_quit_and_process_exit_checked": true,
+    "reading_list_persists_and_reopens_article_after_restart": true,
+    "reader_dark_serif_line_height_persist_after_restart": true,
+    "native_option_command_r_opens_reader": true,
+    "private_reader_retains_incognito_indicator": true,
+    "reading_list_fixture_entry_removed_then_empty": true
+  },
+  "print": {
+    "preview_rendered_pages": 3,
+    "preview_first_page_visually_inspected": true,
+    "pdf_document_finished_loading_seen": true,
+    "save_panel": "Save disabled in two writable test folders; retry after preview finished also disabled",
+    "pdf_export_pass": false,
+    "pdf_file_created": false,
+    "save_and_print_cancelled_safely": true
+  },
+  "automated": {
+    "python_tests": 140,
+    "fixture_safety_tests": 10,
+    "typescript_modules": 9,
+    "scene_lifecycle_cases": 29,
+    "appearance_cases": 90,
+    "local_video_cases": 47,
+    "project_validator": "pass"
+  },
+  "cleanup": {
+    "owned_browser_quit_normally": true,
+    "owned_fixture_server_stopped": true,
+    "owned_profile_retained": true,
+    "regular_profile_untouched": true,
+    "test_reading_list_entry_removed": true
+  },
+  "limitations": [
+    "Single original fictional article; not universal extraction or offline saving",
+    "Native save-panel disabled cause unresolved; no PDF created or file-render validation",
+    "Reader playback initially disabled and later enabled; no audio played or speech-provider qualification",
+    "Find phrase reappeared when reader opened, including private context; broader find-state/OS ownership not qualified",
+    "No broad VoiceOver/font-network/translation/reader sanitization or156 qualification",
+    "Native-menu Escape sometimes left menu open; exposed accessibility Cancel action recovered; early attempts not passes"
+  ],
+  "upstream_comparison": {
+    "engine": "155.0.8059.85",
+    "output": "preserved unmodified baseline",
+    "executable_matches_recorded_hash": true,
+    "profile": "new owned upstream comparison root; no account/default change",
+    "preview_finished_loading": true,
+    "preview_pages": 3,
+    "save_panel": "Same AX-disabled Save in default and owned folder; keyboard filename entry also did not apply reliably",
+    "pdf_created": false,
+    "normal_quit_process_exit_checked": true,
+    "conclusion": "Downstream printing regression not established; native-dialog/automation/OS qualification remains unresolved"
+  }
+}

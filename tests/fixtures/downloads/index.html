@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>L Browser download fixture</title>
+<h1>Local download recovery checks</h1>
+<p>Owned disposable profiles only. Each link serves the same 8 MiB artificial text file. Nothing is uploaded; no real account or private file is used.</p>
+<ul>
+<li><a href="/download/complete.txt">Complete download</a> — paced stream for pause/resume checks.</li>
+<li><a href="/download/interrupted.txt">Interrupted download</a> — the first full request disconnects at 512 KiB. Resume through native Downloads; the server supports byte ranges.</li>
+<li><a href="/download/cancel.txt">Cancel download</a> — cancel while transferring; never open the file.</li>
+</ul>
+<p>Use a dedicated local download folder. Check actual completed-file hashes and server Range counters. Do not disable browser download protections. No pass is implied by a link or progress bar alone.</p>

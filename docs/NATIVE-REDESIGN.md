@@ -1,5 +1,10 @@
 # L Browser native interface specification
 
+The early stages below are historical design decisions, followed by later personal/
+Crimson refinements; they do not replace the current implementation inventory.
+Current appearance transfer is v5, not the early v2 example. For all26 master-section
+states, actual evidence and unfinished work see [FEATURE-STATUS](FEATURE-STATUS.md).
+
 Accepted direction, 20 October 2026. Implement incrementally in the existing Mac
 arm64 Chromium checkout; source base and identity storage remain unchanged.
 

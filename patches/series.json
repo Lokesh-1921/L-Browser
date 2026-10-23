@@ -537,5 +537,12 @@
     "tree": "66abe7c53197b5f1f80748c9224efa9bad7f0e8b",
     "sha256": "e6ec516a0e6e44003be21072af450ecc2dad739ace1f2e747d996f2e4d4d096b",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0078-native-protection-component-identity.patch",
+    "commit": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+    "tree": "6ee7ab56960533498054a358a25d327a788856aa",
+    "sha256": "669df9da04879c67b51f4cfd2823ca7f24dff9b8b0864ae48d7a8b263d5a3c60",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

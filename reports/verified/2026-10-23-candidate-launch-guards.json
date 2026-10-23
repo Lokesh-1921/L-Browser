@@ -1,0 +1,30 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "candidate launch safety tooling, not completed156 build or runtime acceptance",
+  "root_prior_checkpoint": "e1bc5954b7ebf6a56569c01dfd25ebc4df629769",
+  "candidate_version": "156.0.8078.48",
+  "candidate_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "automated": {
+    "focused_filesystem_guard_tests": 8,
+    "all_python_tests": 121,
+    "project_validator": "pass",
+    "process_creation_mocked": true
+  },
+  "actual_negative_check": {
+    "command": "python3 scripts/engine_update.py launch",
+    "exit": 1,
+    "reason": "existing build operation holds lock",
+    "state_unchanged": true,
+    "candidate_profile_created": false,
+    "candidate_browser_created": false
+  },
+  "observed_build_state": "dependency sync successful; clean compilation active with two jobs",
+  "native_source_changed": false,
+  "active_lock_changed": false,
+  "candidate_launch_verified": false,
+  "limitations": [
+    "Native156 build/HTTPS/private/restart/platform acceptance remain pending",
+    "Input/main-executable hashes do not verify every helper or component library",
+    "No product patches ported, public app signed or release published"
+  ]
+}

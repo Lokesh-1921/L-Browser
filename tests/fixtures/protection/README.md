@@ -72,3 +72,25 @@ exception wins. The compiled fixture was actually loaded and request/worker case
 retested in the native browser. References checked 2026-10-22:
 [ABP current format documentation](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters)
 and Chromium DNR above. No example list or third-party source was copied.
+
+Input reads are bounded before parsing, including when a file grows after selection.
+Oversize/invalid UTF-8/unreadable files return1 and emit no rules; unsupported-filter
+reports return2. This compiler has no install side effects in either failure case.
+
+
+Compiler syntax hardening,23October: preprocessing directives beginning `!#`
+(including conditional/include directives) reject the entire pack. They are not
+ordinary comments: ignoring them could merge conditional branches or omit required
+rules. This subset does not evaluate conditions or load included files. Unexpected
+control/Unicode line separators are rejected before splitting; LF/CRLF and ordinary
+comments remain supported. DNR-forbidden `||*` domain anchors are rejected rather
+than being emitted for possible silent native rejection. The original six fixture
+rules still reproduce exactly.17 focused and135 total Python checks pass.
+
+Current primary references checked2026-10-23:
+[uBlock Origin pre-parsing syntax](https://github.com/gorhill/uBlock/wiki/Static-filter-syntax#pre-parsing-directives)
+explains why these lines affect list contents;
+[Chromium DNR rule conditions](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest#type-RuleCondition)
+define the supported URL-pattern constraints. No third-party code or list was
+incorporated. These checks validate this developer compiler; they do not implement
+the production protection center or authenticated list updates.

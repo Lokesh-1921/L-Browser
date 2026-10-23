@@ -1,0 +1,21 @@
+{
+  "checked_on": "2026-10-22",
+  "scope": "patch assessment safety tool; not an engine upgrade",
+  "native_head_unchanged": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "active_base": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+  "active_base_result": "applies_cleanly",
+  "applied_patch_count": 78,
+  "candidate_product_tree": "6ee7ab56960533498054a358a25d327a788856aa",
+  "native_checkout_or_index_changed": false,
+  "focused_tests": 5,
+  "all_python_tests": 91,
+  "project_validator": "pass",
+  "candidate156_assessed": false,
+  "candidate156_fetch": "in progress at checkpoint",
+  "native_build_run": false,
+  "limitations": [
+    "Stops at first conflict; does not resolve or build",
+    "Success on existing base is not proof of candidate compatibility",
+    "No dependency sync, source switch or profile access"
+  ]
+}

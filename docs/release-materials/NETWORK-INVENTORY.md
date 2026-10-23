@@ -53,3 +53,59 @@ flows remain unresolved; DNS/search, component/update, account/push and font sou
 paths require attribution before public privacy claims. Visiting diagnostic pages
 and the disposable profile's existing configuration may affect this sample. No
 claim of telemetry-free/background-connection-free behavior is made.
+
+
+## Returning-profile idle capture — 23 October 2026
+
+A native155 owned interaction profile was restarted without diagnostic launch
+flags. Native `chrome://net-export/` retained **Strip private information**, JSON,
+then Start/Stop while a local start page was visible. No website navigation, search
+input, private window or extension action occurred during the capture. Stop showed
+**Log file written**; the owned app quit normally. This is a returning-profile
+sample after startup, not a clean first-start capture or a complete inventory.
+
+The74.397-second event span contains3,957 events and12 HTTPS request-start events:
+
+| Reviewed destination | Request-start events | Attribution boundary |
+|---|---:|---|
+| android.clients.google.com | 2 | Exact fixed route classification matches GCM registration; caller/trigger/payload still need review. |
+| dns.google | 6 | Exact fixed route classification matches DoH; provider configuration and actual queries not exported. |
+| update.googleapis.com | 1 | Fixed update route; component/activity updater source constants overlap, precise caller unresolved. |
+| www.google.com | 2 | Route/caller and purpose not yet attributed. |
+| safebrowsing.googleapis.com | 1 | Request attempt does not establish authorized/configured or successful protection. Terms/API/warnings remain a separate gate. |
+
+These count `URL_REQUEST_START_JOB` begin events, **not** successful HTTP responses,
+unique connections or proven payload transmission. Three paths remain unclassified;
+queries, bodies, headers, URLs and raw capture are not committed. No zero-traffic or
+telemetry-free claim follows from this sample. Source endpoint constants inspected
+at native616daf6: `google_apis/gcm/engine/gservices_settings.cc`,
+`components/component_updater/component_updater_url_constants.cc` and
+`components/activity_reporter/constants.h`. These suggest categories, not complete
+caller attribution. No DNS, service, privacy or security setting was changed.
+
+An earlier bounded command-line diagnostic attempt produced an empty file even
+after normal quit. It is a failed capture, not evidence of no traffic. The cause
+remains open. The actual native export succeeded without diagnostic launch flags.
+[Sanitized evidence](../../reports/verified/2026-10-23-idle-network.json) separates
+this result from the test suite. Raw logs stay outside Git in an owner-only folder.
+
+For repeatable review, use an owned disposable profile and the native exporter;
+keep the export tab open, use **Stop Logging**, confirm **Log file written**, then
+quit normally. Never upload a raw NetLog to an external viewer for this workflow.
+The original `scripts/netlog_summary.py` reads at most16MiB and exports aggregate
+request-start counts, no URLs/paths/queries/headers/userinfo/source IDs. Hostnames
+are excluded by default. Include only explicitly reviewed exact lowercase hosts:
+
+```sh
+python3 scripts/netlog_summary.py "$HOME/project-l-work/logs/network-audit-20261023/native-idle-155.json"
+python3 -m unittest discover -s tests -p test_netlog_summary.py -v
+```
+
+`--allow-host dns.google` opts only that exact host into a local summary; other
+hosts remain aggregate-only. Five safety tests cover payload suppression, explicit
+host scope, invalid URLs/schema and bounded reads/errors without echoing raw input.
+All140 Python checks and project validator pass. This tool does not capture traffic,
+intercept TLS, decrypt browser storage or qualify network absence. Recheck the
+ported156 product, first start, idle repeats, private/search/suggestions/extensions/
+permissions/updates, outcomes and complete provider/data-retention terms before
+publishing a privacy policy.

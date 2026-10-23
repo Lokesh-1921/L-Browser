@@ -1,11 +1,213 @@
 # Current progress — L Browser
 
-Updated **2026-10-22**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-23**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active checkpoint — security freshness guard
+## Active continuation —26-section audit, reading and port surface
+
+- Private branch `codex/l-browser-native-redesign`; **e3441dd** all26-section audit/
+  reader milestone confirmed pushed. FEATURE-STATUS explicitly lists every section's
+  maintained/partial/missing/external state. No broad product section is declared
+  complete from source/tool tests. Source/outputs/profiles/Keychain and78 native
+  patches preserved; no checkout reset, second setup or duplicate native build.
+- Actual155 reader extraction/light/dark/Serif/size/line-height/restart/native shortcut,
+  find and reading-list add/read/restart/reopen/removal passed bounded checks.
+  Private reader retained Incognito. PDF preview fully rendered3 pages, but Save
+  remained disabled; no exported PDF. Same result in hash-verified unmodified155
+  baseline/new owned profile, with unreliable filename keyboard entry. Downstream
+  regression not established; native-dialog/automation/OS qualification unresolved.
+  [Evidence](../reports/verified/2026-10-23-reading-print.json).
+- Continued implementation: existing read-only patch assessment gains optional
+  --surface. Git decodes reviewed patch paths; map excludes unrelated changes,
+  refuses unrestricted empty diffs and ambiguous rename/copy records. Actual78-patch
+  surface:112 paths,25 upstream-modified files; known first branding conflict remains.
+  No source/index/branch mutation or runtime compatibility inference.
+  [Evidence](../reports/verified/2026-10-23-port-surface.json).
+- Eleven focused assessment tests and all146 Python checks pass; project validator
+  and diff checks pass. Earlier nine TypeScript modules/scene29/appearance90/media47
+  and notebook/widget regressions remain valid (authoring modules unchanged).
+  Tooling/assessment + comparison checkpoint
+  **3a4e06d0ffbc6a0a167041e7cf43fc14027f4cba** confirmed pushed normally; remote
+  branch SHA matched. Working tree clean before this handoff-only edit.
+- Cleanup: both owned product/upstream browsers quit normally/process exits checked.
+  Upstream profile retained outside Git, no account/default/credential permission
+  change; fixture reading entry removed. Own server3358 stopped/session88304 exited0;
+  earlier server917 stopped. No new app/server now running. Independent split
+  servers72886/72887 retained. Raw captures ignored `reports/local/reading-print/`;
+  logs `~/project-l-work/logs/port-surface-tests.log`, `engine-156-port-surface.json`,
+  `upstream-print-comparison-fixture.log`, `master-audit-typescript-tests.log`,
+  `master-section-audit-python-tests.log`.
+- Original156 build47080/siso50837 continues with two jobs, ~29,800 actions at2h40m;
+  no completion record, state=building. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Preserve clean candidate
+  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c and active155 lock/old outputs. Do not
+  switch branches, edit compiling source or start another build/sync.
+- No unfinished implementation edits or new app/fixture server left running.
+  The full26-section brief is not complete; next native implementation remains
+  blocked on the existing clean build, as required by AGENTS.md. Existing source
+  stays clean on `codex/engine-baseline-156.0.8078.48`; never duplicate its work.
+- Exact next: inspect running build/log/state with
+  `python3 scripts/engine_update.py inspect` and
+  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"`.
+  Once stage=built, `python3 scripts/engine_update.py launch` validates/opens clean
+  candidate in owned profile. Actually verify version/HTTPS/tabs/private/restart/
+  security diagnostics, then resolve branding and port78 patches in reviewable
+  units, capture/rebuild/runtime-check before promoting the pin. Native work remains
+  gated by that running build; other unfinished requirements stay itemized in all26
+  rows. Product launch: `python3 scripts/product.py launch` (preserved155).
+- No publication/signing/visibility/license change. Full master task remains open;
+  source pushes do not back up apps/profiles/imports or private user data.
+
+## Previous checkpoint — clean156 build and independent profile checks
+
+- Profile-fixture checkpoint **e1bc5954b7ebf6a56569c01dfd25ebc4df629769** confirmed
+  pushed to private `codex/l-browser-native-redesign`. Same licensing and native
+  product checkpoint **616daf6f9f73fe43c7d27e868e1086d49929184d**, 78 captured
+  patches. No native source edit or duplicate setup/build. Original155 outputs,
+  profiles and Keychain identity retained.
+- **156 dependency sync completed successfully. Clean baseline build is running**,
+  PID47080/tool session63817; siso50837 uses two jobs, log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Latest observation:
+  ~20,500 actions at55minutes,147GiB free; remaining action count is dynamic,
+  not an ETA. No candidate build record or runtime pass yet. Native branch
+  `codex/engine-baseline-156.0.8078.48`, exact unmodified source
+  **d0c02bfad08ec92a6ffcf989e53cd995e6381a4c**. State marker outside Git
+  `~/project-l-work/.project-l-engine-update.json` says building. Sync log
+  `engine-156-sync-direct.log` records success; prior failures remain preserved.
+- Active lock/workspace marker intentionally still155. Do not apply patches,
+  change source/dependencies, switch branches or run ordinary product build while
+  candidate compilation is active. Candidate output
+  `out/UpstreamArm64-156.0.8078.48` remains separate. Virtual assessment already
+  found first patch0001 branding-string context conflict; port waits for clean
+  candidate compile/launch gate. Official SDK26.5 vs local27 compatibility still
+  needs this real build. No fake156 baseline/product acceptance.
+- Independent fixture milestone: preserved155 executable hash matched its build
+  record. New owned disposable root with two local profiles verified JavaScript/
+  HttpOnly cookies, localStorage, IndexedDB, CacheStorage and scoped worker markers
+  stay separate. Explicit popup inherits normal context; private starts empty,
+  remains separate and disappears after all private windows close. Both normal
+  profiles retain different markers after normal quit/restart. Scoped cleanup
+  checked without deleting directories or touching regular browser data.
+  [Evidence](../reports/verified/2026-10-23-profile-isolation.json); raw screenshots
+  visually inspected, ignored under `reports/local/profile-isolation/`.
+- Seven fixture safety tests, **113 Python tests**, JS syntax and project validator
+  pass. No native rebuild required for test-only infrastructure. These155 results
+  do not qualify156, real account authentication, password/passkey, extensions,
+  permissions, all network state or containers. Startup navigation sometimes
+  needed resubmission after the native new-window document settled; follow-up,
+  not silently counted as a pass. Spaces still share profile storage.
+- Owned test browser quit normally; server72924 stopped and session16230 exited0.
+  Owned profiles retained outside Git; own fixture data cleared. Independent split
+  servers72886/72887 preserved. Test log
+  `~/project-l-work/logs/profile-isolation-tests.log`; fixture log
+  `profile-isolation-fixture.log`. Fixture/tests and sanitized evidence are committed
+  and confirmed pushed. Native patch set remains unchanged and captured.
+- Candidate-launch tooling added: completed-stage/source/build/hash/GN/identity/
+  actual arm64 checks, duplicate process refusal and separate owned version/SHA
+  profile. Eight guard cases and **121 Python tests** plus validator pass. Actual
+  launch attempt during compilation refused on the active operation lock (exit1),
+  preserving state and creating no candidate profile/browser. This is a tested
+  refusal, not successful156 launch. Code checkpoint
+  **a440057c93050cc34a32682cda586f05b7225b54** confirmed pushed normally to the
+  same private feature branch. All78 patch hashes and retained native product
+  head/tree match the series. No native edits or duplicate rebuild started.
+  Test log `~/project-l-work/logs/candidate-launch-tests.log`.
+- Exact next: inspect existing candidate process/log/state before any operation.
+  If still running, monitor rather than start another build. Once stage=built,
+  run `python3 scripts/engine_update.py launch` (no downloads) to check provenance
+  and launch Chromium.app with its separate owned candidate profile; inspect
+  actual version,
+  HTTPS navigation, tabs/private behavior/security UI before porting78 patches.
+  If build failed, preserve all partial outputs and fix its actual failure.
+- Final process check: stage=building, no candidate completion record and no
+  recorded FAILED/STOP result; siso continues. Owned test browser/server are closed;
+  independent split fixture servers72886/72887 remain unchanged. No unfinished
+  source edits; only this handoff update follows the confirmed code push. Current
+  root branch `codex/l-browser-native-redesign`; latest exact handoff commit is
+  available with `git log -1 --oneline`. Keep the Mac powered/awake; existing
+  caffeinate already accompanies the build. Build log can be watched with
+  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"`.
+- Existing product launch: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch` (preserved155, not156). Full26-section task
+  remains unfinished; security upgrade gates production protection work.
+
+## Previous checkpoint — engine candidate compatibility assessment
+
+- Root **4f339fa52920a7b8882f5ad7936ee8e878d56a0d** confirmed pushed to the private
+  redesign branch. Native **616daf6f9f73fe43c7d27e868e1086d49929184d**, clean,
+  78 exact-replay-verified patches. Existing working app/output/profiles retained.
+- Next priority is the open156 engine-security upgrade drill (UPDATES). New
+  `check_patch_candidate.py` assesses ordered applicability in an isolated index;
+  never switches a branch or edits checkout/dependencies. Five focused tests pass,
+  including conflict/hash/dirty-source refusal and preservation of HEAD/index/files.
+  Actual active155-base assessment applies all78, matches expected product tree.
+- Candidate fetch is running once in the existing source repository, PID39628,
+  tool session46572; log `~/project-l-work/logs/engine-156-candidate-fetch.log`.
+  Command: `git fetch --no-tags --depth=1 origin
+  refs/tags/156.0.8078.48:refs/tags/156.0.8078.48`. Do not start a duplicate. No
+  checkout switch, candidate baseline, dependency sync, hooks or native build yet.
+  Disk180GiB free at start. Revision transfer may be substantial; subsequent sync
+  and two-job baseline/product builds need additional storage and hours.
+- Independent filter-read fix: CLI now bounds the read itself to4MiB+1 before
+  parsing, closes the file and refuses oversize/encoding/IO failures without rules.
+  13 focused filter tests pass, including growth-race and invalid-file cases; all91
+  Python tests and project validator pass. No changed rules/native source, so no
+  duplicate build needed. Input guard and isolated assessment tooling form this reviewed maintenance checkpoint.
+- Current uncommitted: input guard, isolated assessment tooling/tests and dated
+  docs/evidence, pending final audit and ordinary push. Candidate fetch remains
+  independent and must be checked before continuing.
+  No native uncommitted changes. Browser/build/fixture server closed; independent
+  split servers72886/72887 preserved. Public-only component metadata is in Git;
+  authorized development private key remains outside Git, not a build input.
+- Exact next: verify fetch exit/tag SHA equals
+  `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`, then run
+  `python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`.
+  Record conflicts honestly; a clean virtual apply is not compile/runtime acceptance.
+  Preserve existing baseline/feature branches/output before any later source switch.
+- Existing app launch: `cd /Users/human/Downloads/HumanBP` then
+  `python3 scripts/product.py launch`. Full master brief remains active; native
+  protection policy/pack/exception/counter service and other inventory gates unfinished.
+
+## Previous checkpoint — browser-owned protection identity
+
+- Full master brief remains active. Root **33b02f3** security guard confirmed
+  pushed, repository PRIVATE, same feature branch/licensing. Native now
+  **616daf6f9f73fe43c7d27e868e1086d49929184d**, clean, **78 captured patches**.
+- User explicitly authorized this development component identity. RSA-3072 private
+  key created outside Git, file0600/directory0700; only public SPKI/hash/derived ID
+  in source. Private key is not required for builds. No Mac release/update signing
+  credentials created. ID: `pedhnikealiikonblpgnpodebakbjfdc`.
+- Native Mac loader registers own allowlisted ManifestV3 component for regular
+  profiles. DNR-only permission; no scripts, host permissions, worker, update URL,
+  rules or production controls. `incognito:not_allowed` pending private adapter
+  qualification; no claim that the built-in protection center is complete.
+- Native build PASS **19.05s/4steps/2jobs**; actual diagnostics before/after clean
+  restart show COMPONENT/ENABLED/REQUIRE_KEY, expectedID/DNR permission, no listener
+  or worker keepalive. HTTP/redirect/frame/socket fixture retains baseline9labels
+  in normal/private windows. HTTPS rendered; actual screenshot inspected. Zero
+  rules means no filtering/isolation/exception/performance qualification implied.
+- **78 exact ordered patch/hash/tree replay PASS**, central public header matches
+  native. Four focused identity tests and all84 Python tests + project validator
+  pass. GN formatter ran; clang-format binary not installed at inspected paths,
+  no new tool downloaded and no formatter-pass claim. Compilation succeeded.
+- Security engine review remains blocking: tested engine155.0.8059.85, newer156
+  candidate reviewed; critical-fix applicability/clean baseline/port/build unrun.
+  Current source/output/profile/Keychain retained. No source/dependency download.
+- Current root changes: public identity/validator, patch0078+series, docs/evidence,
+  pending source/privacy audit/normal push. Native tree clean. No app/build/test/
+  download active. Owned protection server35958 stopped after fixture checks;
+  independent split servers72886/72887 preserved. Log
+  `~/project-l-work/logs/protection-component-build.log`; raw screenshots ignored
+  `reports/local/protection-component/`. [Evidence](../reports/verified/2026-10-22-protection-component.json).
+- Exact next: audit/commit/push this verified seam, then inspect the candidate
+  engine-update drill and native policy-service integration. Do not enable product
+  protection UI before packs/exceptions/counters and normal/private fixtures pass.
+  No new source tree needed. Launch existing app from this repository with
+  `python3 scripts/product.py launch`; use an owned disposable profile for fixtures.
+
+## Previous checkpoint — security freshness guard
 
 - Full 26-section task remains active. Root **223b0eb** filtering foundation is
   confirmed pushed; same private feature branch and licensing. Native remains

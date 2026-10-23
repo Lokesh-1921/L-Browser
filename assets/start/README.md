@@ -15,25 +15,42 @@ classifier. The Mojo handler accepts only bounded HTTP/HTTPS navigation and a
 validated, typed appearance state. Ordinary websites receive none of these APIs.
 Private windows retain Chromium's separate private new-tab page.
 
-Appearance/layout schema v2 is bounded to 64 KiB, with 15 fields and one array of
-six allowlisted native action names. It rejects unknown, missing,
-duplicate, wrongly typed and out-of-range members before applying any values.
-The native boundary validates the typed state again. Export excludes URLs,
-wallpaper contents/paths, shortcuts, browsing data and credentials. Version 1 imports
-preserve current values for newer layout fields. A single native preview owner per
-profile snapshots preferences, full pinned-action order and the current theme.
-Apply keeps the preview; Cancel, navigation or page closure restores the snapshot.
-Crash rollback is not journaled. Palette changes preserve useful keyboard focus;
-native action reordering is also available through labeled move controls.
-Wallpaper is local profile storage, PNG/JPEG/WebP up to 2 MiB and 4096 pixels on
-each axis; no remote wallpaper feed is fetched. It is committed on Apply and is
-not included in exports.
+Appearance/layout schema **v5** is bounded to64KiB and33 fields, including one
+array of six allowlisted native action names. Unknown/missing/duplicate fields,
+wrong types/versions and invalid geometry/color values are rejected before applying.
+Versions1–4 migrate while retaining newer current/fallback layout values. Native
+Mojo validation remains a separate boundary. Export includes appearance/layout
+only: no URLs, shortcut contents, imported media/paths, notes/tasks/timer contents,
+browsing state or credentials.
 
-Run the focused parser cases with the existing checkout's pinned Node runtime:
+The existing profile-owned preview snapshots preferences, full native pinned-action
+order and ThemeService state. Apply keeps the preview; Cancel/navigation/page-close
+restores it. Crash rollback is not journaled. Media has separate internal-origin
+storage and commit handling; complete crash-atomic media/preference updates remain
+unqualified. Image wallpaper accepts PNG/JPEG/WebP up to2MiB/4096pixels per axis.
+Local video accepts a controlled32MiB WebM slot, bounded180seconds and1080p-equivalent
+pixels, actual decoder probe/poster, muted playback and validated settings. See
+[the local-media checks](../../tests/fixtures/local-media/README.md) for actual
+VP8/VP9 coverage; no proprietary codec or arbitrary local-file-reading claim.
+
+The production scene, widget layout/editor, local-media and notebook modules are
+separate authoring files. Notebook contents use a versioned, transactional profile
+store with conflict detection and eight previous versions; they are never theme
+exports or Git inputs. Normal/private access and complete storage/OS qualification
+are described in the dated evidence, not established by a Node test.
+
+Run a source-level regression with the existing pinned Node runtime and local
+TypeScript import resolver:
 
 ```sh
-"$HOME/project-l-work/chromium/src/third_party/node/mac_arm64/node-darwin-arm64/bin/node" tests/appearance_schema_test.mts
+"$HOME/project-l-work/chromium/src/third_party/node/mac_arm64/node-darwin-arm64/bin/node" --import ./tests/register_ts.mjs tests/appearance_schema_test.mts
+"$HOME/project-l-work/chromium/src/third_party/node/mac_arm64/node-darwin-arm64/bin/node" --import ./tests/register_ts.mjs tests/flow_scene_test.mts
 ```
+
+23October audit: all nine `tests/*_test.mts` modules passed, including29 production
+scene lifecycle cases,90 appearance validation/migration cases,47 local-video cases
+and notebook/widget regressions. This preserves existing regression coverage; it
+is separate from native compilation, decoder/storage/GUI and accessibility evidence.
 
 Original contributions are copyright 2026 Lokesh, all rights reserved. Retained
 Chromium portions and imported Chromium components keep their upstream licenses.

@@ -122,8 +122,13 @@ component binaries. Reuse the existing output; no fresh source download is neede
 A successful compiler or parser test is not a substitute for any unrun GUI case.
 
 The local [popup fixture](../tests/fixtures/extension-popup/README.md) is available
-for a bounded no-permission extension popup/focus check. Its presence in source is
-not evidence that it was loaded or passed, and does not qualify other extensions.
+for a bounded no-permission extension popup/focus check. On23October the preserved
+155 product passed keyboard popup checks in collapsed/focus/narrow/fullscreen and
+both split/stacked panes; Escape restored the corresponding split input. Private
+access remained off, and the own fixture was removed with Developer mode restored.
+[Evidence](../reports/verified/2026-10-23-extension-layout.json) records scope and
+failed attempts. This does not qualify other extensions, VoiceOver, update routes,
+privileged extension APIs or156. Source presence alone is never a pass.
 
 ## Native spaces regression checks
 
@@ -304,3 +309,174 @@ returned **2** for newer active releases despite the unchanged pin still matchin
 its official tag. This is expected attention, not an infrastructure failure.
 No native rebuild is appropriate for this standalone metadata check. Candidate
 156 clean baseline, patch port, build and runtime regression checks remain unrun.
+
+## Browser-owned protection identity
+
+`python3 -m unittest discover -s tests -p test_protection_identity.py` validates
+public encoding/hash/ID/policy and rejects changed keys, extra secret-path fields
+and wrong purpose/schema. OpenSSL checks the public SPKI. No private key is read
+by tests or builds. `python3 scripts/protection_identity.py` prints only the native
+public header; compare it to the patched `project_l/protection_component_identity.h`.
+The project validator checks the public record. No public-signing key is generated.
+
+Native0078 built with two jobs (19.05s/4 steps). In owned-profile
+`chrome://extensions-internals/`, inspect only our component's own ID/status and
+permissions, not user extension data. It remained enabled at the same ID after
+normal quit/restart. With zero rules, the loopback request fixture reached all9
+labels in normal/private windows. No private filtering, counter, real-site blocker
+or performance pass is inferred. No protection controls are shown yet.
+
+The filter CLI additionally has a growth-race regression: it reads at most4MiB+1,
+then rejects oversize rather than trusting a previous stat. Invalid UTF-8 and IO
+failures return1 with no rule output; unsupported-format reports still return2.
+All13 focused filter tests pass. This is input handling, not new filtering coverage.
+
+`python3 -m unittest discover -s tests -p test_patch_candidate.py` runs five
+isolated-Git safety cases for candidate assessment. It creates only temporary test
+repositories, preserves the real index/worktree, and never downloads sources.
+Actual active155-base assessment reproduced the reviewed78-patch product tree;
+candidate156 assessment stopped at the first branding-patch context conflict.
+A virtual apply is not a build.
+
+## Engine update staging guards — 23 October
+
+Nine `test_engine_update.py` cases cover candidate/state ownership, separate SDK
+policy, download acknowledgment, space refusal, concurrent lock, atomic owner-only
+state, wrong/dirty source and running-operation refusal. Six
+`test_checkout_transition.py` cases distinguish expected unstaged dependency commit
+transitions from staged/source changes; check children independently; reject
+inventory code, traversal and symlink escape. Default cleanliness remains strict.
+The actual direct inventory checked151 existing Git roots and reached explicit
+sync. The build-lock ordering case confirms a waiting build cannot acquire the active
+sync lock early. Candidate sync subsequently completed; clean compilation is active,
+with launch/port pending. These are separate from the Python checks. The first
+transition refusal and stopped GCS-downloading precheck are
+retained as failed/interrupted attempts, not relabeled as passes.
+
+
+## Profile/private storage boundary — 23 October
+
+Follow [the owned loopback fixture](../tests/fixtures/profile-isolation/README.md).
+Seven automated cases test Host/Origin boundaries, bounded mutation, fixed assets,
+CSP and exclusion of arbitrary cookie values; they do not prove browser isolation.
+Actual native155 checks used two new local profiles, mock session labels and an
+explicit popup. Cookie/local/IndexedDB/cache/worker markers stayed separate, private
+markers disappeared after all private windows closed, and both normal contexts
+persisted through normal quit/restart. Scoped cleanup was checked in both profiles
+without purging directories. Regular browser data was never read or changed.
+[Evidence](../reports/verified/2026-10-23-profile-isolation.json) lists limits,
+including unqualified passwords/extensions/permissions/network state and startup
+navigation timing. The concurrently compiling156 baseline is not covered.
+
+The same fixture now has an explicit HTTP Basic challenge. Ten server safety tests
+pass, including exact public dummy credentials, Host rejection, no credential echo,
+no cookie mutation and fixed challenge scope; all124 Python checks, JS syntax and
+project validator pass. Actual155 native sign-in dialogs and page results verified
+alpha/beta separation, explicit popup inheritance, private isolation/disposal, and
+fresh challenge after normal full-process restart. Cancel gives an unauthenticated
+result. No real account, password save, regular profile access or security bypass.
+[HTTP-auth evidence](../reports/verified/2026-10-23-profile-http-auth.json) records
+these observations separately from automated checks. Auth cache is not cleared by
+the fixture's storage cleanup button. OAuth/client certificates/proxy auth and
+broader network or credential-store qualification remain open.
+
+
+## Candidate launch gate — 23 October
+
+`python3 -m unittest discover -s tests -p test_candidate_launch.py -v` runs eight
+filesystem-backed guard tests: partial/wrong/changed builds, actual architecture
+probe result, owned profiles and symlink refusal, duplicate process refusal, and
+request records that explicitly leave runtime acceptance false. Process creation
+is mocked; no native build or browser is claimed by these tests. All121 Python
+checks plus project validator pass. An actual `engine_update.py launch` attempt
+while the existing156 build holds its lock returned1 (already running), preserving
+update state and creating no profile/browser. Successful156 launch remains pending.
+
+
+## Download recovery boundary — 23 October
+
+The [fixed loopback fixture](../tests/fixtures/downloads/README.md) adds paced
+attachments, a deterministic truncated response and Range/validator support.
+Seven server safety/semantics checks and all131 Python checks pass; these are
+separate from actual native observations. On preserved155, automatic recovery,
+Pause/Resume, Cancel, history search, Reveal in Finder, normal-history restart
+persistence and private-entry disposal were observed. Both completed8MiB files
+matched the fixed SHA-256; cancel left no completed/partial file. Native quarantine
+attribute names were present; files were not opened/executed. Private downloaded
+files remain on disk, and private Downloads can show normal download history.
+
+The browser retried the truncated response with a full request from byte zero;
+this does **not** qualify browser byte-range continuation, even though fixture
+Range reconstruction tests pass. Broader transport/validator/restart/disk/security
+cases and156 remain open. See [actual evidence](../reports/verified/2026-10-23-download-recovery.json).
+
+
+## Filter compiler syntax guards — 23 October
+
+Actual before/after probes against the preceding compiler revision reproduced
+conditional-branch merging (2 emitted rules), control-separator splitting (2),
+and DNR-forbidden wildcard-domain acceptance (1). All now reject the whole input.
+Four new regression cases cover directives, control separators, forbidden anchors
+and CLI refusal without partial rules;17 focused/135 total Python tests and project
+validator pass. Original six checked fixture rules still reproduce byte-for-byte
+as JSON data. This developer compiler change needs no native rebuild or repeat of
+unchanged browser rules. Production list installation/UI and native156 qualification
+remain incomplete. See [sanitized evidence](../reports/verified/2026-10-23-filter-syntax-guards.json).
+
+
+## Sanitized network inventory tooling — 23 October
+
+Five `test_netlog_summary.py` checks verify bounded reads, strict event mapping,
+private-value suppression, exact reviewed-host opt-in and failure output without
+raw parsing diagnostics. All140 Python checks and validator pass. The tool is a
+local summarizer, not a capture engine or proof of transmissions. An actual native
+export on155 recorded12 HTTPS request starts in74.397seconds with only the local
+start page visible. Startup flag capture failed empty; native Start/Stop succeeded.
+No first-start, complete network or provider qualification claim. See the existing
+[network inventory](release-materials/NETWORK-INVENTORY.md#returning-profile-idle-capture--23-october-2026)
+and [sanitized evidence](../reports/verified/2026-10-23-idle-network.json).
+
+
+## Reader/list/print audit — 23 October
+
+The existing owned profile fixture now serves an original fictional article at
+`/fixture/article`, under its fixed-resource/Host/CSP boundaries. Ten fixture tests,
+all140 Python tests and all nine authoring TypeScript test modules pass. The latter
+include29 production scene lifecycle and90 appearance/migration cases: preserved
+regressions, not new native runtime qualification.
+
+Actual155: Cmd+F returned1 exact phrase match; native context-menu Reading Mode
+extracted headings/paragraphs. Serif, font size, Very loose line height and light/
+dark appearance changed visibly. Dark/Serif/line height persisted across normal
+quit/restart, and Option+Cmd+R reopened the reader. Native Reading list add/unread,
+mark read, restart/reopen and fixture-only removal were observed. Private reader
+kept its Incognito badge. A previous artificial find phrase reappeared in reader,
+including private context; complete find-state isolation/OS ownership is unqualified.
+No read-aloud was played; button availability is not speech-service acceptance.
+
+Print preview finished loading its actual three-page PDF document; first-page
+capture inspected. Native Save stayed disabled in two writable test folders and
+on a retry after preview finished. Both dialogs canceled safely, no PDF file was
+created. PDF export is **not passed**; compare the preserved upstream build and
+retest156 before diagnosing a downstream regression. Raw captures stay ignored
+under `reports/local/reading-print/`; [sanitized evidence](../reports/verified/2026-10-23-reading-print.json)
+records scope/failures separately. No new native build or regular-profile access.
+
+
+### Print comparison and port surface follow-up
+
+The preserved unmodified155 baseline executable matched its recorded hash. A new
+owned profile rendered the same three-page preview, then exposed the same disabled
+native Save state. Keyboard filename entry did not apply reliably either. No PDF
+was produced, dialogs canceled safely and the owned baseline exited normally.
+This does not establish a downstream regression or prove a general manual-save
+failure. Native-dialog/automation/OS effects remain unresolved; retest156 first.
+
+`check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --surface`
+now optionally maps changed upstream files against paths decoded from the reviewed
+patches. Eleven focused cases cover overlaps, unrelated changes/deletions, invalid
+base, empty-map refusal and rename/copy refusal without an incomplete map, plus
+existing clean/dirty/hash/conflict guards. Actual map:112 downstream paths,25 changed
+upstream files, first patch still conflicts in branding strings. Source branch,
+tracked files and index stay intact; no actual patches or build are applied by
+this assessment. File overlap is not an API, build or runtime compatibility result.

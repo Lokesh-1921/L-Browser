@@ -99,3 +99,49 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   and [SDK minimum](https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48/build/config/mac/mac_sdk_overrides.gni)
   were read through official Gitiles JSON/TEXT responses. SDK 26.5/build25F70,
   minimum SDK15; no new build, runtime-minimum or SDK27 compatibility claim.
+
+
+## Context isolation architecture — 23 October 2026
+
+- [Mozilla Multi-Account Containers](https://support.mozilla.org/en-US/kb/containers):
+  Firefox desktop extension behavior, simultaneous accounts/site assignment and
+  private-browsing limitation. Reference benefit only; no source/service adopted.
+- [Chromium Site Isolation design](https://www.chromium.org/developers/design-documents/site-isolation/):
+  process/site security and threat model; does not supply a user container system.
+- [Chromium security FAQ](https://chromium.googlesource.com/chromium/src/+/main/docs/security/faq.md):
+  local-user/private-mode limitations and downstream update responsibility. Some
+  sections are historical; no old experimental fingerprinting goal is treated as
+  a shipped guarantee.
+- Existing local source inspected at155 product616daf6 and156 candidate d0c02bf
+  for BrowserContext/Profile, StoragePartition/config, SiteInstance/WebContents,
+  content-settings/download/extension services and NetworkContext. Paths and
+  acceptance gaps are in [ADR-CONTEXT-01](ARCHITECTURE.md#adr-context-01--profiles-before-same-window-containers).
+  Exact156 Gitiles reads failed in the web tool; local Git source supplied that
+  evidence. The156 build is still unverified. No extra checkout or dependency.
+
+
+## Strict filter syntax review — 23 October 2026
+
+- [Chromium DNR RuleCondition](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest#type-RuleCondition):
+  URL filters use bounded ASCII patterns and reject an initial domain anchor followed
+  immediately by a wildcard. Packed invalid rules may be ignored; compiler acceptance
+  is insufficient evidence of native installation.
+- [uBlock Origin pre-parsing directives](https://github.com/gorhill/uBlock/wiki/Static-filter-syntax#pre-parsing-directives):
+  `!#` conditional/include directives influence list contents. L Browser's strict
+  experimental subset rejects them rather than evaluating or silently skipping them.
+- [ABP current filter guide](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters):
+  rechecked anchor/exception/resource semantics; no example lists or vendor source copied.
+  No full ABP/uBO compatibility or third-party-list adoption claim.
+
+
+## Native network capture — 23 October 2026
+
+- [Chromium NetLog instructions](https://www.chromium.org/for-testers/providing-network-details/):
+  native exporter workflow, keeping its tab open and stopping explicitly, sensitive
+  capture limits and startup diagnostics. No external upload/viewer used.
+- Pinned155 source inspected for capture-mode/constants and endpoint candidates:
+  `content/browser/network_service_instance_impl.cc`, `net/log/net_log_capture_mode.h`,
+  `net/log/net_log_util.cc`, `google_apis/gcm/engine/gservices_settings.cc`,
+  `components/component_updater/component_updater_url_constants.cc`,
+  `components/activity_reporter/constants.h`. Default mode is best-effort stripping,
+  not a reason to share raw logs; endpoint constants are not complete attribution.

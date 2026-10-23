@@ -7,6 +7,7 @@ from pathlib import Path
 
 from branding import baseline_gate, identity_hash
 from browser import sha256_file
+from protection_identity import validate as validate_protection_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +30,7 @@ def validate(root):
         if not condition:
             errors.append(message)
     try:
+        validate_protection_identity(json.loads((root / "config/protection-component.json").read_text()))
         product = json.loads((root / "config/product.json").read_text())
         pins = json.loads((root / "config/upstream.lock.json").read_text())
         features = json.loads((root / "config/features.json").read_text())

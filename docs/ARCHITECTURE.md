@@ -315,6 +315,11 @@ or exception rejects the whole pack; no partial pack is emitted. This deliberate
 refuses regex/cosmetic/scriptlets/important/document/rewrite options until properly
 implemented, rather than broadening a rule by dropping them. It downloads/installs
 nothing, has no production UI and does not yet qualify third-party maintained lists.
+The23October hardening additionally rejects all `!#` preprocessing directives,
+unexpected control/Unicode line separators before splitting, and DNR-forbidden
+wildcard domain anchors. It never evaluates list conditions or resolves includes.
+This preserves a strict subset rather than implicitly importing another engine's
+semantics. The original loopback rules remain unchanged.
 The six original loopback filters reproduced exactly and their compiled rules were
 loaded into native Chromium for actual allow/block/worker checks. Current format
 reference checked **2026-10-22**: [ABP current filter documentation](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters); the older cheatsheet labels itself outdated.
@@ -332,3 +337,148 @@ GPC inspection found existing Blink/content support plus force/test/UniversalOpt
 gates in this pin; it is not a finished L Browser profile preference. Frame/worker
 network paths and live preference propagation must be verified together before a
 product control is shown. No test/force flag was enabled as a substitute.
+
+### Browser-owned component identity — 22 October
+
+Lokesh explicitly authorized one development component identity. OpenSSL generated
+an RSA-3072 key outside the repository; only the DER SubjectPublicKeyInfo public
+key, SHA-256 and Chromium-derived ID are in `config/protection-component.json`.
+ID derivation follows the pinned `components/crx_file/id_util.cc` (first16 SHA-256
+bytes, extension alphabet), not custom cryptography. `protection_identity.py`
+validates public metadata and deterministically renders the native constants.
+The private key is not a build input. Preserve it in its owner-only development
+identity directory outside Git; never substitute it for Developer ID or update
+signing. No public-signing/update credentials were created.
+
+The native Mac loader adds an own, exactly allowlisted Manifest V3 component in
+regular profiles. It requests only `declarativeNetRequest`, with no script, host
+permission, background worker, update URL, remote list or bundled rule. Its manifest
+sets `incognito: not_allowed`; the upstream utility checks this before the usual
+component-private allowance. Guest/system profiles are excluded by the loader.
+This is an inert, tested integration seam; no protection switch or blocking claim
+is exposed. The next native policy adapter still needs validated packs, selected
+block counters, site exceptions and private-window lifecycle qualification.
+
+Runtime diagnostics observed COMPONENT/ENABLED/REQUIRE_KEY at the expected own ID
+before and after normal restart, DNR-only permission and no background listeners
+or worker keepalives. HTTP fixture traffic remained baseline9 labels in both
+normal/private windows with zero rules. That does **not** qualify private filtering
+or prove an exception policy. Required upstream licenses remain unchanged.
+
+
+## Profile storage verification boundary — 23 October
+
+The owned profile-isolation fixture exercises upstream storage with two separate
+local profiles and private sessions, not a new container implementation. The155
+product kept artificial cookie/local/IndexedDB/cache/worker labels separate; an
+explicit popup inherited its owning context, normal data persisted after restart
+and a fresh private session discarded the previous private labels. No real account
+or credential is involved. Spaces remain organizational and share profile storage.
+An explicit HTTP Basic challenge additionally verified separate artificial alpha,
+beta and private contexts, normal popup inheritance, private disposal and auth-cache
+disposal after the entire owned browser exited. No dummy login was saved. This
+same-origin/realm check does not qualify OAuth, client certificates or proxy auth.
+The server serves fixed loopback resources only, with Host/Origin validation,
+bounded allowlisted labels, no CORS and no request logging. Its worker intercepts
+only its own state endpoint. Cleanup names only fixture stores. Tests neither read
+nor export regular profile data. Full account, network-state, permission and
+extension isolation remain distinct gates; these observations do not qualify156.
+
+
+## ADR-CONTEXT-01 — profiles before same-window containers
+
+**Decision: 23 October 2026; native macOS arm64.** Use Chromium local profiles for
+separate browser identities and keep spaces as organizational saved groups within
+one profile. Defer same-window containers until the complete context boundary has
+a dedicated implementation and adversarial tests. No container control or claim
+is shipped. This resolves the architecture question, not the remaining profile
+or isolation qualification. No existing profile, cookie store or Keychain identity
+is migrated or renamed by this decision.
+
+The reference benefit is simultaneous accounts and explicit site assignments.
+[Mozilla's desktop container documentation](https://support.mozilla.org/en-US/kb/containers),
+checked2026-10-23, describes its Firefox extension and disables containers in
+private browsing. Its implementation/services are not assumed available to Chromium;
+no Mozilla source, extension, VPN, account or sync service is adopted.
+
+### Source findings and boundaries
+
+Inspected the retained155 product commit
+`616daf6f9f73fe43c7d27e868e1086d49929184d` and the unmodified156 candidate
+`d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`. The latter is compiling, not runtime
+qualified. Both have `Profile : BrowserContext` and
+`ChromeContentBrowserClient::GetStoragePartitionConfigForSite(BrowserContext*,
+site)`, which routes ordinary browsing to the default partition and treats
+extension/isolated-app cases separately. That hook has no per-tab user container
+argument. Coloring or grouping a tab therefore supplies no storage boundary.
+
+`StoragePartition` exposes network/cookie, DOM storage, IndexedDB, CacheStorage and
+worker services. `WebContents::CreateParams` includes an owning browser context
+and SiteInstance; navigation/process/partition identity must remain coherent.
+**Engineering inference:** a container selected after navigation cannot be made
+correct by swapping only cookie access or recoloring the existing WebContents.
+A future implementation must propagate identity before document/worker creation
+and through later navigations, openers and restoration. This is not a claim that
+Chromium makes all finer-grained isolation impossible.
+
+| Boundary | Actual source seam and current evidence | Required before a container claim |
+|---|---|---|
+| Cookies and authentication | `StoragePartition`/`NetworkContext`; fixture verifies JS/HttpOnly labels across normal profiles/private sessions. Same-origin Basic-auth separation/private disposal/restart disposal passed on155. Client certificates, proxy/OAuth auth, password/autofill and passkeys remain unqualified. | Cookie/HTTP-auth challenges, cross-context login and credential selection; no copying credentials during tab moves. |
+| localStorage, IndexedDB, CacheStorage | Partition-owned services; separate profile marker values verified on155. | Same origin in concurrent contexts, child frames, workers, redirects, persistence and clear-data scoping. |
+| Service/shared/dedicated workers | Partition/SiteInstance-dependent worker services. Fixture verifies only a scoped service worker reading its own cache. | Registration, control, messaging, worker fetch, shared-worker identity and background lifetime across contexts. |
+| Popups and child tabs | CreateParams opener and SiteInstance handling. Explicit normal popup inherited its profile in the fixture. | Inherit intended identity across window.open, rel/noopener, redirects, cross-origin frames, popup promotion and external links; forbid silent context transfer. |
+| Permissions and site settings | BrowserContext permission delegate plus profile-keyed HostContentSettingsMap; changing storage partitions does not establish an independent permission policy. | Explicit permission ownership, revoke/one-time grants, prompt origin/anchoring, device/capture paths and private lifetime. |
+| Downloads | BrowserContext DownloadManager and profile-keyed DownloadCoreService. Downloaded files are user files outside a hypothetical container. | Correct initiating context, danger decisions, history/metadata, notifications and restore/open/reveal semantics. No file isolation claim. |
+| Extensions | Profile/browser-context services and private access policy. Only permission-free normal popup/default private exclusion qualified. | Context-aware tabs/requests/host access, content scripts, background APIs, popups, extension storage and cross-context messages. |
+| Network state | Partition NetworkContext exposes HTTP-auth/cache operations; broader network services and policy have other scopes. | Cache/auth/connections, proxy credentials, DNS/HSTS/client hints and service-worker paths audited individually; no anonymous identity or distinct-IP claim. |
+| Preferences, browser services and recovery | Profile-owned services, native session/space models, history and appearance. Existing Keychain integration is a product namespace, not a new vault per space. | Versioned context IDs, ownership through split/Peek/session restore/crash, site clearing and profile deletion. Never serialize private sessions as normal ones. |
+
+Relevant inspected source paths (relative to those exact native commits):
+`content/public/browser/{browser_context,storage_partition,storage_partition_config,web_contents}.h`,
+`content/browser/site_instance_impl.cc`,
+`chrome/browser/chrome_content_browser_client.cc`,
+`chrome/browser/profiles/profile.h`,
+`chrome/browser/content_settings/host_content_settings_map_factory.cc`,
+`chrome/browser/download/download_core_service_factory.cc`,
+`chrome/browser/extensions/chrome_extensions_browser_client.cc`,
+`services/network/network_context.cc`. Exact-revision Gitiles reads were unavailable
+in the web tool; these findings came from the existing local Git objects/files,
+without source changes or downloads.
+
+### Chosen behavior and rejected shortcuts
+
+Use the existing Profiles menu/picker and Chromium profile lifecycle; selecting a
+profile opens its own browser window. Keep data in that profile. Moving an identity
+means an explicit new navigation in the chosen profile, not transplanting live
+WebContents or exporting cookies. Future site-opening rules must be explicit and
+profile-bound, never silently applied to private browsing or executable schemes.
+
+Do not use non-primary OTR IDs as persistent containers: the inspected desktop
+`OTRProfileID::CreateUnique` contract restricts them to cases without extension
+applicability. Do not use guest/webview storage, alternate URL origins, cookie
+rewriting, disabled security checks or multiple engines as a shortcut.
+
+The threat model covers websites attempting unintended access across chosen
+browsing contexts and accidental account mixing. Profiles/containers are not
+protection from software running as the same macOS user, an administrator or a
+compromised browser process. They do not prevent same-account server correlation
+or provide anonymity. Preserve Chromium's separate sandbox/site-isolation defenses;
+[site isolation](https://www.chromium.org/developers/design-documents/site-isolation/)
+protects site boundaries rather than defining user account containers. The
+[security FAQ](https://chromium.googlesource.com/chromium/src/+/main/docs/security/faq.md)
+explains local-user and private-mode limits; both checked2026-10-23.
+
+### Acceptance and reopening the decision
+
+The23October [profile fixture](../tests/fixtures/profile-isolation/README.md)
+provides bounded155 storage/popup/private/restart evidence. It uses artificial
+labels, not real account credentials, and does not prove all rows above. Repeat
+on the ported156 product, then extend with controlled auth/frame/message/permission/
+extension fixtures before broadening claims. Retain native profile names/icons/
+colors and private indicators; do not merge profiles or delete data in a migration.
+
+Reconsider same-window containers only with a reviewed immutable context-ID model,
+complete service ownership map, all relevant lifecycle/error tests, security review
+and a sustainable patch/rebase cost. Until then, profile-based separation is the
+implemented path and containers remain deferred. This does not defer unrelated
+customization, protection, session or productivity work.

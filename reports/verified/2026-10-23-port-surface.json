@@ -1,0 +1,130 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "read-only patch applicability and upstream file-overlap assessment, not native port",
+  "candidate_version": "156.0.8078.48",
+  "candidate_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "patch_count": 78,
+  "patches_applied": 0,
+  "upstream_surface": {
+    "base_commit": "0e66b94549a8bd85f03fbdf189b752d6e7b63c32",
+    "downstream_path_count": 112,
+    "upstream_changed_paths": [
+      {
+        "status": "M",
+        "path": "chrome/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/app/chromium_strings.grd"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/extensions/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/extensions/component_loader.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/themes/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/themes/theme_service.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/browser_actions.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/color/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/layout_constants.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/tabs/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/toolbar/pinned_toolbar/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/ui_features.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/browser_view.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/browser_view.h"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/browser_widget.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/location_bar/BUILD.gn"
+      },
+      {
+        "status": "M",
+        "path": "chrome/browser/ui/views/location_bar/location_bar_view.cc"
+      },
+      {
+        "status": "M",
+        "path": "components/omnibox/browser/aim_eligibility_service.cc"
+      },
+      {
+        "status": "M",
+        "path": "tools/gritsettings/resource_ids.spec"
+      }
+    ],
+    "meaning": "file overlap only; not patch, API, build or runtime compatibility"
+  },
+  "result": "port_required",
+  "first_failing_patch": "0001-native-macos-identity.patch",
+  "source_working_tree_changed": false,
+  "native_build_started_by_assessment": false,
+  "automated": {
+    "focused_tests": 11,
+    "all_python_tests": 146,
+    "project_validator": "pass"
+  },
+  "limitations": [
+    "Overlap does not prove a textual conflict or API compatibility",
+    "First patch conflict stops ordered applicability; later patches not ported",
+    "No real source edits, native build or runtime acceptance",
+    "Clean156 original build still active; baseline launch gate precedes native port"
+  ]
+}

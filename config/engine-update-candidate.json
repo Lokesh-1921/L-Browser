@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-22",
+  "chromium_version": "156.0.8078.48",
+  "chromium_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "release_announcement": "https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02018666648.html",
+  "target_os": "mac",
+  "target_cpu": "arm64",
+  "official_sdk": "26.5",
+  "official_sdk_build": "25F70",
+  "status": "assessment_only_not_active_lock"
+}

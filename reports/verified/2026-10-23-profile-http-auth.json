@@ -1,0 +1,49 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "same-origin HTTP Basic auth on preserved155 product; not all authentication or156 acceptance",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "fixture": "tests/fixtures/profile-isolation",
+  "conditions": {
+    "profiles": "two owned local profiles and private windows; regular profiles untouched",
+    "credentials": "public artificial fixture labels/password only; no real accounts",
+    "saved_dummy_logins": 0,
+    "password_check": "read-only counts for fixture origin only; no password values read or decrypted"
+  },
+  "observed": {
+    "native_challenge_names_loopback_origin": true,
+    "alpha_normal_auth_and_cached_repeat": true,
+    "beta_fresh_challenge_and_separate_label": true,
+    "private_fresh_challenge_and_separate_label": true,
+    "beta_unchanged_after_private": true,
+    "fresh_private_after_all_closed_prompts_again": true,
+    "cancel_returns_readable_unauthenticated_result": true,
+    "alpha_unchanged_after_beta_and_private": true,
+    "explicit_popup_inherits_alpha": true,
+    "normal_quit_and_process_exit_checked": true,
+    "full_process_restart_fresh_challenge": true,
+    "restart_cancel_unauthenticated": true
+  },
+  "automated": {
+    "fixture_safety_tests": 10,
+    "all_python_tests": 124,
+    "javascript_syntax": "pass",
+    "project_validator": "pass"
+  },
+  "screenshots": "Actual captures inspected under ignored reports/local/profile-http-auth; no screenshot or profile data committed",
+  "cleanup": {
+    "owned_browser_quit_normally": true,
+    "owned_server_stopped": true,
+    "owned_profiles_preserved": true,
+    "auth_cache_released_by_process_exit": true,
+    "regular_profile_untouched": true
+  },
+  "limitations": [
+    "Same loopback origin and Basic realm only; not OAuth/client certificates/proxy auth",
+    "No password manager/passkey, broader permission/extension/network-state qualification",
+    "Storage cleanup button does not clear HTTP auth; process exit used",
+    "Spaces share profile state; no same-window containers",
+    "Chromium156 baseline still compiling; repeat after port"
+  ]
+}
