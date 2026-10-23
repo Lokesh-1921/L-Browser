@@ -304,6 +304,6 @@ runtime accepted.12 driver safety cases and160 Python tests pass.
 Actual native frame/start, HTTPS, real tabs, bounded command providers and focus-mode
 behavior work. Initial profile-picker content was empty; native New Window opened
 the working browser. Spaces input/private/restart/media/Keychain and broader matrix
-remain open; an unconfigured Lens entry also needs review. Active pin stays155.
+remain open. Patch0081 now gates unconfigured Lens eligibility, with actual omnibox and ordinary search checks. Active pin stays155.
 See the dated port report and current STATUS; successful compilation is not a
 completed security upgrade or public-release acceptance.

@@ -2,7 +2,7 @@
 
 This separate series preserves the original155 patch files and branch. It is based
 on `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c` (156.0.8078.48). Each entry records its
-source tree/hash and original155 commit. The78 original ports plus two integration fixes replay to the exact captured
+source tree/hash and original155 commit. The78 original ports plus three integration fixes replay to the exact captured
 native tree. This is **not** a verified156 product or a promoted active pin yet.
 
 After the guarded156 clean baseline is built and actually checked, and with a clean
@@ -59,3 +59,9 @@ a zero-action validation pass/provenance record; `engine_port.py launch` opens o
 the owned candidate test root after source/app/hash validation. Bounded native
 smoke checks have open first-run, services and interaction gates. Active155 remains
 unchanged. Read current STATUS before performing any launch or build.
+
+Patch0081 closes unconfigured Google Lens eligibility at the native entry
+controller. Cmd+L on HTTPS no longer shows the entry, while ordinary selected-engine
+search rendered actual results. This does not claim a complete Google service or
+background-network audit. The candidate continuation refuses app/helper output
+use before rebuilding; quit normally first. See dated service evidence and STATUS.

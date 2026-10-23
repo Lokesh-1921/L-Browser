@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "candidate_native_service_eligibility_and_build_safety",
+  "engine_version": "156.0.8078.48",
+  "upstream_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "native_head": "a318b80550dd7ebf38a89c9c435166ab976b108f",
+  "native_tree": "8437c3ad88926ca0f1cd56127745933dbf24f920",
+  "series_sha256": "d7507475a71009f7aaa7bda73642a92828e78d50b1df44a16168d311a062c353",
+  "patch_count": 81,
+  "active_pin_promoted": false,
+  "build": {
+    "result": "pass",
+    "jobs": 2,
+    "completed_actions": 2,
+    "reported_elapsed": "19.79s",
+    "architecture": "arm64",
+    "main_executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+    "limits": "Component library changed; main-executable hash alone does not authenticate the complete app. Source/tree/manifest and GN checks recorded separately."
+  },
+  "runtime_observed": [
+    "Owned candidate root only; regular profile not opened. Normal quit/relaunch after build preserved selected Port156 and its real tab.",
+    "Lokesh physically confirmed Port156 creation in the prior candidate window; this is human evidence, not a successful automated typing test.",
+    "On HTTPS example.com, Cmd+L selected the complete URL and no Ask Google about this page / Google Lens entry was present. Screenshot inspected.",
+    "Ordinary omnibox query chromium documentation navigated to Google Search and rendered actual search results. No Lens or AI action invoked.",
+    "chrome://profile-picker/ rendered native upstream profile cards and Add/Guest controls in a tab. This does not qualify the earlier blank first-launch window."
+  ],
+  "implementation": [
+    "Close LensOverlayEntryPointController eligibility before initialization when no product provider/terms/data-sharing integration is configured. Existing AIM eligibility gate retained.",
+    "Build continuation refuses an app or helper using the candidate output before writing args or invoking GN. Actual live-app refusal observed; native Quit then idle build succeeded."
+  ],
+  "automated_checks": {
+    "strict_patch_replay": "pass,81 patches,exact tree",
+    "focused_engine_port_tests": 13,
+    "all_python_tests": 161,
+    "project_validator": "pass",
+    "start_authoring_modules": 9,
+    "scene_lifecycle_checks": 29,
+    "media_checks": 47,
+    "limits": "Source-level deterministic checks do not establish browser decoding, animation cadence, accessibility or network isolation."
+  },
+  "unverified": [
+    "Initial native profile-picker blank window root cause remains unresolved; direct internal-page rendering is not first-run acceptance.",
+    "156 private storage/Keychain/media/widgets/split/extensions/VoiceOver/security regressions and active-pin promotion remain open.",
+    "This gate is not a complete service/network audit and does not prevent ordinary selected search engine requests."
+  ],
+  "logs": [
+    "engine-156-lens-gate-build.log",
+    "engine-156-lens-gate-launch.log",
+    "engine-156-active-app-refusal.log",
+    "engine-156-port-replay.json",
+    "engine-156-port-driver-python-tests.log",
+    "engine-156-start-module-tests.log"
+  ],
+  "screenshots_local_only": [
+    "reports/local/engine-156-product/lens-gated-omnibox.png"
+  ]
+}

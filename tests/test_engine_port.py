@@ -112,6 +112,17 @@ class EnginePortSafetyTests(unittest.TestCase):
             guard.assert_not_called()
             context.assert_not_called()
 
+    def test_main_or_helper_using_output_blocks_rebuild(self):
+        output = self.root / 'candidate-output'
+        for command in [str(output / 'Project L Browser.app/Contents/MacOS/Project L Browser'),
+                        str(output / 'Helpers/Project L Browser Helper') + ' --type=renderer']:
+            with self.subTest(command=command), \
+                 patch.object(engine_port.subprocess, 'check_output', return_value=command + '\n'):
+                with self.assertRaisesRegex(ValueError, 'quit it normally'):
+                    engine_port.require_output_idle(output)
+        with patch.object(engine_port.subprocess, 'check_output', return_value=str(output) + '-CleanCheckpoint/Chromium.app/Contents/MacOS/Chromium\n'):
+            engine_port.require_output_idle(output)
+
     def test_low_storage_refused_before_context_or_output_changes(self):
         with patch.object(engine_port.engine_update, 'require_idle'), \
              patch.object(engine_port.browser, 'guard'), \

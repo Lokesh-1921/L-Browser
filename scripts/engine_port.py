@@ -65,6 +65,12 @@ def reviewed_series(data, root=ROOT):
     return path, series
 
 
+def require_output_idle(output):
+    processes = subprocess.check_output(['ps', '-axo', 'command='], text=True)
+    if any(line.startswith(str(output) + os.sep) for line in processes.splitlines()):
+        raise ValueError('An application/helper is using the candidate output; quit it normally before rebuilding')
+
+
 def context(work, data):
     state = engine_update.validate_state(json.loads((work / engine_update.STATE).read_text()), data)
     if state['stage'] != 'built':
@@ -125,6 +131,7 @@ def build(work, data):
     if shutil.disk_usage(work).free < 100 * 1024**3:
         raise ValueError('Port build policy needs100GiB free including headroom')
     src, output, manifest, series = context(work, data)
+    require_output_idle(output)
     series_hash = browser.sha256_file(manifest)
     engine_update.clean_dependencies(work, src, browser.environment(work))
     args = (ROOT / 'config/gn/macos-product-dev.gn').read_text()

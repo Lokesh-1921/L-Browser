@@ -636,5 +636,12 @@
     "tree": "5079dd175330b6bbb8b81b6919b3a8d0db3b8bd8",
     "sha256": "171d4078a4093af1472638a4aeb025a73c252582a80a6d3f5abec3c0ab233f2c",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0081-unconfigured-lens-service-eligibility.patch",
+    "commit": "a318b80550dd7ebf38a89c9c435166ab976b108f",
+    "tree": "8437c3ad88926ca0f1cd56127745933dbf24f920",
+    "sha256": "fec037833c92cb14c80a7f22b25f96f46c2c1d4498f183d54876b978d589612c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

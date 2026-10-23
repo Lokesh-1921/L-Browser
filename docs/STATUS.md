@@ -5,53 +5,45 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 product compiled; runtime gates open
+## Active continuation —156 port rebuilt; unconfigured Lens gated
 
-- Root baseline8be9241 and initial port2646ae7 pushed privately on
-  `codex/l-browser-native-redesign`. Native `codex/l-browser-port-156.0.8078.48`
-  clean head `28005b17f2c1e69a883de07134032f12931b8fb9`.80 patches (78 ports +2
-  fixes) exactly replay; original155 lock/78patches/history/output/profile/Keychain
-  and clean156 APFS checkpoint preserved. Full26-section inventory remains partial.
-- **Full product compile PASS**: resumed730 actions/9m30.40s/2jobs. Guarded
-  `engine_port.py build` then passed GN/source/dependency/identity/arm64 checks with
-  zero compilation actions in4.36s and wrote candidate build provenance. SHA
-  `78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce`.
-  Full configured GN header check passes36,119 targets. Earlier GN/API failures
-  fixed by0079/0080, retained logs; no security/static-analysis bypass.
-- Actual owned product156 profile verified in chrome://version. Native Crimson
-  frame/start/ribbons/clock/timer, HTTPS, real Cmd+T/multiple normal windows,
-  native command opening + actual tab/history/bookmark queries and focus-mode
-  restoration passed bounded observations. Screenshots inspected under ignored
-  `reports/local/engine-156-product/`. This is not full product acceptance.
-- **Open runtime gates:** fresh launch displayed empty profile-picker window;
-  File→New Window opened browser, empty picker closed. Needs diagnosis. Spaces
-  panel opens but automated input dismisses it; physical test requested (create
-  Port156), no156 spaces/persistence pass. Some command input attempts also
-  dismissed; others demonstrably returned real results. Ask Google about this
-  page/Lens appears on Cmd+L although no integration configured; not invoked,
-  source inspection next. Private/Keychain/restart/media/widgets/split/extension/
-  VoiceOver/security matrix remains unqualified on156. Do not promote pin yet.
-- No build/download/test queue active. Owned candidate app52938 remains open in
-  `~/project-l-work/profiles/engine-product-156.0.8078.48` for physical test; regular
-  L Browser profile untouched. Independent old split servers preserved. Recheck
-  actual processes before launch/build.12 driver safety cases/160 Python tests,
-  strict80-patch replay and validator pass; launch/baseline provenance checked.
-- Tool commands from this repository: `python3 scripts/engine_port.py inspect`;
-  `python3 scripts/engine_port.py launch` only when closed; `build` only idle.
-  Existing `python3 scripts/product.py launch` remains preserved155. Candidate
-  launch refuses other running L Browser instances and unowned/symlink profiles.
-  Build records remain runtime_verified=false; dated observation report is separate.
-- Logs outside Git: engine-156-product-build.log (real success),
-  engine-156-port-record-build.log (zero-action provenance pass),
-  engine-156-port-driver-python-tests.log, engine-156-port-launch-check.log,
-  engine-port-launch.log, engine-156-port-replay.json. Active155 still behind
-  official metadata;156.0.8078.48 serves, advisory refresh429, no security triage pass.
-- Root integration/tool/docs update pending checkpoint push; no native uncommitted
-  edits. Next: finish physical input check, diagnose empty picker and unconfigured
-  Lens entry, then quit owned app normally before another incremental fix build.
-  Export every new native commit to candidate series, strict replay/check/build,
-  inspect actual app and restart/private/storage regression before pin promotion.
-  No release/signing/licensing/visibility change. Full master task stays open.
+- Clean156 baseline and native port compile/launch passed bounded checks. Root
+  `3c5ef14` confirmed pushed privately on `codex/l-browser-native-redesign` before
+  this checkpoint. Native branch `codex/l-browser-port-156.0.8078.48`, current
+  captured head `a318b80550dd7ebf38a89c9c435166ab976b108f`,81 patches, exact replay.
+  Original155 pin/78 patches/outputs/profiles/Keychain and whole clean156 APFS
+  checkpoint retained. No pin promotion or release claim; full26-section task open.
+- Patch0081 gates unconfigured Lens eligibility through its native entry controller.
+  Actual two-job incremental build PASS:2 actions/19.79s, full configured GN check,
+  native identity/arm64/provenance validated. App launch uses the owned candidate
+  root. Cmd+L on HTTPS no longer exposes Lens; ordinary Google search rendered real
+  results. No Lens action/upload invoked. This is not a full network/service audit.
+  [Evidence](../reports/verified/2026-10-23-engine-156-services.json).
+- Lokesh physically confirmed space creation. Normal quit/relaunch preserved
+  selected Port156 and its real tab. Automated space typing failures remain
+  distinct. Direct chrome://profile-picker/ renders cards/Add/Guest; the earlier
+  empty first-launch native picker still needs diagnosis and is not a startup pass.
+- Build tool now refuses main/helper processes using the candidate output before
+  output writes; actual live-app refusal observed, then normal Quit and successful
+  idle build.13 focused driver/161 Python tests,9 TypeScript authoring modules,
+  scene29/media47 regressions, validator and strict81-patch replay pass. These do
+  not establish156 animation/decoding/accessibility/runtime feature acceptance.
+- Owned app56299 currently open; recheck processes before launch/build. No compiler,
+  sync or download running. Independent old split servers preserved. Logs outside
+  Git: engine-156-lens-gate-build.log, engine-156-lens-gate-launch.log,
+  engine-156-active-app-refusal.log, engine-156-port-replay.json,
+  engine-156-port-driver-python-tests.log, engine-156-start-module-tests.log.
+  Screenshots ignored under reports/local/engine-156-product/.
+- Commands from this repository: `python3 scripts/engine_port.py inspect`;
+  `python3 scripts/engine_port.py launch` only when candidate closed; `build` only
+  idle. Owned profile ~/project-l-work/profiles/engine-product-156.0.8078.48.
+  Existing product.py launch remains preserved155. Build records retain
+  runtime_verified=false; dated runtime reports are separate bounded evidence.
+- Next: verify native picker workflow,156 normal/private fixture persistence,
+  motion/media/widget and extension/split regressions; inspect all26 inventory.
+  Export every new native change to candidate series before building. Do not
+  promote active pin until runtime/security gates pass. Update this handoff after
+  meaningful checks. No public publication/signing/visibility/licensing changes.
 
 ## Previous checkpoint —156 clean baseline accepted; product port next
 
