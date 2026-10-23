@@ -41,7 +41,7 @@ supported. SDK 27 compatibility was demonstrated only for our existing 155 build
 it requires a new real build for 156. SDK minimum is not runtime qualification.
 Subsequent23October drill: the exact candidate was fetched into the existing
 repository, dependencies synced successfully, and its separate clean arm64 build
-is compiling with two jobs. No successful candidate build/launch, product port or
+compiled with two jobs and passed bounded native launch checks on23October. No product port or
 active lock update is claimed yet; see STATUS for the live process/log checkpoint.
 
 Before integration, retain the current captured-patch checkpoint and build evidence,
@@ -222,3 +222,14 @@ never replace earlier patches in place or overwrite the working browser/profile.
 [Sanitized surface assessment](../reports/verified/2026-10-23-port-surface.json)
 records the exact current overlap and limits. This is maintenance tooling, not a
 completed security upgrade.
+
+### Clean156 baseline accepted —23October
+
+The original build completed56,893 actions in7h12m33.71s reported elapsed time.
+Actual isolated native HTTPS/site identity, version/profile, tabs, normal/private
+storage boundaries, restart and fullscreen passed bounded checks. Exact provenance,
+startup/library warnings and limits are in the
+[baseline report](../reports/verified/2026-10-23-engine-156-baseline.json).
+Active155 pin and all78 original patches remain unchanged; next is a separate
+reviewed156 port and product build/runtime acceptance. This is not public release
+or engine-security triage completion.

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "unmodified_native_macos_arm64_candidate_baseline",
+  "baseline_basic_gate_accepted": true,
+  "build": {
+    "chromium_version": "156.0.8078.48",
+    "chromium_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "executable_sha256": "44d60a22de704e69660dff240f5d54a2b2984bf84766b22dbb87436c03d0bf08",
+    "deps_sha256": "3535b3175635f9984c82a3f0c2a8e70f0ed2cfdb2a352f40446c9fddf2490703",
+    "dependency_revisions_sha256": "80d19068f9f22f856b5479a0f57658b5efaf394b38fe204d0d1202fe2a61dee9",
+    "jobs": 2,
+    "gn_args": "# Native arm64, optimized component development build; not a distributable app.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\n",
+    "architecture": "arm64",
+    "component_build": true
+  },
+  "build_result": {
+    "succeeded": true,
+    "reported_elapsed": "7h12m33.71s",
+    "completed_actions": 56893,
+    "host": "Apple M4, macOS27.0.1, Xcode27.1, SDK27.0",
+    "source_clean": true,
+    "product_patches_applied": false
+  },
+  "observed": [
+    "HTTPS example.com rendered; native site-information bubble reported Connection is secure.",
+    "chrome://version showed156.0.8078.48 Developer Build arm64 and the exact owned engine-baseline profile and output. Runtime Revision field was all zeros; source provenance is established separately by clean Git SHA and build hashes, not that field.",
+    "Cmd+T, close and Cmd+Shift+T restored the actual fixture tab. A native second normal window rendered the original local article.",
+    "Site-isolation diagnostics reported Site Per Process; GPU diagnostics reported Sandboxed true and hardware acceleration/ANGLE Metal Apple M4. Diagnostics are not a full sandbox audit.",
+    "Fixture normal stores began empty, then five storage markers and scoped worker held alpha. Private began empty, stored a marker, and a new private session after all private windows closed began empty again.",
+    "Normal quit via native Chromium menu exited process41161; isolated relaunch rendered HTTPS and retained normal fixture markers. Only fixture state was removed afterward.",
+    "Native fullscreen entered/exited and original article rendered without frame controls in fullscreen capture; window resize and multiple-display matrix remain unqualified."
+  ],
+  "limitations": [
+    "Initial process paused in dyld library validation then initialized without bypass. UI-tool app selection inadvertently started an extra no-argument instance; it was closed before further testing, and all recorded candidate checks used the confirmed owned profile. On restart the tool again selected an extra default instance; it was quit normally and the owned process selected via its existing binding. No personal browsing data was inspected.",
+    "Logs report duplicate Objective-C ANGLESwapCGLLayer/CrashpadHTTPBodyStreamTransport classes and code_sign_clone_manager quarantine-attribute errors. No runtime crash observed during bounded checks; not fixed or suppressed.",
+    "No product patch port/build, engine lock promotion, security freshness acceptance, public signing or release qualification yet.",
+    "GPU/site diagnostics, bounded storage tests and compilation do not establish comprehensive security, accessibility, extensions, permissions, printing or web compatibility."
+  ],
+  "automated": {
+    "python_tests": 146,
+    "python_result": "pass",
+    "project_validator": "pass"
+  },
+  "raw_evidence": "Ignored local engine-156-baseline screenshots; private launch/build/fixture/test logs outside Git.",
+  "cleanup": "Owned candidate quit normally; process exit confirmed. Own loopback fixture stopped. Profiles/outputs and independent prior split servers preserved."
+}
