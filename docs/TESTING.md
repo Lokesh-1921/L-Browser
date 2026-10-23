@@ -461,3 +461,22 @@ created. PDF export is **not passed**; compare the preserved upstream build and
 retest156 before diagnosing a downstream regression. Raw captures stay ignored
 under `reports/local/reading-print/`; [sanitized evidence](../reports/verified/2026-10-23-reading-print.json)
 records scope/failures separately. No new native build or regular-profile access.
+
+
+### Print comparison and port surface follow-up
+
+The preserved unmodified155 baseline executable matched its recorded hash. A new
+owned profile rendered the same three-page preview, then exposed the same disabled
+native Save state. Keyboard filename entry did not apply reliably either. No PDF
+was produced, dialogs canceled safely and the owned baseline exited normally.
+This does not establish a downstream regression or prove a general manual-save
+failure. Native-dialog/automation/OS effects remain unresolved; retest156 first.
+
+`check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --surface`
+now optionally maps changed upstream files against paths decoded from the reviewed
+patches. Eleven focused cases cover overlaps, unrelated changes/deletions, invalid
+base, empty-map refusal and rename/copy refusal without an incomplete map, plus
+existing clean/dirty/hash/conflict guards. Actual map:112 downstream paths,25 changed
+upstream files, first patch still conflicts in branding strings. Source branch,
+tracked files and index stay intact; no actual patches or build are applied by
+this assessment. File overlap is not an API, build or runtime compatibility result.

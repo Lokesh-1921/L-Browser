@@ -54,5 +54,17 @@
     "Find phrase reappeared when reader opened, including private context; broader find-state/OS ownership not qualified",
     "No broad VoiceOver/font-network/translation/reader sanitization or156 qualification",
     "Native-menu Escape sometimes left menu open; exposed accessibility Cancel action recovered; early attempts not passes"
-  ]
+  ],
+  "upstream_comparison": {
+    "engine": "155.0.8059.85",
+    "output": "preserved unmodified baseline",
+    "executable_matches_recorded_hash": true,
+    "profile": "new owned upstream comparison root; no account/default change",
+    "preview_finished_loading": true,
+    "preview_pages": 3,
+    "save_panel": "Same AX-disabled Save in default and owned folder; keyboard filename entry also did not apply reliably",
+    "pdf_created": false,
+    "normal_quit_process_exit_checked": true,
+    "conclusion": "Downstream printing regression not established; native-dialog/automation/OS qualification remains unresolved"
+  }
 }

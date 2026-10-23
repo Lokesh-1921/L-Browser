@@ -5,47 +5,52 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — all26-section audit and native reader checks
+## Active continuation —26-section audit, reading and port surface
 
-- Root `codex/l-browser-native-redesign` recovered clean at pushed **ab4cde7**;
-  earlier code7473fbc retained. Existing capability inventory now has an explicit
-  section-by-section table for all26 sections: bounded passes, partial work,
-  missing features and service/release dependencies. None of the broad feature
-  sections is promoted to complete from tooling/source alone. Current155 product
-  source/evidence inspected; no setup restart or duplicate native build.
-- Independent155 reader/list milestone uses original fictional article in existing
-  profile fixture. Actual reader extraction, light/dark/Serif/size/line height,
-  native shortcut, restart persistence, find and reading-list add/read/reopen/
-  fixture-only removal passed bounded checks. Private reader kept Incognito badge.
+- Private branch `codex/l-browser-native-redesign`; **e3441dd** all26-section audit/
+  reader milestone confirmed pushed. FEATURE-STATUS explicitly lists every section's
+  maintained/partial/missing/external state. No broad product section is declared
+  complete from source/tool tests. Source/outputs/profiles/Keychain and78 native
+  patches preserved; no checkout reset, second setup or duplicate native build.
+- Actual155 reader extraction/light/dark/Serif/size/line-height/restart/native shortcut,
+  find and reading-list add/read/restart/reopen/removal passed bounded checks.
+  Private reader retained Incognito. PDF preview fully rendered3 pages, but Save
+  remained disabled; no exported PDF. Same result in hash-verified unmodified155
+  baseline/new owned profile, with unreliable filename keyboard entry. Downstream
+  regression not established; native-dialog/automation/OS qualification unresolved.
   [Evidence](../reports/verified/2026-10-23-reading-print.json).
-- Failed PDF export: preview fully rendered3 pages, but native Save remained disabled
-  in two writable test folders and a post-ready retry. No PDF produced. Cancel safe.
-  Compare preserved unmodified155 to distinguish downstream/platform/automation
-  effects, then repeat156; do not claim an exporter pass. Reader speech not played;
-  previous artificial find phrase appeared in reader/private, ownership unqualified.
-- All140 Python tests,10 fixture safety tests and all nine TypeScript modules pass;
-  scene29/appearance90/media47 and notebook/widget regressions retained. Validator
-  pass. `assets/start/README.md` corrected from obsolete v2 to actual v5/33 fields,
-  media and private-data boundaries. Early design text labeled historical.
-- Owned browser quit normally/process exited; own server917 stopped/session25629
-  exited0. Profile retained outside Git, test reading entry removed, regular data
-  untouched. Raw captures ignored `reports/local/reading-print/`; logs
-  `~/project-l-work/logs/reading-print-fixture.log`, `master-audit-typescript-tests.log`,
-  `master-section-audit-python-tests.log`. Independent split servers72886/72887 kept.
-- Current uncommitted: article route/fixture, evidence and audited documentation;
-  awaiting final staged review/commit/push. No native edits.78 patches and155
-  outputs/profile/Keychain unchanged.156 original build47080/siso50837 still active
-  with two jobs, ~29,300 actions at2h28m,144GiB free; no completed record.
-  Log `~/project-l-work/logs/engine-156-baseline-build.log`, stage=building.
-- Exact next: checkpoint this verified reader/audit milestone, then compare the
-  failed Save panel in the preserved upstream155 output with an owned profile.
-  Monitor original156 compilation; when stage=built run
-  `python3 scripts/engine_update.py launch` and actually verify baseline before
-  porting78 patches. Do not mutate compiling source, change active155 pin, switch
-  branches or launch another build/sync. Production protection, snapshots/Peek,
-  wider accessibility and release gates remain, as itemized in FEATURE-STATUS.
-- Existing product: `python3 scripts/product.py launch` from repository. No signing,
-  publishing, visibility/license changes; source pushes exclude app/profile/media.
+- Continued implementation: existing read-only patch assessment gains optional
+  --surface. Git decodes reviewed patch paths; map excludes unrelated changes,
+  refuses unrestricted empty diffs and ambiguous rename/copy records. Actual78-patch
+  surface:112 paths,25 upstream-modified files; known first branding conflict remains.
+  No source/index/branch mutation or runtime compatibility inference.
+  [Evidence](../reports/verified/2026-10-23-port-surface.json).
+- Eleven focused assessment tests and all146 Python checks pass; project validator
+  and diff checks pass. Earlier nine TypeScript modules/scene29/appearance90/media47
+  and notebook/widget regressions remain valid (authoring modules unchanged).
+  Tooling/assessment + comparison updates awaiting final staged audit/commit/push.
+- Cleanup: both owned product/upstream browsers quit normally/process exits checked.
+  Upstream profile retained outside Git, no account/default/credential permission
+  change; fixture reading entry removed. Own server3358 stopped/session88304 exited0;
+  earlier server917 stopped. No new app/server now running. Independent split
+  servers72886/72887 retained. Raw captures ignored `reports/local/reading-print/`;
+  logs `~/project-l-work/logs/port-surface-tests.log`, `engine-156-port-surface.json`,
+  `upstream-print-comparison-fixture.log`, `master-audit-typescript-tests.log`,
+  `master-section-audit-python-tests.log`.
+- Original156 build47080/siso50837 continues with two jobs, ~29,800 actions at2h40m;
+  no completion record, state=building. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Preserve clean candidate
+  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c and active155 lock/old outputs. Do not
+  switch branches, edit compiling source or start another build/sync.
+- Exact next: checkpoint verified assessment work, inspect running build/log/state.
+  Once stage=built, `python3 scripts/engine_update.py launch` validates/opens clean
+  candidate in owned profile. Actually verify version/HTTPS/tabs/private/restart/
+  security diagnostics, then resolve branding and port78 patches in reviewable
+  units, capture/rebuild/runtime-check before promoting the pin. Native work remains
+  gated by that running build; other unfinished requirements stay itemized in all26
+  rows. Product launch: `python3 scripts/product.py launch` (preserved155).
+- No publication/signing/visibility/license change. Full master task remains open;
+  source pushes do not back up apps/profiles/imports or private user data.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 

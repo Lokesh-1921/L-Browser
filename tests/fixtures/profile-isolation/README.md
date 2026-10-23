@@ -125,3 +125,9 @@ in two writable folders, including a retry after preview finished. Cancel was sa
 no PDF was produced. PDF export remains unverified and needs156 retest/diagnosis.
 Native-menu Escape occasionally left the menu open; its exposed accessibility
 Cancel action dismissed it. Do not count those early key attempts as passes.
+
+The later comparison with a hash-verified preserved unmodified155 baseline showed
+the same disabled Save state and unreliable keyboard filename entry. Its preview
+finished loading and its dialogs canceled safely. This is an unresolved automated
+native-dialog qualification issue; a downstream print regression has not been
+established. No saved PDF or successful export is claimed by either run.

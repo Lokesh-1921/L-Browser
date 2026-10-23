@@ -19,7 +19,43 @@ def git(src, *args, env=None, input=None, check=True):
                           capture_output=True, check=check)
 
 
-def assess(src, candidate, root=ROOT):
+def upstream_surface(src, base, candidate, patches):
+    """Map upstream overlap only; no checkout, patch application or API inference."""
+    if not isinstance(base, str) or not re.fullmatch(r'[a-f0-9]{40}', base):
+        raise ValueError('Upstream base must be an exact reviewed SHA')
+    if git(src, 'rev-parse', '--verify', base + '^{commit}').stdout.decode().strip() != base:
+        raise ValueError('Upstream base is not the exact reviewed commit')
+    paths = set()
+    for _, raw in patches:
+        if any(line.startswith((b'rename from ', b'copy from ')) for line in raw.splitlines()):
+            raise ValueError('Rename/copy surface requires explicit path review; no incomplete map emitted')
+        # Let Git decode patch paths, including spaces; never parse diff headers
+        # with shell expansion. --numstat reads metadata without applying it.
+        for record in git(src, 'apply', '--numstat', '-z', '-', input=raw).stdout.split(b'\0'):
+            if not record:
+                continue
+            fields = record.split(b'\t', 2)
+            if len(fields) != 3 or not fields[2]:
+                raise ValueError('Unsupported patch path record; surface map unavailable')
+            path = fields[2].decode('utf-8')
+            if Path(path).is_absolute() or any(part in ('.', '..') for part in path.split('/')):
+                raise ValueError('Unsafe patch path; surface map unavailable')
+            paths.add(path)
+    if not paths:
+        raise ValueError('No patch file paths available; refusing an unrestricted upstream diff')
+    raw = git(src, 'diff', '--name-status', '--no-renames', '-z', base, candidate,
+              '--', *sorted(paths)).stdout.split(b'\0')
+    fields = raw[:-1] if raw[-1] == b'' else raw
+    if len(fields) % 2:
+        raise ValueError('Invalid upstream diff path records')
+    changed = [{'status': fields[i].decode(), 'path': fields[i+1].decode('utf-8')}
+               for i in range(0, len(fields), 2)]
+    return {'base_commit': base, 'downstream_path_count': len(paths),
+            'upstream_changed_paths': changed,
+            'meaning': 'file overlap only; not patch, API, build or runtime compatibility'}
+
+
+def assess(src, candidate, root=ROOT, upstream_base=None):
     if not re.fullmatch(r'[a-f0-9]{40}', candidate):
         raise ValueError('Candidate must be an exact reviewed 40-character SHA')
     src = src.resolve()
@@ -48,6 +84,8 @@ def assess(src, candidate, root=ROOT):
               'patch_count': len(patches), 'applied_patch_count': 0,
               'working_tree_changed': False, 'build_run': False,
               'conclusion': 'assessment_only_not_build_or_runtime_qualification'}
+    if upstream_base is not None:
+        report['upstream_surface'] = upstream_surface(src, upstream_base, candidate, patches)
     # Every apply and write-tree uses this temporary index, never the real index.
     # Git may retain loose objects; no branch/checkout/dependency is changed.
     with tempfile.TemporaryDirectory(prefix='l-browser-candidate-index-') as temporary:
@@ -75,9 +113,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--src', type=Path, default=Path.home() / 'project-l-work/chromium/src')
     parser.add_argument('--candidate', required=True)
+    parser.add_argument('--surface', action='store_true', help='Also map upstream changes in downstream patch paths against the active pinned base')
     args = parser.parse_args()
     try:
-        report = assess(args.src, args.candidate)
+        base = json.loads((ROOT / 'config/upstream.lock.json').read_text())['chromium_commit'] if args.surface else None
+        report = assess(args.src, args.candidate, upstream_base=base)
         print(json.dumps(report, indent=2))
         return 0 if report['result'] == 'applies_cleanly' else 2
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:

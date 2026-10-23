@@ -195,3 +195,30 @@ completed-sync validation. It does not compile concurrently with sync; a failed
 sync leaves a stage the build refuses. Check processes before queueing; do not
 start multiple waiting builds. The lock-order regression proves a waiting build
 cannot enter early. This is a local dependent operation, not a scheduled monitor.
+
+
+### Read-only port surface map — 23 October
+
+While the original clean156 baseline compiles, the optional assessment can identify
+upstream changes among reviewed downstream patch paths without editing its checkout:
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --surface
+```
+
+Exit2 still means a real port is required. Current series touches112 paths;25 also
+changed upstream, including frame/layout, real vertical tabs, pinned actions,
+themes, resource IDs, component loader and AI eligibility. The first actual virtual
+apply still fails in `0001-native-macos-identity.patch` at
+`chrome/app/chromium_strings.grd`. No real source patch was applied. The map does
+not establish how many patches conflict, API compatibility or build/runtime success.
+It refuses an empty path set rather than scanning every upstream path and refuses
+rename/copy metadata requiring explicit review rather than emitting an incomplete
+map. Plain applicability assessment remains available without `--surface`.
+
+The candidate must finish compiling and pass its real clean baseline launch before
+native porting. Keep active155 lock, original outputs and captured78-patch history;
+never replace earlier patches in place or overwrite the working browser/profile.
+[Sanitized surface assessment](../reports/verified/2026-10-23-port-surface.json)
+records the exact current overlap and limits. This is maintenance tooling, not a
+completed security upgrade.
