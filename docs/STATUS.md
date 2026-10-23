@@ -5,7 +5,46 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 runtime subset; normal-start Keychain wait
+## Active continuation — native copy review verified in bounded private scope
+
+- Root branch codex/l-browser-native-redesign, prior5cd393c confirmed pushed
+  privately. Candidate native head `1bac2750e6d540faf5671e5d8bcfa01141208cc7`;85 captured patches
+  exactly replay to `d6d084c02752d9c4bbcbda6f60b752cd83b00e87`. Original155 pin,
+  outputs/profiles/Keychain and clean156 whole-tree APFS checkpoint preserved.
+- Commands now expose upstream Copy current URL and explicit Copy clean link.
+  Native origin/before/after review proposes only six UTM keys; auth/signature/
+  encoded-key links stay unchanged. No implicit navigation change, remote call,
+  persistent URL store or export field. Six native parser tests actually pass;
+  product85 built with2 jobs (last3 actions/16.33s), full GN check and identity/
+  provenance validation. Tools161Python/9authoring modules retained; validator pass.
+- Actual private fixture: cleaned/original/native-copy clipboard values, unchanged
+  page URL, signed-style preservation, Escape/page focus. Final screenshot inspected
+  after fixing origin visibility/contrast. Cancel initially focused; Shift+Tab to
+  copy and Space activation produced exact reviewed clipboard. Return attempts
+  unqualified, no VoiceOver/full normal/policy/OS matrix claim.
+  [Evidence](../reports/verified/2026-10-23-clean-links.json).
+- Keychain startup gate remains: normal pages pending after restart; OSCrypt worker
+  waits in item lookup. Lokesh sees no prompt. Read-only default-Keychain status
+  unlocked/readable/writable does not qualify item authorization. No secret/item
+  reads, ACL/namespace reset, fallback crypto or insecure flags. Private HTTPS works.
+  Active pin not promoted. Advisory now retrieved; UPDATES retains critical triage.
+- Owned156 app quit normally after checks; no browser/build/download/test running.
+  Loopback fixture63992/session63542 remains127.0.0.1:53444. Recheck actual processes.
+  Logs outsideGit: engine-156-clean-link-{build,unit,refine-build,contrast-build,
+  keyboard-build}.log; engine-156-port-replay.json and earlier startup samples.
+  Raw captures ignored under reports/local/engine-156-product/.
+- Root uncommitted until this checkpoint:82–85 candidate patches/manifest, copy
+  evidence/docs, advisory refresh/handoff. Native source clean/committed. Push this
+  verified bounded milestone normally after staged/private-data/remote review.
+- Exact next: compare normal startup with hash-verified preserved155 in a NEW owned
+  test root, never regular profile, then inspect OS/upstream cause. No extra build
+  or setup needed. Candidate launch: `python3 scripts/engine_port.py launch` only
+  after inspect/no other L Browser process. Preserved155 remains product.py launch
+  (regular developer profile; do not use it for isolated comparisons). Continue
+  independent protection/session requirements while normal startup is blocked.
+  All26-section inventory remains partial. No release/license/visibility change.
+
+## Previous checkpoint —156 runtime subset; normal-start Keychain wait
 
 - Root `26f1939e51ac54d288ef324da1274eb0927f0697` confirmed pushed to private
   `codex/l-browser-native-redesign`.81 native patches captured at

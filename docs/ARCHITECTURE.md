@@ -482,3 +482,23 @@ complete service ownership map, all relevant lifecycle/error tests, security rev
 and a sustainable patch/rebase cost. Until then, profile-based separation is the
 implemented path and containers remain deferred. This does not defer unrelated
 customization, protection, session or productivity work.
+
+## Explicit link copying (156 candidate)
+
+The existing command provider exposes Chromium IDC_COPY_URL. A separate native
+review uses project_l/clean_link.cc for a bounded, non-persistent proposal. It
+removes only utm_source, utm_medium, utm_campaign, utm_term, utm_content and utm_id;
+unknown fields, their order/encoding and fragments remain. Encoded keys and
+recognized authentication/signature markers keep the entire link unchanged.
+Credential-bearing/non-HTTP(S)/oversized links are not reviewable. This conservative
+heuristic does not recognize every signed URL; the review warns that parameters
+can matter and always offers the original.
+
+The Views dialog shows the origin, original and proposed serialized URL, plus
+removed key names. Only an explicit copy action writes the native clipboard,
+with private marking, current-page revalidation and Chromium sharing-policy
+checks. No navigation rewriting, remote suggestion, retained URL list or theme
+export field is added. The rail owns the dialog through the existing delegate/
+widget lifecycle. Cancel is the safe initial keyboard focus; native Escape remains.
+Native utility tests exercise the production parser rather than a second-language
+implementation. Runtime scope is recorded separately in STATUS.

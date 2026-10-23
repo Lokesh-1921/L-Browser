@@ -19,12 +19,12 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
-| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit, clean-link action and fingerprinting defense not implemented/qualified. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Horizontal option, duplicates/archive/nested folders/opener grouping not delivered. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Named snapshots, recoverable archive, safe new-space/window restore and local preference recovery not delivered. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
-| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. General registry, spaces/aliases, broad shortcut export/gestures and declarative chains missing. |
+| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. General registry, spaces/aliases, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Named preset library, placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory controls/protected-activity behavior, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
@@ -182,3 +182,9 @@ Cancel evidence. Deliberate normal restart exposed pending normal page loads wit
 an OSCrypt Keychain wait; private HTTPS still renders. Pin promotion remains
 blocked. This preserves earlier155 passes without treating them as156 qualification.
 See the dated engine-156-runtime report and active STATUS for exact state.
+
+## Candidate convenience additions
+
+| ID | Benefit / scope | State | Implementation | Evidence / remaining checks |
+|---|---|---|---|---|
+| COPY-01 | Explicit URL and campaign-link copying (§5,10) |156 candidate implementation; bounded private clipboard checks | Chromium CopyURL and modular native review/parser; no implicit navigation change | Six native test cases and actual private before/after/original/signed-style/Escape checks. Final native origin/foreground and Cancel→Shift+Tab→Space clipboard checks passed in private fixture; normal/VoiceOver/policy/OS matrix remains open. |

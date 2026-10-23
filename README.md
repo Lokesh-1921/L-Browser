@@ -19,8 +19,11 @@ The full redesign is unfinished;
 spaces now have bounded native checks; broader accessibility and compatibility
 qualification remains open.
 
-**Engine update review open (22 October 2026):** the tested build remains
-155.0.8059.85; newer stable releases require security triage and an upgrade drill.
+**Engine update review open (23 October 2026):** the preserved product is
+155.0.8059.85. The156.0.8078.48 clean baseline and native port compile/launch have
+bounded evidence; normal-start Keychain/runtime and security gates remain open.
+Candidate commands include explicit URL/campaign-link copying with native review;
+this is not a promoted engine pin or public release.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
 
 **Development stage:** no signed/notarized public app, installer, automatic updater

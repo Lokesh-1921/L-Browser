@@ -1,0 +1,545 @@
+From be9f1916a34d130d9efbcafddf57f79686daaa5b Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:05:42 +0530
+Subject: [PATCH] Add explicit native clean-link review and copy commands
+
+---
+ chrome/browser/ui/BUILD.gn                    |   3 +
+ .../ui/views/frame/l_browser_commands_view.cc |  25 ++--
+ .../ui/views/frame/l_browser_commands_view.h  |   3 +-
+ .../ui/views/frame/l_browser_link_review.cc   | 117 ++++++++++++++++++
+ .../ui/views/frame/l_browser_link_review.h    |  13 ++
+ .../ui/views/frame/l_browser_rail_view.cc     |  24 +++-
+ project_l/BUILD.gn                            |  19 +++
+ project_l/clean_link.cc                       |  78 ++++++++++++
+ project_l/clean_link.h                        |  24 ++++
+ project_l/clean_link_unittest.cc              |  69 +++++++++++
+ 10 files changed, 366 insertions(+), 9 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_link_review.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_link_review.h
+ create mode 100644 project_l/clean_link.cc
+ create mode 100644 project_l/clean_link.h
+ create mode 100644 project_l/clean_link_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 6e4183d597..13d28bfe32 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1821,6 +1821,7 @@ static_library("ui") {
+     "//content/public/common",
+     "//media",
+     "//net",
++    "//project_l:clean_link",
+     "//project_l:identity",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+@@ -3537,6 +3538,8 @@ static_library("ui") {
+       "views/frame/horizontal_tab_strip_region_view.h",
+       "views/frame/l_browser_commands_view.cc",
+       "views/frame/l_browser_commands_view.h",
++      "views/frame/l_browser_link_review.cc",
++      "views/frame/l_browser_link_review.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
+       "views/frame/l_browser_shortcut_conflicts_mac.h",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index ec55c7a26d..18424372ad 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -59,6 +59,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Search tabs", IDC_TAB_SEARCH},
+     {u"New split view", IDC_NEW_SPLIT_TAB},
+     {u"Bookmark this page", IDC_BOOKMARK_THIS_TAB},
++    {u"Copy current URL", IDC_COPY_URL},
+     {u"Bookmarks", IDC_SHOW_BOOKMARK_MANAGER},
+     {u"History", IDC_SHOW_HISTORY},
+     {u"Downloads", IDC_SHOW_DOWNLOADS},
+@@ -97,10 +98,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+  public:
+   CommandsBubble(views::View* anchor, BrowserView* browser,
+                  base::RepeatingClosure customize,
+-                 base::RepeatingClosure shortcuts, base::RepeatingClosure focus)
++                 base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
++                 base::RepeatingClosure clean_link)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+-        shortcuts_(std::move(shortcuts)), focus_(std::move(focus)) {
++        shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
++        clean_link_(std::move(clean_link)) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -260,10 +263,15 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Customize appearance and layout", -1},
+             {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+-            {u"Focus other split pane", -6}})) {
++            {u"Focus other split pane", -6}, {u"Copy clean link", -7}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+-            : extra.id == -3 ? !focus_.is_null() : ActiveSplit().has_value();
++            : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -7 ? !clean_link_.is_null() &&
++                browser_->GetActiveWebContents() &&
++                SafeDestination(browser_->GetActiveWebContents()->GetVisibleURL()) &&
++                chrome::CanCopyUrl(browser_->browser())
++            : ActiveSplit().has_value();
+         if (available && Matches(extra.text)) {
+           std::u16string label = u"Action · " + std::u16string(extra.text);
+           if (extra.id == -3) {
+@@ -397,6 +405,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       if (result.command == -1) customize_.Run();
+       else if (result.command == -2) shortcuts_.Run();
+       else if (result.command == -3) focus_.Run();
++      else if (result.command == -7) clean_link_.Run();
+       else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+@@ -436,7 +445,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+   }
+   raw_ptr<BrowserView> browser_;
+-  base::RepeatingClosure customize_, shortcuts_, focus_;
++  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+   int selected_scope_ = 0;
+@@ -458,7 +467,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+ 
+ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+-    base::RepeatingClosure shortcuts, base::RepeatingClosure focus) {
++    base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
++    base::RepeatingClosure clean_link) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+-                                          std::move(shortcuts), std::move(focus));
++                                          std::move(shortcuts), std::move(focus),
++                                          std::move(clean_link));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index 416b87ffe6..b261c22f53 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -7,5 +7,6 @@ namespace views { class View; class BubbleDialogDelegate; }
+ class BrowserView;
+ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+-    base::RepeatingClosure shortcuts = {}, base::RepeatingClosure focus = {});
++    base::RepeatingClosure shortcuts = {}, base::RepeatingClosure focus = {},
++    base::RepeatingClosure clean_link = {});
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_link_review.cc b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+new file mode 100644
+index 0000000000..9e4e28127b
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+@@ -0,0 +1,117 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_link_review.h"
++
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "content/public/browser/web_contents.h"
++#include "project_l/clean_link.h"
++#include "ui/base/clipboard/scoped_clipboard_writer.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/widget/widget.h"
++
++namespace {
++class LinkReview : public views::BubbleDialogDelegate {
++ public:
++  LinkReview(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        browser_(browser),
++        proposal_(l_browser::PrepareCleanLink(
++            browser->GetActiveWebContents()
++                ? browser->GetActiveWebContents()->GetVisibleURL()
++                : GURL())) {
++    SetTitle(u"Copy clean link");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    auto* body = SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    AddLabel(body,
++             u"Review the copied link. This never changes the page address.");
++    if (proposal_.can_copy) {
++      AddURL(body, u"Original link", proposal_.original);
++      if (!proposal_.removed.empty()) {
++        AddURL(body, u"Reviewed copy", proposal_.proposed);
++        AddLabel(body, u"Remove: " + base::UTF8ToUTF16(base::JoinString(
++                                         proposal_.removed, ", ")));
++      }
++    }
++    status_ = AddLabel(body, base::UTF8ToUTF16(proposal_.explanation));
++    const bool enabled =
++        proposal_.can_copy && chrome::CanCopyUrl(browser_->browser());
++    auto* original = body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&LinkReview::Copy, base::Unretained(this), false),
++        u"Copy original"));
++    original->SetEnabled(enabled);
++    if (!proposal_.removed.empty()) {
++      auto* reviewed = body->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&LinkReview::Copy, base::Unretained(this), true),
++          u"Copy reviewed link"));
++      reviewed->SetEnabled(enabled);
++    }
++    body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(
++            [](LinkReview* view) { view->GetWidget()->Close(); },
++            base::Unretained(this)),
++        u"Cancel"));
++  }
++
++ private:
++  views::Label* AddLabel(views::View* parent, const std::u16string& text) {
++    auto* label = parent->AddChildView(std::make_unique<views::Label>(text));
++    label->SetMultiLine(true);
++    label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    label->SetMaximumWidth(480);
++    return label;
++  }
++  void AddURL(views::View* parent,
++              const std::u16string& name,
++              const GURL& url) {
++    AddLabel(parent, name);
++    auto* field = parent->AddChildView(std::make_unique<views::Textfield>());
++    field->SetReadOnly(true);
++    field->SetText(base::UTF8ToUTF16(url.spec()));
++    field->GetViewAccessibility().SetName(name);
++    field->SetPreferredSize(gfx::Size(480, 36));
++  }
++  void Copy(bool reviewed) {
++    auto* page = browser_->GetActiveWebContents();
++    if (!proposal_.can_copy || !chrome::CanCopyUrl(browser_->browser()) ||
++        !page || page->GetVisibleURL() != proposal_.original) {
++      status_->SetText(
++          u"The page or copying policy changed. Close and review again.");
++      SizeToContents();
++      return;
++    }
++    {
++      ui::ScopedClipboardWriter writer(ui::ClipboardBuffer::kCopyPaste);
++      if (browser_->GetProfile()->IsOffTheRecord()) {
++        writer.MarkAsOffTheRecord();
++      }
++      writer.WriteText(base::UTF8ToUTF16(
++          (reviewed ? proposal_.proposed : proposal_.original).spec()));
++    }
++    GetWidget()->Close();
++  }
++  raw_ptr<BrowserView> browser_;
++  l_browser::CleanLinkProposal proposal_;
++  raw_ptr<views::Label> status_ = nullptr;
++};
++}  // namespace
++
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserLinkReview(
++    views::View* anchor,
++    BrowserView* browser) {
++  return std::make_unique<LinkReview>(anchor, browser);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_link_review.h b/chrome/browser/ui/views/frame/l_browser_link_review.h
+new file mode 100644
+index 0000000000..9f9207a44d
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_link_review.h
+@@ -0,0 +1,13 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_LINK_REVIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_LINK_REVIEW_H_
++#include <memory>
++class BrowserView;
++namespace views {
++class View;
++class BubbleDialogDelegate;
++}  // namespace views
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserLinkReview(
++    views::View* anchor,
++    BrowserView* browser);
++#endif  // CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_LINK_REVIEW_H_
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index a16a9d2fd3..dc26bb1e8b 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_link_review.h"
+ #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+ #include "ui/views/view_utils.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+@@ -170,12 +171,31 @@ class LBrowserRail : public views::View {
+     commands_delegate_ = CreateLBrowserCommands(anchor, browser_,
+         base::BindRepeating(&LBrowserRail::ShowAppearance, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ShowShortcuts, weak_factory_.GetWeakPtr()),
+-        base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr()));
++        base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+     commands_widget_->Show();
+   }
++  void ShowLinkReview() {
++    if (link_widget_) {
++      link_widget_->Activate();
++      return;
++    }
++    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get())
++                                    : static_cast<views::View*>(browser_->toolbar());
++    link_delegate_ = CreateLBrowserLinkReview(anchor, browser_);
++    link_widget_ = views::BubbleDialogDelegate::CreateBubble(
++        link_delegate_.get(),
++        base::BindOnce(&LBrowserRail::OnLinkReviewClosed, weak_factory_.GetWeakPtr()));
++    link_widget_->Show();
++  }
++  void OnLinkReviewClosed(views::Widget::ClosedReason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(link_widget_));
++    runner->DeleteSoon(FROM_HERE, std::move(link_delegate_));
++  }
+   void ShowAppearance() {
+     const GURL studio_url("chrome://new-tab-page-third-party/#appearance");
+     auto* collection = ProfileBrowserCollection::GetForProfile(browser_->GetProfile());
+@@ -246,6 +266,8 @@ class LBrowserRail : public views::View {
+   std::unique_ptr<views::Widget> shortcuts_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> commands_delegate_;
+   std::unique_ptr<views::Widget> commands_widget_;
++  std::unique_ptr<views::BubbleDialogDelegate> link_delegate_;
++  std::unique_ptr<views::Widget> link_widget_;
+   base::WeakPtrFactory<LBrowserRail> weak_factory_{this};
+ };
+ }  // namespace
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 179cc038f0..07ae42a33c 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -8,3 +8,22 @@ source_set("identity") {
+     "service_capabilities.h",
+   ]
+ }
++
++source_set("clean_link") {
++  sources = [
++    "clean_link.cc",
++    "clean_link.h",
++  ]
++  deps = [ "//base" ]
++  public_deps = [ "//url" ]
++}
++
++executable("clean_link_tests") {
++  testonly = true
++  sources = [ "clean_link_unittest.cc" ]
++  deps = [
++    ":clean_link",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/clean_link.cc b/project_l/clean_link.cc
+new file mode 100644
+index 0000000000..51d30ff3ac
+--- /dev/null
++++ b/project_l/clean_link.cc
+@@ -0,0 +1,78 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/clean_link.h"
++
++#include <algorithm>
++#include <array>
++#include <string_view>
++
++#include "base/strings/string_split.h"
++#include "base/strings/string_util.h"
++
++namespace l_browser {
++namespace {
++constexpr auto kCampaignKeys =
++    std::to_array<std::string_view>({"utm_source", "utm_medium", "utm_campaign",
++                                     "utm_term", "utm_content", "utm_id"});
++constexpr auto kSensitiveKeys = std::to_array<std::string_view>(
++    {"sig", "signature", "x-amz-signature", "x-goog-signature", "policy",
++     "key-pair-id", "token", "code", "auth", "access_token", "id_token",
++     "oauth_token", "oauth_signature", "state", "samlrequest", "samlresponse",
++     "ticket", "expires"});
++}  // namespace
++
++CleanLinkProposal PrepareCleanLink(const GURL& url) {
++  CleanLinkProposal result;
++  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS() || url.has_username() ||
++      url.has_password() || url.spec().size() > 16384) {
++    result.explanation =
++        "Choose a credential-free HTTP or HTTPS page with a link under 16 KiB.";
++    return result;
++  }
++  result.original = result.proposed = url;
++  result.can_copy = true;
++  result.explanation =
++      "No supported campaign parameters found. The original link is unchanged.";
++  if (!url.has_query()) {
++    return result;
++  }
++  const auto fields = base::SplitStringPiece(
++      url.query(), "&", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
++  // Encoded keys and authentication/signature markers are deliberately opaque.
++  // Do not decode/re-encode or risk modifying signed and one-time links.
++  for (auto field : fields) {
++    auto key = base::ToLowerASCII(field.substr(0, field.find('=')));
++    if (key.find('%') != std::string::npos ||
++        std::ranges::find(kSensitiveKeys, key) != kSensitiveKeys.end()) {
++      result.explanation =
++          "This link has encoded, authentication or signature parameters. Kept "
++          "unchanged.";
++      return result;
++    }
++  }
++  std::vector<std::string_view> keep;
++  for (auto field : fields) {
++    auto key = base::ToLowerASCII(field.substr(0, field.find('=')));
++    if (std::ranges::find(kCampaignKeys, key) != kCampaignKeys.end()) {
++      result.removed.push_back(key);
++    } else {
++      keep.push_back(field);
++    }
++  }
++  if (result.removed.empty()) {
++    return result;
++  }
++  std::string query = base::JoinString(keep, "&");
++  GURL::Replacements replacements;
++  if (keep.empty()) {
++    replacements.ClearQuery();
++  } else {
++    replacements.SetQueryStr(query);
++  }
++  result.proposed = url.ReplaceComponents(replacements);
++  result.explanation =
++      "Only the listed campaign parameters will be removed from the copied "
++      "link. Navigation stays unchanged. Review before copying; some links "
++      "depend on their parameters.";
++  return result;
++}
++}  // namespace l_browser
+diff --git a/project_l/clean_link.h b/project_l/clean_link.h
+new file mode 100644
+index 0000000000..8baabee2f0
+--- /dev/null
++++ b/project_l/clean_link.h
+@@ -0,0 +1,24 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_CLEAN_LINK_H_
++#define PROJECT_L_CLEAN_LINK_H_
++
++#include <string>
++#include <vector>
++
++#include "url/gurl.h"
++
++namespace l_browser {
++
++// A proposal for an explicit copy action, never a navigation transformation.
++struct CleanLinkProposal {
++  GURL original;
++  GURL proposed;
++  std::vector<std::string> removed;
++  std::string explanation;
++  bool can_copy = false;
++};
++
++CleanLinkProposal PrepareCleanLink(const GURL& url);
++
++}  // namespace l_browser
++#endif  // PROJECT_L_CLEAN_LINK_H_
+diff --git a/project_l/clean_link_unittest.cc b/project_l/clean_link_unittest.cc
+new file mode 100644
+index 0000000000..752c0dc4d7
+--- /dev/null
++++ b/project_l/clean_link_unittest.cc
+@@ -0,0 +1,69 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/clean_link.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++
++namespace l_browser {
++TEST(CleanLink, RemovesOnlySixReviewedKeysAndKeepsOrderEncodingAndFragment) {
++  const auto result = PrepareCleanLink(GURL(
++      "https://example.test/p?q=a%2Bb&utm_source=mail&q=two&UTM_MEDIUM=email&"
++      "utm_campaign=c&utm_term=t&utm_content=z&utm_id=4&gclid=keep&fbclid=keep#"
++      "part"));
++  EXPECT_TRUE(result.can_copy);
++  EXPECT_EQ(result.removed.size(), 6u);
++  EXPECT_EQ(result.proposed.spec(),
++            "https://example.test/p?q=a%2Bb&q=two&gclid=keep&fbclid=keep#part");
++  EXPECT_NE(result.original, result.proposed);
++}
++TEST(CleanLink, EntireCampaignQueryIsRemoved) {
++  EXPECT_EQ(PrepareCleanLink(
++                GURL("https://example.test/?utm_source=a&utm_source=b#x"))
++                .proposed.spec(),
++            "https://example.test/#x");
++}
++TEST(CleanLink, UnknownEmptyAndFragmentFieldsArePreserved) {
++  for (const auto* url :
++       {"https://example.test/?", "https://example.test/?a=1&&b=2",
++        "https://example.test/#utm_source=fragment",
++        "https://example.test/?utm_custom=keep"}) {
++    const auto result = PrepareCleanLink(GURL(url));
++    EXPECT_TRUE(result.can_copy);
++    EXPECT_TRUE(result.removed.empty());
++    EXPECT_EQ(result.original, result.proposed);
++  }
++  EXPECT_EQ(
++      PrepareCleanLink(GURL("https://example.test/?utm_source=x&&q=a%26b"))
++          .proposed.spec(),
++      "https://example.test/?&q=a%26b");
++}
++TEST(CleanLink, SignedAuthenticationAndEncodedKeysStayOpaque) {
++  for (const auto* key : {"X-Amz-Signature", "x-goog-signature", "signature",
++                          "sig", "token", "code", "state", "access_token",
++                          "SAMLRequest", "%73ig", "other%20key"}) {
++    const GURL url(std::string("https://example.test/?utm_source=a&") + key +
++                   "=fixture");
++    const auto result = PrepareCleanLink(url);
++    EXPECT_TRUE(result.can_copy);
++    EXPECT_TRUE(result.removed.empty());
++    EXPECT_EQ(result.original, result.proposed);
++  }
++}
++TEST(CleanLink, RejectsUnsafeAndOversizedInputs) {
++  for (const auto* url :
++       {"not a url", "file:///tmp/a", "javascript:alert(1)",
++        "chrome://settings", "https://user:pass@example.test/"}) {
++    EXPECT_FALSE(PrepareCleanLink(GURL(url)).can_copy);
++  }
++  EXPECT_FALSE(PrepareCleanLink(
++                   GURL("https://example.test/?q=" + std::string(16384, 'a')))
++                   .can_copy);
++}
++TEST(CleanLink, DoesNotMutateTheInputOrApplyTwice) {
++  const GURL url("https://example.test/?q=1&utm_medium=mail");
++  const auto first = PrepareCleanLink(url);
++  EXPECT_EQ(url.spec(), "https://example.test/?q=1&utm_medium=mail");
++  const auto second = PrepareCleanLink(first.proposed);
++  EXPECT_EQ(second.proposed, first.proposed);
++  EXPECT_TRUE(second.removed.empty());
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

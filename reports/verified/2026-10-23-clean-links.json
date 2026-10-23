@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "native_explicit_copy_link_candidate",
+  "engine_version": "156.0.8078.48",
+  "upstream_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "native_head": "1bac2750e6d540faf5671e5d8bcfa01141208cc7",
+  "native_tree": "d6d084c02752d9c4bbcbda6f60b752cd83b00e87",
+  "series_sha256": "4d8d30861c107ee3255cbf457fe4ad7782c8777afaee32cd1f9754b958f117a0",
+  "candidate_patch_count": 85,
+  "active_pin_promoted": false,
+  "implementation": {
+    "upstream_copy": "IDC_COPY_URL exposed in existing native command provider",
+    "review": "Separate Views module, GURL parser and six native test cases; no navigation rewriting or persistent URL data",
+    "removed_keys": [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+      "utm_content",
+      "utm_id"
+    ],
+    "opaque_links": "Encoded keys or recognized authentication/signature parameters retain whole original link; unknown parameters/order/encoding/fragments preserved",
+    "guardrails": "Credential-free HTTP(S),16KiB limit, native sharing policy and active-page revalidation; private clipboard marking. Not every signed URL can be recognized; original option and explicit warning retained."
+  },
+  "automated": {
+    "native_tests": 6,
+    "native_unit_executable_actually_run": true,
+    "exact_patch_replay": 85,
+    "full_configured_gn_check": "pass",
+    "initial_feature_build": "pass,6 actions,20.84s,2 jobs",
+    "origin_refinement_build": "pass,3 actions,16.61s",
+    "foreground_correction_build": "pass,3 actions,16.22s",
+    "keyboard_refinement_build": "pass,3 actions,16.33s",
+    "retained_python_checks": 161,
+    "retained_authoring_modules": 9,
+    "project_validator": "pass",
+    "limits": "Parser tests are not browser UX, OS clipboard/privacy enforcement or network qualification."
+  },
+  "runtime_observed": [
+    "Actual private loopback page with artificial UTM fields: native command opened original/proposed/origin and removed-key review.",
+    "Copy reviewed link produced exactly http://127.0.0.1:53444/fixture/?keep=a%2Bb#review in native clipboard, verified by paste into omnibox without navigating. Current page/HTML URL retained original tagged URL.",
+    "Copy original and upstream Copy current URL preserved full original URL in actual clipboard.",
+    "Signed-style sig=fixture URL retained all parameters and offered original only; Escape returned focus to fixture page.",
+    "Screenshot inspection found original origin initially scrolled away and text low contrast. Subsequent native refinements show separate origin, start of both fields and readable foreground; final screenshot inspected.",
+    "Final dialog initially focused Cancel. Shift+Tab focused Copy reviewed link; macOS Space activated it and exact clipboard result was verified. Return attempts did not establish a pass; Space is the observed keyboard activation."
+  ],
+  "limits": [
+    "Private-window runtime scope only. Normal navigation/restart qualification blocked on independent Keychain wait. No full VoiceOver/high-contrast/narrow/long-host/policy-change matrix pass.",
+    "Recognized markers are conservative heuristics, not guaranteed recognition of all signed or functional links. No automatic navigation URL stripping.",
+    "No native engine pin promotion, public distribution, signing or license change."
+  ],
+  "logs": [
+    "engine-156-clean-link-build.log",
+    "engine-156-clean-link-refine-build.log",
+    "engine-156-clean-link-contrast-build.log",
+    "engine-156-clean-link-keyboard-build.log",
+    "engine-156-clean-link-unit.log",
+    "engine-156-port-replay.json"
+  ],
+  "local_screenshot": "reports/local/engine-156-product/clean-link-review-final.png"
+}
