@@ -391,3 +391,21 @@ is mocked; no native build or browser is claimed by these tests. All121 Python
 checks plus project validator pass. An actual `engine_update.py launch` attempt
 while the existing156 build holds its lock returned1 (already running), preserving
 update state and creating no profile/browser. Successful156 launch remains pending.
+
+
+## Download recovery boundary — 23 October
+
+The [fixed loopback fixture](../tests/fixtures/downloads/README.md) adds paced
+attachments, a deterministic truncated response and Range/validator support.
+Seven server safety/semantics checks and all131 Python checks pass; these are
+separate from actual native observations. On preserved155, automatic recovery,
+Pause/Resume, Cancel, history search, Reveal in Finder, normal-history restart
+persistence and private-entry disposal were observed. Both completed8MiB files
+matched the fixed SHA-256; cancel left no completed/partial file. Native quarantine
+attribute names were present; files were not opened/executed. Private downloaded
+files remain on disk, and private Downloads can show normal download history.
+
+The browser retried the truncated response with a full request from byte zero;
+this does **not** qualify browser byte-range continuation, even though fixture
+Range reconstruction tests pass. Broader transport/validator/restart/disk/security
+cases and156 remain open. See [actual evidence](../reports/verified/2026-10-23-download-recovery.json).

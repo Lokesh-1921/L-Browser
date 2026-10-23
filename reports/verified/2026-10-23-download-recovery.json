@@ -1,0 +1,58 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "bounded native downloads on preserved155; not156 or all network failures",
+  "native_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "chromium_version": "155.0.8059.85",
+  "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+  "fixture": "tests/fixtures/downloads",
+  "body_bytes": 8388608,
+  "body_sha256": "9e4406921c2d40df8056447a2cd31ccb1c738a451e99dbf3e3f21e5d5263b4ea",
+  "observed": {
+    "injected_short_body_automatically_recovered": true,
+    "native_pause_state": true,
+    "native_resume_action": true,
+    "completed_normal_file_exact_hash": true,
+    "native_cancel_state": true,
+    "cancellation_no_completed_or_partial_file": true,
+    "history_search_filters_results": true,
+    "reveal_in_finder_selects_owned_file": true,
+    "private_save_dialog_and_incognito_marker": true,
+    "private_history_entry_disappears_after_last_private_window": true,
+    "private_file_remains_exact_hash": true,
+    "fresh_private_does_not_restore_private_entry": true,
+    "normal_history_persists_after_full_process_restart": true,
+    "quarantine_attribute_present_on_both_completed_files": true
+  },
+  "request_evidence": {
+    "interrupted_full_requests": 2,
+    "interrupted_range_requests": 0,
+    "forced_short_response": 1,
+    "cancel_client_disconnects": 1,
+    "conclusion": "Recovery retried from byte zero; browser byte-range continuation not verified"
+  },
+  "private_history_semantics": "Private Downloads can display normal download history. Private entry absent in normal and fresh-private lists after last private window closes; physical file persists.",
+  "automated": {
+    "fixture_safety_tests": 7,
+    "all_python_tests": 131,
+    "project_validator": "pass"
+  },
+  "conditions": {
+    "profile": "owned interaction profile; regular profile untouched",
+    "server": "loopback fixed artificial files; no accounts/uploads",
+    "native_rebuild": false,
+    "download_preference": "changed only in closed owned profile, restored before final restart"
+  },
+  "cleanup": {
+    "owned_browser_quit_normally": true,
+    "owned_server_stopped": true,
+    "owned_profiles_and_files_preserved": true,
+    "raw_captures_ignored": true
+  },
+  "limitations": [
+    "Only advertised-length mismatch and native pause/cancel tested; browser Range resume not established",
+    "No interrupted-process/crash or actual network reconnect, validator change, disk failure or HTTPS-redirect matrix",
+    "No dangerous-file execution or full quarantine/Gatekeeper qualification",
+    "Initial Python xattr probe unavailable; corrected with read-only native xattr name inspection",
+    "No156 runtime acceptance or rebuilt product claim"
+  ]
+}

@@ -5,42 +5,40 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — profile authentication and clean156 build
+## Active continuation — download recovery while clean156 compiles
 
-- Private feature branch `codex/l-browser-native-redesign`; checkpoints
-  **a4f67f4e1d4ef61b29ecab0bb716673eb424d36f** (popup/split qualification) and
-  **6cd3722710f3bcf80a9ffdfc7eddfa0f498ecece** (profile-first container ADR)
-  confirmed pushed. Existing animation/media/widget/native changes remain intact.
-- Continued the existing storage fixture with an explicit HTTP Basic challenge.
-  On the preserved155 app, normal alpha/beta profiles and private contexts prompted
-  independently; own popup inherited alpha. Closing all private windows discarded
-  its auth; whole-process normal quit/restart caused a fresh challenge. Cancel
-  returned a readable unauthenticated result. Only public artificial fixture values;
-  zero saved fixture logins, no password values read. Regular profiles untouched.
-  [Evidence](../reports/verified/2026-10-23-profile-http-auth.json).
-- Ten server safety tests, all124 Python tests, JS syntax and project validator
-  pass. These are separate from actual browser interaction evidence. Broader OAuth,
-  proxy/client-certificate auth, password/passkeys, network state and156 remain
-  unqualified. No native source/build change was needed for this fixture milestone.
-- Owned browser exited normally; owned fixture server85049 stopped. Disposable
-  profiles retained outside Git. Raw captures ignored under
-  `reports/local/profile-http-auth/`; tests log
-  `~/project-l-work/logs/profile-http-auth-tests.log`, server log
-  `profile-http-auth-fixture.log`. Independent split servers72886/72887 preserved.
-- Candidate156 sync succeeded; original build47080/siso50837 remains active with
-  two jobs, ~23,150 actions at1h44m build-reported time,146GiB free. Log
-  `~/project-l-work/logs/engine-156-baseline-build.log`; stage=building, no completed
-  candidate record. Preserve exact clean source d0c02bfad08ec92a6ffcf989e53cd995e6381a4c,
-  active155 lock, old outputs and78 product patches. No duplicate build or sync.
-- HTTP-auth fixture/docs/evidence are verified and awaiting the final repository
-  audit/commit/push. No unfinished native edits. Once candidate stage=built,
-  `python3 scripts/engine_update.py launch` checks provenance and opens its separate
-  owned profile. Verify actual version/HTTPS/tabs/private/restart/security UI before
-  porting patches; virtual assessment already identified patch0001 context conflict.
-- Existing product launch: `python3 scripts/product.py launch` from this repository
-  (preserved155, not156). Full master task remains unfinished. Continue independent
-  local work while the clean baseline compiles; no publication/signing/license or
-  visibility change.
+- Branch `codex/l-browser-native-redesign`; HTTP-auth fixture checkpoint
+  **b629de8** confirmed pushed normally to the private remote. Profile-first ADR,
+  popup/split qualification and existing78 native patches remain preserved.
+- Independent155 download milestone implemented a fixed loopback Range/interruption
+  fixture. Actual browser: truncated download recovered, native Pause/Resume and
+  Cancel worked, history search filtered, Finder revealed the correct file. Two
+  complete8MiB files matched SHA-256; cancellation left no complete/partial file.
+  Normal download history survived full quit/restart; private entry disappeared
+  after the last private window, while its physical file remained. Private Downloads
+  can show normal entries. [Evidence](../reports/verified/2026-10-23-download-recovery.json).
+- Server measured2 full requests/0 Range requests for truncation recovery: successful
+  retry from zero, not browser Range-resume qualification. Broader failures, actual
+  network reconnect, transfer restart, dangerous files and156 remain unverified.
+  Quarantine attributes observed, no file opened. Seven focused tests and all131
+  Python checks plus validator passed. No native edit/rebuild for this fixture.
+- Cleanup: owned app quit/process exit checked, server90260 stopped/session53192
+  exited0, owned download preference restored. Files/profile retained outside Git;
+  regular profile untouched. Captures `reports/local/downloads/` ignored; tests log
+  `~/project-l-work/logs/download-fixture-tests.log`, server log `download-fixture.log`.
+  Existing split servers72886/72887 preserved. No extra browser/build running.
+- Original156 build47080/siso50837 still active with two jobs, ~24,260 actions at
+  1h52m build-reported time,145GiB free. Stage building, no completion record. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`. Preserve candidate source
+  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c and active155 lock/outputs; no duplicate.
+- Download fixture/docs/evidence awaiting final source audit/commit/push. Next:
+  check build result before source changes. Once stage=built, run
+  `python3 scripts/engine_update.py launch` and verify actual clean156 version,
+  HTTPS/tabs/private/restart/security UI before porting patches (first branding
+  conflict already identified virtually). Continue independent local work meanwhile.
+- Existing app: `python3 scripts/product.py launch` from repository (preserved155).
+  Full26-section master remains unfinished; no signing/publication/release/license
+  or visibility change. No unfinished native source edits.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 
