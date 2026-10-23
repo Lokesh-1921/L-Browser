@@ -233,3 +233,31 @@ startup/library warnings and limits are in the
 Active155 pin and all78 original patches remain unchanged; next is a separate
 reviewed156 port and product build/runtime acceptance. This is not public release
 or engine-security triage completion.
+
+### Separate156 source port —23October
+
+The78 original155 patches/branch remain intact. A separate
+`patches/engine-156.0.8078.48/series.json` records the78 ported commits, individual
+patch hashes/trees and original commit mappings. Read its README before replay;
+this machine already has the integration branch, so do not apply twice.
+
+```sh
+python3 scripts/check_patch_candidate.py --candidate d0c02bfad08ec92a6ffcf989e53cd995e6381a4c --series patches/engine-156.0.8078.48/series.json
+```
+
+The existing assessment tool defaults to the active155 series. Its explicit series
+option confines files to the repository patches directory and refuses symlinks;
+all application remains in a temporary index. Actual78-patch replay matches the
+captured final tree exactly.13 focused cases and all148 Python tests passed.
+Nine reviewed conflict points preserve upstream156 message removals, new sidebar
+layout/controller ownership and GN target separation. No upstream security change
+was intentionally reverted to make an old product hunk fit. This source review is
+not proof of comprehensive security compatibility.
+
+GN generation passed and a two-job incremental product compile is running; source
+and runtime acceptance are separate. The clean156 output was preserved as a whole
+APFS clone before reusing its original build directory. Do not run active155
+product tooling against the156 source: the active lock/series remain unchanged
+until product build/runtime verification. Dated
+[port evidence](../reports/verified/2026-10-23-engine-156-port.json) and STATUS
+record the actual state, log and next action.

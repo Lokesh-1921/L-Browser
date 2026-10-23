@@ -1,0 +1,64 @@
+From 7ae7afc0a3e0a230bb21d5607aa709e1170863a3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:38:18 +0530
+Subject: [PATCH] Close native omnibox suggestions before regenerating the
+ themed frame
+
+---
+ chrome/browser/ui/views/frame/browser_view.cc      |  7 +++++++
+ .../new_tab_page_third_party_handler.cc            | 14 ++++++++++----
+ 2 files changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index b68f089aeb..06c3c07ac6 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -198,6 +198,7 @@
+ #include "chrome/browser/ui/views/omnibox/omnibox_popup_closer.h"
+ #include "chrome/browser/ui/views/omnibox/omnibox_popup_view_browser_view.h"
+ #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
++#include "chrome/browser/ui/views/omnibox/omnibox_popup_closer.h"
+ #include "chrome/browser/ui/views/page_action/page_action_view.h"
+ #include "chrome/browser/ui/views/permissions/chip/permission_dashboard_view.h"
+ #include "chrome/browser/ui/views/profiles/avatar_toolbar_button.h"
+@@ -3195,6 +3196,12 @@ void BrowserView::ConfirmBrowserCloseWithPendingDownloads(
+ }
+ 
+ void BrowserView::UserChangedTheme(BrowserThemeChangeType theme_change_type) {
++  // A macOS frame regeneration can destroy a suggestion widget before its
++  // omnibox state transitions. Close it through the existing controller first;
++  // keep the user's edit text and all popup-state validation intact.
++  if (auto* closer = omnibox::OmniboxPopupCloser::From(browser())) {
++    closer->CloseWithReason(omnibox::PopupCloseReason::kOther);
++  }
+   browser_widget()->UserChangedTheme(theme_change_type);
+   // Because the theme change may cause the browser frame to be regenerated,
+   // which can mess with tutorials (which expect their bubble anchors to remain
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index ad85330fc8..2c62674ffd 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -89,10 +89,16 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+     return;
+   }
+   auto* theme = ThemeServiceFactory::GetForProfile(profile_);
+-  theme->SetBrowserColorScheme(
+-      static_cast<ThemeService::BrowserColorScheme>(value->color_scheme));
+-  theme->SetUserColor(value->accent_color.empty() ? std::nullopt :
+-                     std::make_optional<SkColor>(0xff000000 | rgb));
++  const auto scheme =
++      static_cast<ThemeService::BrowserColorScheme>(value->color_scheme);
++  if (theme->GetBrowserColorScheme() != scheme) {
++    theme->SetBrowserColorScheme(scheme);
++  }
++  const auto color = value->accent_color.empty() ? std::nullopt :
++                     std::make_optional<SkColor>(0xff000000 | rgb);
++  if (theme->GetUserColor() != color || theme->UsingExtensionTheme()) {
++    theme->SetUserColor(color);
++  }
+   auto* prefs = profile_->GetPrefs();
+   prefs->SetInteger(prefs::kVerticalTabsUncollapsedWidth, value->sidebar_width);
+   prefs->SetBoolean(l_browser::prefs::kStartShowClock, value->show_clock);
+-- 
+2.54.0 (Apple Git-157)
+

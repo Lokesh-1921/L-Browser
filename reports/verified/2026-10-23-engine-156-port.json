@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "native_source_port_replay_only",
+  "upstream_commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "upstream_version": "156.0.8078.48",
+  "native_branch": "codex/l-browser-port-156.0.8078.48",
+  "native_head": "33364f10854c6f8f2dbbabb5d08a2a2b176988d7",
+  "native_tree": "82c380e2f2308665ac35b6bbc61c717da775fa58",
+  "original_product_head": "616daf6f9f73fe43c7d27e868e1086d49929184d",
+  "original_series_retained": true,
+  "ported_commits": 78,
+  "series_file": "patches/engine-156.0.8078.48/series.json",
+  "exact_index_replay_passed": true,
+  "source_unchanged_by_replay": true,
+  "gn_generation_passed": true,
+  "compile": "running_two_jobs_not_accepted",
+  "product_runtime": "not_run",
+  "baseline_archive": "out/UpstreamArm64-156.0.8078.48-CleanCheckpoint",
+  "conflict_resolution": [
+    "0001: rebrand current156 message bodies; retain upstream message removals and revised copy.",
+    "0005/0034/0039: keep156 delegated vertical-sidebar layout and organizer focus, reserve utility-rail width and hide real tab content in focus mode; no obsolete FlexLayout restoration.",
+    "0009/0020: move profile-wide width/collapse preference listeners into156 VerticalTabStripStateControllerImpl; retain abstract interface.",
+    "0005/0028/0036: retain156 GN target/source splits; add only product rail/spaces/command sources instead of reintroducing moved upstream implementation files.",
+    "0027: retain browser-view-header dependency and add product-token dependency."
+  ],
+  "limitations": [
+    "Source applicability and exact replay do not establish API compatibility, successful compilation, runtime behavior or security freshness.",
+    "Active155 lock and series unchanged until complete156 product acceptance.",
+    "Baseline Revision field remains zeros; follow up build metadata separately."
+  ]
+}

@@ -1,0 +1,153 @@
+From edf1863f5268b7004b32513bb760072576039044 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 20:02:01 +0530
+Subject: [PATCH] Retire stale notebook refreshes and focus visible widget
+ editor
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |  1 +
+ .../new_tab_page_third_party.html             |  4 ++--
+ .../new_tab_page_third_party.ts               |  2 +-
+ .../notebook_refresh.ts                       | 11 ++++++++++
+ .../new_tab_page_third_party/notebook_view.ts | 22 +++++++++++--------
+ 5 files changed, 28 insertions(+), 12 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/notebook_refresh.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index de39303555..9307bb02ab 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -21,6 +21,7 @@ build_webui("build") {
+     "notebook_model.ts",
+     "notebook_store.ts",
+     "notebook_view.ts",
++    "notebook_refresh.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index e26568b6a7..28409f6feb 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -186,7 +186,7 @@
+   <div id="wallpaper"></div>
+   <div id="live-wallpaper" hidden aria-hidden="true"><video id="video-wallpaper" muted loop playsinline preload="metadata" disablepictureinpicture></video><img id="video-poster" alt=""></div>
+   <main class="scene-page">
+-    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="open-notebook">Notebook</button><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
++    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="open-notebook" hidden>Notebook</button><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
+     <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
+     <form id="navigation" role="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Where will you go next?"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
+     <section id="destinations" aria-label="Destinations"><h2>YOUR DESTINATIONS</h2><cr-most-visited reflow-on-overflow></cr-most-visited></section>
+@@ -303,7 +303,7 @@
+       <label class="field">Local notebook<input id="show-notebook" type="checkbox"></label>
+       <label class="field">Heading and introduction<input id="show-greeting" type="checkbox"></label>
+       <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
+-      <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer state stays on this Mac, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
++      <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer and notebook contents stay in this profile, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
+     </section>
+     <section id="panel-performance" role="tabpanel" aria-labelledby="section-performance" hidden>
+       <label class="field">Scene performance<select id="scene-quality"><option value="0">Still</option><option value="1">Balanced</option><option value="2">Expressive</option></select></label>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index e58694be2a..a91b11671b 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -424,8 +424,8 @@ function updateScene() {
+ element('widget-canvas').addEventListener('focusin',updateScene);
+ element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
+ function setCanvasEditing(value:boolean) {
+-  if(value){widgetEditor.begin();}else{widgetEditor.end();}
+   canvasEditing=value; element('canvas-editor').hidden=!value;
++  if(value){widgetEditor.begin();}else{widgetEditor.end();}
+   element('widget-canvas').toggleAttribute('data-editing',value);
+   element('customize').toggleAttribute('disabled',value);
+   element('open-notebook').toggleAttribute('disabled',value);
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_refresh.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_refresh.ts
+new file mode 100644
+index 0000000000..218c3dfb13
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_refresh.ts
+@@ -0,0 +1,11 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++// A hidden/retired editor or a newer read/save must not accept an older result.
++export class NotebookRefresh {
++  private generation=0;
++  invalidate(){++this.generation;}
++  async run<T>(read:()=>Promise<T>,accept:(value:T)=>void,reject:(error:unknown)=>void){
++    const generation=++this.generation;
++    try{const value=await read();if(generation===this.generation){accept(value);}}
++    catch(error){if(generation===this.generation){reject(error);}}
++  }
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+index 84c2c1ceb7..62ce33a2b0 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+@@ -2,11 +2,13 @@
+ import {emptyContent,emptyRecord,NotebookConflict,validateContent} from './notebook_model.js';
+ import type {NotebookContent,NotebookRecord} from './notebook_model.js';
+ import {readNotebook,saveNotebook} from './notebook_store.js';
++import {NotebookRefresh} from './notebook_refresh.js';
+ export class NotebookView {
+   private record:NotebookRecord=emptyRecord();private draft:NotebookContent=emptyContent();
+   private held:NotebookContent|null=null;private conflict:NotebookRecord|null=null;
+   private busy=false;private ready=false;private channel:BroadcastChannel|null=null;
+   private widgetEnabled=false;private disposed=false;
++  private refresh=new NotebookRefresh();private refreshPending=false;
+   private root:HTMLDialogElement;private changed:()=>void;
+   private el<T extends HTMLElement>(id:string):T{return document.getElementById(id) as T;}
+   constructor(root:HTMLDialogElement,changed:()=>void){
+@@ -35,12 +37,12 @@ export class NotebookView {
+     window.addEventListener('beforeunload',e=>{if(this.root.open&&this.dirty()){e.preventDefault();e.returnValue='';}});
+     document.addEventListener('visibilitychange',()=>this.lifecycle());
+     window.addEventListener('pageshow',()=>this.lifecycle());
+-    window.addEventListener('pagehide',e=>{if(!e.persisted){this.disposed=true;}this.channel?.close();this.channel=null;});
++    window.addEventListener('pagehide',e=>{this.refresh.invalidate();if(!e.persisted){this.disposed=true;}this.channel?.close();this.channel=null;});
+   }
+   setWidgetEnabled(value:boolean){if(this.widgetEnabled===value){return;}this.widgetEnabled=value;this.lifecycle();}
+   private lifecycle(){
+     if(this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){
+-      this.channel?.close();this.channel=null;return;
++      this.refresh.invalidate();this.channel?.close();this.channel=null;return;
+     }
+     if(!this.channel){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());void this.external();}
+   }
+@@ -54,27 +56,29 @@ export class NotebookView {
+   private note(text:string){this.el('notebook-status').textContent=text;}
+   async open(){
+     if(this.root.open){this.el('notebook-note').focus();return;}
+-    this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
++    this.refresh.invalidate();this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
+     try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');}
+     catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
+     finally{this.busy=false;this.controls();if(this.ready&&this.root.open&&document.hasFocus()){this.el('notebook-note').focus();}}
+-    this.lifecycle();
++    this.lifecycle();this.flushRefresh();
+   }
++  private flushRefresh(){if(this.refreshPending){this.refreshPending=false;void this.external();}}
+   private async external(){
+-    if(this.busy||this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){return;}
+-    try{const record=await readNotebook();if(this.disposed){return;}if(record.current.revision===this.record.current.revision){this.renderWidget();return;}
++    if(this.disposed||document.visibilityState!=='visible'||(!this.root.open&&!this.widgetEnabled)){return;}
++    if(this.busy){this.refreshPending=true;return;}
++    await this.refresh.run(readNotebook,record=>{if(record.current.revision===this.record.current.revision){this.renderWidget();return;}
+       if(this.root.open&&this.dirty()){this.conflict=record;this.controls();this.note('Another tab saved. Your draft is unchanged; review the saved text below.');}
+       else{this.record=record;this.draft=structuredClone(record.current.content);if(this.root.open){this.render();this.note('Updated from another tab.');}else{this.renderWidget();}}
+-    }catch(e){this.note(e instanceof Error?e.message:'Could not refresh notebook.');this.el('notebook-summary').textContent='Notebook unavailable. Open it to inspect the problem.';}
++    },e=>{this.note(e instanceof Error?e.message:'Could not refresh notebook.');this.el('notebook-summary').textContent='Notebook unavailable. Open it to inspect the problem.';});
+   }
+   private async save(replace:boolean){
+     if(this.busy||!this.ready||(!replace&&this.conflict)){return;}
+-    this.busy=true;this.controls();
++    this.refresh.invalidate();this.busy=true;this.controls();
+     try{const content=validateContent(this.draft);const base=replace?this.conflict!.current.revision:this.record.current.revision;
+       this.record=await saveNotebook(base,content);this.draft=structuredClone(this.record.current.content);this.conflict=null;this.held=null;
+       this.channel?.postMessage(this.record.current.revision);this.render();this.note('Saved on this Mac. Earlier saved versions remain below.');
+     }catch(e){if(e instanceof NotebookConflict){this.conflict=e.record;}this.note(e instanceof Error?e.message:'Could not save notebook.');}
+-    finally{this.busy=false;this.controls();}
++    finally{this.busy=false;this.controls();this.flushRefresh();}
+   }
+   private close(discard:boolean){
+     if(this.busy){return;}
+-- 
+2.54.0 (Apple Git-157)
+

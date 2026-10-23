@@ -1,0 +1,46 @@
+From 8d6a5b61912f69599fb185d2d1f3fd44e8dfef13 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:51:55 +0530
+Subject: [PATCH] Refresh space controls after session-restorer cleanup
+
+---
+ .../browser/ui/views/frame/l_browser_spaces_view.cc  | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 9ac1cd4de2..b9d4ec5cc1 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -170,12 +170,12 @@ class SpacesView : public views::View,
+                          browser->GetProfile()) == ExitType::kCrashed;
+     if (auto* exit = ExitTypeService::GetInstanceForProfile(browser->GetProfile())) {
+       exit->AddCrashAckCallback(base::BindOnce(
+-          &SpacesView::ScheduleRefresh, weak_factory_.GetWeakPtr()));
++          &SpacesView::RecoveryFinished, weak_factory_.GetWeakPtr()));
+     }
+     session_restored_ = SessionRestore::RegisterOnSessionRestoredCallback(
+         base::BindRepeating([](SpacesView* self, Profile* profile, int) {
+           if (profile == self->browser_->GetProfile()) {
+-            self->ScheduleRefresh();
++            self->RecoveryFinished();
+           }
+         }, base::Unretained(this)));
+     model_->AddObserver(this);
+@@ -498,6 +498,14 @@ class SpacesView : public views::View,
+     WriteSpaces(prefs_, *data);
+     return local;
+   }
++  void RecoveryFinished() {
++    // SessionRestore notifies before posting its own deletion. Defer the
++    // coalesced refresh by another task so IsRestoring no longer sees it; tab
++    // model events may already have queued a refresh before that deletion.
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE, base::BindOnce(&SpacesView::ScheduleRefresh,
++                                 weak_factory_.GetWeakPtr()));
++  }
+   void ScheduleRefresh() {
+     if (refresh_pending_) {
+       return;
+-- 
+2.54.0 (Apple Git-157)
+

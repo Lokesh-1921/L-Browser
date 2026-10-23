@@ -1,0 +1,36 @@
+From f7d01016d52be62ce69c7dd80bb4ce321411d791 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 22:54:10 +0530
+Subject: [PATCH] Keep keyboard focus in the studio opened by the native rail
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 30c2a13fc7..cda67e658e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -21,6 +21,7 @@
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+ #include "components/vector_icons/vector_icons.h"
++#include "content/public/browser/web_contents.h"
+ #include "project_l/design_tokens.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -186,6 +187,11 @@ class LBrowserRail : public views::View {
+         GURL("chrome://new-tab-page-third-party/#appearance"));
+     params.path_behavior = NavigateParams::IGNORE_AND_NAVIGATE;
+     Navigate(&params);
++    // The new-tab URL normally transfers focus to the omnibox. This action
++    // opens an interactive studio, so retain keyboard focus in its WebContents.
++    if (params.navigated_or_inserted_contents) {
++      params.navigated_or_inserted_contents->Focus();
++    }
+   }
+   void OnCommandsClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+-- 
+2.54.0 (Apple Git-157)
+

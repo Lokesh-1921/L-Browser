@@ -1,0 +1,105 @@
+From 4bbe8f969b63c759673079654db4c766788c7c4c Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:00:25 +0530
+Subject: [PATCH] Clarify private search and keep navigation hints accurate
+ after shortcut edits
+
+---
+ .../new_tab_page_third_party.html             |  2 +-
+ .../ui/views/frame/l_browser_commands_view.cc | 32 ++++++++++++++-----
+ 2 files changed, 25 insertions(+), 9 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 5ea8d31623..3c01d5b3f7 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -93,7 +93,7 @@
+   <main>
+     <header id="start-header"><div id="greeting"><h1>Make room for what matters.</h1><p>Your tabs. Your space. L Browser.</p></div><time id="clock" hidden><strong></strong><span></span></time></header>
+     <form id="navigation" role="search"><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search or enter a web address"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
+-    <p class="hint">⌘L · Address bar &nbsp; ⇧⌘P · Browser commands</p>
++    <p class="hint">⌘L · Address bar &nbsp; Commands and shortcuts in the rail</p>
+     <section id="destinations" aria-label="Destinations"><h2>Destinations</h2><p class="notice">Keep the places you return to close at hand.</p><cr-most-visited reflow-on-overflow></cr-most-visited></section>
+     <footer><span id="tagline" class="notice">A personal place to begin.</span><button id="customize">Customize</button></footer>
+     <p id="message" role="status" aria-live="polite"></p>
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 71333280e9..dbb11bebb4 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_shortcuts_view.h"
+ #include "components/bookmarks/browser/bookmark_model.h"
+ #include "components/bookmarks/browser/bookmark_node.h"
+ #include "components/bookmarks/browser/bookmark_utils.h"
+@@ -109,7 +110,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
+     search_ = body->AddChildView(std::make_unique<views::Textfield>());
+-    search_->SetPlaceholderText(u"Search tabs, bookmarks, history and actions");
++    search_->SetPlaceholderText(IsPrivateContext()
++        ? u"Search private tabs and browser actions"
++        : u"Search tabs, bookmarks, history and actions");
+     search_->GetViewAccessibility().SetName(u"Search browser");
+     search_->SetPreferredSize(gfx::Size(420, 36));
+     search_->set_controller(this);
+@@ -144,7 +147,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       buttons_.push_back(button);
+     }
+     auto* hint = body->AddChildView(std::make_unique<views::Label>(
+-        browser_->GetProfile()->IsOffTheRecord()
++        IsPrivateContext()
+           ? u"Private tabs and actions only · ↑ ↓ select · Return open"
+           : u"Local results · ↑ ↓ select · Return open · Esc return"));
+     hint->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+@@ -185,6 +188,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     return true;
+   }
+  private:
++  bool IsPrivateContext() const {
++    return browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession();
++  }
+   bool Scope(int kind) const {
+     const size_t selected = scope_->GetSelectedIndex().value_or(0);
+     const int scope = scope_ids_[selected];
+@@ -241,8 +247,14 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null() : !focus_.is_null();
+-        if (available && Matches(extra.text))
+-          results_.push_back({u"Action · " + std::u16string(extra.text), {}, {}, extra.id});
++        if (available && Matches(extra.text)) {
++          std::u16string label = u"Action · " + std::u16string(extra.text);
++          if (extra.id == -3) {
++            label += u"    " + GetLBrowserShortcuts(
++                profile->GetOriginalProfile()->GetPrefs())[1].GetShortcutText();
++          }
++          results_.push_back({std::move(label), {}, {}, extra.id});
++        }
+       }
+     }
+     if (!profile->IsOffTheRecord() && !profile->IsGuestSession()) {
+@@ -304,10 +316,14 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         buttons_[i]->SetEnabled(results_[i].enabled);
+       }
+     }
+-    status_->SetText(!error.empty() ? error : history_pending_ ? u"Searching local history…"
+-        : results_.empty() ? u"No matching results"
+-        : query_.empty() ? u"Start typing to include history · Up to 8 results per source"
+-        : u"Matching tabs, actions and saved pages · Up to 8 per source");
++    std::u16string message;
++    if (!error.empty()) message = std::move(error);
++    else if (history_pending_) message = u"Searching local history…";
++    else if (results_.empty()) message = u"No matching results";
++    else if (IsPrivateContext()) message = u"Private tabs and browser actions";
++    else if (query_.empty()) message = u"Start typing to include history · Up to 8 results per source";
++    else message = u"Matching tabs, actions and saved pages · Up to 8 per source";
++    status_->SetText(message);
+     PaintSelection();
+     SizeToContents();
+   }
+-- 
+2.54.0 (Apple Git-157)
+

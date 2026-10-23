@@ -1,0 +1,103 @@
+From ab4aefa14bdcc9e03698c6baed291123711b015d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:47:57 +0530
+Subject: [PATCH] Restore the selected space after native startup restoration
+ is idle
+
+---
+ .../ui/views/frame/l_browser_spaces_view.cc   | 39 +++++++++++++++++--
+ 1 file changed, 35 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 2d86fa9a7e..6965e2da3c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -9,6 +9,7 @@
+ #include <vector>
+ 
+ #include "base/feature_list.h"
++#include "base/callback_list.h"
+ #include "base/functional/bind.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+@@ -18,9 +19,11 @@
+ #include "base/uuid.h"
+ #include "base/values.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/sessions/session_restore.h"
+ #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -157,6 +160,14 @@ class SpacesView : public views::View,
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
+     GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
+     GetViewAccessibility().SetName(u"Spaces");
++    startup_window_ = ProfileBrowserCollection::GetForProfile(
++                          browser->GetProfile())->GetSize() <= 1;
++    session_restored_ = SessionRestore::RegisterOnSessionRestoredCallback(
++        base::BindRepeating([](SpacesView* self, Profile* profile, int) {
++          if (profile == self->browser_->GetProfile()) {
++            self->ScheduleRefresh();
++          }
++        }, base::Unretained(this)));
+     model_->AddObserver(this);
+     registrar_.Init(prefs_);
+     registrar_.Add(l_browser::prefs::kSpaces,
+@@ -357,6 +368,10 @@ class SpacesView : public views::View,
+     return false;
+   }
+ 
++  void AddedToWidget() override {
++    views::View::AddedToWidget();
++    ScheduleRefresh();
++  }
+   void OnInitialized() override { ready_ = true; ScheduleRefresh(); }
+   void OnWillBeDestroyed() override {
+     service_->RemoveObserver(this);
+@@ -453,12 +468,26 @@ class SpacesView : public views::View,
+       }
+       for (const auto& space : spaces) {
+         auto group = service_->GetGroup(base::Uuid::ParseLowercase(space.group));
+-        if (space.id == selected && group && group->local_group_id() &&
+-            model_->group_model()->ContainsTabGroup(*group->local_group_id())) {
++        if (space.id != selected) {
++          continue;
++        }
++        if (group && group->local_group_id()) {
++          if (model_->group_model()->ContainsTabGroup(*group->local_group_id())) {
++            restore_done_ = true;
++            model_->SetFocusedGroup(*group->local_group_id());
++          }
++          // If already open elsewhere, its own window handles restoration.
++          // Never activate it or duplicate tabs from a new/unrelated window.
++        } else if (startup_window_ && GetWidget() && GetWidget()->IsVisible() &&
++                   model_->count() > 0 &&
++                   !SessionRestore::IsRestoring(browser_->GetProfile())) {
++          // A normal "new tab" startup does not restore session windows. Once
++          // restoration is idle and the local saved-group service is ready,
++          // reopen the selected space through Chromium's existing backend.
+           restore_done_ = true;
+-          model_->SetFocusedGroup(*group->local_group_id());
+-          break;
++          Select(space.id);
+         }
++        break;
+       }
+     }
+     // Keep the manager's anchor stable for the lifetime of its popup.
+@@ -519,6 +548,8 @@ class SpacesView : public views::View,
+   raw_ptr<TabStripModel> model_;
+   raw_ptr<tab_groups::TabGroupSyncService> service_;
+   PrefChangeRegistrar registrar_;
++  base::CallbackListSubscription session_restored_;
++  bool startup_window_ = false;
+   bool ready_ = false;
+   bool restore_done_ = false;
+   bool refresh_pending_ = false;
+-- 
+2.54.0 (Apple Git-157)
+

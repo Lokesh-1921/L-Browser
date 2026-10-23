@@ -1,0 +1,93 @@
+From 8efbd2a854163bfed1c0a42bb4e7c524a1fab051 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 20:15:37 +0530
+Subject: [PATCH] Gate unconfigured AI Mode eligibility and background requests
+ at embedder boundary
+
+---
+ .../aim_eligibility_service_factory.cc           |  2 ++
+ .../omnibox/browser/aim_eligibility_service.cc   | 16 ++++++++++++++--
+ .../omnibox/browser/aim_eligibility_service.h    |  4 ++++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/autocomplete/aim_eligibility_service_factory.cc b/chrome/browser/autocomplete/aim_eligibility_service_factory.cc
+index db99292ecd..91e28512c8 100644
+--- a/chrome/browser/autocomplete/aim_eligibility_service_factory.cc
++++ b/chrome/browser/autocomplete/aim_eligibility_service_factory.cc
+@@ -31,6 +31,8 @@ namespace {
+ AimEligibilityService::Configuration CreateConfiguration(
+     bool is_off_the_record) {
+   AimEligibilityService::Configuration config;
++  // L Browser has no configured AI provider. Ordinary search remains available.
++  config.allow_ai_mode = false;
+   config.is_off_the_record = is_off_the_record;
+   config.full_version_list =
+       embedder_support::GetUserAgentMetadata().SerializeBrandFullVersionList();
+diff --git a/components/omnibox/browser/aim_eligibility_service.cc b/components/omnibox/browser/aim_eligibility_service.cc
+index d0d003c8ce..91f413fea9 100644
+--- a/components/omnibox/browser/aim_eligibility_service.cc
++++ b/components/omnibox/browser/aim_eligibility_service.cc
+@@ -365,10 +365,10 @@ AimEligibilityService::AimEligibilityService(
+           omnibox::kAimStartupRequestDelayedUntilNetworkAvailableEnabled);
+   bool is_offline = net::NetworkChangeNotifier::IsOffline();
+ 
+-  if (startup_request_enabled &&
++  if (configuration_.allow_ai_mode && startup_request_enabled &&
+       startup_request_delayed_until_network_available_enabled && is_offline) {
+     net::NetworkChangeNotifier::AddNetworkChangeObserver(this);
+-  } else if (startup_request_enabled) {
++  } else if (configuration_.allow_ai_mode && startup_request_enabled) {
+     startup_request_sent_ = true;
+     ScheduleServerEligibilityRequest(RequestSource::kStartup, locale);
+   }
+@@ -438,6 +438,10 @@ bool AimEligibilityService::IsAimAllowedByDse() const {
+ }
+ 
+ bool AimEligibilityService::IsAimAllowedByFeatureAndPolicy() const {
++  if (!configuration_.allow_ai_mode) {
++    return false;
++  }
++
+   // Kill switch: If AIM is completely disabled, return false.
+   if (!base::FeatureList::IsEnabled(omnibox::kAimEnabled)) {
+     return false;
+@@ -1084,6 +1088,10 @@ GURL AimEligibilityService::GetRequestUrl(
+ void AimEligibilityService::ScheduleServerEligibilityRequest(
+     RequestSource request_source,
+     const std::string& locale) {
++  if (!configuration_.allow_ai_mode) {
++    return;
++  }
++
+   bool is_debounced = false;
+   if (base::FeatureList::IsEnabled(omnibox::kAimEligibilityServiceDebounce)) {
+     if (request_debounce_timer_.IsRunning()) {
+@@ -1102,6 +1110,10 @@ void AimEligibilityService::ScheduleServerEligibilityRequest(
+ void AimEligibilityService::StartServerEligibilityRequest(
+     RequestSource request_source,
+     const std::string& locale) {
++  if (!configuration_.allow_ai_mode) {
++    return;
++  }
++
+   if (IsManualOverrideActive() && request_source != RequestSource::kUser) {
+     return;
+   }
+diff --git a/components/omnibox/browser/aim_eligibility_service.h b/components/omnibox/browser/aim_eligibility_service.h
+index a550dc7c27..d2a66a781e 100644
+--- a/components/omnibox/browser/aim_eligibility_service.h
++++ b/components/omnibox/browser/aim_eligibility_service.h
+@@ -106,6 +106,10 @@ class AimEligibilityService
+ 
+   // Configuration object for the service.
+   struct Configuration {
++    // An embedder without a configured AI integration must not offer AIM or
++    // issue eligibility requests, even when experiments or cached data enable it.
++    bool allow_ai_mode = true;
++
+     // Whether the profile is off-the-record.
+     bool is_off_the_record = false;
+ 
+-- 
+2.54.0 (Apple Git-157)
+

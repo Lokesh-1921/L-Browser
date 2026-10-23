@@ -1,0 +1,80 @@
+From 5ba89acb1e9ff81fca1f4cde32954bb4f9ee0f78 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 14:51:29 +0530
+Subject: [PATCH] Cancel interrupted widget gestures and keep layout controls
+ in a focused editing view
+
+---
+ .../new_tab_page_third_party.html             |  3 +++
+ .../new_tab_page_third_party/widget_editor.ts | 20 ++++++++++++-------
+ 2 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 1401c9286d..648b176c24 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -140,6 +140,9 @@
+     .flow-widget { padding-bottom:44px; }
+     .widget-resize { position:absolute;right:6px;bottom:6px;min-width:32px;min-height:32px;cursor:nwse-resize;touch-action:none;background:var(--well); }
+     #widget-canvas[data-editing] .flow-widget[data-selected] { outline:2px solid var(--accent); }
++    body[data-widget-editing] #start-header,body[data-widget-editing] #navigation,body[data-widget-editing] #destinations,body[data-widget-editing] .scene-footer { display:none; }
++    body[data-widget-editing] #widget-canvas { margin-top:0; }
++    body[data-widget-editing] .scene-topline { margin-bottom:20px; }
+     .canvas-heading,.canvas-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+     .canvas-heading h2 {margin:0;font-size:16px;} .canvas-heading label {display:flex;gap:8px;align-items:center;font-size:12px;}
+     .canvas-controls {margin-top:12px;} #canvas-size {color:var(--muted);font-size:12px;}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+index f5b3c63843..1e5d91fd3e 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+@@ -19,13 +19,6 @@ export class WidgetEditor {
+           e.preventDefault();this.selected=id;handle.focus();handle.setPointerCapture(e.pointerId);
+           this.gesture={id,kind,x:e.clientX,y:e.clientY,base:pickLayout(this.adapter.state()),pointer:e.pointerId,handle};this.render();
+         },{signal});
+-        handle.addEventListener('pointermove',e=>{
+-          const g=this.gesture;if(!g||g.handle!==handle){return;}
+-          const v=changeWidget(g.base,g.id,g.kind,e.clientX-g.x,e.clientY-g.y,this.canvas.clientWidth,this.baseHeight(),this.visible());
+-          this.adapter.draft(v);this.render();
+-        },{signal});
+-        handle.addEventListener('pointerup',()=>this.endGesture(true),{signal});
+-        handle.addEventListener('pointercancel',()=>this.endGesture(false),{signal});
+         handle.addEventListener('lostpointercapture',()=>this.endGesture(false),{signal});
+         handle.addEventListener('keydown',e=>{
+           if(!this.editing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){return;}
+@@ -33,6 +26,13 @@ export class WidgetEditor {
+         },{signal});
+       }
+     }
++    window.addEventListener('pointermove',e=>this.moveGesture(e),{signal,capture:true});
++    window.addEventListener('pointerup',()=>this.endGesture(true),{signal,capture:true});
++    window.addEventListener('mouseup',()=>this.endGesture(true),{signal,capture:true});
++    window.addEventListener('pointercancel',()=>this.endGesture(false),{signal,capture:true});
++    // Cancelling an unfinished drag on focus loss is distinct from page visibility.
++    // The media/scene lifecycle never treats native address-bar focus as hiding.
++    window.addEventListener('blur',()=>this.endGesture(false),{signal});
+     this.el<HTMLSelectElement>('canvas-widget').addEventListener('change',()=>{this.selected=this.el<HTMLSelectElement>('canvas-widget').value as WidgetId;this.render();},{signal});
+     this.el<HTMLInputElement>('canvas-lock').addEventListener('change',()=>this.apply({...pickLayout(this.adapter.state()),widgetLayoutLocked:this.el<HTMLInputElement>('canvas-lock').checked}),{signal});
+     this.el('canvas-undo').addEventListener('click',()=>this.restore(false),{signal});
+@@ -70,6 +70,11 @@ export class WidgetEditor {
+     this.apply(changeWidget(this.adapter.state(),this.selected,kind,dx,dy,this.canvas.clientWidth,this.baseHeight(),this.visible()));
+     this.note(`${this.selected==='clock'?'Clock':'Timer'} ${kind==='move'?'position':'size'} updated.`);
+   }
++  private moveGesture(e:PointerEvent){
++    const g=this.gesture;if(!g||g.pointer!==e.pointerId){return;}
++    this.adapter.draft(changeWidget(g.base,g.id,g.kind,e.clientX-g.x,e.clientY-g.y,
++        this.canvas.clientWidth,this.baseHeight(),this.visible()));this.render();
++  }
+   private endGesture(commit:boolean){
+     const g=this.gesture;if(!g){return;}this.gesture=null;
+     if(g.handle.hasPointerCapture(g.pointer)){g.handle.releasePointerCapture(g.pointer);}
+@@ -97,6 +102,7 @@ export class WidgetEditor {
+       this.el<HTMLButtonElement>(`${id}-handle`).disabled=this.editing&&locked;
+     }
+     this.canvas.toggleAttribute('data-editing',this.editing);
++    document.body.toggleAttribute('data-widget-editing',this.editing);
+     const select=this.el<HTMLSelectElement>('canvas-widget');
+     for(const option of select.options){option.disabled=!visible.includes(option.value as WidgetId);}
+     select.value=this.selected;select.disabled=visible.length===0;
+-- 
+2.54.0 (Apple Git-157)
+

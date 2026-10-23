@@ -5,7 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 clean baseline accepted; product port next
+## Active continuation —156 product port captured; first compile running
+
+- Clean156 baseline checkpoint **8be924169c04d98d96dd9cda3dd4d086c2c1c022** pushed
+  normally; private feature branch SHA matched. Bounded native baseline accepted.
+- All78 native commits ported on `codex/l-browser-port-156.0.8078.48`, head
+  `33364f10854c6f8f2dbbabb5d08a2a2b176988d7`, clean source. Original155 branch/head
+  and all original patches remain unchanged. Separate captured series
+  `patches/engine-156.0.8078.48/series.json` replays exactly to
+  `82c380e2f2308665ac35b6bbc61c717da775fa58`. The9 port conflicts were reviewed;
+  retain156 delegated layout/controller implementation/GN modularization.
+- GN generation passed. First incremental product compile active: tool session28839,
+  autoninja45019/siso45057, two local jobs. It reuses
+  `out/UpstreamArm64-156.0.8078.48`; verified clean baseline preserved whole-tree by
+  APFS copy-on-write at `out/UpstreamArm64-156.0.8078.48-CleanCheckpoint`.
+  Old155 outputs retained. Do not edit source, duplicate build or launch partial app.
+- Build stdout after initial batch is logged to
+  `~/project-l-work/logs/engine-156-product-build.log`; initial batch remains in tool
+  session28839. Siso also records `siso_output`, `siso.INFO`, `siso_failed_commands.sh`
+  and `.ninja_log` inside the candidate output. Root tool/tests edits and captured
+  port series are uncommitted pending checkpoint review.13 focused assessment
+  tests, all148 Python tests and the project validator pass.
+- Next: inspect/wait existing compilation; resolve actual compiler/API failures only
+  after it exits, export each additional integration commit to this candidate
+  series, replay/rebuild. If successful, inspect plist/arm64/hash and launch only an
+  owned product156 fixture profile, run native/scene/Keychain/private regressions.
+  Do not promote active155 pin or claim156 product acceptance before runtime checks.
+  Product baseline/status history below remains dated evidence. Full26-section
+  inventory stays partial; no production protection center/release claim.
+
+## Previous checkpoint —156 clean baseline accepted; product port next
 
 - **Chromium156.0.8078.48 clean baseline built and passed bounded native launch
   checks** on23October. Original build exited successfully:56,893 actions,

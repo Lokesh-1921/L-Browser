@@ -1,0 +1,677 @@
+From 4b37f0f2614edc3f70d323d7a3f92241bfd14a82 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:42:22 +0530
+Subject: [PATCH] Build a live Crimson start canvas with reversible timer
+ arrangement and calm mode
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |   2 +
+ .../appearance_schema.ts                      |  29 +++-
+ .../new_tab_page_third_party/flow_scene.ts    |  80 +++++++++++
+ .../new_tab_page_third_party/flow_widgets.ts  |  56 ++++++++
+ .../new_tab_page_third_party.html             |  98 +++++++++++--
+ .../new_tab_page_third_party.ts               | 133 +++++++++++++++---
+ 6 files changed, 357 insertions(+), 41 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/flow_widgets.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index e8ab2e39ac..2e5ccbc3c9 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -12,6 +12,8 @@ build_webui("build") {
+   static_files = [ "new_tab_page_third_party.html" ]
+   ts_files = [
+     "appearance_schema.ts",
++    "flow_scene.ts",
++    "flow_widgets.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+index 5c30f798f2..c5e23913d3 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+@@ -16,16 +16,25 @@ export interface Appearance {
+   showBookmarksBar: boolean;
+   showGreeting: boolean;
+   backgroundStyle: number;
++  visualStyle: number;
++  sceneMode: number;
++  sceneQuality: number;
++  showTimer: boolean;
++  timerX: number;
++  timerY: number;
+ }
+ export const appearanceDefaults: Appearance = {
+-  version:2, colorScheme:0, accentColor:'', sidebarWidth:288,
++  version:3, colorScheme:0, accentColor:'', sidebarWidth:288,
+   showClock:false, showShortcuts:true, density:0, toolbarActions:[],
+   toolbarLabels:false, contentRadius:8, reduceMotion:false,
+   sidebarCollapsed:false, showBookmarksBar:false, showGreeting:true,
+-  backgroundStyle:0,
++  backgroundStyle:0, visualStyle:0, sceneMode:0, sceneQuality:1,
++  showTimer:false, timerX:1000, timerY:0,
+ };
+ const legacyKeys = ['version','colorScheme','accentColor','sidebarWidth','showClock','showShortcuts'];
+ const keys = Object.keys(appearanceDefaults);
++const flowKeys = ['visualStyle','sceneMode','sceneQuality','showTimer','timerX','timerY'];
++const v2Keys = keys.filter(key=>!flowKeys.includes(key));
+ // Flat, bounded data with one allowlisted string array. No URLs or executable content.
+ export function parseAppearance(text: string, fallback: Appearance = appearanceDefaults): Appearance {
+   if (new TextEncoder().encode(text).byteLength > 65536) {
+@@ -36,7 +45,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     throw new Error('Expected an appearance object.');
+   }
+   const data = value as Record<string, unknown>;
+-  const expected = data['version'] === 1 ? legacyKeys : keys;
++  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : keys;
+   if (Object.keys(data).length !== expected.length ||
+       !expected.every(key => Object.prototype.hasOwnProperty.call(data,key))) {
+     throw new Error('Unknown or missing appearance fields.');
+@@ -52,7 +61,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     } else if (c==='"') { quoted=true; }
+     else if (c===':') { ++members; }
+   }
+-  if (members!==expected.length || ![1,2].includes(data['version'] as number) ||
++  if (members!==expected.length || ![1,2,3].includes(data['version'] as number) ||
+       !Number.isInteger(data['colorScheme']) || ![0,1,2].includes(data['colorScheme'] as number) ||
+       typeof data['accentColor']!=='string' || !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
+       !Number.isInteger(data['sidebarWidth']) || (data['sidebarWidth'] as number)<224 ||
+@@ -62,7 +71,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+   }
+   if (data['version']===1) {
+     // Legacy imports do not overwrite layout choices that did not exist in v1.
+-    return {...fallback,...data,version:2,toolbarActions:[...fallback.toolbarActions]} as Appearance;
++    return parseAppearance(JSON.stringify({...fallback,...data,version:3,toolbarActions:[...fallback.toolbarActions]}));
+   }
+   const actions=data['toolbarActions'];
+   if (!Number.isInteger(data['density']) || ![0,1].includes(data['density'] as number) ||
+@@ -75,5 +84,15 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+           .every(key => typeof data[key]==='boolean')) {
+     throw new Error('Invalid or unsupported layout values.');
+   }
++  if(data['version']===2) {
++    return parseAppearance(JSON.stringify({...fallback,...data,version:3}));
++  }
++  if(!Number.isInteger(data['visualStyle']) || ![0,1].includes(data['visualStyle'] as number) ||
++      !Number.isInteger(data['sceneMode']) || ![0,1].includes(data['sceneMode'] as number) ||
++      !Number.isInteger(data['sceneQuality']) || ![0,1,2].includes(data['sceneQuality'] as number) ||
++      typeof data['showTimer']!=='boolean' ||
++      !['timerX','timerY'].every(key=>Number.isInteger(data[key]) && (data[key] as number)>=0 && (data[key] as number)<=1000)) {
++    throw new Error('Invalid or unsupported scene values.');
++  }
+   return {...data,toolbarActions:[...actions]} as unknown as Appearance;
+ }
+diff --git a/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts b/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
+new file mode 100644
+index 0000000000..c5d754c851
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
+@@ -0,0 +1,80 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++// One bounded canvas and clock. No network, shader dependency or page injection.
++export class FlowScene {
++  private context:CanvasRenderingContext2D|null;
++  private frame=0;
++  private heartbeat=0;
++  private lastDraw=0;
++  private lastTick=0;
++  private mode=0;
++  private quality=1;
++  private reduced=false;
++  private blocked=false;
++  private lost=false;
++  private media=matchMedia('(prefers-reduced-motion: reduce)');
++  private contrast=matchMedia('(forced-colors: active)');
++  constructor(private canvas:HTMLCanvasElement,private tick:()=>void,private status:HTMLElement) {
++    this.context=canvas.getContext('2d',{alpha:true});
++    const refresh=()=>this.refresh();
++    document.addEventListener('visibilitychange',refresh);
++    window.addEventListener('focus',refresh); window.addEventListener('blur',refresh);
++    this.media.addEventListener('change',refresh); this.contrast.addEventListener('change',refresh);
++    new ResizeObserver(()=>{this.resize(); this.refresh();}).observe(canvas);
++    canvas.addEventListener('contextlost',()=>{this.lost=true;this.refresh();});
++    canvas.addEventListener('contextrestored',()=>{this.lost=false;this.context=canvas.getContext('2d');this.resize();this.refresh();});
++  }
++  update(mode:number,quality:number,reduced:boolean,blocked:boolean) {
++    this.mode=mode;this.quality=quality;this.reduced=reduced;this.blocked=blocked;
++    this.resize();this.refresh();
++  }
++  private resize() {
++    const bounds=this.canvas.getBoundingClientRect();
++    const max=this.quality===2?1280:960;
++    const scale=Math.min(1,max/Math.max(1,bounds.width), (this.quality===2?720:540)/Math.max(1,bounds.height));
++    const width=Math.max(1,Math.round(bounds.width*scale)),height=Math.max(1,Math.round(bounds.height*scale));
++    if(this.canvas.width!==width||this.canvas.height!==height) {this.canvas.width=width;this.canvas.height=height;}
++  }
++  private refresh() {
++    cancelAnimationFrame(this.frame);clearTimeout(this.heartbeat);this.frame=0;this.heartbeat=0;
++    const visible=document.visibilityState==='visible'&&document.hasFocus();
++    const animated=!!this.context&&!this.lost&&this.mode===1&&this.quality>0&&
++        !this.reduced&&!this.media.matches&&!this.contrast.matches&&!this.blocked;
++    this.canvas.dataset['state']=!this.context||this.lost?'fallback':!visible?'paused':animated?'running':'still';
++    this.status.textContent=!visible?'Paused while this page is inactive.':animated?
++        `Crimson Current · ${this.quality===2?'Expressive':'Balanced'}`:'Still · decorative motion paused';
++    if(!visible) {return;}
++    this.tick();this.draw(0);
++    if(animated) {this.frame=requestAnimationFrame(t=>this.animate(t));}
++    else {this.heartbeat=window.setTimeout(()=>this.refresh(),1000);}
++  }
++  private animate(time:number) {
++    if(document.visibilityState!=='visible'||!document.hasFocus()) {this.refresh();return;}
++    if(time-this.lastTick>=1000) {this.tick();this.lastTick=time;}
++    if(time-this.lastDraw>=1000/(this.quality===2?30:20)) {this.draw(time*.00012);this.lastDraw=time;}
++    this.frame=requestAnimationFrame(t=>this.animate(t));
++  }
++  private draw(time:number) {
++    const c=this.context;if(!c||this.lost) {return;}
++    const w=this.canvas.width,h=this.canvas.height;c.clearRect(0,0,w,h);
++    if(this.contrast.matches) {return;}
++    c.globalCompositeOperation='screen';
++    const styles=getComputedStyle(document.documentElement);
++    const primary=styles.getPropertyValue('--flow-primary').trim()||'#e53950';
++    const interaction=styles.getPropertyValue('--flow-interaction').trim()||'#ff536a';
++    for(let ribbon=0;ribbon<4;ribbon++) {
++      const path=new Path2D();
++      for(let i=0;i<=36;i++) {
++        const u=i/36,x=u*w;
++        const y=h*(.82-u*.58+Math.sin(u*5.2+time+ribbon*.4)*.16+ribbon*.075);
++        if(i===0) {path.moveTo(x,y);} else {path.lineTo(x,y);}
++      }
++      const gradient=c.createLinearGradient(0,h,w,0);
++      gradient.addColorStop(0,'rgba(80,8,33,0)');gradient.addColorStop(.45,primary+'42');
++      gradient.addColorStop(.8,interaction+'94');gradient.addColorStop(1,'rgba(84,8,30,0)');
++      c.strokeStyle=gradient;c.lineWidth=24+ribbon*9;c.lineCap='round';c.globalAlpha=.16;c.stroke(path);
++      c.lineWidth=3+ribbon;c.globalAlpha=.35;c.stroke(path);
++      c.lineWidth=.8;c.globalAlpha=.65;c.stroke(path);
++    }
++    c.globalAlpha=1;c.globalCompositeOperation='source-over';
++  }
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/flow_widgets.ts b/chrome/browser/resources/new_tab_page_third_party/flow_widgets.ts
+new file mode 100644
+index 0000000000..38606767c1
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/flow_widgets.ts
+@@ -0,0 +1,56 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++export interface TimerState {version:number;minutes:number;remaining:number;deadline:number;}
++export const timerDefaults:TimerState={version:1,minutes:25,remaining:1500000,deadline:0};
++export function parseTimer(text:string,now=Date.now()):TimerState {
++  if(text.length>1024) {throw Error('Timer data too large');}
++  const d:unknown=JSON.parse(text);
++  if(!d||typeof d!=='object'||Array.isArray(d)) {throw Error('Invalid timer');}
++  const v=d as Record<string,unknown>;
++  if(Object.keys(v).length!==4||v['version']!==1||!Number.isInteger(v['minutes'])||
++      (v['minutes'] as number)<1||(v['minutes'] as number)>90||
++      !Number.isFinite(v['remaining'])||(v['remaining'] as number)<0||(v['remaining'] as number)>5400000||
++      !Number.isFinite(v['deadline'])||(v['deadline'] as number)<0||(v['deadline'] as number)>now+5400000) {
++    throw Error('Invalid timer');
++  }
++  return v as unknown as TimerState;
++}
++export class FocusTimer {
++  private value={...timerDefaults};
++  private key='l-browser-focus-timer-v1';
++  private input:HTMLInputElement;
++  private toggle:HTMLButtonElement;
++  private output:HTMLElement;
++  private message:HTMLElement;
++  constructor(root:HTMLElement) {
++    this.input=root.querySelector<HTMLInputElement>('#timer-minutes')!;
++    this.toggle=root.querySelector<HTMLButtonElement>('#timer-toggle')!;
++    this.output=root.querySelector('#timer-value')!;this.message=root.querySelector('#timer-message')!;
++    const load=()=>{try {const raw=localStorage.getItem(this.key);if(raw) {this.value=parseTimer(raw);}}catch {this.value={...timerDefaults};}this.render();};
++    load();window.addEventListener('storage',e=>{if(e.key===this.key) {load();}});
++    this.toggle.addEventListener('click',()=>{
++      if(this.value.deadline) {this.value.remaining=Math.max(0,this.value.deadline-Date.now());this.value.deadline=0;}
++      else {if(this.value.remaining<=0) {this.value.remaining=this.value.minutes*60000;}this.value.deadline=Date.now()+this.value.remaining;}
++      this.save();this.render();
++    });
++    root.querySelector('#timer-reset')!.addEventListener('click',()=>{
++      this.value.remaining=this.value.minutes*60000;this.value.deadline=0;this.save();this.render();
++    });
++    this.input.addEventListener('change',()=>{
++      const minutes=Number(this.input.value);
++      if(!Number.isInteger(minutes)||minutes<1||minutes>90) {this.message.textContent='Choose 1–90 minutes.';this.input.value=String(this.value.minutes);return;}
++      this.value={version:1,minutes,remaining:minutes*60000,deadline:0};this.save();this.render();
++    });
++  }
++  private save() {
++    try {localStorage.setItem(this.key,JSON.stringify(this.value));this.message.textContent='';}
++    catch {this.message.textContent='Timer works in this tab; local storage is unavailable.';}
++  }
++  render() {
++    let remaining=this.value.deadline?Math.max(0,this.value.deadline-Date.now()):this.value.remaining;
++    if(this.value.deadline&&remaining===0) {this.value.remaining=0;this.value.deadline=0;this.save();this.message.textContent='Focus complete. Take a breath.';}
++    remaining=Math.ceil(remaining/1000);
++    this.output.textContent=`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`;
++    this.toggle.textContent=this.value.deadline?'Pause':'Start focus';
++    if(document.activeElement!==this.input) {this.input.value=String(this.value.minutes);}
++  }
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index c26d3e5079..dfea52cbca 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -93,20 +93,75 @@
+     #toolbar-order button,#toolbar-palette button { font-size:10px; padding:5px 7px; min-height:28px; }
+     h3 { margin:18px 0 8px; font-size:12px; font-weight:600; }
+     @media(max-width:420px) { dialog { padding:18px; } .presets span { display:none; } .schemes { gap:10px; } }
++    /* Native and WebUI colors share project_l/crimson_tokens.h via loadTimeData. */
++    :root[crimson][dark] { --ink:var(--flow-text,#f5eff2); --muted:var(--flow-secondary,#b9adb5); --surface:var(--flow-surface,#141117); --well:var(--flow-obsidian,#09090d); --edge:#50303e; --accent:var(--flow-interaction,#ff536a); }
++    :root[crimson]:not([dark]) { --surface:#fffafc; --well:#f5eff2; --edge:#d5bbc8; --ink:#29131e; --muted:#67515f; --accent:#a8213a; }
++    body { min-height:100vh; background:var(--surface); }
++    #scene-background { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at 84% 40%,#3c0d24 0,transparent 55%),var(--well); }
++    #scene-background::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#09090de0,transparent 85%); }
++    #flow-canvas { width:100%; height:100%; display:block; }
++    :root:not([crimson]) #scene-background { display:none; }
++    :root[crimson]:not([dark]) #scene-background { opacity:.13; }
++    main.scene-page { width:min(1180px,calc(100% - 64px)); margin:0 auto; padding:24px 0 20px; }
++    .scene-topline { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:38px; }
++    .brand { display:flex; align-items:center; gap:10px; font-size:11px; font-weight:650; letter-spacing:.13em; }
++    .brand small { display:block; margin-top:5px; font-size:9px; color:var(--muted); font-weight:450; letter-spacing:.1em; }
++    .brand-mark { display:grid; place-items:center; width:34px; height:38px; font-size:25px; font-weight:700; color:var(--accent); border-left:2px solid var(--accent); border-bottom:2px solid var(--accent); border-radius:0 0 0 9px; }
++    .scene-topline .actions { margin:0; } .scene-topline button { background:var(--well); font-size:12px; }
++    #start-header { margin:0 0 26px; } #start-header p { margin:12px 0 0; }
++    #start-header .eyebrow { font-size:10px; letter-spacing:.19em; font-weight:600; color:var(--muted); margin:0 0 14px; }
++    h1 { font-size:clamp(36px,5.3vw,64px); letter-spacing:-.045em; line-height:1.04; font-weight:550; }
++    h1 em { color:var(--accent); font-style:normal; }
++    #navigation { max-width:760px; border:1px solid var(--edge); border-radius:16px; background:var(--surface); box-shadow:0 12px 36px #00000020; padding:7px 8px; }
++    .search-mark { font-size:27px; color:var(--muted); margin-left:12px; } #query { height:44px; padding-left:8px; }
++    #navigation:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent); }
++    #destinations { margin-top:26px; max-width:760px; } #destinations h2 { font-size:10px; letter-spacing:.16em; color:var(--muted); margin:0 0 12px; }
++    #widget-canvas { position:relative; min-height:260px; height:clamp(260px,30vh,360px); margin-top:28px; }
++    .flow-widget { position:absolute; width:264px; padding:22px; background:var(--surface); border:1px solid var(--edge); border-radius:20px; box-shadow:0 18px 48px #00000025; }
++    :root[crimson][dark] .flow-widget { background:#141117ed; border-color:#62313f; box-shadow:0 18px 48px #00000050,inset 0 1px #ff536a20; }
++    @supports (backdrop-filter:blur(8px)) { :root[crimson][dark] .flow-widget { backdrop-filter:blur(8px); } }
++    #clock { text-align:start; left:0; top:0; width:300px; } #clock strong { font-size:46px; font-weight:450; letter-spacing:-.05em; line-height:1.25; margin-top:16px; } #clock .clock-date { font-size:12px; margin-top:6px; }
++    .widget-kicker { display:block; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.14em; }
++    .clock-rule { width:26px; height:2px; background:var(--accent); margin-top:20px; } #clock p { font-size:12px; color:var(--muted); margin:12px 0 0; }
++    .widget-handle { width:100%; display:flex; justify-content:space-between; gap:8px; padding:0; min-height:24px; background:none!important; border:0; cursor:default; text-align:start; touch-action:none; }
++    #timer-value { font-size:46px; line-height:1.3; font-weight:450; letter-spacing:-.04em; font-variant-numeric:tabular-nums; margin-top:8px; }
++    .timer-duration { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:11px; } #timer-minutes { width:62px; padding:5px 8px; font-size:12px; }
++    .timer-actions { display:flex; gap:8px; margin-top:16px; } .timer-actions button { font-size:12px; } #timer-toggle { background:var(--accent); color:#09090d; border-color:transparent; font-weight:600; } :root:not([dark]) #timer-toggle { color:white; }
++    #timer-message { margin:8px 0 0; font-size:11px; color:var(--muted); }
++    #widget-canvas[data-editing] { background-image:radial-gradient(var(--edge) 1px,transparent 1px); background-size:24px 24px; border-radius:12px; outline:1px dashed var(--accent); }
++    #widget-canvas[data-editing] .widget-handle { cursor:grab; } #widget-canvas[data-editing] .flow-widget { outline:1px solid var(--accent); }
++    #canvas-editor { padding:12px 16px; border:1px solid var(--edge); border-radius:12px; background:var(--surface); display:flex; gap:16px; align-items:center; } #canvas-note { font-size:12px; color:var(--muted); flex:1; margin:0; }
++    .scene-footer { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px solid var(--edge); font-size:11px; color:var(--muted); } .scene-footer .hint { margin:0; }
++    .flow-presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; } .flow-presets button { text-align:start; background:var(--well); border-color:var(--edge); padding:12px; } .flow-presets strong,.flow-presets span { display:block; } .flow-presets span { font-size:10px; color:var(--muted); margin-top:5px; } .flow-presets button[aria-pressed=true] { border-color:var(--accent); }
++    #sections { flex-wrap:wrap; } #sections button { flex:1 0 28%; }
++    @media(max-width:650px) { main.scene-page { width:calc(100% - 32px); padding-top:16px; } .scene-topline { align-items:flex-start; margin-bottom:28px; } .scene-topline .actions { flex-wrap:wrap; justify-content:flex-end; } #widget-canvas { height:520px; } .flow-widget,#clock { width:min(300px,100%); } .scene-footer { gap:14px; flex-wrap:wrap; } #canvas-editor { flex-direction:column; align-items:stretch; } }
++    @media(prefers-reduced-transparency:reduce) { .flow-widget { backdrop-filter:none!important; background:var(--surface)!important; } }
++    @media(forced-colors:active) { #scene-background { display:none!important; } .flow-widget { background:Canvas!important; box-shadow:none!important; } }
+   </style>
+ </head>
+ <body>
+   <div id="wallpaper"></div>
+-  <main>
+-    <header id="start-header"><div id="greeting"><h1>Make room for what matters.</h1><p>Your tabs. Your space. L Browser.</p></div><time id="clock" hidden><strong></strong><span></span></time></header>
+-    <form id="navigation" role="search"><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search or enter a web address"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
+-    <p class="hint">⌘L · Address bar &nbsp; Commands and shortcuts in the rail</p>
+-    <section id="destinations" aria-label="Destinations"><h2>Destinations</h2><p class="notice">Keep the places you return to close at hand.</p><cr-most-visited reflow-on-overflow></cr-most-visited></section>
+-    <footer><span id="tagline" class="notice">A personal place to begin.</span><button id="customize">Customize</button></footer>
++  <div id="scene-background" aria-hidden="true"><canvas id="flow-canvas"></canvas></div>
++  <main class="scene-page">
++    <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
++    <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
++    <form id="navigation" role="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Where will you go next?"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
++    <section id="destinations" aria-label="Destinations"><h2>YOUR DESTINATIONS</h2><cr-most-visited reflow-on-overflow></cr-most-visited></section>
++    <section id="widget-canvas" aria-label="Local widgets">
++      <article id="clock" class="flow-widget" hidden aria-label="Clock and date"><span class="widget-kicker">HERE &amp; NOW</span><strong></strong><span class="clock-date"></span><div class="clock-rule"></div><p>Make time for what matters.</p></article>
++      <article id="focus-timer" class="flow-widget" hidden aria-label="Focus timer">
++        <button id="timer-handle" class="widget-handle" aria-label="Move focus timer" aria-describedby="canvas-note"><span class="widget-kicker">FOCUS SESSION</span><span aria-hidden="true">⠿</span></button>
++        <div id="timer-value" role="timer" aria-label="Time remaining">25:00</div><label class="timer-duration">Minutes<input id="timer-minutes" type="number" min="1" max="90" value="25" aria-label="Focus duration in minutes"></label>
++        <div class="timer-actions"><button id="timer-toggle">Start focus</button><button id="timer-reset">Reset</button></div><p id="timer-message" role="status" aria-live="polite"></p>
++      </article>
++    </section>
++    <div id="canvas-editor" hidden><p id="canvas-note">Drag the timer’s handle, or use its arrow keys. Shift moves farther. Positions snap to a grid; the clock keeps its space.</p><div class="actions"><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div></div>
++    <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · Commands in the rail</span></footer>
+     <p id="message" role="status" aria-live="polite"></p>
+   </main>
+   <dialog id="studio" aria-labelledby="studio-title">
+     <header class="studio-header"><div><h2 id="studio-title">Customize</h2><p>Shape a browser that feels like yours.</p></div></header>
++    <div class="flow-presets" role="group" aria-label="Scene presets"><button data-preset="crimson"><strong>Crimson Flow</strong><span>Obsidian · currents · focus</span></button><button data-preset="focus"><strong>Focus</strong><span>Still · minimal · calm</span></button></div>
+     <div class="presets" role="group" aria-label="Starting presets">
+       <button data-preset="essential"><strong>Essential</strong><span>Quiet and compact</span></button>
+       <button data-preset="workspace"><strong>Workspace</strong><span>Tabs and tools in reach</span></button>
+@@ -119,17 +174,20 @@
+     <p id="settings-status" class="notice" role="status" aria-live="polite"></p>
+     <ul id="settings-results" aria-label="Matching settings" hidden></ul>
+     <nav id="sections" role="tablist" aria-label="Customize sections">
+-      <button id="section-appearance" role="tab" aria-controls="panel-appearance" aria-selected="true">Appearance</button>
++      <button id="section-appearance" role="tab" aria-controls="panel-appearance" aria-selected="true">Theme</button>
+       <button id="section-layout" role="tab" aria-controls="panel-layout" aria-selected="false" tabindex="-1">Layout</button>
+-      <button id="section-start" role="tab" aria-controls="panel-start" aria-selected="false" tabindex="-1">Start page</button>
++      <button id="section-start" role="tab" aria-controls="panel-start" aria-selected="false" tabindex="-1">Wallpaper</button>
++      <button id="section-motion" role="tab" aria-controls="panel-motion" aria-selected="false" tabindex="-1">Motion</button>
++      <button id="section-widgets" role="tab" aria-controls="panel-widgets" aria-selected="false" tabindex="-1">Widgets</button>
++      <button id="section-performance" role="tab" aria-controls="panel-performance" aria-selected="false" tabindex="-1">Performance</button>
+     </nav>
+     <section id="panel-appearance" role="tabpanel" aria-labelledby="section-appearance">
++      <label class="field">Native visual style<select id="visual-style"><option value="0">Classic</option><option value="1">Crimson</option></select></label>
+       <fieldset class="schemes"><legend>Appearance</legend><label><input id="scheme-system" type="radio" name="scheme" value="0">System</label><label><input id="scheme-light" type="radio" name="scheme" value="1">Light</label><label><input id="scheme-dark" type="radio" name="scheme" value="2">Dark</label></fieldset>
+-      <div class="swatches" role="group" aria-label="Accent palette"><button data-accent="#7462b8">Iris</button><button data-accent="#497a66">Fern</button><button data-accent="#a06d55">Clay</button><button data-accent="#497887">Lagoon</button></div>
++      <div class="swatches" role="group" aria-label="Accent palette"><button data-accent="#e53950">Crimson</button><button data-accent="#7462b8">Iris</button><button data-accent="#497a66">Fern</button><button data-accent="#a06d55">Clay</button><button data-accent="#497887">Lagoon</button></div>
+       <label class="field">Custom accent<input id="accent" type="color" value="#7462b8"></label>
+       <div class="actions"><button id="neutral">Default iris</button></div>
+       <fieldset class="schemes"><legend>Content corners</legend><label><input type="radio" name="radius" value="0">Square</label><label><input type="radio" name="radius" value="8">Subtle</label><label><input type="radio" name="radius" value="12">Soft</label></fieldset>
+-      <label class="field">Reduce interface motion<input id="reduce-motion" type="checkbox"></label>
+       <p class="notice">System accessibility settings always take priority. Page content and security prompts keep their own colors.</p>
+     </section>
+     <section id="panel-layout" role="tabpanel" aria-labelledby="section-layout" hidden>
+@@ -148,16 +206,28 @@
+       </div>
+     </section>
+     <section id="panel-start" role="tabpanel" aria-labelledby="section-start" hidden>
+-      <label class="field">Heading and introduction<input id="show-greeting" type="checkbox"></label>
+-      <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
+-      <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
+       <label class="field">Background<select id="background-style"><option value="0">Porcelain / graphite</option><option value="1">Soft accent</option></select></label>
+       <div class="actions"><button id="wallpaper-choose">Choose local wallpaper…</button><button id="wallpaper-clear">Remove wallpaper</button></div>
+       <p class="notice">PNG, JPEG or WebP up to 2 MiB and 4096 × 4096 pixels. A quiet overlay keeps text readable. Wallpaper stays on this Mac and is excluded from exports.</p>
+     </section>
++    <section id="panel-motion" role="tabpanel" aria-labelledby="section-motion" hidden>
++      <label class="field">Background motion<select id="scene-mode"><option value="0">Still</option><option value="1">Crimson Current</option></select></label>
++      <label class="field">Reduce interface motion<input id="reduce-motion" type="checkbox"></label><p class="notice">Slow ribbons use one bounded canvas. Motion pauses while widgets are focused or arranged, while Customize is open, and when this page is inactive. macOS reduced motion takes priority.</p>
++    </section>
++    <section id="panel-widgets" role="tabpanel" aria-labelledby="section-widgets" hidden>
++      <label class="field">Clock and date<input id="show-clock" type="checkbox"></label>
++      <label class="field">Focus timer<input id="show-timer" type="checkbox"></label>
++      <label class="field">Heading and introduction<input id="show-greeting" type="checkbox"></label>
++      <label class="field">Destinations<input id="show-shortcuts" type="checkbox"></label>
++      <button id="studio-arrange">Arrange widgets</button><p class="notice">Timer state stays on this Mac, outside theme exports. Arrangement edits share this preview: Apply keeps all changes; Cancel restores the opening appearance.</p>
++    </section>
++    <section id="panel-performance" role="tabpanel" aria-labelledby="section-performance" hidden>
++      <label class="field">Scene performance<select id="scene-quality"><option value="0">Still</option><option value="1">Balanced</option><option value="2">Expressive</option></select></label>
++      <p class="notice">Still stops decorative rendering. Balanced draws at most 20 times/second on a canvas up to 960 × 540; Expressive at most 30 on 1280 × 720. These are caps, not measured FPS. Background tabs and inactive windows stop the scene clock.</p><p id="flow-status" role="status"></p>
++    </section>
+     <p id="studio-message" role="status" aria-live="polite"></p>
+     <footer class="studio-footer"><div class="actions"><button id="export">Export</button><button id="import">Import…</button><button id="reset">Reset all</button></div><div class="actions"><button id="cancel">Cancel</button><button id="apply">Apply</button></div></footer>
+-    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 2 exports include supported appearance/layout preferences only.</p>
++    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 3 exports include supported appearance/layout preferences only.</p>
+   </dialog>
+   <input id="appearance-file" type="file" hidden>
+   <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 8e6251c5b9..95a2ed5e09 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -2,6 +2,9 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ import 'chrome://resources/cr_components/most_visited/most_visited.js';
+ import {assert} from 'chrome://resources/js/assert.js';
++import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
++import {FlowScene} from './flow_scene.js';
++import {FocusTimer} from './flow_widgets.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+ import type {Appearance} from './appearance_schema.js';
+ import {appearanceDefaults, parseAppearance, toolbarActions} from './appearance_schema.js';
+@@ -15,7 +18,7 @@ const query=element<HTMLInputElement>('query');
+ let current:Appearance;
+ let original:Appearance|null=null;
+ let previewQueue:Promise<boolean>=Promise.resolve(true);
+-let studioOpening=false, closing=false, editing=false;
++let studioOpening=false, closing=false, editing=false, canvasEditing=false;
+ const wallpaperKey='l-browser-start-wallpaper-v1';
+ let wallpaper:string|null=null, originalWallpaper:string|null=null;
+ const actionNames:Record<string,string>={bookmarks:'Bookmarks',history:'History',
+@@ -42,7 +45,7 @@ window.addEventListener('storage',event=>{ if(event.key===wallpaperKey) { displa
+ function paintAccent() {
+   if (!current) { return; }
+   const dark=document.documentElement.hasAttribute('dark');
+-  const background=dark?[46,44,42]:[250,249,246];
++  const background=current.visualStyle===1?(dark?[20,17,23]:[255,250,252]):(dark?[46,44,42]:[250,249,246]);
+   let rgb=(current.accentColor|| (dark?'#b9a9ee':'#7462b8')).slice(1)
+       .match(/../g)!.map(v=>parseInt(v,16));
+   const luminance=(color:number[])=>color.reduce((sum,c,i)=> {
+@@ -119,6 +122,15 @@ function moveAction(name:string,target:number) {
+ }
+ function render(state:Appearance) {
+   current={...state,toolbarActions:[...state.toolbarActions]};
++  document.documentElement.toggleAttribute('crimson',state.visualStyle===1);
++  for(const [id,value] of [['visual-style',state.visualStyle],['scene-mode',state.sceneMode],['scene-quality',state.sceneQuality]] as const) {element<HTMLSelectElement>(id).value=String(value);}
++  element<HTMLInputElement>('show-timer').checked=state.showTimer;
++  element('focus-timer').hidden=!state.showTimer;
++  element('widget-canvas').hidden=!state.showClock&&!state.showTimer&&!canvasEditing;
++  element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
++  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
++    button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
++  }
+   for(const [name,value] of [['scheme',state.colorScheme],['density',state.density],['radius',state.contentRadius]] as const) {
+     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach(input=>{ input.checked=Number(input.value)===value; });
+   }
+@@ -132,13 +144,13 @@ function render(state:Appearance) {
+   element<HTMLSelectElement>('background-style').value=String(state.backgroundStyle);
+   element('clock').hidden=!state.showClock; element('destinations').hidden=!state.showShortcuts;
+   element('greeting').hidden=!state.showGreeting; element('tagline').hidden=!state.showGreeting;
+-  element('start-header').hidden=!state.showGreeting&&!state.showClock;
++  element('start-header').hidden=!state.showGreeting;
+   document.documentElement.toggleAttribute('soft',state.backgroundStyle===1);
+   document.documentElement.toggleAttribute('reduce-motion',state.reduceMotion);
+   document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>{
+     button.setAttribute('aria-pressed',String(button.dataset['accent']===state.accentColor));
+   });
+-  paintAccent(); renderActions(); updateClock();
++  paintAccent(); renderActions(); updateClock(); positionTimer(); updateScene();
+ }
+ function preview(state:Appearance):Promise<boolean> {
+   if(closing) { return Promise.resolve(false); }
+@@ -150,8 +162,9 @@ function preview(state:Appearance):Promise<boolean> {
+   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
+   return previewQueue;
+ }
++const panelNames=['appearance','layout','start','motion','widgets','performance'];
+ function selectPanel(name:string,focus=false) {
+-  for(const section of ['appearance','layout','start']) {
++  for(const section of panelNames) {
+     const tab=element<HTMLButtonElement>(`section-${section}`); const selected=section===name;
+     tab.setAttribute('aria-selected',String(selected)); tab.tabIndex=selected?0:-1;
+     element(`panel-${section}`).hidden=!selected;
+@@ -161,11 +174,15 @@ function selectPanel(name:string,focus=false) {
+ // Search is an index into the existing controls, never a second settings model.
+ const settingsQuery=element<HTMLInputElement>('settings-query');
+ const settingsIndex=[
++  ['Native visual style','appearance','#visual-style','theme crimson classic obsidian'],
++  ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
++  ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
++  ['Focus timer','widgets','#show-timer','clock countdown'],
+   ['Appearance','appearance','input[name=scheme]:checked','theme light dark system'],
+   ['Accent palette','appearance','[data-accent]','color iris fern clay lagoon'],
+   ['Custom accent','appearance','#accent','color picker'],
+   ['Content corners','appearance','input[name=radius]:checked','frame radius square subtle soft'],
+-  ['Reduce interface motion','appearance','#reduce-motion','animation accessibility'],
++  ['Reduce interface motion','motion','#reduce-motion','animation accessibility'],
+   ['Tab density','layout','input[name=density]:checked','compact comfortable spacing'],
+   ['Sidebar width','layout','#width','resize tabs'],
+   ['Collapse sidebar','layout','#sidebar-collapsed','vertical tabs rail'],
+@@ -173,9 +190,9 @@ const settingsIndex=[
+   ['Label optional toolbar actions','layout','#toolbar-labels','icons text buttons'],
+   ['Edit layout','layout','#edit-layout','toolbar actions order reorder move add remove bookmarks history downloads find print copy url'],
+   ['Restore Essential layout','layout','#restore-layout','reset default toolbar'],
+-  ['Heading and introduction','start','#show-greeting','greeting title start page'],
+-  ['Clock and date','start','#show-clock','time start page'],
+-  ['Destinations','start','#show-shortcuts','shortcuts links start page'],
++  ['Heading and introduction','widgets','#show-greeting','greeting title start page'],
++  ['Clock and date','widgets','#show-clock','time start page'],
++  ['Destinations','widgets','#show-shortcuts','shortcuts links start page'],
+   ['Background','start','#background-style','porcelain graphite soft accent start page'],
+   ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
+   ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
+@@ -185,7 +202,7 @@ function searchSettings() {
+   const results=element('settings-results'); results.replaceChildren();
+   results.hidden=words.length===0; element('settings-clear').hidden=results.hidden;
+   if(!words.length) { element('settings-status').textContent=''; return; }
+-  const matches=settingsIndex.filter(row=>words.every(word=>row.join(' ').toLocaleLowerCase().includes(word)));
++  const matches=settingsIndex.filter(row=>words.every(word=>[row[0],row[1],row[3]].join(' ').toLocaleLowerCase().includes(word)));
+   element('settings-status').textContent=matches.length?
+       `${matches.length} matching ${matches.length===1?'setting':'settings'}. Choose one to go to its control.`:
+       'No matching settings. Try “tabs”, “toolbar” or “wallpaper”.';
+@@ -193,7 +210,7 @@ function searchSettings() {
+     const row=document.createElement('li'); const button=document.createElement('button');
+     button.append(document.createTextNode(title));
+     const section=document.createElement('small');
+-    section.textContent=panel==='start'?'Start page':panel==='layout'?'Layout':'Appearance';
++    section.textContent=panel==='start'?'Wallpaper':panel==='appearance'?'Theme':panel[0]!.toUpperCase()+panel.slice(1);
+     button.append(section);
+     button.addEventListener('click',()=>{
+       settingsQuery.value=''; searchSettings(); selectPanel(panel);
+@@ -229,18 +246,19 @@ studio.addEventListener('keydown',event=>{
+     settingsQuery.value=''; searchSettings(); settingsQuery.focus();
+   }
+ },true);
+-for(const name of ['appearance','layout','start']) {
++for(const name of panelNames) {
+   element(`section-${name}`).addEventListener('click',()=>selectPanel(name));
+   element(`section-${name}`).addEventListener('keydown',event=>{
+     if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+-      event.preventDefault(); const names=['appearance','layout','start'];
+-      const index=event.key==='Home'?0:event.key==='End'?2:
+-          (names.indexOf(name)+(event.key==='ArrowRight'?1:2))%3;
++      event.preventDefault(); const names=panelNames;
++      const index=event.key==='Home'?0:event.key==='End'?names.length-1:
++          (names.indexOf(name)+(event.key==='ArrowRight'?1:names.length-1))%names.length;
+       selectPanel(names[index]!,true);
+     }
+   });
+ }
+ async function openStudio() {
++  if(canvasEditing) {element('message').textContent='Apply or Cancel the canvas arrangement first.';return;}
+   if(studio.open||studioOpening) { return; } studioOpening=true;
+   try {
+     const result=await handler.beginCustomization();
+@@ -250,7 +268,7 @@ async function openStudio() {
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
+     element('edit-layout').textContent='Edit layout';
+     settingsQuery.value=''; searchSettings();
+-    selectPanel('appearance'); announce(''); studio.showModal();
++    selectPanel('appearance'); announce(''); studio.showModal(); updateScene();
+     element(['scheme-system','scheme-light','scheme-dark'][current.colorScheme]!).focus();
+   } finally { studioOpening=false; }
+ }
+@@ -262,7 +280,7 @@ async function finish(apply:boolean) {
+   const result=await handler.finishCustomization(apply);
+   if(!result.accepted) { announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+   if(!apply) { displayWallpaper(originalWallpaper); if(original) { render(original); } }
+-  studio.close(); clearStudioRoute(); element('customize').focus(); closing=false;
++  studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+ }
+ window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
+ element('customize').addEventListener('click',openStudio);
+@@ -278,17 +296,20 @@ element('accent').addEventListener('change',()=>void preview({...current,accentC
+ element('neutral').addEventListener('click',()=>void preview({...current,accentColor:''}));
+ document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>button.addEventListener('click',()=>void preview({...current,accentColor:button.dataset['accent']!})));
+ element('width').addEventListener('input',()=>void preview({...current,sidebarWidth:Number(element<HTMLInputElement>('width').value)}));
+-for(const [id,key] of [['show-clock','showClock'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
++for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['show-shortcuts','showShortcuts'],['toolbar-labels','toolbarLabels'],
+   ['reduce-motion','reduceMotion'],['sidebar-collapsed','sidebarCollapsed'],['show-bookmarks','showBookmarksBar'],['show-greeting','showGreeting']] as const) {
+   element(id).addEventListener('change',()=>void preview({...current,[key]:element<HTMLInputElement>(id).checked}));
+ }
++for(const [id,key] of [['visual-style','visualStyle'],['scene-mode','sceneMode'],['scene-quality','sceneQuality']] as const) {element(id).addEventListener('change',()=>void preview({...current,[key]:Number(element<HTMLSelectElement>(id).value)}));}
+ element('background-style').addEventListener('change',()=>void preview({...current,backgroundStyle:Number(element<HTMLSelectElement>('background-style').value)}));
+ const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWidth:248,
+   sidebarCollapsed:true,showBookmarksBar:false,contentRadius:8,reduceMotion:false};
+ element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
+ document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+   const name=button.dataset['preset'];
+-  const changes=name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
++  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
++    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
++    name==='essential'?{...essentialLayout,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
+     name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
+       showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
+     {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
+@@ -306,7 +327,7 @@ element('reset').addEventListener('click',()=>{ displayWallpaper(null); void pre
+ element('export').addEventListener('click',()=>{
+   const state=parseAppearance(JSON.stringify(current));
+   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
+-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v2.json'; link.click();
++  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v3.json'; link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
+ });
+ element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
+@@ -353,9 +374,77 @@ query.addEventListener('input',()=>{ element('message').textContent=''; });
+ function updateClock() {
+   if(element('clock').hidden) { return; } const now=new Date();
+   element('clock').querySelector('strong')!.textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(now);
+-  element('clock').querySelector('span')!.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(now);
++  element('clock').querySelector('.clock-date')!.textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(now);
++}
++
++// Timer contents are private local data, separate from the appearance schema.
++const timer=new FocusTimer(element('focus-timer'));
++for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated','Elevated'],['primary','Primary'],['interaction','Interaction'],['text','Text'],['secondary','Secondary']]) {
++  document.documentElement.style.setProperty(`--flow-${css}`,loadTimeData.getString(`flow${key}`));
++}
++const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
++function updateScene() {
++  if(!current) {return;}
++  scene.update(current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
++      studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
++}
++element('widget-canvas').addEventListener('focusin',updateScene);
++element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
++function setCanvasEditing(value:boolean) {
++  canvasEditing=value; element('canvas-editor').hidden=!value;
++  element('widget-canvas').toggleAttribute('data-editing',value);
++  element('customize').toggleAttribute('disabled',value);
++  element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
++  element('arrange-canvas').toggleAttribute('disabled',value);
++  positionTimer();updateScene();
++}
++async function beginCanvas() {
++  if(canvasEditing) {return;}
++  if(!studio.open) {
++    const result=await handler.beginCustomization();
++    if(!result.accepted) {element('message').textContent='Finish Customize in the other tab first.';return;}
++    render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
++    originalWallpaper=wallpaper;closing=false;
++  } else {studio.close();clearStudioRoute();}
++  setCanvasEditing(true);element('timer-handle').focus();
+ }
+-setInterval(updateClock,30000);
++element('arrange-canvas').addEventListener('click',()=>void beginCanvas());
++element('studio-arrange').addEventListener('click',()=>void beginCanvas());
++element('canvas-cancel').addEventListener('click',()=>void finish(false));
++element('canvas-apply').addEventListener('click',()=>void finish(true));
++function positionTimer() {
++  if(!current) {return;}
++  const canvas=element('widget-canvas'),widget=element('focus-timer'),clock=element('clock');
++  const maxX=Math.max(0,canvas.clientWidth-widget.offsetWidth),maxY=Math.max(0,canvas.clientHeight-widget.offsetHeight);
++  let x=maxX*current.timerX/1000,y=maxY*current.timerY/1000;
++  if(!clock.hidden&&x<clock.offsetWidth+20&&y<clock.offsetHeight+20) {
++    if(maxX>=clock.offsetWidth+20) {x=clock.offsetWidth+20;}
++    else {y=Math.min(maxY,clock.offsetHeight+20);}
++  }
++  widget.style.left=`${x}px`;widget.style.top=`${y}px`;
++}
++new ResizeObserver(positionTimer).observe(element('widget-canvas'));
++const handle=element('timer-handle');
++let drag:{x:number;y:number}|null=null;
++handle.addEventListener('pointerdown',event=>{
++  if(!canvasEditing) {return;}event.preventDefault();handle.setPointerCapture(event.pointerId);
++  const rect=element('focus-timer').getBoundingClientRect();drag={x:event.clientX-rect.left,y:event.clientY-rect.top};
++});
++handle.addEventListener('pointermove',event=>{
++  if(!drag||!canvasEditing) {return;}
++  const canvas=element('widget-canvas'),widget=element('focus-timer'),bounds=canvas.getBoundingClientRect();
++  const normalize=(v:number,max:number)=>Math.max(0,Math.min(1000,Math.round(v/Math.max(1,max)*40)*25));
++  current={...current,timerX:normalize(event.clientX-bounds.left-drag.x,canvas.clientWidth-widget.offsetWidth),timerY:normalize(event.clientY-bounds.top-drag.y,canvas.clientHeight-widget.offsetHeight)};
++  positionTimer();
++});
++const endDrag=()=>{if(drag) {drag=null;void preview({...current});}};
++handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
++handle.addEventListener('keydown',event=>{
++  if(!canvasEditing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {return;}
++  event.preventDefault();const step=event.shiftKey?100:25;
++  const clamp=(v:number)=>Math.max(0,Math.min(1000,v));
++  void preview({...current,timerX:clamp(current.timerX+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),timerY:clamp(current.timerY+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0))});
++});
+ callbackRouter.setTheme.addListener(theme=>{
+   const html=document.documentElement; html.toggleAttribute('dark',theme.mostVisited.isDark);
+   html.style.backgroundColor=theme.colorBackground; html.style.setProperty('--ink',skColorToRgba(theme.textColor));
+-- 
+2.54.0 (Apple Git-157)
+

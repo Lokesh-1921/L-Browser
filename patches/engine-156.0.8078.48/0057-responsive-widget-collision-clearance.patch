@@ -1,0 +1,27 @@
+From bfe64fcc2289a93e533fad6c0df75c42e93f23ec Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:48:59 +0530
+Subject: [PATCH] Keep clock and timer separated when the widget canvas becomes
+ narrow
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts       | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 95a2ed5e09..b1c6d33f89 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -415,6 +415,9 @@ element('canvas-apply').addEventListener('click',()=>void finish(true));
+ function positionTimer() {
+   if(!current) {return;}
+   const canvas=element('widget-canvas'),widget=element('focus-timer'),clock=element('clock');
++  const stacked=!clock.hidden&&canvas.clientWidth<clock.offsetWidth+widget.offsetWidth+20;
++  const minHeight=stacked?`${clock.offsetHeight+widget.offsetHeight+32}px`:'260px';
++  if(canvas.style.minHeight!==minHeight) {canvas.style.minHeight=minHeight;}
+   const maxX=Math.max(0,canvas.clientWidth-widget.offsetWidth),maxY=Math.max(0,canvas.clientHeight-widget.offsetHeight);
+   let x=maxX*current.timerX/1000,y=maxY*current.timerY/1000;
+   if(!clock.hidden&&x<clock.offsetWidth+20&&y<clock.offsetHeight+20) {
+-- 
+2.54.0 (Apple Git-157)
+

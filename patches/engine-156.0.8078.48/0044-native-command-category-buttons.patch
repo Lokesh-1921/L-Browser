@@ -1,0 +1,107 @@
+From 809065eab83bcd18cecbd5db4792ce9675bcd8e5 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 17:07:33 +0530
+Subject: [PATCH] Replace nested command category menu with accessible native
+ filter buttons
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc | 47 +++++++++++--------
+ 1 file changed, 27 insertions(+), 20 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index dbb11bebb4..b684abafa0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -34,13 +34,11 @@
+ #include "content/public/browser/web_contents.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+-#include "ui/base/models/simple_combobox_model.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/background.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+ #include "ui/views/controls/button/md_text_button.h"
+-#include "ui/views/controls/combobox/combobox.h"
+ #include "ui/views/controls/label.h"
+ #include "ui/views/controls/scroll_view.h"
+ #include "ui/views/controls/textfield/textfield.h"
+@@ -116,20 +114,23 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     search_->GetViewAccessibility().SetName(u"Search browser");
+     search_->SetPreferredSize(gfx::Size(420, 36));
+     search_->set_controller(this);
+-    std::vector<ui::SimpleComboboxModel::Item> scopes;
++    auto* categories = body->AddChildView(std::make_unique<views::View>());
++    categories->GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
++    categories->GetViewAccessibility().SetName(u"Search category");
++    categories->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 4));
+     const std::array<const char16_t*, 5> names = {
+-        u"All results", u"Open tabs", u"Bookmarks", u"History", u"Browser actions"};
++        u"All", u"Tabs", u"Bookmarks", u"History", u"Actions"};
+     for (int kind = 0; kind < static_cast<int>(names.size()); ++kind) {
+-      if ((browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession()) &&
+-          (kind == 2 || kind == 3)) continue;
+-      scopes.emplace_back(names[kind]);
+-      scope_ids_.push_back(kind);
++      if (IsPrivateContext() && (kind == 2 || kind == 3)) continue;
++      auto* button = categories->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&CommandsBubble::SelectScope,
++                              base::Unretained(this), kind), names[kind]));
++      button->SetCustomPadding(gfx::Insets::VH(6, 8));
++      button->SetCornerRadius(8);
++      button->GetViewAccessibility().SetName(std::u16string(names[kind]) + u" category");
++      category_buttons_.push_back({kind, button});
+     }
+-    scope_model_ = std::make_unique<ui::SimpleComboboxModel>(std::move(scopes));
+-    scope_ = body->AddChildView(std::make_unique<views::Combobox>(scope_model_.get()));
+-    scope_->GetViewAccessibility().SetName(u"Search category");
+-    scope_->SetCallback(base::BindRepeating(&CommandsBubble::Search,
+-                                           base::Unretained(this)));
+     status_ = body->AddChildView(std::make_unique<views::Label>());
+     status_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+     auto* scroll = body->AddChildView(std::make_unique<views::ScrollView>());
+@@ -191,10 +192,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   bool IsPrivateContext() const {
+     return browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession();
+   }
+-  bool Scope(int kind) const {
+-    const size_t selected = scope_->GetSelectedIndex().value_or(0);
+-    const int scope = scope_ids_[selected];
+-    return scope == 0 || scope == kind;
++  bool Scope(int kind) const { return selected_scope_ == 0 || selected_scope_ == kind; }
++  void SelectScope(int kind) {
++    selected_scope_ = kind;
++    Search();
++    search_->RequestFocus();
+   }
+   bool Matches(const std::u16string& title, const GURL& url = GURL()) const {
+     auto haystack = base::i18n::ToLower(title + u" " + base::UTF8ToUTF16(url.spec()));
+@@ -328,6 +330,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     SizeToContents();
+   }
+   void PaintSelection() {
++    for (const auto& [kind, button] : category_buttons_) {
++      button->SetStyle(kind == selected_scope_
++          ? ui::ButtonStyle::kTonal : ui::ButtonStyle::kDefault);
++      button->GetViewAccessibility().SetDescription(kind == selected_scope_
++          ? u"Current search category" : u"Filter results");
++    }
+     for (size_t i = 0; i < buttons_.size(); ++i) {
+       buttons_[i]->SetStyle(static_cast<int>(i) == selected_
+           ? ui::ButtonStyle::kTonal : ui::ButtonStyle::kDefault);
+@@ -376,9 +384,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   base::RepeatingClosure customize_, shortcuts_, focus_;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+-  std::unique_ptr<ui::SimpleComboboxModel> scope_model_;
+-  raw_ptr<views::Combobox> scope_ = nullptr;
+-  std::vector<int> scope_ids_;
++  int selected_scope_ = 0;
++  std::vector<std::pair<int, raw_ptr<views::MdTextButton>>> category_buttons_;
+   raw_ptr<views::Label> status_ = nullptr;
+   raw_ptr<views::View> rows_ = nullptr;
+   std::vector<raw_ptr<views::MdTextButton>> buttons_;
+-- 
+2.54.0 (Apple Git-157)
+

@@ -55,7 +55,7 @@ def upstream_surface(src, base, candidate, patches):
             'meaning': 'file overlap only; not patch, API, build or runtime compatibility'}
 
 
-def assess(src, candidate, root=ROOT, upstream_base=None):
+def assess(src, candidate, root=ROOT, upstream_base=None, series_path=None):
     if not re.fullmatch(r'[a-f0-9]{40}', candidate):
         raise ValueError('Candidate must be an exact reviewed 40-character SHA')
     src = src.resolve()
@@ -68,7 +68,13 @@ def assess(src, candidate, root=ROOT, upstream_base=None):
     resolved = git(src, 'rev-parse', '--verify', candidate + '^{commit}').stdout.decode().strip()
     if resolved != candidate:
         raise ValueError('Candidate object is not the exact reviewed commit')
-    series = json.loads((root / 'patches/series.json').read_text())
+    root = root.resolve()
+    series_path = root / 'patches/series.json' if series_path is None else Path(series_path).absolute()
+    if (series_path.resolve() != series_path or
+            not series_path.is_relative_to(root / 'patches') or
+            not series_path.is_file()):
+        raise ValueError('Series must be a regular file inside the project patches directory, without symlinks')
+    series = json.loads(series_path.read_text())
     if not isinstance(series, list) or not series:
         raise ValueError('Reviewed patch series is empty or invalid')
     patches = []
@@ -76,11 +82,15 @@ def assess(src, candidate, root=ROOT, upstream_base=None):
         name = entry['file']
         if not isinstance(name, str) or Path(name).name != name:
             raise ValueError('Unsafe patch path')
-        raw = (root / 'patches' / name).read_bytes()
+        path = series_path.parent / name
+        if path.is_symlink():
+            raise ValueError('Patch symlink refused')
+        raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != entry['sha256']:
             raise ValueError('Patch hash differs from the reviewed series: ' + name)
         patches.append((name, raw))
     report = {'candidate_commit': candidate, 'current_head': before.decode().strip(),
+              'series_file': str(series_path.relative_to(root)),
               'patch_count': len(patches), 'applied_patch_count': 0,
               'working_tree_changed': False, 'build_run': False,
               'conclusion': 'assessment_only_not_build_or_runtime_qualification'}
@@ -114,10 +124,11 @@ def main():
     parser.add_argument('--src', type=Path, default=Path.home() / 'project-l-work/chromium/src')
     parser.add_argument('--candidate', required=True)
     parser.add_argument('--surface', action='store_true', help='Also map upstream changes in downstream patch paths against the active pinned base')
+    parser.add_argument('--series', type=Path, help='Explicit captured port series inside patches/; default keeps the active series')
     args = parser.parse_args()
     try:
         base = json.loads((ROOT / 'config/upstream.lock.json').read_text())['chromium_commit'] if args.surface else None
-        report = assess(args.src, args.candidate, upstream_base=base)
+        report = assess(args.src, args.candidate, upstream_base=base, series_path=args.series)
         print(json.dumps(report, indent=2))
         return 0 if report['result'] == 'applies_cleanly' else 2
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
