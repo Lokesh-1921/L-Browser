@@ -5,55 +5,47 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — network evidence and clean156 build
+## Active continuation — all26-section audit and native reader checks
 
-- Root `codex/l-browser-native-redesign`: **b629de8** HTTP-auth, **f7fc244**
-  download recovery and **2b38bd89baf4a68149ff96b269f693549ce73553** filter-syntax
-  guards confirmed pushed to the private remote. Native78 patches, animation/media/
-  widget work, old outputs/profiles/Keychain retained; no native changes.
-- Independent privacy milestone: original NetLog summarizer omits all hosts by
-  default and never exports URLs/queries/headers/userinfo; exact reviewed-host opt-in,
-  16MiB read limit and non-echoing errors. Five safety tests, all140 Python checks
-  and project validator pass. It does not capture/intercept traffic or prove success.
-- Actual155 native exporter, returning owned normal profile/local start page,
-  Strip private information JSON:3,957 events,12 HTTPS request starts in74.397s.
-  Reviewed hosts: android.clients.google.com2, dns.google6, update.googleapis.com1,
-  www.google.com2, safebrowsing.googleapis.com1. No user website/search input/private
-  action during capture. GCM/DoH/update fixed-route categories partially identified;
-  precise callers/payloads/outcomes/retention and3 routes remain unresolved. No
-  telemetry-free/protection-provider claim. [Evidence](../reports/verified/2026-10-23-idle-network.json).
-- Failed startup diagnostic produced an empty file; preserved, no network inference.
-  Restart without diagnostic flags and native Start/Stop succeeded, Log file written
-  observed. Native logging stopped, owned browser quit and process exit checked.
-  Raw capture owner-only outside Git:
-  `~/project-l-work/logs/network-audit-20261023/native-idle-155.json`;
-  failed `returning-idle-155.json` preserved. Raw screenshots/probe summary ignored
-  `reports/local/network-audit/`; test log `~/project-l-work/logs/netlog-summary-tests.log`.
-  Fixture servers85049/90260 stopped; independent split servers72886/72887 retained.
-- Network code checkpoint **7473fbc337a48f551954871872c70a4bbe354126** confirmed
-  pushed normally; remote branch SHA matched. Working tree was clean before this
-  handoff-only edit. All78 patch hashes and retained native product head/tree match;
-  candidate source is clean. No unfinished implementation edits, app or new test
-  server running. Original156 build47080/siso50837 continues two jobs, ~27,500
-  actions at2h10m build-reported time,145GiB free. No recent completion/failure
-  marker and no candidate completion record; stage still building.
-  Log `~/project-l-work/logs/engine-156-baseline-build.log`. Keep exact clean candidate
-  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c, active155 lock and old outputs; no duplicate.
-- Existing build remains the native implementation gate; do not switch branches,
-  edit native source or start another compile/sync. Completed independent auth,
-  download, compiler and network milestones do not complete the26-section task.
-  Last native operation is still compiling, not assumed finished. Monitor with
-  `tail -f "$HOME/project-l-work/logs/engine-156-baseline-build.log"` and inspect
-  state with `python3 scripts/engine_update.py inspect`.
-- Exact next: inspect ongoing build/log/state before any native action. Once built,
-  `python3 scripts/engine_update.py launch` validates provenance and opens its owned
-  candidate profile. Verify clean156 version/HTTPS/tabs/private/restart/security UI
-  before porting78 patches. First branding conflict already recorded virtually;
-  no active-pin promotion or production adapter before actual acceptance.
-- Product launch: `python3 scripts/product.py launch` from repository (preserved155).
-  Full26-section task remains incomplete; production protection, sessions/Peek,
-  broader accessibility and release work remain. No license/visibility/signing or
-  publication changes. Source push never backs up local profiles/apps/user files.
+- Root `codex/l-browser-native-redesign` recovered clean at pushed **ab4cde7**;
+  earlier code7473fbc retained. Existing capability inventory now has an explicit
+  section-by-section table for all26 sections: bounded passes, partial work,
+  missing features and service/release dependencies. None of the broad feature
+  sections is promoted to complete from tooling/source alone. Current155 product
+  source/evidence inspected; no setup restart or duplicate native build.
+- Independent155 reader/list milestone uses original fictional article in existing
+  profile fixture. Actual reader extraction, light/dark/Serif/size/line height,
+  native shortcut, restart persistence, find and reading-list add/read/reopen/
+  fixture-only removal passed bounded checks. Private reader kept Incognito badge.
+  [Evidence](../reports/verified/2026-10-23-reading-print.json).
+- Failed PDF export: preview fully rendered3 pages, but native Save remained disabled
+  in two writable test folders and a post-ready retry. No PDF produced. Cancel safe.
+  Compare preserved unmodified155 to distinguish downstream/platform/automation
+  effects, then repeat156; do not claim an exporter pass. Reader speech not played;
+  previous artificial find phrase appeared in reader/private, ownership unqualified.
+- All140 Python tests,10 fixture safety tests and all nine TypeScript modules pass;
+  scene29/appearance90/media47 and notebook/widget regressions retained. Validator
+  pass. `assets/start/README.md` corrected from obsolete v2 to actual v5/33 fields,
+  media and private-data boundaries. Early design text labeled historical.
+- Owned browser quit normally/process exited; own server917 stopped/session25629
+  exited0. Profile retained outside Git, test reading entry removed, regular data
+  untouched. Raw captures ignored `reports/local/reading-print/`; logs
+  `~/project-l-work/logs/reading-print-fixture.log`, `master-audit-typescript-tests.log`,
+  `master-section-audit-python-tests.log`. Independent split servers72886/72887 kept.
+- Current uncommitted: article route/fixture, evidence and audited documentation;
+  awaiting final staged review/commit/push. No native edits.78 patches and155
+  outputs/profile/Keychain unchanged.156 original build47080/siso50837 still active
+  with two jobs, ~29,300 actions at2h28m,144GiB free; no completed record.
+  Log `~/project-l-work/logs/engine-156-baseline-build.log`, stage=building.
+- Exact next: checkpoint this verified reader/audit milestone, then compare the
+  failed Save panel in the preserved upstream155 output with an owned profile.
+  Monitor original156 compilation; when stage=built run
+  `python3 scripts/engine_update.py launch` and actually verify baseline before
+  porting78 patches. Do not mutate compiling source, change active155 pin, switch
+  branches or launch another build/sync. Production protection, snapshots/Peek,
+  wider accessibility and release gates remain, as itemized in FEATURE-STATUS.
+- Existing product: `python3 scripts/product.py launch` from repository. No signing,
+  publishing, visibility/license changes; source pushes exclude app/profile/media.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 

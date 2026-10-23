@@ -103,3 +103,25 @@ These do not establish browser isolation. Record actual browser observations
 separately. Passwords/passkeys, permission grants, extensions, broader HTTP cache/network
 state, crashes, cross-profile opener attacks and complete account isolation need
 additional fixtures. Retain raw screenshots only under ignored `reports/local/`.
+
+
+## Reading, list and print qualification
+
+`http://127.0.0.1:53444/fixture/article` is original fictional text with no scripts,
+remote assets or account data. The same fixed-resource server/Host/CSP guards apply.
+Use an owned profile only. Cmd+F finds `copper lantern archive`. Native page context
+menu → Open in Reading Mode or Option+Cmd+R exposes upstream reader typography and
+appearance; verify actual content and visual changes rather than source presence.
+Test light/dark, Serif/font size/line height, close/reopen and normal restart.
+App menu → Bookmarks and lists → Reading list supports explicit add/read/reopen;
+check persistence after normal quit and remove only this reproducible fixture entry.
+Private reading must keep its Incognito indicator. Do not assume read-aloud, offline
+saving, font-network behavior or all-page extraction from a successful article.
+
+Cmd+P must finish rendering the actual preview before checking export. Save only
+to an owned local test folder; validate the resulting PDF and render it if one is
+created.23October: three-page preview rendered, but native Save remained disabled
+in two writable folders, including a retry after preview finished. Cancel was safe;
+no PDF was produced. PDF export remains unverified and needs156 retest/diagnosis.
+Native-menu Escape occasionally left the menu open; its exposed accessibility
+Cancel action dismissed it. Do not count those early key attempts as passes.

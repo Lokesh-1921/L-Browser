@@ -435,3 +435,29 @@ start page visible. Startup flag capture failed empty; native Start/Stop succeed
 No first-start, complete network or provider qualification claim. See the existing
 [network inventory](release-materials/NETWORK-INVENTORY.md#returning-profile-idle-capture--23-october-2026)
 and [sanitized evidence](../reports/verified/2026-10-23-idle-network.json).
+
+
+## Reader/list/print audit — 23 October
+
+The existing owned profile fixture now serves an original fictional article at
+`/fixture/article`, under its fixed-resource/Host/CSP boundaries. Ten fixture tests,
+all140 Python tests and all nine authoring TypeScript test modules pass. The latter
+include29 production scene lifecycle and90 appearance/migration cases: preserved
+regressions, not new native runtime qualification.
+
+Actual155: Cmd+F returned1 exact phrase match; native context-menu Reading Mode
+extracted headings/paragraphs. Serif, font size, Very loose line height and light/
+dark appearance changed visibly. Dark/Serif/line height persisted across normal
+quit/restart, and Option+Cmd+R reopened the reader. Native Reading list add/unread,
+mark read, restart/reopen and fixture-only removal were observed. Private reader
+kept its Incognito badge. A previous artificial find phrase reappeared in reader,
+including private context; complete find-state isolation/OS ownership is unqualified.
+No read-aloud was played; button availability is not speech-service acceptance.
+
+Print preview finished loading its actual three-page PDF document; first-page
+capture inspected. Native Save stayed disabled in two writable test folders and
+on a retry after preview finished. Both dialogs canceled safely, no PDF file was
+created. PDF export is **not passed**; compare the preserved upstream build and
+retest156 before diagnosing a downstream regression. Raw captures stay ignored
+under `reports/local/reading-print/`; [sanitized evidence](../reports/verified/2026-10-23-reading-print.json)
+records scope/failures separately. No new native build or regular-profile access.

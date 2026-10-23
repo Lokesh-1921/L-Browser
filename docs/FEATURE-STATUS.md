@@ -1,9 +1,46 @@
-# Native feature audit — 21 October 2026
+# Native feature audit — updated23 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
+
+## All26 master sections — acceptance snapshot,23 October
+
+This table answers whether each **whole section** is finished. A partial row can
+contain valuable verified features; it does not mean every item in that section
+passed. Maintained rules are ongoing obligations, not features that can be checked
+off forever. The working product evidence is155; candidate156 is still compiling.
+The detailed feature IDs and dated evidence below remain authoritative.
+
+| § | Section | Current state | Completed evidence and remaining work |
+|---|---|---|---|
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync succeeded; clean build/launch and port not finished. |
+| 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
+| 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
+| 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit, clean-link action and fingerprinting defense not implemented/qualified. |
+| 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
+| 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Horizontal option, duplicates/archive/nested folders/opener grouping not delivered. |
+| 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Named snapshots, recoverable archive, safe new-space/window restore and local preference recovery not delivered. |
+| 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
+| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. General registry, spaces/aliases, broad shortcut export/gestures and declarative chains missing. |
+| 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Named preset library, placement/tab options and full contrast/OS/crash rollback remain. |
+| 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
+| 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory controls/protected-activity behavior, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
+| 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Print preview rendered3 pages; Save panel stayed disabled, no PDF exported. Tags/linked notes/capture/offline/site block/speech incomplete. |
+| 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
+| 16 | Compatibility/extensions | Partial | Native Chromium retained; permission-free popup/focus/fullscreen/split checks passed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
+| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
+| 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Save-panel failure open; signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
+| 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
+| 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated. No AI subsystem or provider selected; no claim of working AI. |
+| 21 | Maintenance/release | Incomplete | Pins/replay/build/update tooling and security review active.156 port/security triage, license/network inventory, Developer ID/notarization/DMG and authenticated updater remain release gates. |
+| 22 | Architecture/security rules | Maintained, continuing | One Chromium engine/native models, typed prefs, modular scene/media/notebook code, import validation and preserved security defenses. Every new module/patch still requires review. |
+| 23 | Execution order | In progress | A bounded motion/media milestones complete; B partial; C foundation; D/E/F/G partial; H incomplete. Engine-security baseline gates new native changes; independent qualification continues. |
+| 24 | Verification standard | Partial, continuing | Dated runtime evidence and focused tooling separated. Many full-case/private/accessibility/crash/performance cases remain; failed/skipped checks never pass. |
+| 25 | Git/continuity | Maintained | Private feature branch, ordinary reviewed commits/pushes; no force/default merge/relicense/release/private data. Check STATUS for current commit/process/log and exact continuation. |
+| 26 | Execute/report | Ongoing | Working app inspected and qualified incrementally; source/evidence/checkpoints continue. The full26-section product brief is **not complete**. |
 
 ## Capability inventory and dependencies
 
@@ -123,7 +160,7 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 | MEDIA-02 (§12): local imports, formats/poster/playback/crop/focal/brightness/storage/recovery/removal | Verified bounded, extended failure matrix unverified | `local_video.ts` and media report: explicit 32 MiB WebM slot, VP8/VP9 decoder probes, poster, controls, Apply/Cancel/restart/hidden lifecycle. Quota/eviction, corrupt stored data, crash-atomic media/prefs, sustained energy and full OS matrix remain. No unsolicited remote feed. |
 | WIDGET-03 (§12): move/resize/snap/keys/lock/undo/responsive/persistent; clock/timer/notes/tasks/shortcuts/reading/downloads | Clock/timer layout verified bounded; notebook panel verified bounded; spatial integration verified bounded | `widget_layout.ts`, `widget_editor.ts`, notebook panel modules verified bounded; shared widget layout verified in bounded scope. Extra widgets not assumed. Existing destination component is upstream; reading-list/download widgets and named canvas presets not implemented. Optional work must stop when hidden. |
 | RESOURCE-01 (§13): memory saving/keep-active/manual sleep/discard, real resource views and battery reduction | Upstream lifecycle support; product controls/qualification incomplete | `performance_controls/` and performance-manager policies retained. Real exception/unsaved-form/audio/capture tests required. Short scene CPU samples exist; no startup/p95/battery suite, enforced RAM/CPU/network sliders or browser-wide limit claims. |
-| RESEARCH-01 (§14): reader typography/theme/width, reading list/offline, bookmark folders/tags/search, linked notes, timer/site block, captures/PDF/speech | Upstream reader/list/bookmarks/print retained, product acceptance incomplete | `read_anything` and reading-list paths require actual public-build/UI tests; source presence is not acceptance. Timer works; local notebook panel verified bounded. Tags/source-linked notes, safe reader/offline/capture workflow, optional site blocking and macOS read-aloud not implemented. |
+| RESEARCH-01 (§14): reader typography/theme/width, reading list/offline, bookmark folders/tags/search, linked notes, timer/site block, captures/PDF/speech | Upstream reader/list/bookmarks/print retained, product acceptance incomplete | 23October native155 fixture checks cover reader extraction, Serif/light/dark/spacing, restart persistence, native shortcut, private indicator, find and reading-list save/read/reopen. Print preview rendered3 pages but native Save stayed disabled; no PDF file or export pass. Wider reader/offline/print compatibility remains open. Timer works; local notebook panel verified bounded. Tags/source-linked notes, safe reader/offline/capture workflow, optional site blocking and macOS read-aloud not implemented. |
 | MEDIA-03 (§15): media/PiP/mute/download history/progress/cancel/resume/reveal/safe open | Upstream, smoke-tested subset only | Native155 download retry, pause/resume/cancel, history search, Finder reveal, exact file hashes, normal-history restart and private-entry disposal checked23October. Injected truncation retried from zero; Range continuation, transport/restart/disk/dangerous-file and broad media qualification remain open. Quarantine attribute presence alone is not a security pass. No universal downloader/DRM/paywall bypass. |
 | PANEL-01 (§15): explicit web panels/profile/origin/permissions/promote/pause; RSS/Atom | Planned / RSS deferred | Managed-page lifecycle required; no bypass of embedding boundaries. RSS requires safe bounded parsing/polling/conditional fetch and no tracking. No email/calendar service added. |
 | COMPAT-01 (§16): DevTools/extensions/PWA/upload/TCC/WebRTC/autofill/passkeys/print/media | Upstream preserved, partial smoke coverage only | Baseline/identity and23October permission-free popup matrix: narrow overflow, focus/fullscreen and split input restoration on155; private opt-in remains off. Marketplace/update/site-access/private commands, authn/password lifecycle, PWA, uploads/TCC/screen share/WebRTC/printing codecs need explicit runtime evidence. Restricted APIs/credentials not supplied. |

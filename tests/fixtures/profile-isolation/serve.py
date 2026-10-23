@@ -16,6 +16,7 @@ COOKIE = 'l_browser_fixture_session'
 AUTH = {'Basic ' + base64.b64encode((label + ':fixture-only').encode()).decode(): label
         for label in LABELS}
 ASSETS = {'/fixture/': ('index.html', 'text/html; charset=utf-8'),
+          '/fixture/article': ('article.html', 'text/html; charset=utf-8'),
           '/fixture/child': ('index.html', 'text/html; charset=utf-8'),
           '/fixture/app.js': ('app.js', 'text/javascript; charset=utf-8'),
           '/fixture/style.css': ('style.css', 'text/css; charset=utf-8'),
