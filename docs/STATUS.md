@@ -1,11 +1,116 @@
 # Current progress — L Browser
 
-Updated **2026-10-23**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-24**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 port rebuilt; unconfigured Lens gated
+## Active continuation — normal156 restart and space commands verified, bounded
+
+- Root branch `codex/l-browser-native-redesign`, prior `591ff1f` confirmed pushed
+  privately. Candidate88 native `863ef15a44fdeb87416bf2702c9719ff8fe5a294`, exact
+  replay tree `39add59acf6a5e532ad1744919642543f0829097`.155 pin/output/profiles,
+  clean156 whole-tree checkpoint and prior source history preserved. Full26 partial.
+- Explicit Lokesh authorization received for existing development Keychain item.
+  Candidate added to decrypt ACL only, retaining155 and other ACLs. Readback2
+  trusted apps/both paths; no key bytes requested/exported/replaced. Owned normal
+  fixture now loads; normal menu quit/restart preserves both encrypted toy cookies
+  plus localStorage/IndexedDB/CacheStorage/scoped worker. Fresh private markers null.
+  No full lock/deny/password/passkey/signed-upgrade or public signature claim.
+  [Scoped evidence](../reports/verified/2026-10-23-keychain-startup-comparison.json).
+- Native commands search actual spaces through the existing adapter. All/Spaces
+  filtering, Return → real Port156 group, restart and private provider exclusion
+  observed. Metadata integration failures retained; repaired build5 actions/23.55s,
+  2 jobs, full configured GN check36121/36401 targets; strict88-patch replay PASS.
+  [Evidence](../reports/verified/2026-10-24-space-commands.json). General registry,
+  aliases, chains, stale-ID/multiwindow/VoiceOver qualification remain open.
+- Candidate owned profile running; fixture63992 remains127.0.0.1:53444. No compiler,
+  sync/download/test active. CUA timed out after private closure; idle main-loop
+  sample retained, existing-process reopen recovered normal window. Recheck before
+  any build. Captures ignored at reports/local/engine-156-product/.
+- Logs outside Git: engine-156-command-spaces-{build,metadata-build,public-build}.log,
+  engine-156-port-replay.json, engine-keychain-acl-after.json,
+  engine-156-post-acl-restart-launch.log, engine-156-after-private-close-sample.txt.
+- Root pending checkpoint:86–88 patches/manifest, two sanitized evidence reports,
+  documentation. No media/profiles/keys/builds included. Next: commit/push this
+  bounded milestone normally, then unify native command/tonal focus colors with
+  shared Crimson theme tokens. Quit owned app normally before incremental build;
+  `python3 scripts/engine_port.py build`, then `python3 scripts/engine_port.py launch`.
+  Active engine pin stays155 until security/service/wider runtime gates pass.
+
+## Previous checkpoint — native copy review verified in bounded private scope
+
+- Root branch codex/l-browser-native-redesign, prior5cd393c confirmed pushed
+  privately. Candidate native head `1bac2750e6d540faf5671e5d8bcfa01141208cc7`;85 captured patches
+  exactly replay to `d6d084c02752d9c4bbcbda6f60b752cd83b00e87`. Original155 pin,
+  outputs/profiles/Keychain and clean156 whole-tree APFS checkpoint preserved.
+- Commands now expose upstream Copy current URL and explicit Copy clean link.
+  Native origin/before/after review proposes only six UTM keys; auth/signature/
+  encoded-key links stay unchanged. No implicit navigation change, remote call,
+  persistent URL store or export field. Six native parser tests actually pass;
+  product85 built with2 jobs (last3 actions/16.33s), full GN check and identity/
+  provenance validation. Tools161Python/9authoring modules retained; validator pass.
+- Actual private fixture: cleaned/original/native-copy clipboard values, unchanged
+  page URL, signed-style preservation, Escape/page focus. Final screenshot inspected
+  after fixing origin visibility/contrast. Cancel initially focused; Shift+Tab to
+  copy and Space activation produced exact reviewed clipboard. Return attempts
+  unqualified, no VoiceOver/full normal/policy/OS matrix claim.
+  [Evidence](../reports/verified/2026-10-23-clean-links.json).
+- Keychain startup gate remains: normal pages pending after restart; OSCrypt worker
+  waits in item lookup. Lokesh sees no prompt. Read-only default-Keychain status
+  unlocked/readable/writable does not qualify item authorization. No secret/item
+  reads, ACL/namespace reset, fallback crypto or insecure flags. Private HTTPS works.
+  Active pin not promoted. Advisory now retrieved; UPDATES retains critical triage.
+- Owned156 app quit normally after checks; no browser/build/download/test running.
+  Loopback fixture63992/session63542 remains127.0.0.1:53444. Recheck actual processes.
+  Logs outsideGit: engine-156-clean-link-{build,unit,refine-build,contrast-build,
+  keyboard-build}.log; engine-156-port-replay.json and earlier startup samples.
+  Raw captures ignored under reports/local/engine-156-product/.
+- Root uncommitted until this checkpoint:82–85 candidate patches/manifest, copy
+  evidence/docs, advisory refresh/handoff. Native source clean/committed. Push this
+  verified bounded milestone normally after staged/private-data/remote review.
+- Exact next: compare normal startup with hash-verified preserved155 in a NEW owned
+  test root, never regular profile, then inspect OS/upstream cause. No extra build
+  or setup needed. Candidate launch: `python3 scripts/engine_port.py launch` only
+  after inspect/no other L Browser process. Preserved155 remains product.py launch
+  (regular developer profile; do not use it for isolated comparisons). Continue
+  independent protection/session requirements while normal startup is blocked.
+  All26-section inventory remains partial. No release/license/visibility change.
+
+## Previous checkpoint —156 runtime subset; normal-start Keychain wait
+
+- Root `26f1939e51ac54d288ef324da1274eb0927f0697` confirmed pushed to private
+  `codex/l-browser-native-redesign`.81 native patches captured at
+  `a318b80550dd7ebf38a89c9c435166ab976b108f`. No further native/source changes at
+  this runtime checkpoint. Original155 pin/output/data and clean156 archive intact.
+-156 normal/private fixture stores, private disposal, real scene hidden/visible
+  lifecycle and VP8 Apply/decoding/hidden pause/visible resume/Cancel passed bounded
+  observations. The native picker later rendered and opened the existing profile;
+  its initial blank interval remains unqualified. Video persisted across the
+  interruption. [Evidence](../reports/verified/2026-10-23-engine-156-runtime.json).
+- **Open blocker:** deliberate normal Quit/relaunch restored Port156/3 real tabs,
+  but normal HTTP/HTTPS pages stayed pending. Private HTTPS rendered. Main-process
+  sample shows OSCrypt worker waiting inside macOS Keychain password lookup and
+  Security IPC. This is an observed wait, not a complete root-cause diagnosis.
+  No prompt found through UI inventory; physical prompt check requested. Never
+  reset ACL/namespace, read passwords, use fallback crypto or weaken protections.
+- Owned candidate main64418 currently running; recheck actual PID. Loopback fixture
+ 63992/session63542 listens127.0.0.1:53444. No build/sync/download/test active.
+  App uses ~/project-l-work/profiles/engine-product-156.0.8078.48 only. Old independent
+  servers no longer present after interruption; nothing was purged.
+- Logs outside Git: engine-156-port-startup-sample.txt,
+  engine-156-renderer-startup-sample.txt, engine-156-network-startup-sample.txt,
+  engine-156-product-fixture.log, engine-156-port-restart-launch.log. Screenshots
+  ignored under reports/local/engine-156-product/.13 driver/161 Python/9 authoring
+  modules and exact81-patch replay remain the latest automated passes.
+- Exact next: inspect the Keychain/native prompt and normal navigation, keep156
+  promotion blocked; continue independent bounded feature work if prompt-dependent.
+  Quit the owned app normally and verify exit before any incremental build. Use
+  `python3 scripts/engine_port.py inspect`; `launch` only when app closed and `build`
+  only idle. Existing product.py launch remains preserved155. All26 inventory
+  remains partial. No release, license, visibility or security-policy change.
+
+## Previous checkpoint —156 port rebuilt; unconfigured Lens gated
 
 - Clean156 baseline and native port compile/launch passed bounded checks. Root
   `3c5ef14` confirmed pushed privately on `codex/l-browser-native-redesign` before

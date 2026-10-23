@@ -307,3 +307,23 @@ the working browser. Spaces input/private/restart/media/Keychain and broader mat
 remain open. Patch0081 now gates unconfigured Lens eligibility, with actual omnibox and ordinary search checks. Active pin stays155.
 See the dated port report and current STATUS; successful compilation is not a
 completed security upgrade or public-release acceptance.
+
+## Advisory refresh —23 October2026
+
+The official [20October desktop announcement](https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02018666648.html)
+was retrieved successfully after the earlier429. It lists353 security fixes and
+six Critical entries: CVE-2026-113341 (Skia),113279 (Accessibility),113072 (CSS),
+113280 (Paint),113271 (Accessibility) and113303 (WebRTC). All six IDs have the
+CVE-2026- prefix. This is upstream's report, not independent exploit verification.
+
+The selected Mac156.0.8078.48 tag matches that release. The retained155 pin is not
+cleared for public release: review any backports/applicability explicitly. The
+156 port has clean-baseline/source/compile evidence but pending normal-start
+Keychain/runtime gates. Critical applicability remains open until the complete
+source/configuration/replay review and native acceptance are recorded. No advisory
+count substitutes for that review. No public distribution or update publication.
+
+A read-only default-Keychain status query returned unlocked/readable/writable,
+while the owned candidate sample waited in item lookup. These are distinct checks:
+status is not item authorization. That status probe accessed neither item bytes nor ACLs. A subsequent scoped metadata-only comparison found the decrypt ACL trusts the preserved155 path and lacks the156 path; Lokesh later explicitly authorized adding the verified156 identity. Only the copied decrypt ACL application list was extended, retaining155 and all other ACLs; metadata readback found both identities. No password data was requested/returned or key replaced/exported. Owned normal navigation and encrypted-cookie restart now pass bounded checks; broader Keychain lifecycle and engine release gates stay open.
+API status semantics checked23October against [Apple's documentation](https://developer.apple.com/documentation/security/seckeychainstatus-values).

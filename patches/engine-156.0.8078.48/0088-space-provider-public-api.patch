@@ -1,0 +1,28 @@
+From 863ef15a44fdeb87416bf2702c9719ff8fe5a294 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:52:34 +0530
+Subject: [PATCH] Keep the space provider API public after metadata
+ declarations
+
+---
+ chrome/browser/ui/views/frame/l_browser_spaces_view.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+index 15b6c49f1a..a822a09c4e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -18,9 +18,9 @@ struct LBrowserSpaceResult {
+ // The command provider queries the existing adapter; it never owns another
+ // registry or tab list. Private/guest windows do not create this adapter.
+ class LBrowserSpacesView : public views::View {
+- public:
+   METADATA_HEADER(LBrowserSpacesView, views::View)
+ 
++ public:
+   virtual std::vector<LBrowserSpaceResult> SearchableSpaces() const = 0;
+   virtual bool SelectSpace(const std::string& id) = 0;
+ };
+-- 
+2.54.0 (Apple Git-157)
+

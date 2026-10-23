@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "native_space_command_provider",
+  "engine": "156.0.8078.48",
+  "native_head": "863ef15a44fdeb87416bf2702c9719ff8fe5a294",
+  "native_tree": "39add59acf6a5e532ad1744919642543f0829097",
+  "patch_count": 88,
+  "series_sha256": "3ea9dc282cdb508561ab290b304c6c17fabba3501ced196aa9a587bc33785c7a",
+  "executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+  "implementation": "Existing normal-profile SpacesView queries saved-group registry and revalidates stable ID before existing native selection; no second tab/space model or new persistence.",
+  "build": {
+    "jobs": 2,
+    "result": "pass",
+    "incremental_actions": 5,
+    "duration_seconds": 23.55,
+    "gn_checked_targets": 36121,
+    "gn_total_targets": 36401,
+    "prior_failures": [
+      "Missing metadata on typed Views adapter.",
+      "Metadata macro made API private; public section corrected."
+    ],
+    "logs": "Retained outside Git."
+  },
+  "patch_replay": "88 patches applied with strict added-line whitespace checks to exact native tree; source unchanged.",
+  "observed": {
+    "all_query": "Port156 query returned actual Space and pre-existing Bookmark results.",
+    "spaces_category": "Same query returned only Space after choosing Spaces.",
+    "keyboard_execution": "Return closed commands and selected/reopened real Port156 saved group with3 actual tabs; fixture rendered.",
+    "private": "Port156 query returned no results, only All/Tabs/Actions categories; no Spaces/Bookmarks/History providers.",
+    "normal_restart": "Provider still present after normal restart.",
+    "visual": "480pt body capture inspected; all6 category buttons and rows fit. Purple tonal selection still clashes with Crimson preset; next native consistency task."
+  },
+  "automated": "Project validator pass. Earlier13driver/161Python/9authoring-module results retained, not rerun or relabeled as new runtime evidence.",
+  "limitations": [
+    "Rename/deletion while bubble open, stale-ID execution and broad multiwindow cases not exercised.",
+    "No full VoiceOver, international/OS-shortcut or narrow-window qualification.",
+    "CUA capture timeouts occurred after private window closure; native sample main loop idle, existing-process reopen recovered normal window. Not a browser hang pass/failure claim.",
+    "Full26-section brief remains incomplete;156 is a candidate, not active pin or public release."
+  ]
+}

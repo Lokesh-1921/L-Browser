@@ -2,7 +2,7 @@
 
 This separate series preserves the original155 patch files and branch. It is based
 on `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c` (156.0.8078.48). Each entry records its
-source tree/hash and original155 commit. The78 original ports plus three integration fixes replay to the exact captured
+source tree/hash and original155 commit. The78 original ports plus seven integration/feature commits replay to the exact captured
 native tree. This is **not** a verified156 product or a promoted active pin yet.
 
 After the guarded156 clean baseline is built and actually checked, and with a clean
@@ -65,3 +65,16 @@ controller. Cmd+L on HTTPS no longer shows the entry, while ordinary selected-en
 search rendered actual results. This does not claim a complete Google service or
 background-network audit. The candidate continuation refuses app/helper output
 use before rebuilding; quit normally first. See dated service evidence and STATUS.
+
+Patches0082–0085 add explicit native copy review and refine origin visibility,
+readable foreground and keyboard focus. Six production-parser tests run in the
+clean_link_tests native target. Private fixture clipboard/unchanged-navigation/
+signed-style/Escape/Space activation evidence is dated separately; normal-start
+Keychain and wider qualification gates stay open. No input URL history is retained.
+
+Patches0086–0088 connect native command search to the existing saved-space adapter
+and supply required typed Views metadata/public API. Configured full GN check and
+five-action build pass; All/Spaces filtering, Return selection of a real group and
+private exclusion have dated evidence. The scoped authorized Keychain identity
+addition enabled owned normal-profile encrypted-cookie restart checks; this does
+not promote156 or establish a public signature/signed upgrade.

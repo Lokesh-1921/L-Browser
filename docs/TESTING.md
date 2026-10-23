@@ -480,3 +480,31 @@ existing clean/dirty/hash/conflict guards. Actual map:112 downstream paths,25 ch
 upstream files, first patch still conflicts in branding strings. Source branch,
 tracked files and index stay intact; no actual patches or build are applied by
 this assessment. File overlap is not an API, build or runtime compatibility result.
+
+## Explicit link-copy candidate checks
+
+The Chromium156 candidate contains the production parser tests in
+`project_l/clean_link_unittest.cc`. After its guarded product build succeeds, quit
+all applications using that candidate output and ensure no other build/test is
+running. On the development Mac:
+
+```sh
+cd "$HOME/project-l-work/chromium/src"
+DEPOT_TOOLS_UPDATE=0 PATH="$PATH:$HOME/project-l-work/depot_tools" autoninja -C out/UpstreamArm64-156.0.8078.48 -j2 clean_link_tests
+out/UpstreamArm64-156.0.8078.48/clean_link_tests
+```
+
+Six native test cases exercise the actual C++ proposal: exact key allowlist,
+order/encoding/fragment preservation, duplicate/all-campaign fields, empty fields,
+opaque signed/auth/encoded-key links, unsafe/oversized input and idempotence. These
+are parser checks, not OS clipboard or browser interaction evidence.
+
+In an owned test window, Commands → Copy clean link must show the origin and
+original/proposed URLs. Copy reviewed link should remove only the listed fields;
+paste into the omnibox **without Return** to verify the clipboard, then Escape.
+The actual page must retain the original URL. Copy original and Copy current URL
+retain the full address. A fixture with `sig=fixture` stays unchanged. Keyboard:
+Cancel starts focused, Shift+Tab reaches Copy reviewed link, Space activates it,
+and Escape dismisses with focus restored. Use synthetic URLs only. No browser data
+is included in the native tests or appearance exports. Normal-start Keychain and
+full VoiceOver/OS/policy coverage remain open; see the dated clean-links evidence.

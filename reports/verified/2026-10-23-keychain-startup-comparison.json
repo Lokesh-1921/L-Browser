@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "kind": "keychain_startup_comparison_metadata_only",
+  "preserved_155": {
+    "hash_verified": true,
+    "executable_sha256": "ac303bb5e830bae55e03acc40345005c76f15766e532eea0a51093d8c1431743",
+    "profile": "new_owned_disposable_root",
+    "normal_fixture_load": "pass",
+    "six_store_seed": "pass",
+    "normal_quit_restart_six_store_persistence": "pass"
+  },
+  "candidate_156": {
+    "native_head": "1bac2750e6d540faf5671e5d8bcfa01141208cc7",
+    "profile": "different_new_owned_disposable_root",
+    "initial_profile_flow": "Sign in window appeared; no account action taken. Native File/New Window used.",
+    "normal_fixture_first_load": "eventually_rendered, initialization_latency_unqualified",
+    "six_store_seed": "pass",
+    "fixture_cookie_metadata": "two artificial fixture cookie rows had non-empty encrypted_value and empty plaintext value; encrypted bytes not returned",
+    "normal_quit_restart": "pending/blank at subsequent observations; not passed",
+    "sample": "earlier root showed KeychainPassword/GetPassword/Security IPC wait; later fresh first-load sample showed no blocked item lookup. Not consistently reproducible or fully diagnosed."
+  },
+  "readonly_security_metadata": {
+    "default_keychain": "unlocked/readable/writable",
+    "keychain_item": "Project L Browser Dev Safe Storage, account Project L Browser Dev",
+    "password_data_requested_or_returned": false,
+    "decrypt_acl_trusted_application_count": 1,
+    "decrypt_acl_includes_preserved155_path": true,
+    "decrypt_acl_includes_candidate156_path": false,
+    "app_signatures": "both linker ad-hoc, no TeamIdentifier; designated CDHashes differ",
+    "acl_changed": false,
+    "key_replaced_or_exported": false
+  },
+  "interpretation": "Concrete trusted-application mismatch supports an authorization explanation, not a proven complete diagnosis. Keep normal156 runtime/security pin-promotion gate open until any approved access change is followed by actual restart/storage checks.",
+  "user_input": "No prompt visible initially. Later explicit authorization for verified156 trusted-app addition received and applied.",
+  "boundaries": [
+    "No regular browsing profile opened, key bytes requested/returned or security permission changed.",
+    "No mock keychain, fallback crypto, disabled protections, signing identity creation or repeated setup/build.",
+    "All raw paths/metadata/samples remain outside Git. Sources and reproducible patches only."
+  ],
+  "primary_reference": {
+    "checked_on": "2026-10-23",
+    "url": "https://developer.apple.com/documentation/security/seckeychainfindgenericpassword(_:_:_:_:_:_:_:_:)?language=objc",
+    "scope": "Passing NULL for passwordData/passwordLength requests item reference only; deprecated native API used for scoped metadata diagnosis, not new browser cryptography."
+  },
+  "followup_checked_on": "2026-10-24",
+  "authorized_followup": {
+    "authorization": "Lokesh explicitly authorized adding verified156 app while retaining155.",
+    "scope": "Existing development Safe Storage item; append candidate identity only to copied decrypt ACL. Preserve prior app, description, prompt selector, authorizations and other ACL entries.",
+    "preconditions": "Captured88 source/tree/build record and exact main hash checked; code pages/designated requirement passed. Full app-resource verification failed because component build has no sealed resources; no signature changed.",
+    "operation": "SecKeychainItemSetAccess returned success; no password bytes requested, key replacement/export, namespace change or fallback crypto.",
+    "readback": {
+      "password_data_requested": false,
+      "decrypt_trusted_count": 2,
+      "preserved155_present": true,
+      "candidate156_present": true
+    },
+    "actual_normal_profile": "Owned candidate root rendered fixture after change. Seeded artificial alpha labels. Normal menu quit, exit_type Normal, restarted same root. Both cookie values and localStorage/IndexedDB/CacheStorage/scoped worker context read alpha.",
+    "cookie_storage_metadata": "Two artificial fixture cookie rows: plaintext length0, ciphertext length51. No encrypted bytes returned.",
+    "actual_private": "Fresh private fixture had null markers and no registered worker. No normal spaces/bookmarks/history providers exposed in private commands.",
+    "interpretation": "Trusted identity mismatch followed by successful normal navigation/restart after scoped addition. Bounded evidence supports the diagnosis; not full lock/deny/password/passkey/signed-upgrade qualification.",
+    "limitations": [
+      "Only owned disposable profile used; no regular saved passwords accessed.",
+      "No public signature/notarization/active engine pin promotion.",
+      "No password prompt was required by this ACL operation. Broader OS and Keychain lifecycle remains open."
+    ]
+  }
+}

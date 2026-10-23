@@ -1,30 +1,30 @@
-# Native feature audit — updated23 October 2026
+# Native feature audit — updated24 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
-## All26 master sections — acceptance snapshot,23 October
+## All26 master sections — acceptance snapshot,24 October
 
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
 passed. Maintained rules are ongoing obligations, not features that can be checked
-off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with first-run/service/interaction gates still open.
+off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with scoped normal Keychain restart now passing; broader regression/security gates stay open.
 The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 81-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 88-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
-| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit, clean-link action and fingerprinting defense not implemented/qualified. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Horizontal option, duplicates/archive/nested folders/opener grouping not delivered. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Named snapshots, recoverable archive, safe new-space/window restore and local preference recovery not delivered. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
-| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. General registry, spaces/aliases, broad shortcut export/gestures and declarative chains missing. |
+| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. General registry, aliases, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Named preset library, placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory controls/protected-activity behavior, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
@@ -102,7 +102,7 @@ official terms/entitlements before choosing a provider or implementing access.
 | Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
 | Named session snapshots | Not implemented | Sensitive normal-profile data; restore non-destructively to a new window/space, excluded from appearance exports and Git. |
 | Duplicate cleanup, archive and multi-select workflow | Not implemented as a product workflow | Native tab search exists. Automated archiving must remain off until lifecycle safeguards are verified. |
-| Search aliases, explicit clean-link action, gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom and ordinary copy-link action remain available. |
+| Search aliases and gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom retained. Explicit reviewed clean-link copying now bounded verified in156 candidate; see dated report. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
 Priority order: preserve the completed scene lifecycle/performance regressions, finish
@@ -173,3 +173,27 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 The execution order remains A→B→C→D→E→F→G→H, with independent investigation
 allowed while a native build is running. A bounded milestone pass never completes
 the full master specification. External decisions remain separate from local work.
+
+##156 runtime continuation,23 October
+
+The81-patch candidate now has bounded normal/private fixture disposal, real scene
+visibility, native picker navigation and VP8 wallpaper Apply/decoding/pause/resume/
+Cancel evidence. Deliberate normal restart exposed pending normal page loads with
+an OSCrypt Keychain wait; private HTTPS still renders. Pin promotion remains
+blocked. This preserves earlier155 passes without treating them as156 qualification.
+See the dated engine-156-runtime report and active STATUS for exact state.
+
+## Candidate convenience additions
+
+| ID | Benefit / scope | State | Implementation | Evidence / remaining checks |
+|---|---|---|---|---|
+| COPY-01 | Explicit URL and campaign-link copying (§5,10) |156 candidate implementation; bounded private clipboard checks | Chromium CopyURL and modular native review/parser; no implicit navigation change | Six native test cases and actual private before/after/original/signed-style/Escape checks. Final native origin/foreground and Cancel→Shift+Tab→Space clipboard checks passed in private fixture; normal/VoiceOver/policy/OS matrix remains open. |
+
+### Candidate156 command-space and Keychain follow-up —24 October
+
+[Space provider evidence](../reports/verified/2026-10-24-space-commands.json): existing
+registry queried, All/Spaces filtering and Return switching to real saved group,
+normal restart and private exclusion observed. Stable-ID deletion/rename races,
+full multiwindow and VoiceOver remain unverified. Existing scoped Keychain evidence
+now includes the explicitly authorized candidate identity addition and actual
+normal encrypted-cookie restart/private-empty checks. No active pin promotion.
