@@ -87,6 +87,30 @@ class ProfileFixtureSafetyTests(unittest.TestCase):
             self.assertIn("script-src 'self'", csp)
             self.assertNotIn('unsafe-inline', csp)
 
+    def test_authentication_requires_exact_fixture_credential(self):
+        for header in ['', 'Bearer fixture-only', 'Basic malformed', 'Basic YWxwaGE6d3Jvbmc=']:
+            with self.subTest(header=header), self.request('/fixture/auth', headers={'Authorization': header}) as response:
+                self.assertEqual(response.status, 401)
+                self.assertIn('Basic realm="L Browser local fixture"', response.headers['WWW-Authenticate'])
+                self.assertEqual(json.loads(response.read()), {'authenticated': False})
+
+    def test_authentication_returns_only_allowlisted_context(self):
+        for header, expected in fixture.AUTH.items():
+            with self.request('/fixture/auth', headers={'Authorization': header}) as response:
+                self.assertEqual(response.status, 200)
+                self.assertEqual(json.loads(response.read()), {'context': expected})
+                self.assertEqual(response.headers['Cache-Control'], 'no-store')
+                self.assertIsNone(response.headers.get('Set-Cookie'))
+
+    def test_authentication_is_not_reported_by_other_routes(self):
+        header=next(iter(fixture.AUTH))
+        with self.request('/fixture/session', headers={'Authorization': header}) as response:
+            self.assertEqual(json.loads(response.read()), {'context': None})
+            self.assertIsNone(response.headers.get('WWW-Authenticate'))
+        with self.request('/fixture/auth', headers={'Host': 'untrusted.example', 'Authorization': header}) as response:
+            self.assertEqual(response.status, 403)
+            self.assertIsNone(response.headers.get('WWW-Authenticate'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,52 +5,42 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — popup/split qualification while156 compiles
+## Active continuation — profile authentication and clean156 build
 
-- Root code checkpoint **a440057c93050cc34a32682cda586f05b7225b54** and handoff
-  **8c9546a54fe917aa7e09d5fe775a46c897520cc9** confirmed pushed to private
-  `codex/l-browser-native-redesign`; working tree was clean at recovery. Attached
-  master brief re-read; capability inventory retained. No reset/restart/download,
-  extra native checkout, source edit or duplicate build.
-- Candidate156 sync succeeded; same build47080/siso50837 remains active with two
-  jobs, ~21,300 actions at72minutes and146GiB free. Log
-  `~/project-l-work/logs/engine-156-baseline-build.log`. Stage still building;
-  no completion record. Keep native source clean at the reviewed candidate SHA;
-  clean launch and patch port remain blocked on compilation.
-- Independent155 qualification used the existing permission-free popup fixture,
-  not a second implementation. New owned interaction profile; executable hash
-  matched its recorded build. Keyboard popup actions passed with collapsed tabs,
-  focus mode, narrow/overflow/native fullscreen, both split panes and stacked
-  split. Escape restored the corresponding split input. Both document values
-  survived separation. Default private access confirmed off and fixture absent
-  from a private page. Left-origin location prompt identified exact origin;
-  denied, no OS grant. No regular profile or default-browser change.
-  [Evidence](../reports/verified/2026-10-23-extension-layout.json).
-- Native edge drags were inconclusive, so macOS menu sizing used; no drag pass.
-  Early keys before asynchronous popup readiness were not passes; retried after
-  actual popup document observation. Bubble captures sometimes scale the parent;
-  pixel-level/multiple-display/VoiceOver and broad extension/API/TCC coverage stay
-  open. These are155 checks, not156 acceptance. Source/runtime unchanged; existing
-  121 Python results reused, focused syntax/validator run for documentation audit.
-- Cleanup: fixture removed in native manager, Developer mode off, test browser
-  quit normally and process exited. Owned interaction profile retained outside Git.
-  Raw screenshots ignored under `reports/local/extension-layout/`; independent
-  split servers72886/72887 preserved. Verification checkpoint
-  **a4f67f4e1d4ef61b29ecab0bb716673eb424d36f** confirmed pushed normally to the
-  same private branch. No native patch or app changes to export.
-- ADR-CONTEXT-01 completed in existing ARCHITECTURE: source inspected in retained
-  155 and candidate156, official Mozilla/Chromium references checked23October.
-  Preserve supported profile/window boundaries; defer same-window containers
-  pending complete context/service/lifecycle architecture. Storage partitions
-  alone do not qualify permission/download/extension isolation. No UI, dependency,
-  license or security change; no native build/runtime acceptance from this ADR.
-- Next: monitor the existing build, then complete its actual baseline gate. Once stage=built,
-  `python3 scripts/engine_update.py launch` validates/opens the clean candidate
-  with its separate owned profile. Verify real browsing/version/private/restart
-  before porting78 product patches; do not change active155 lock early.
-- Launch working155 app: `python3 scripts/product.py launch` from the repository.
-  Full master task remains unfinished. No publication/signing/visibility/license
-  changes authorized or made.
+- Private feature branch `codex/l-browser-native-redesign`; checkpoints
+  **a4f67f4e1d4ef61b29ecab0bb716673eb424d36f** (popup/split qualification) and
+  **6cd3722710f3bcf80a9ffdfc7eddfa0f498ecece** (profile-first container ADR)
+  confirmed pushed. Existing animation/media/widget/native changes remain intact.
+- Continued the existing storage fixture with an explicit HTTP Basic challenge.
+  On the preserved155 app, normal alpha/beta profiles and private contexts prompted
+  independently; own popup inherited alpha. Closing all private windows discarded
+  its auth; whole-process normal quit/restart caused a fresh challenge. Cancel
+  returned a readable unauthenticated result. Only public artificial fixture values;
+  zero saved fixture logins, no password values read. Regular profiles untouched.
+  [Evidence](../reports/verified/2026-10-23-profile-http-auth.json).
+- Ten server safety tests, all124 Python tests, JS syntax and project validator
+  pass. These are separate from actual browser interaction evidence. Broader OAuth,
+  proxy/client-certificate auth, password/passkeys, network state and156 remain
+  unqualified. No native source/build change was needed for this fixture milestone.
+- Owned browser exited normally; owned fixture server85049 stopped. Disposable
+  profiles retained outside Git. Raw captures ignored under
+  `reports/local/profile-http-auth/`; tests log
+  `~/project-l-work/logs/profile-http-auth-tests.log`, server log
+  `profile-http-auth-fixture.log`. Independent split servers72886/72887 preserved.
+- Candidate156 sync succeeded; original build47080/siso50837 remains active with
+  two jobs, ~23,150 actions at1h44m build-reported time,146GiB free. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`; stage=building, no completed
+  candidate record. Preserve exact clean source d0c02bfad08ec92a6ffcf989e53cd995e6381a4c,
+  active155 lock, old outputs and78 product patches. No duplicate build or sync.
+- HTTP-auth fixture/docs/evidence are verified and awaiting the final repository
+  audit/commit/push. No unfinished native edits. Once candidate stage=built,
+  `python3 scripts/engine_update.py launch` checks provenance and opens its separate
+  owned profile. Verify actual version/HTTPS/tabs/private/restart/security UI before
+  porting patches; virtual assessment already identified patch0001 context conflict.
+- Existing product launch: `python3 scripts/product.py launch` from this repository
+  (preserved155, not156). Full master task remains unfinished. Continue independent
+  local work while the clean baseline compiles; no publication/signing/license or
+  visibility change.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 

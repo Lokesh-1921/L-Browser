@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Copyright 2026 Lokesh. Original contributions: all rights reserved.
-"""Loopback-only storage/profile fixture. No accounts, credentials, or request logs."""
+"""Loopback-only storage/profile fixture. No real accounts or request logs."""
 import argparse
+import base64
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -11,6 +12,9 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 LABELS = {'alpha', 'beta', 'private'}
 COOKIE = 'l_browser_fixture_session'
+# Public artificial fixture credentials, never real accounts or secrets.
+AUTH = {'Basic ' + base64.b64encode((label + ':fixture-only').encode()).decode(): label
+        for label in LABELS}
 ASSETS = {'/fixture/': ('index.html', 'text/html; charset=utf-8'),
           '/fixture/child': ('index.html', 'text/html; charset=utf-8'),
           '/fixture/app.js': ('app.js', 'text/javascript; charset=utf-8'),
@@ -27,7 +31,7 @@ class Handler(BaseHTTPRequestHandler):
         hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
         return self.headers.get('Host', '').lower() in hosts
 
-    def reply(self, status, body=b'', mime='application/json', cookie=None):
+    def reply(self, status, body=b'', mime='application/json', cookie=None, challenge=False):
         self.send_response(status)
         self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(body)))
@@ -38,6 +42,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Connection', 'close')
         if cookie:
             self.send_header('Set-Cookie', cookie)
+        if challenge:
+            self.send_header('WWW-Authenticate', 'Basic realm="L Browser local fixture", charset="UTF-8"')
         self.end_headers()
         self.wfile.write(body)
 
@@ -48,6 +54,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in ASSETS:
             name, mime = ASSETS[path]
             return self.reply(200, (ROOT / name).read_bytes(), mime)
+        if path == '/fixture/auth':
+            context = AUTH.get(self.headers.get('Authorization'))
+            if context is None:
+                return self.reply(401, b'{"authenticated":false}', challenge=True)
+            return self.reply(200, json.dumps({'context': context}).encode())
         if path == '/fixture/session':
             context = None
             try:

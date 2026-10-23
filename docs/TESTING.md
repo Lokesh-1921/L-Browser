@@ -368,6 +368,18 @@ without purging directories. Regular browser data was never read or changed.
 including unqualified passwords/extensions/permissions/network state and startup
 navigation timing. The concurrently compiling156 baseline is not covered.
 
+The same fixture now has an explicit HTTP Basic challenge. Ten server safety tests
+pass, including exact public dummy credentials, Host rejection, no credential echo,
+no cookie mutation and fixed challenge scope; all124 Python checks, JS syntax and
+project validator pass. Actual155 native sign-in dialogs and page results verified
+alpha/beta separation, explicit popup inheritance, private isolation/disposal, and
+fresh challenge after normal full-process restart. Cancel gives an unauthenticated
+result. No real account, password save, regular profile access or security bypass.
+[HTTP-auth evidence](../reports/verified/2026-10-23-profile-http-auth.json) records
+these observations separately from automated checks. Auth cache is not cleared by
+the fixture's storage cleanup button. OAuth/client certificates/proxy auth and
+broader network or credential-store qualification remain open.
+
 
 ## Candidate launch gate — 23 October
 

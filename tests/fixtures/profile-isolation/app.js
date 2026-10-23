@@ -11,5 +11,16 @@ async function read(){const cookies=new Map(document.cookie.split(';').filter(Bo
 async function busy(fn){for(const b of document.querySelectorAll('button')){b.disabled=true;}try{await fn();$('status').textContent='Finished. Values above come from this browser context.';}catch(error){$('status').textContent='FAILED: '+error.message;}finally{for(const b of document.querySelectorAll('button')){b.disabled=false;}}}
 $('seed').onclick=()=>busy(async()=>{const value=$('label').value;if(!LABELS.has(value)){throw Error('Unknown fixture label');}await session(value);document.cookie=COOKIE+'='+value+'; Max-Age=3600; SameSite=Strict; Path=/fixture/';localStorage.setItem(KEY,value);await idb(true,value);const cache=await caches.open(CACHE);await cache.put('/fixture/record',new Response(JSON.stringify({context:value}),{headers:{'Content-Type':'application/json'}}));await worker();await read();});
 $('check').onclick=()=>busy(read);
+$('auth').onclick=()=>busy(async()=>{
+  const response=await fetch('/fixture/auth');
+  if(response.status===401){
+    $('auth-result').textContent='No fixture authentication. Challenge cancelled or credentials refused.';
+    return;
+  }
+  if(!response.ok){throw Error('HTTP authentication check failed: '+response.status);}
+  const data=await response.json();
+  if(!LABELS.has(data.context)){throw Error('Invalid authentication fixture response');}
+  $('auth-result').textContent='Authenticated fixture context: '+data.context;
+});
 $('popup').onclick=()=>{const child=window.open('/fixture/child','l-browser-isolation-child','popup,width=820,height=720');$('status').textContent=child?'Popup opened. Read its fixture stores, then close it normally.':'Popup blocked; inspect native policy. No bypass enabled.';};
 $('clear').onclick=()=>busy(async()=>{await session(null);document.cookie=COOKIE+'=; Max-Age=0; SameSite=Strict; Path=/fixture/';localStorage.removeItem(KEY);const db=await database();db.close();await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(KEY);r.onsuccess=resolve;r.onerror=()=>reject(Error('Fixture database removal failed'));r.onblocked=()=>reject(Error('Close other fixture pages before cleanup'));});await caches.delete(CACHE);const r=await navigator.serviceWorker.getRegistration(location.href);if(r?.active?.scriptURL===location.origin+'/fixture/worker.js'){await r.unregister();}$('result').textContent='Only named fixture data removed. Close fixture pages to release the worker.';});

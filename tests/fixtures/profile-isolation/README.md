@@ -1,8 +1,8 @@
 # Profile and private-session isolation fixture
 
 This loopback fixture uses artificial `alpha`, `beta` and `private` labels. It
-never accesses another browser, credentials or a real account. It qualifies a
-bounded storage boundary, not every authentication/network/extension path or
+never accesses another browser, real credentials or a real account. It qualifies a
+bounded storage and HTTP Basic authentication boundary, not every network/extension path or
 same-window containers. Spaces within a profile intentionally share storage.
 
 From the project repository, run:
@@ -17,6 +17,8 @@ logs. No CORS or arbitrary file-serving endpoint is present. The service worker
 scope is `/fixture/`; it answers only its own `/fixture/worker-state` endpoint.
 The mock HttpOnly cookie endpoint reports only an allowlisted artificial label.
 This is not a real authentication service. Persistent cookies expire in one hour.
+The optional `/fixture/auth` endpoint uses a fixed Basic challenge and public dummy
+credentials. It returns only an allowlisted context, never an Authorization header.
 
 Quit regular L Browser normally before using the native UI tool: it selects the
 frontmost application window. Keep its regular profiles untouched. In another
@@ -61,6 +63,34 @@ Confirm the actual fixture URL/title before clicking or recording results. Recor
 an ignored/failed navigation separately rather than treating an omnibox string as
 proof of a loaded page. Broader startup-navigation timing remains a follow-up.
 
+## Optional HTTP Basic authentication checks
+
+Use only this fixture's public usernames `alpha`, `beta`, `private` with the public
+dummy password `fixture-only`. Never enter real credentials or save these values
+in the password manager. Only **Read HTTP authentication context** requests the
+protected endpoint; merely opening this page does not trigger authentication.
+
+1. In the first normal profile, press that button. Confirm the native sign-in
+   dialog names `http://127.0.0.1:53444`; authenticate as alpha. The result must
+   report alpha. Repeating the button may reuse this profile's in-memory auth.
+2. Switch to the second local profile. Its first request must prompt separately.
+   Authenticate as beta, then verify alpha remains unchanged in the first profile.
+3. Create a private window from beta. Its first request must prompt independently;
+   authenticate as private. Close **all** private windows. Beta must still report
+   beta; a new private window must prompt again. Cancel and verify a readable
+   unauthenticated result rather than either prior label.
+4. An explicit same-context popup must report its owning profile's alpha without
+   adopting beta/private. Close the popup normally.
+5. Quit the entire owned browser normally and verify its process exited. Relaunch
+   the same owned root. The first auth request must prompt again; Cancel must show
+   an unauthenticated result. This is distinct from persistent fixture cookies.
+
+**Remove only fixture data does not clear HTTP authentication.** End this check by
+quitting the owned browser, then stop the server. Keep its disposable profile
+directories outside Git. Do not clear any regular profile or read saved passwords.
+These checks cover this same-origin Basic realm only: OAuth, client certificates,
+proxy authentication, password/passkey lifecycle and all network state remain open.
+
 Automated server safety checks and JavaScript syntax checks:
 
 ```sh
@@ -70,6 +100,6 @@ node --check tests/fixtures/profile-isolation/worker.js
 ```
 
 These do not establish browser isolation. Record actual browser observations
-separately. Passwords/passkeys, permission grants, extensions, HTTP cache/network
+separately. Passwords/passkeys, permission grants, extensions, broader HTTP cache/network
 state, crashes, cross-profile opener attacks and complete account isolation need
 additional fixtures. Retain raw screenshots only under ignored `reports/local/`.

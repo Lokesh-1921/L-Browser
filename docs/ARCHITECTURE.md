@@ -369,6 +369,10 @@ product kept artificial cookie/local/IndexedDB/cache/worker labels separate; an
 explicit popup inherited its owning context, normal data persisted after restart
 and a fresh private session discarded the previous private labels. No real account
 or credential is involved. Spaces remain organizational and share profile storage.
+An explicit HTTP Basic challenge additionally verified separate artificial alpha,
+beta and private contexts, normal popup inheritance, private disposal and auth-cache
+disposal after the entire owned browser exited. No dummy login was saved. This
+same-origin/realm check does not qualify OAuth, client certificates or proxy auth.
 The server serves fixed loopback resources only, with Host/Origin validation,
 bounded allowlisted labels, no CORS and no request logging. Its worker intercepts
 only its own state endpoint. Cleanup names only fixture stores. Tests neither read
@@ -414,7 +418,7 @@ Chromium makes all finer-grained isolation impossible.
 
 | Boundary | Actual source seam and current evidence | Required before a container claim |
 |---|---|---|
-| Cookies and authentication | `StoragePartition`/`NetworkContext`; fixture verifies JS/HttpOnly labels across normal profiles/private sessions. HTTP auth, client certificates, password/autofill and passkeys remain unqualified. | Cookie/HTTP-auth challenges, cross-context login and credential selection; no copying credentials during tab moves. |
+| Cookies and authentication | `StoragePartition`/`NetworkContext`; fixture verifies JS/HttpOnly labels across normal profiles/private sessions. Same-origin Basic-auth separation/private disposal/restart disposal passed on155. Client certificates, proxy/OAuth auth, password/autofill and passkeys remain unqualified. | Cookie/HTTP-auth challenges, cross-context login and credential selection; no copying credentials during tab moves. |
 | localStorage, IndexedDB, CacheStorage | Partition-owned services; separate profile marker values verified on155. | Same origin in concurrent contexts, child frames, workers, redirects, persistence and clear-data scoping. |
 | Service/shared/dedicated workers | Partition/SiteInstance-dependent worker services. Fixture verifies only a scoped service worker reading its own cache. | Registration, control, messaging, worker fetch, shared-worker identity and background lifetime across contexts. |
 | Popups and child tabs | CreateParams opener and SiteInstance handling. Explicit normal popup inherited its profile in the fixture. | Inherit intended identity across window.open, rel/noopener, redirects, cross-origin frames, popup promotion and external links; forbid silent context transfer. |
