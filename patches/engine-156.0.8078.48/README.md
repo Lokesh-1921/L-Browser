@@ -71,3 +71,10 @@ readable foreground and keyboard focus. Six production-parser tests run in the
 clean_link_tests native target. Private fixture clipboard/unchanged-navigation/
 signed-style/Escape/Space activation evidence is dated separately; normal-start
 Keychain and wider qualification gates stay open. No input URL history is retained.
+
+Patches0086–0088 connect native command search to the existing saved-space adapter
+and supply required typed Views metadata/public API. Configured full GN check and
+five-action build pass; All/Spaces filtering, Return selection of a real group and
+private exclusion have dated evidence. The scoped authorized Keychain identity
+addition enabled owned normal-profile encrypted-cookie restart checks; this does
+not promote156 or establish a public signature/signed upgrade.

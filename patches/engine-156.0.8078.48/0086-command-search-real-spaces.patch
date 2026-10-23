@@ -1,0 +1,308 @@
+From 3213cb22ca3fa09ce1054563d020d4a9ef8679f3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:45:12 +0530
+Subject: [PATCH] Search and switch named spaces through the native command
+ provider
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc | 57 ++++++++++++++-----
+ .../ui/views/frame/l_browser_commands_view.h  | 17 ++++--
+ .../ui/views/frame/l_browser_rail_view.cc     |  6 +-
+ .../ui/views/frame/l_browser_spaces_view.cc   | 15 ++++-
+ .../ui/views/frame/l_browser_spaces_view.h    | 22 +++++--
+ 5 files changed, 91 insertions(+), 26 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 18424372ad..383c119e7e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -4,6 +4,7 @@
+ #include <algorithm>
+ #include <array>
+ #include <string>
++#include <utility>
+ #include <vector>
+ 
+ #include "base/functional/bind.h"
+@@ -25,6 +26,7 @@
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_shortcuts_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
+ #include "components/bookmarks/browser/bookmark_model.h"
+ #include "components/bookmarks/browser/bookmark_node.h"
+ #include "components/bookmarks/browser/bookmark_utils.h"
+@@ -91,6 +93,7 @@ struct Result {
+   int command = 0;  // Negative values are local actions, revalidated on execution.
+   bool enabled = true;
+   bool is_tab = false;
++  std::string space{};
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -99,11 +102,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   CommandsBubble(views::View* anchor, BrowserView* browser,
+                  base::RepeatingClosure customize,
+                  base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+-                 base::RepeatingClosure clean_link)
++                 base::RepeatingClosure clean_link, LBrowserSpacesView* spaces)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+         shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
+-        clean_link_(std::move(clean_link)) {
++        clean_link_(std::move(clean_link)), spaces_(spaces) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -116,27 +119,29 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     search_ = body->AddChildView(std::make_unique<views::Textfield>());
+     search_->SetPlaceholderText(IsPrivateContext()
+         ? u"Search private tabs and browser actions"
+-        : u"Search tabs, bookmarks, history and actions");
++        : u"Search tabs, spaces, bookmarks, history and actions");
+     search_->GetViewAccessibility().SetName(u"Search browser");
+-    search_->SetPreferredSize(gfx::Size(420, 36));
++    search_->SetPreferredSize(gfx::Size(480, 36));
+     search_->set_controller(this);
+     auto* categories = body->AddChildView(std::make_unique<views::View>());
+     categories->GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
+     categories->GetViewAccessibility().SetName(u"Search category");
+     categories->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 4));
+-    const std::array<const char16_t*, 5> names = {
+-        u"All", u"Tabs", u"Bookmarks", u"History", u"Actions"};
+-    for (int kind = 0; kind < static_cast<int>(names.size()); ++kind) {
++    const auto categories_by_id = std::to_array<std::pair<int, const char16_t*>>({
++        {0, u"All"}, {1, u"Tabs"}, {5, u"Spaces"},
++        {2, u"Bookmarks"}, {3, u"History"}, {4, u"Actions"}});
++    for (const auto& [kind, name] : categories_by_id) {
+       if (IsPrivateContext() && (kind == 2 || kind == 3)) continue;
++      if (kind == 5 && (!spaces_ || IsPrivateContext())) continue;
+       auto* button = categories->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&CommandsBubble::SelectScope,
+-                              base::Unretained(this), kind), names[kind]));
++                              base::Unretained(this), kind), name));
+       button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       button->SetEnabledTextColors(ui::kColorSysOnSurface);
+       button->SetCustomPadding(gfx::Insets::VH(6, 8));
+       button->SetCornerRadius(8);
+-      button->GetViewAccessibility().SetName(std::u16string(names[kind]) + u" category");
++      button->GetViewAccessibility().SetName(std::u16string(name) + u" category");
+       category_buttons_.push_back({kind, button});
+     }
+     status_ = body->AddChildView(std::make_unique<views::Label>());
+@@ -153,8 +158,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       button->SetEnabledTextColors(ui::kColorSysOnSurface);
+       button->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+-      button->SetMaxSize(gfx::Size(420, 36));
+-      button->SetPreferredSize(gfx::Size(420, 36));
++      button->SetMaxSize(gfx::Size(480, 36));
++      button->SetPreferredSize(gfx::Size(480, 36));
+       buttons_.push_back(button);
+     }
+     auto* hint = body->AddChildView(std::make_unique<views::Label>(
+@@ -248,6 +253,16 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         return count < kProviderLimit;
+       });
+     }
++    if (Scope(5) && spaces_ && !IsPrivateContext()) {
++      size_t count = 0;
++      for (const auto& space : spaces_->SearchableSpaces()) {
++        if (count == kProviderLimit || results_.size() == kMaxResults) break;
++        if (!Matches(space.name)) continue;
++        results_.push_back({u"Space · " + Display(space.name, 48), {}, {}, 0,
++                            true, false, space.id});
++        ++count;
++      }
++    }
+     if (Scope(4)) {
+       for (const auto& command : kCommands) {
+         if (!Matches(command.text)) continue;
+@@ -347,7 +362,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     else if (results_.empty()) message = u"No matching results";
+     else if (IsPrivateContext()) message = u"Private tabs and browser actions";
+     else if (query_.empty()) message = u"Start typing to include history · Up to 8 results per source";
+-    else message = u"Matching tabs, actions and saved pages · Up to 8 per source";
++    else message = u"Matching tabs, spaces, actions and saved pages · Up to 8 per source";
+     status_->SetText(message);
+     PaintSelection();
+     SizeToContents();
+@@ -367,6 +382,19 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void Execute(size_t index) {
+     if (index >= results_.size() || !results_[index].enabled) return;
+     const Result result = results_[index];
++    if (!result.space.empty()) {
++      // Revalidate the stable ID through the same live profile adapter before
++      // invoking its existing saved-group/session path. No stale URL fallback.
++      if (!spaces_ || IsPrivateContext()) { Search(); return; }
++      const auto current = spaces_->SearchableSpaces();
++      if (std::ranges::none_of(current, [&](const auto& space) {
++            return space.id == result.space;
++          })) { Search(); return; }
++      executed_ = true;
++      GetWidget()->Close();
++      spaces_->SelectSpace(result.space);
++      return;
++    }
+     // Resolve live tab ownership at execution, not at query time: tabs can be
+     // moved/closed while the bubble is open. Never reopen a stale tab URL.
+     if (result.command == 0 && result.tab) {
+@@ -446,6 +474,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   }
+   raw_ptr<BrowserView> browser_;
+   base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_;
++  raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+   int selected_scope_ = 0;
+@@ -468,8 +497,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+     base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+-    base::RepeatingClosure clean_link) {
++    base::RepeatingClosure clean_link, LBrowserSpacesView* spaces) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+                                           std::move(shortcuts), std::move(focus),
+-                                          std::move(clean_link));
++                                          std::move(clean_link), spaces);
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index b261c22f53..428420854b 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -2,11 +2,20 @@
+ #ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_COMMANDS_VIEW_H_
+ #define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_COMMANDS_VIEW_H_
+ #include <memory>
++
+ #include "base/functional/callback.h"
+-namespace views { class View; class BubbleDialogDelegate; }
++namespace views {
++class View;
++class BubbleDialogDelegate;
++}  // namespace views
+ class BrowserView;
++class LBrowserSpacesView;
+ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+-    views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+-    base::RepeatingClosure shortcuts = {}, base::RepeatingClosure focus = {},
+-    base::RepeatingClosure clean_link = {});
++    views::View* anchor,
++    BrowserView* browser,
++    base::RepeatingClosure customize,
++    base::RepeatingClosure shortcuts = {},
++    base::RepeatingClosure focus = {},
++    base::RepeatingClosure clean_link = {},
++    LBrowserSpacesView* spaces = nullptr);
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index dc26bb1e8b..63b2cc3633 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -63,7 +63,7 @@ class LBrowserRail : public views::View {
+     auto* mark = AddChildView(std::make_unique<views::Label>(u"L"));
+     mark->SetPreferredSize(gfx::Size(32, 32));
+     if (auto spaces = CreateLBrowserSpacesView(browser_)) {
+-      AddChildView(std::move(spaces));
++      spaces_ = AddChildView(std::move(spaces));
+     }
+     commands_ = AddButton(u"Commands (⇧⌘P)", vector_icons::kSearchIcon,
+         base::BindRepeating(&LBrowserRail::ShowCommands, base::Unretained(this)));
+@@ -172,7 +172,8 @@ class LBrowserRail : public views::View {
+         base::BindRepeating(&LBrowserRail::ShowAppearance, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ShowShortcuts, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr()),
+-        base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()));
++        base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()),
++        spaces_);
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+@@ -256,6 +257,7 @@ class LBrowserRail : public views::View {
+     runner->DeleteSoon(FROM_HERE, std::move(commands_delegate_));
+   }
+   raw_ptr<BrowserView> browser_;
++  raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   raw_ptr<ToolbarButton> commands_ = nullptr;
+   raw_ptr<ToolbarButton> focus_button_ = nullptr;
+   raw_ptr<ToolbarButton> shortcuts_button_ = nullptr;
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 002c6f365b..8e1c3d4842 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -147,7 +147,7 @@ class SpacesBubble : public views::BubbleDialogDelegate {
+   std::array<raw_ptr<views::MdTextButton>, 8> buttons_{};
+ };
+ 
+-class SpacesView : public views::View,
++class SpacesView : public LBrowserSpacesView,
+                    public TabStripModelObserver,
+                    public tab_groups::TabGroupSyncService::Observer {
+  public:
+@@ -210,6 +210,17 @@ class SpacesView : public views::View,
+     }
+     return *data;
+   }
++  std::vector<LBrowserSpaceResult> SearchableSpaces() const override {
++    if (!ready_ || !service_ || !model_) {
++      return {};
++    }
++    std::vector<LBrowserSpaceResult> result;
++    for (const auto& space : Spaces()) {
++      result.push_back({space.id, space.name});
++    }
++    return result;
++  }
++  bool SelectSpace(const std::string& id) override { return Select(id); }
+   std::string Selected() const {
+     if (!model_ || !model_->GetFocusedGroup()) {
+       return {};
+@@ -757,7 +768,7 @@ void SpacesBubble::Run(int action) {
+ }
+ }  // namespace
+ 
+-std::unique_ptr<views::View> CreateLBrowserSpacesView(BrowserView* browser) {
++std::unique_ptr<LBrowserSpacesView> CreateLBrowserSpacesView(BrowserView* browser) {
+   if (browser->GetProfile()->IsOffTheRecord() || browser->GetProfile()->IsGuestSession() ||
+       !browser->browser()->tab_strip_model()->SupportsTabGroups() ||
+       !base::FeatureList::IsEnabled(features::kTabGroupsFocusing) ||
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+index 006c733337..a338016b63 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -3,13 +3,27 @@
+ #define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SPACES_VIEW_H_
+ 
+ #include <memory>
++#include <string>
++#include <vector>
++
++#include "ui/views/view.h"
+ 
+ class BrowserView;
+-namespace views {
+-class View;
+-}
++struct LBrowserSpaceResult {
++  std::string id;
++  std::u16string name;
++};
++
++// The command provider queries the existing adapter; it never owns another
++// registry or tab list. Private/guest windows do not create this adapter.
++class LBrowserSpacesView : public views::View {
++ public:
++  virtual std::vector<LBrowserSpaceResult> SearchableSpaces() const = 0;
++  virtual bool SelectSpace(const std::string& id) = 0;
++};
+ 
+ // Normal-profile organization over Chromium's real, persisted tab groups.
+-std::unique_ptr<views::View> CreateLBrowserSpacesView(BrowserView* browser);
++std::unique_ptr<LBrowserSpacesView> CreateLBrowserSpacesView(
++    BrowserView* browser);
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SPACES_VIEW_H_
+-- 
+2.54.0 (Apple Git-157)
+

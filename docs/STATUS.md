@@ -1,11 +1,44 @@
 # Current progress — L Browser
 
-Updated **2026-10-23**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-24**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — native copy review verified in bounded private scope
+## Active continuation — normal156 restart and space commands verified, bounded
+
+- Root branch `codex/l-browser-native-redesign`, prior `591ff1f` confirmed pushed
+  privately. Candidate88 native `863ef15a44fdeb87416bf2702c9719ff8fe5a294`, exact
+  replay tree `39add59acf6a5e532ad1744919642543f0829097`.155 pin/output/profiles,
+  clean156 whole-tree checkpoint and prior source history preserved. Full26 partial.
+- Explicit Lokesh authorization received for existing development Keychain item.
+  Candidate added to decrypt ACL only, retaining155 and other ACLs. Readback2
+  trusted apps/both paths; no key bytes requested/exported/replaced. Owned normal
+  fixture now loads; normal menu quit/restart preserves both encrypted toy cookies
+  plus localStorage/IndexedDB/CacheStorage/scoped worker. Fresh private markers null.
+  No full lock/deny/password/passkey/signed-upgrade or public signature claim.
+  [Scoped evidence](../reports/verified/2026-10-23-keychain-startup-comparison.json).
+- Native commands search actual spaces through the existing adapter. All/Spaces
+  filtering, Return → real Port156 group, restart and private provider exclusion
+  observed. Metadata integration failures retained; repaired build5 actions/23.55s,
+  2 jobs, full configured GN check36121/36401 targets; strict88-patch replay PASS.
+  [Evidence](../reports/verified/2026-10-24-space-commands.json). General registry,
+  aliases, chains, stale-ID/multiwindow/VoiceOver qualification remain open.
+- Candidate owned profile running; fixture63992 remains127.0.0.1:53444. No compiler,
+  sync/download/test active. CUA timed out after private closure; idle main-loop
+  sample retained, existing-process reopen recovered normal window. Recheck before
+  any build. Captures ignored at reports/local/engine-156-product/.
+- Logs outside Git: engine-156-command-spaces-{build,metadata-build,public-build}.log,
+  engine-156-port-replay.json, engine-keychain-acl-after.json,
+  engine-156-post-acl-restart-launch.log, engine-156-after-private-close-sample.txt.
+- Root pending checkpoint:86–88 patches/manifest, two sanitized evidence reports,
+  documentation. No media/profiles/keys/builds included. Next: commit/push this
+  bounded milestone normally, then unify native command/tonal focus colors with
+  shared Crimson theme tokens. Quit owned app normally before incremental build;
+  `python3 scripts/engine_port.py build`, then `python3 scripts/engine_port.py launch`.
+  Active engine pin stays155 until security/service/wider runtime gates pass.
+
+## Previous checkpoint — native copy review verified in bounded private scope
 
 - Root branch codex/l-browser-native-redesign, prior5cd393c confirmed pushed
   privately. Candidate native head `1bac2750e6d540faf5671e5d8bcfa01141208cc7`;85 captured patches

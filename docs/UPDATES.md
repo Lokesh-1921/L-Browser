@@ -325,5 +325,5 @@ count substitutes for that review. No public distribution or update publication.
 
 A read-only default-Keychain status query returned unlocked/readable/writable,
 while the owned candidate sample waited in item lookup. These are distinct checks:
-status is not item authorization. No item bytes or ACLs were accessed or changed.
+status is not item authorization. That status probe accessed neither item bytes nor ACLs. A subsequent scoped metadata-only comparison found the decrypt ACL trusts the preserved155 path and lacks the156 path; Lokesh later explicitly authorized adding the verified156 identity. Only the copied decrypt ACL application list was extended, retaining155 and all other ACLs; metadata readback found both identities. No password data was requested/returned or key replaced/exported. Owned normal navigation and encrypted-cookie restart now pass bounded checks; broader Keychain lifecycle and engine release gates stay open.
 API status semantics checked23October against [Apple's documentation](https://developer.apple.com/documentation/security/seckeychainstatus-values).
