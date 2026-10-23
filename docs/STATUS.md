@@ -5,7 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —26-section audit, reading and port surface
+## Active continuation —156 clean baseline accepted; product port next
+
+- **Chromium156.0.8078.48 clean baseline built and passed bounded native launch
+  checks** on23October. Original build exited successfully:56,893 actions,
+  7h12m33.71s reported time, two jobs. Exact clean candidate
+  `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c`; main executable SHA
+  `44d60a22de704e69660dff240f5d54a2b2984bf84766b22dbb87436c03d0bf08`.
+  [Dated evidence](../reports/verified/2026-10-23-engine-156-baseline.json).
+- Actual owned profile: HTTPS/security bubble, version/path/arm64, real new/closed/
+  reopened tabs, second normal/private windows, private-store disposal, normal
+  stored-marker restart persistence and fullscreen passed bounded checks. Runtime
+  Revision displays zeros; exact clean source/build hashes establish provenance.
+  Initial dyld wait and duplicate-class/code-sign-clone warnings remain recorded.
+  UI selection created extra no-argument instances; those were closed, and only
+  the confirmed isolated candidate supplied recorded tests. No personal data read.
+- All146 Python tests and project validator passed. Screenshots visually inspected
+  under ignored `reports/local/engine-156-baseline/`. Logs outside Git:
+  `engine-156-baseline-build.log`, `engine-candidate-launch.log`,
+  `engine-156-baseline-fixture.log`, `engine-156-baseline-python-tests.log`.
+  Owned candidate and fixture41355 quit/stopped; no build/download active.
+- Active155 lock and78 original patches/product branch/outputs/profiles/Keychain
+  retained. Candidate stage=built. Next: create a separate native156 port branch,
+  resolve/apply the existing series in reviewable order and capture a separate
+  candidate series without overwriting155 history. Preserve clean156 output with
+  APFS copy-on-write before incremental product build. Do not call ported source
+  or a successful compile product acceptance; run native regressions first.
+- Root branch `codex/l-browser-native-redesign`; baseline evidence checkpoint
+  pending ordinary private-branch push. No release/signing/visibility/license change.
+  The full26-section task remains partial as recorded in FEATURE-STATUS; the next
+  priority is the engine port before expanding protection and other native work.
+
+## Previous checkpoint —26-section audit, reading and port surface
 
 - Private branch `codex/l-browser-native-redesign`; **e3441dd** all26-section audit/
   reader milestone confirmed pushed. FEATURE-STATUS explicitly lists every section's
