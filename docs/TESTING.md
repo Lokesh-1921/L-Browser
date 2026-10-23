@@ -409,3 +409,16 @@ The browser retried the truncated response with a full request from byte zero;
 this does **not** qualify browser byte-range continuation, even though fixture
 Range reconstruction tests pass. Broader transport/validator/restart/disk/security
 cases and156 remain open. See [actual evidence](../reports/verified/2026-10-23-download-recovery.json).
+
+
+## Filter compiler syntax guards — 23 October
+
+Actual before/after probes against the preceding compiler revision reproduced
+conditional-branch merging (2 emitted rules), control-separator splitting (2),
+and DNR-forbidden wildcard-domain acceptance (1). All now reject the whole input.
+Four new regression cases cover directives, control separators, forbidden anchors
+and CLI refusal without partial rules;17 focused/135 total Python tests and project
+validator pass. Original six checked fixture rules still reproduce byte-for-byte
+as JSON data. This developer compiler change needs no native rebuild or repeat of
+unchanged browser rules. Production list installation/UI and native156 qualification
+remain incomplete. See [sanitized evidence](../reports/verified/2026-10-23-filter-syntax-guards.json).

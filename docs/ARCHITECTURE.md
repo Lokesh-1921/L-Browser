@@ -315,6 +315,11 @@ or exception rejects the whole pack; no partial pack is emitted. This deliberate
 refuses regex/cosmetic/scriptlets/important/document/rewrite options until properly
 implemented, rather than broadening a rule by dropping them. It downloads/installs
 nothing, has no production UI and does not yet qualify third-party maintained lists.
+The23October hardening additionally rejects all `!#` preprocessing directives,
+unexpected control/Unicode line separators before splitting, and DNR-forbidden
+wildcard domain anchors. It never evaluates list conditions or resolves includes.
+This preserves a strict subset rather than implicitly importing another engine's
+semantics. The original loopback rules remain unchanged.
 The six original loopback filters reproduced exactly and their compiled rules were
 loaded into native Chromium for actual allow/block/worker checks. Current format
 reference checked **2026-10-22**: [ABP current filter documentation](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters); the older cheatsheet labels itself outdated.

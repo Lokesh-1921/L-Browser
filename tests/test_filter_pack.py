@@ -20,6 +20,36 @@ class FilterPackTests(unittest.TestCase):
     def test_main_frame_excluded_from_default_scope(self):
         self.assertEqual(self.rule('||tracker.example^')['condition']['excludedResourceTypes'], ['main_frame'])
 
+    def test_unknown_directives_reject_instead_of_merging_branches(self):
+        for directive in ['!#if fixture', '!#else', '!#endif', '!#include fixture.txt', '!#future-directive']:
+            data = ('! Plain metadata remains a comment\n||one.example^\n' + directive + '\n@@||two.example^').encode()
+            with self.subTest(directive=directive), self.assertRaises(fp.FilterPackError) as error:
+                fp.compile_filters(data)
+            self.assertFalse(error.exception.report['installable'])
+            self.assertEqual(error.exception.report['unsupported'], [
+                {'line': 3, 'reason': 'unsupported-preprocessing-directive'}])
+
+    def test_control_characters_cannot_split_or_rewrite_rules(self):
+        for control in ['\x00', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x7f', '\x85', '\u2028', '\u2029']:
+            with self.subTest(control=repr(control)), self.assertRaises(ValueError):
+                fp.compile_filters(('||one.example^' + control + '@@||two.example^').encode())
+        rules, report = fp.compile_filters(b'! Ordinary comment\r\n\t||one.example^\t\r\n')
+        self.assertTrue(report['installable'])
+        self.assertEqual(len(rules), 1)
+
+    def test_dnr_forbidden_wildcard_domain_anchor_rejected(self):
+        for pattern in ['||*tracker.example^', '@@||*tracker.example^']:
+            with self.subTest(pattern=pattern), self.assertRaises(fp.FilterPackError):
+                self.rule(pattern)
+
+    def test_cli_directive_failure_emits_report_without_partial_rules(self):
+        output = io.StringIO()
+        with patch.object(sys, 'argv', ['filter_pack.py', 'fixture.txt']), patch.object(Path, 'open', return_value=io.BytesIO(b'||one.example^\n!#if fixture\n@@||two.example^')), patch('sys.stdout', output):
+            self.assertEqual(fp.main(), 2)
+        result = json.loads(output.getvalue())
+        self.assertNotIn('rules', result)
+        self.assertFalse(result['report']['installable'])
+
     def test_exception_has_higher_priority(self):
         self.assertGreater(self.rule('@@||tracker.example^')['priority'], self.rule('||tracker.example^')['priority'])
         self.assertEqual(self.rule('@@||tracker.example^')['action'], {'type': 'allow'})

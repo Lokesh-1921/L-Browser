@@ -1,0 +1,22 @@
+{
+  "checked_on": "2026-10-23",
+  "scope": "developer filter compiler syntax guards; no new installed browser rules",
+  "reproduced_before": {
+    "ignored_conditionals": "both branches emitted2 rules",
+    "control_separator": "one input split into2 rules",
+    "forbidden_domain_wildcard": "invalid DNR pattern emitted1 rule"
+  },
+  "after": "all three inputs reject the whole pack",
+  "automated": {
+    "new_regression_cases": 4,
+    "focused_tests": 17,
+    "all_python_tests": 135,
+    "project_validator": "pass",
+    "original_six_rule_fixture": "exactly unchanged"
+  },
+  "limitations": [
+    "No production protection center/list updater or third-party list adoption",
+    "No native source/patch/build modification; existing browser fixture unchanged",
+    "156 baseline still compiling and unqualified"
+  ]
+}

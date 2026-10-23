@@ -118,3 +118,17 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   acceptance gaps are in [ADR-CONTEXT-01](ARCHITECTURE.md#adr-context-01--profiles-before-same-window-containers).
   Exact156 Gitiles reads failed in the web tool; local Git source supplied that
   evidence. The156 build is still unverified. No extra checkout or dependency.
+
+
+## Strict filter syntax review — 23 October 2026
+
+- [Chromium DNR RuleCondition](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest#type-RuleCondition):
+  URL filters use bounded ASCII patterns and reject an initial domain anchor followed
+  immediately by a wildcard. Packed invalid rules may be ignored; compiler acceptance
+  is insufficient evidence of native installation.
+- [uBlock Origin pre-parsing directives](https://github.com/gorhill/uBlock/wiki/Static-filter-syntax#pre-parsing-directives):
+  `!#` conditional/include directives influence list contents. L Browser's strict
+  experimental subset rejects them rather than evaluating or silently skipping them.
+- [ABP current filter guide](https://help.adblockplus.org/adblock-plus-help-center/how-to-write-filters):
+  rechecked anchor/exception/resource semantics; no example lists or vendor source copied.
+  No full ABP/uBO compatibility or third-party-list adoption claim.

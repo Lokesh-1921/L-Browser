@@ -5,40 +5,39 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — download recovery while clean156 compiles
+## Active continuation — protection input guards and clean156 build
 
-- Branch `codex/l-browser-native-redesign`; HTTP-auth fixture checkpoint
-  **b629de8** confirmed pushed normally to the private remote. Profile-first ADR,
-  popup/split qualification and existing78 native patches remain preserved.
-- Independent155 download milestone implemented a fixed loopback Range/interruption
-  fixture. Actual browser: truncated download recovered, native Pause/Resume and
-  Cancel worked, history search filtered, Finder revealed the correct file. Two
-  complete8MiB files matched SHA-256; cancellation left no complete/partial file.
-  Normal download history survived full quit/restart; private entry disappeared
-  after the last private window, while its physical file remained. Private Downloads
-  can show normal entries. [Evidence](../reports/verified/2026-10-23-download-recovery.json).
-- Server measured2 full requests/0 Range requests for truncation recovery: successful
-  retry from zero, not browser Range-resume qualification. Broader failures, actual
-  network reconnect, transfer restart, dangerous files and156 remain unverified.
-  Quarantine attributes observed, no file opened. Seven focused tests and all131
-  Python checks plus validator passed. No native edit/rebuild for this fixture.
-- Cleanup: owned app quit/process exit checked, server90260 stopped/session53192
-  exited0, owned download preference restored. Files/profile retained outside Git;
-  regular profile untouched. Captures `reports/local/downloads/` ignored; tests log
-  `~/project-l-work/logs/download-fixture-tests.log`, server log `download-fixture.log`.
-  Existing split servers72886/72887 preserved. No extra browser/build running.
-- Original156 build47080/siso50837 still active with two jobs, ~24,260 actions at
-  1h52m build-reported time,145GiB free. Stage building, no completion record. Log
-  `~/project-l-work/logs/engine-156-baseline-build.log`. Preserve candidate source
-  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c and active155 lock/outputs; no duplicate.
-- Download fixture/docs/evidence awaiting final source audit/commit/push. Next:
-  check build result before source changes. Once stage=built, run
-  `python3 scripts/engine_update.py launch` and verify actual clean156 version,
-  HTTPS/tabs/private/restart/security UI before porting patches (first branding
-  conflict already identified virtually). Continue independent local work meanwhile.
-- Existing app: `python3 scripts/product.py launch` from repository (preserved155).
-  Full26-section master remains unfinished; no signing/publication/release/license
-  or visibility change. No unfinished native source edits.
+- Branch `codex/l-browser-native-redesign`; **b629de8** HTTP-auth and **f7fc244**
+  download milestones confirmed pushed normally to the private remote. Actual155
+  checks/evidence remain bounded; no156 acceptance from them. Owned browsers and
+  servers85049/90260 closed, download preference restored; all profile/files retained
+  outside Git. Existing independent split servers72886/72887 preserved.
+- Protection compiler defect reproduced before editing: `!#` directives ignored,
+  potentially merging branches; control separators split input into rules; forbidden
+  DNR wildcard-domain anchor accepted. Now reject the whole pack, with no condition/
+  include evaluation, download or partial installation. Four new cases;17 focused,
+  all135 Python checks and validator pass. Original six browser fixture rules remain
+  identical. No native change/rebuild needed; no new installed protection claim.
+  [Evidence](../reports/verified/2026-10-23-filter-syntax-guards.json).
+- Compiler changes/docs/evidence await final staged audit/commit/push. No native
+  uncommitted changes;78 product patches retained. Raw probe/test output ignored:
+  `reports/local/filter-syntax-probe.json`,
+  `~/project-l-work/logs/filter-syntax-guard-tests.log`. Download test/server logs
+  remain `download-fixture-tests.log`/`download-fixture.log` under that log directory.
+- Original156 build47080/siso50837 remains active with two jobs, ~25,270 actions at
+  1h57m build-reported time. State=building, no completion record. Log
+  `~/project-l-work/logs/engine-156-baseline-build.log`; preserve source candidate
+  d0c02bfad08ec92a6ffcf989e53cd995e6381a4c, active155 lock and prior outputs. No
+  second compile, source mutation, sync or checkout. Native port cannot start until
+  clean candidate compilation and real baseline launch pass.
+- Exact next: inspect process/log/state, then when built run
+  `python3 scripts/engine_update.py launch`. Verify actual clean156 version, HTTPS,
+  tabs/private/restart/security diagnostics before porting78 patches. First branding
+  conflict is already recorded by virtual assessment; do not change the active pin
+  or mistake that assessment for a successful port. Production protection adapter,
+  session/Peek/accessibility/release and other master requirements remain unfinished.
+- Existing product launch: `python3 scripts/product.py launch` from this repository
+  (preserved155). No signing/publication/visibility/license changes.
 
 ## Previous checkpoint — clean156 build and independent profile checks
 
