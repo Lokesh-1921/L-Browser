@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-23",
+  "engine_version": "156.0.8078.48",
+  "native_head": "a318b80550dd7ebf38a89c9c435166ab976b108f",
+  "kind": "candidate_runtime_regression_subset_with_open_blocker",
+  "source_changed": false,
+  "observed_passes": [
+    "Normal fixture initially empty; artificial alpha written to JS/HttpOnly cookies, localStorage, IndexedDB, CacheStorage and scoped service-worker state.",
+    "Private fixture initially empty, private markers written independently, all private windows closed, fresh private fixture empty. Normal alpha unchanged.",
+    "Native profile manager first appeared blank, then rendered cards/Add/Guest controls; opening the existing local profile worked. Initial loading latency remains unqualified.",
+    "New start page canvas running while document.hasFocus() was false; visibility observer reported hidden/paused then visible/running after real tab changes.",
+    "Local VP8 WebM fixture selected through native picker; validation showed0.53MiB video plus8KiB poster. Apply succeeded. After interruption/relaunch, actual video readyState4, muted/loop true, paused false, currentTime3.982.",
+    "Video visibility observer reported hidden/paused true and visible/paused false. Pause preview checkbox worked; Cancel restored playback with currentTime3.8742 and posterHidden true.",
+    "Previously stored localStorage/IndexedDB/cache/worker alpha survived interruption. One-hour fixture cookies had expired; not counted as persistence failure.",
+    "After a deliberate normal Quit/relaunch, native Port156 and3 real tabs restored. Private HTTPS example.com subsequently rendered."
+  ],
+  "open_failures": [
+    "Normal restored fixture and later normal HTTPS navigation remained pending with blank/old documents after normal restart; not a session/navigation pass.",
+    "A1-second sample of the owned main process found an OSCrypt worker blocked in KeychainPassword::GetPassword / KeychainV2::FindGenericPassword / Security service IPC. Main/renderer/network loops were running. This is evidence of a Keychain wait, not proof of the whole root cause.",
+    "No visible Keychain prompt was found in UI inventory; physical prompt check requested. No password read, fallback crypto, Keychain namespace/ACL reset or security bypass used."
+  ],
+  "not_verified": [
+    "Complete normal restart cookie persistence, Keychain unlock/upgrade, initial native-picker latency and broader session/crash recovery.",
+    "Full156 extension/split/VoiceOver/OS accessibility/performance/security and media failure matrix."
+  ],
+  "automated_checks_reused": {
+    "all_python_tests": 161,
+    "typescript_modules": 9,
+    "exact_patch_replay": 81,
+    "limits": "No authoring/native edits after the passing service checkpoint; tools do not establish runtime acceptance."
+  },
+  "active_pin_promoted": false,
+  "local_evidence_only": [
+    "reports/local/engine-156-product/native-profile-picker-rendered.png",
+    "reports/local/engine-156-product/private-storage.png",
+    "reports/local/engine-156-product/video-pause-preview.png",
+    "reports/local/engine-156-product/video-playing-a.png",
+    "reports/local/engine-156-product/video-playing-b.png"
+  ],
+  "logs_outside_git": [
+    "engine-156-port-startup-sample.txt",
+    "engine-156-renderer-startup-sample.txt",
+    "engine-156-network-startup-sample.txt",
+    "engine-156-product-fixture.log",
+    "engine-156-port-restart-launch.log"
+  ]
+}

@@ -10,7 +10,7 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
 passed. Maintained rules are ongoing obligations, not features that can be checked
-off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with first-run/service/interaction gates still open.
+off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with startup/Keychain and broader regression gates still open.
 The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
@@ -173,3 +173,12 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 The execution order remains A→B→C→D→E→F→G→H, with independent investigation
 allowed while a native build is running. A bounded milestone pass never completes
 the full master specification. External decisions remain separate from local work.
+
+##156 runtime continuation,23 October
+
+The81-patch candidate now has bounded normal/private fixture disposal, real scene
+visibility, native picker navigation and VP8 wallpaper Apply/decoding/pause/resume/
+Cancel evidence. Deliberate normal restart exposed pending normal page loads with
+an OSCrypt Keychain wait; private HTTPS still renders. Pin promotion remains
+blocked. This preserves earlier155 passes without treating them as156 qualification.
+See the dated engine-156-runtime report and active STATUS for exact state.

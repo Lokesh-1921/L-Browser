@@ -5,7 +5,40 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 port rebuilt; unconfigured Lens gated
+## Active continuation —156 runtime subset; normal-start Keychain wait
+
+- Root `26f1939e51ac54d288ef324da1274eb0927f0697` confirmed pushed to private
+  `codex/l-browser-native-redesign`.81 native patches captured at
+  `a318b80550dd7ebf38a89c9c435166ab976b108f`. No further native/source changes at
+  this runtime checkpoint. Original155 pin/output/data and clean156 archive intact.
+-156 normal/private fixture stores, private disposal, real scene hidden/visible
+  lifecycle and VP8 Apply/decoding/hidden pause/visible resume/Cancel passed bounded
+  observations. The native picker later rendered and opened the existing profile;
+  its initial blank interval remains unqualified. Video persisted across the
+  interruption. [Evidence](../reports/verified/2026-10-23-engine-156-runtime.json).
+- **Open blocker:** deliberate normal Quit/relaunch restored Port156/3 real tabs,
+  but normal HTTP/HTTPS pages stayed pending. Private HTTPS rendered. Main-process
+  sample shows OSCrypt worker waiting inside macOS Keychain password lookup and
+  Security IPC. This is an observed wait, not a complete root-cause diagnosis.
+  No prompt found through UI inventory; physical prompt check requested. Never
+  reset ACL/namespace, read passwords, use fallback crypto or weaken protections.
+- Owned candidate main64418 currently running; recheck actual PID. Loopback fixture
+ 63992/session63542 listens127.0.0.1:53444. No build/sync/download/test active.
+  App uses ~/project-l-work/profiles/engine-product-156.0.8078.48 only. Old independent
+  servers no longer present after interruption; nothing was purged.
+- Logs outside Git: engine-156-port-startup-sample.txt,
+  engine-156-renderer-startup-sample.txt, engine-156-network-startup-sample.txt,
+  engine-156-product-fixture.log, engine-156-port-restart-launch.log. Screenshots
+  ignored under reports/local/engine-156-product/.13 driver/161 Python/9 authoring
+  modules and exact81-patch replay remain the latest automated passes.
+- Exact next: inspect the Keychain/native prompt and normal navigation, keep156
+  promotion blocked; continue independent bounded feature work if prompt-dependent.
+  Quit the owned app normally and verify exit before any incremental build. Use
+  `python3 scripts/engine_port.py inspect`; `launch` only when app closed and `build`
+  only idle. Existing product.py launch remains preserved155. All26 inventory
+  remains partial. No release, license, visibility or security-policy change.
+
+## Previous checkpoint —156 port rebuilt; unconfigured Lens gated
 
 - Clean156 baseline and native port compile/launch passed bounded checks. Root
   `3c5ef14` confirmed pushed privately on `codex/l-browser-native-redesign` before
