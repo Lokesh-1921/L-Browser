@@ -10,12 +10,12 @@ Evidence reports in `reports/verified/` describe the build and conditions checke
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
 passed. Maintained rules are ongoing obligations, not features that can be checked
-off forever. The working product evidence is155; candidate156 clean build/launch passed bounded checks; product source port is captured/replayed; compile/runtime pending.
+off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with first-run/service/interaction gates still open.
 The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 78-commit source port captured/replayed; product compile/runtime not finished. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 80-patch port compiled; bounded native smoke checks, first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |

@@ -261,3 +261,49 @@ product tooling against the156 source: the active lock/series remain unchanged
 until product build/runtime verification. Dated
 [port evidence](../reports/verified/2026-10-23-engine-156-port.json) and STATUS
 record the actual state, log and next action.
+
+### Product-port continuation guards
+
+`python3 scripts/engine_port.py inspect` validates the separate captured port's
+exact linear history/trees, every patch hash/branding input, baseline evidence and
+archive, current DEPS/gclient, active workspace and depot_tools pin. It does not
+infer completion from an app directory or change the active lock.
+
+After checking that no compiler/download is active:
+
+```sh
+python3 scripts/engine_port.py build
+```
+
+The driver refuses concurrent operations and insufficient headroom, runs full GN
+header checks and two-job incremental compilation using the retained original156
+output, then repeats input validation and verifies app identity/version/arm64 before
+recording local provenance. It performs no sync/hooks/pin promotion. Failed commands
+or changed inputs cannot write a new success record. Actual complete-build recording
+and product runtime acceptance are still pending; bounded safety tests are separate
+from observed browser behavior. Do not start this while the current full build runs.
+
+The first port compile exposed missing explicit GN dependencies and the removed
+SetFocusedGroup API. Patches0079/0080 resolve those using156 ownership and lifecycle
+APIs. Full GN check and four affected native objects now pass; full app still builds.
+All original155 patch bytes/history remain intact. Git treats format-patch context
+whitespace as patch syntax; strict isolated replay still rejects source whitespace
+errors. Current official metadata was refreshed23October with the same reviewed156
+version serving; the active155 lock remains behind. Announcement retrieval returned
+HTTP429, so advisory-detail triage is still open.
+
+### Ported product compile and bounded smoke —23October
+
+The80-patch candidate now compiles. Resumed full build:730actions/9m30.40s; guarded
+continuation then validated the graph with zero compile actions in4.36s and wrote
+provenance. `python3 scripts/engine_port.py launch` verifies the exact record/source/
+app and opens an owned isolated product-candidate profile through Launch Services.
+It refuses an existing L Browser process or unowned/symlink profile and never marks
+runtime accepted.12 driver safety cases and160 Python tests pass.
+
+Actual native frame/start, HTTPS, real tabs, bounded command providers and focus-mode
+behavior work. Initial profile-picker content was empty; native New Window opened
+the working browser. Spaces input/private/restart/media/Keychain and broader matrix
+remain open; an unconfigured Lens entry also needs review. Active pin stays155.
+See the dated port report and current STATUS; successful compilation is not a
+completed security upgrade or public-release acceptance.

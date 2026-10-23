@@ -622,5 +622,19 @@
     "sha256": "7825d6b7e1b2a3b31aaae0ff5fad085facf942cad843a947918c6a59ee7719a7",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38",
     "ported_from_commit": "616daf6f9f73fe43c7d27e868e1086d49929184d"
+  },
+  {
+    "file": "0079-native-module-dependencies.patch",
+    "commit": "874c1ea6bda545345998592c172089ab5d3cb937",
+    "tree": "150d633004a6918ae6246d16b2829e3f2cf4388a",
+    "sha256": "c74fbbfc8c14e24e74865a20d7a705d1e39a2c1eaa168440d564db7aef3e6a9b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0080-native-group-focus-lifecycle.patch",
+    "commit": "28005b17f2c1e69a883de07134032f12931b8fb9",
+    "tree": "5079dd175330b6bbb8b81b6919b3a8d0db3b8bd8",
+    "sha256": "171d4078a4093af1472638a4aeb025a73c252582a80a6d3f5abec3c0ab233f2c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

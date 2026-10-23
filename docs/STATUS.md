@@ -5,34 +5,53 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —156 product port captured; first compile running
+## Active continuation —156 product compiled; runtime gates open
 
-- Clean156 baseline checkpoint **8be924169c04d98d96dd9cda3dd4d086c2c1c022** pushed
-  normally; private feature branch SHA matched. Bounded native baseline accepted.
-- All78 native commits ported on `codex/l-browser-port-156.0.8078.48`, head
-  `33364f10854c6f8f2dbbabb5d08a2a2b176988d7`, clean source. Original155 branch/head
-  and all original patches remain unchanged. Separate captured series
-  `patches/engine-156.0.8078.48/series.json` replays exactly to
-  `82c380e2f2308665ac35b6bbc61c717da775fa58`. The9 port conflicts were reviewed;
-  retain156 delegated layout/controller implementation/GN modularization.
-- GN generation passed. First incremental product compile active: tool session28839,
-  autoninja45019/siso45057, two local jobs. It reuses
-  `out/UpstreamArm64-156.0.8078.48`; verified clean baseline preserved whole-tree by
-  APFS copy-on-write at `out/UpstreamArm64-156.0.8078.48-CleanCheckpoint`.
-  Old155 outputs retained. Do not edit source, duplicate build or launch partial app.
-- Build stdout after initial batch is logged to
-  `~/project-l-work/logs/engine-156-product-build.log`; initial batch remains in tool
-  session28839. Siso also records `siso_output`, `siso.INFO`, `siso_failed_commands.sh`
-  and `.ninja_log` inside the candidate output. Root tool/tests edits and captured
-  port series are uncommitted pending checkpoint review.13 focused assessment
-  tests, all148 Python tests and the project validator pass.
-- Next: inspect/wait existing compilation; resolve actual compiler/API failures only
-  after it exits, export each additional integration commit to this candidate
-  series, replay/rebuild. If successful, inspect plist/arm64/hash and launch only an
-  owned product156 fixture profile, run native/scene/Keychain/private regressions.
-  Do not promote active155 pin or claim156 product acceptance before runtime checks.
-  Product baseline/status history below remains dated evidence. Full26-section
-  inventory stays partial; no production protection center/release claim.
+- Root baseline8be9241 and initial port2646ae7 pushed privately on
+  `codex/l-browser-native-redesign`. Native `codex/l-browser-port-156.0.8078.48`
+  clean head `28005b17f2c1e69a883de07134032f12931b8fb9`.80 patches (78 ports +2
+  fixes) exactly replay; original155 lock/78patches/history/output/profile/Keychain
+  and clean156 APFS checkpoint preserved. Full26-section inventory remains partial.
+- **Full product compile PASS**: resumed730 actions/9m30.40s/2jobs. Guarded
+  `engine_port.py build` then passed GN/source/dependency/identity/arm64 checks with
+  zero compilation actions in4.36s and wrote candidate build provenance. SHA
+  `78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce`.
+  Full configured GN header check passes36,119 targets. Earlier GN/API failures
+  fixed by0079/0080, retained logs; no security/static-analysis bypass.
+- Actual owned product156 profile verified in chrome://version. Native Crimson
+  frame/start/ribbons/clock/timer, HTTPS, real Cmd+T/multiple normal windows,
+  native command opening + actual tab/history/bookmark queries and focus-mode
+  restoration passed bounded observations. Screenshots inspected under ignored
+  `reports/local/engine-156-product/`. This is not full product acceptance.
+- **Open runtime gates:** fresh launch displayed empty profile-picker window;
+  File→New Window opened browser, empty picker closed. Needs diagnosis. Spaces
+  panel opens but automated input dismisses it; physical test requested (create
+  Port156), no156 spaces/persistence pass. Some command input attempts also
+  dismissed; others demonstrably returned real results. Ask Google about this
+  page/Lens appears on Cmd+L although no integration configured; not invoked,
+  source inspection next. Private/Keychain/restart/media/widgets/split/extension/
+  VoiceOver/security matrix remains unqualified on156. Do not promote pin yet.
+- No build/download/test queue active. Owned candidate app52938 remains open in
+  `~/project-l-work/profiles/engine-product-156.0.8078.48` for physical test; regular
+  L Browser profile untouched. Independent old split servers preserved. Recheck
+  actual processes before launch/build.12 driver safety cases/160 Python tests,
+  strict80-patch replay and validator pass; launch/baseline provenance checked.
+- Tool commands from this repository: `python3 scripts/engine_port.py inspect`;
+  `python3 scripts/engine_port.py launch` only when closed; `build` only idle.
+  Existing `python3 scripts/product.py launch` remains preserved155. Candidate
+  launch refuses other running L Browser instances and unowned/symlink profiles.
+  Build records remain runtime_verified=false; dated observation report is separate.
+- Logs outside Git: engine-156-product-build.log (real success),
+  engine-156-port-record-build.log (zero-action provenance pass),
+  engine-156-port-driver-python-tests.log, engine-156-port-launch-check.log,
+  engine-port-launch.log, engine-156-port-replay.json. Active155 still behind
+  official metadata;156.0.8078.48 serves, advisory refresh429, no security triage pass.
+- Root integration/tool/docs update pending checkpoint push; no native uncommitted
+  edits. Next: finish physical input check, diagnose empty picker and unconfigured
+  Lens entry, then quit owned app normally before another incremental fix build.
+  Export every new native commit to candidate series, strict replay/check/build,
+  inspect actual app and restart/private/storage regression before pin promotion.
+  No release/signing/licensing/visibility change. Full master task stays open.
 
 ## Previous checkpoint —156 clean baseline accepted; product port next
 

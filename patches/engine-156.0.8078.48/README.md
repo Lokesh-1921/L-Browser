@@ -2,7 +2,7 @@
 
 This separate series preserves the original155 patch files and branch. It is based
 on `d0c02bfad08ec92a6ffcf989e53cd995e6381a4c` (156.0.8078.48). Each entry records its
-source tree/hash and original155 commit. All78 patches replay to the exact captured
+source tree/hash and original155 commit. The78 original ports plus two integration fixes replay to the exact captured
 native tree. This is **not** a verified156 product or a promoted active pin yet.
 
 After the guarded156 clean baseline is built and actually checked, and with a clean
@@ -39,3 +39,23 @@ compile/runtime and active-pin promotion remain separate acceptance gates.
 
 All original-contribution and Chromium/third-party rights/notices remain unchanged.
 No private media, profiles, toolchains, signing secrets or compiled apps are included.
+
+Patch0079 fixes dependencies exposed by156 module boundaries. The first compile
+was gracefully stopped after the full GN check found missing direct edges/private
+header exposure; no objects were discarded. GN's configured full check passes
+36,119 targets. Actual compilation/runtime qualification remains in progress.
+Format-patch context whitespace is intentional; strict replay checks added source
+lines with `--whitespace=error-all` without modifying any patch bytes.
+
+Patch0080 uses156 native group-focus lifecycle APIs. Four affected native object
+targets compile; full app verification is pending. For continuation use
+`python3 scripts/engine_port.py inspect`, then its `build` command **only when idle**.
+It requires the preserved clean-baseline marker; see the existing checkpoint and
+UPDATES. baseline.json associates the explicitly reviewed runtime evidence. No
+profile or compiled binary is stored in this series.
+
+Full candidate product compilation now passed. The guarded build command produced
+a zero-action validation pass/provenance record; `engine_port.py launch` opens only
+the owned candidate test root after source/app/hash validation. Bounded native
+smoke checks have open first-run, services and interaction gates. Active155 remains
+unchanged. Read current STATUS before performing any launch or build.
