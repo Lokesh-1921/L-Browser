@@ -551,26 +551,38 @@ cryptographic fallback. This is separate from future stable Developer ID signing
 [Apple code-signature identity](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/AboutCS/AboutCS.html).
 
 
-## Session snapshot model foundation —24 October, not exposed
+## Native session snapshots —24 October candidate156
 
-`project_l/session_snapshots.{h,cc}` is an original bounded data module and
-standalone10-case native test target. It does not register a profile preference,
-capture browser data or expose UI yet. Its version1 document keeps up to16 named
-collections of128 canonical web URLs/pin flags, plus8 recent recoverable deletions.
-It preserves intentional duplicate addresses and order; no implicit cleanup. A2MiB
-document cap,8KiB URL cap, exact keys, UUID IDs, visible names and monotonic revision
-checks reject unknown/future/corrupt/unsafe/stale data. Read failure must preserve
-the original document. No media, forms, authentication, passwords or executable
-restore commands belong in this schema. URLs can be sensitive: future storage
-must stay in the owning regular profile, outside Git/appearance exports.
+`project_l/session_snapshots.{h,cc}` is an original bounded data module with an
+11-case native test target. Its version1 document keeps up to16 named collections
+of128 canonical HTTP(S) URLs/pin flags, plus8 recoverable deletions. Intentional
+duplicates and order are retained. A2MiB document cap,8KiB URL cap, exact keys,
+UUID IDs, visible names and monotonic revision checks reject unknown/future/
+corrupt/unsafe/stale data. Invalid data is retained without mutation. URLs are
+sensitive profile data, excluded from Git and appearance exports.
 
-The next native adapter must explicitly review what can be saved/skipped from the
-real tab model, reject private/guest contexts, revalidate selected IDs/revision,
-restore into a new regular window by default and keep the current pages intact.
-Tab-group/space/split layout and arbitrary webpage state are not in this initial
-model. Do not advertise browser session snapshots until actual save/restore,
-private exclusion, restart, interruption/corruption and focus/navigation checks
-pass. [Model-only evidence](../reports/verified/2026-10-24-session-snapshot-model.json).
+`l_browser_sessions_view` is a separate native Views adapter, opened through
+Session snapshots in commands. It registers one unsynced profile dictionary;
+private/guest contexts cannot open or execute it. Review reads the owner's real
+TabStripModel (up to256 tabs, refusing larger partial scans), skips internal,
+credential-bearing and pending-navigation pages, and shows exact URL/pin scope.
+Save rechecks current pages and revision. Explicit recoverable deletion preserves
+pages; when recovery is full, an unchecked named-oldest approval is required.
+Normal profile writes use PrefService; this is not a custom crash-atomic journal.
+
+Restore uses Chromium's asynchronous initialized-window creator, verifies the
+regular profile/path, then native Navigate for each URL with pin placement. It
+opens a new window and never replaces the source pages. Partial/policy failure
+gets an explicit warning; saved data remains unchanged. Only URLs and pinning are
+saved: no forms, credentials, navigation history, group/space/split layout or
+arbitrary webpage state. Those richer scopes remain separate acceptance work.
+
+The multi-step panel stays open across window comparisons; explicit Close/Escape
+restores prior focus only in the active owner. Opening waits for actual command
+widget closure. Saved/recovery choices use bounded scrollable focusable buttons;
+a nested-combobox keyboard check hit the upstream MenuController::SelectByChar
+DCHECK and is recorded as a failure, with no suppressed assertion. Runtime and
+interruption/corruption coverage must be assessed independently of model tests.
 
 
 Follow-up: that existing same-app identity refresh subsequently returned success

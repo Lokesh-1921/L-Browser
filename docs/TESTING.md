@@ -548,7 +548,23 @@ corrupt stored records, concurrent native failure and crash recovery require
 owned-data fault fixtures; do not claim them from model checks.
 
 
-Snapshot data foundation has `//project_l:session_snapshots_tests` (two compilation
-jobs). Ten native cases qualify only the pure data module; no UI, actual profile
-persistence, private exclusion or restore workflow is inferred. See the dated
-model evidence and next adapter gates in ARCHITECTURE.
+##156 native session snapshot checks
+
+Build/run `//project_l:session_snapshots_tests` with two compilation jobs. Eleven
+native cases qualify the strict model and rename/recovery/revision bounds only.
+In an owned regular candidate profile, Shift+Cmd+P → **Session snapshots** → Return.
+Review exact URLs and exclusions, enter an artificial name and Save. Native
+selection buttons expose saved/recovery collections without a nested menu.
+Check duplicate-name rejection, Rename, Delete to recovery, Recover, and Restore
+in new window. Source tabs must stay intact; queries/fragments, duplicate URLs,
+order and pins must match. No real user session should be used as a fixture.
+
+Quit normally/relaunch and check saved choices. Private/guest contexts must have
+no command or persistence. Check two editors: a stale revision must refresh and
+refuse the attempted mutation. Review then change a source tab: saving must
+require a new review. Exercise Tab/Space/Escape/focus restoration, narrow/short
+windows and accessible URL selection. Future/corrupt store, policy failure,
+interrupted writes,128-tab/16-collection/8-recovery limits need separate owned-data
+fixtures. Never infer those passes from the pure model or successful compilation.
+At eight deleted items, oldest-item expiry permanently removes the named recovery
+entry. Use synthetic data and explicit consent for this destructive-path test.

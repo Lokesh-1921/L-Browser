@@ -1,0 +1,776 @@
+From c746eca761d51b26551cd71a69e11a28cd745a70 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 18:18:16 +0530
+Subject: [PATCH] Review and restore profile-local URL snapshots through native
+ browser windows
+
+---
+ chrome/browser/ui/BUILD.gn                    |   3 +
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   1 +
+ .../ui/views/frame/l_browser_commands_view.cc |  16 +-
+ .../ui/views/frame/l_browser_commands_view.h  |   3 +-
+ .../ui/views/frame/l_browser_rail_view.cc     |  19 +-
+ .../ui/views/frame/l_browser_sessions_view.cc | 492 ++++++++++++++++++
+ .../ui/views/frame/l_browser_sessions_view.h  |  13 +
+ project_l/preference_names.h                  |   1 +
+ project_l/session_snapshots.cc                |  16 +
+ project_l/session_snapshots.h                 |   5 +
+ project_l/session_snapshots_unittest.cc       |  13 +
+ 11 files changed, 574 insertions(+), 8 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_sessions_view.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 9c2b08ae71..44930178fc 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1824,6 +1824,7 @@ static_library("ui") {
+     "//project_l:clean_link",
+     "//project_l:identity",
+     "//project_l:tab_duplicates",
++    "//project_l:session_snapshots",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+     "//services/metrics/public/cpp:ukm_builders",
+@@ -3549,6 +3550,8 @@ static_library("ui") {
+       "views/frame/l_browser_shortcuts_view.h",
+       "views/frame/l_browser_spaces_view.cc",
+       "views/frame/l_browser_spaces_view.h",
++      "views/frame/l_browser_sessions_view.cc",
++      "views/frame/l_browser_sessions_view.h",
+       "views/frame/vertical_tab_strip_region_view.cc",
+       "views/frame/vertical_tab_strip_region_view.h",
+     ]
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index 24cb09b0b4..d6817a9909 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -42,6 +42,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterIntegerPref(l_browser::flow::kNotebookHeight, 312);
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
++  registry->RegisterDictionaryPref(l_browser::prefs::kSessionSnapshots);
+   registry->RegisterStringPref(l_browser::prefs::kSelectedSpace, "");
+   registry->RegisterBooleanPref(l_browser::prefs::kStartShowClock, false);
+   registry->RegisterIntegerPref(l_browser::prefs::kLayoutVersion, 2);
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 809604e8aa..ca17a2cbc3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -104,11 +104,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   CommandsBubble(views::View* anchor, BrowserView* browser,
+                  base::RepeatingClosure customize,
+                  base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+-                 base::RepeatingClosure clean_link, LBrowserSpacesView* spaces)
++                 base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
++                 base::RepeatingClosure sessions)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+         shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
+-        clean_link_(std::move(clean_link)), spaces_(spaces) {
++        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), spaces_(spaces) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -334,10 +335,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+             {u"Focus other split pane", -6}, {u"Copy clean link", -7},
+-            {u"Find duplicate tabs", -8}})) {
++            {u"Find duplicate tabs", -8}, {u"Session snapshots", -9}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+             : extra.id == -8 ? true
+             : extra.id == -7 ? !clean_link_.is_null() &&
+                 browser_->GetActiveWebContents() &&
+@@ -517,6 +519,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       else if (result.command == -2) shortcuts_.Run();
+       else if (result.command == -3) focus_.Run();
+       else if (result.command == -7) clean_link_.Run();
++      else if (result.command == -9) sessions_.Run();
+       else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+@@ -556,7 +559,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+   }
+   raw_ptr<BrowserView> browser_;
+-  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_;
++  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+@@ -583,8 +586,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+     base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+-    base::RepeatingClosure clean_link, LBrowserSpacesView* spaces) {
++    base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
++                 base::RepeatingClosure sessions) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+                                           std::move(shortcuts), std::move(focus),
+-                                          std::move(clean_link), spaces);
++                                          std::move(clean_link), spaces, std::move(sessions));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index 428420854b..bf7319b74e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -17,5 +17,6 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     base::RepeatingClosure shortcuts = {},
+     base::RepeatingClosure focus = {},
+     base::RepeatingClosure clean_link = {},
+-    LBrowserSpacesView* spaces = nullptr);
++    LBrowserSpacesView* spaces = nullptr,
++    base::RepeatingClosure sessions = {});
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 63b2cc3633..4403706fb4 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_link_review.h"
++#include "chrome/browser/ui/views/frame/l_browser_sessions_view.h"
+ #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+ #include "ui/views/view_utils.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+@@ -173,12 +174,26 @@ class LBrowserRail : public views::View {
+         base::BindRepeating(&LBrowserRail::ShowShortcuts, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()),
+-        spaces_);
++        spaces_, base::BindRepeating(&LBrowserRail::ShowSessions, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+     commands_widget_->Show();
+   }
++  void ShowSessions() {
++    if (browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession()) return;
++    if (sessions_widget_) { sessions_widget_->Activate(); return; }
++    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get()) : static_cast<views::View*>(browser_->toolbar());
++    sessions_delegate_ = CreateLBrowserSessions(anchor, browser_);
++    if (!sessions_delegate_) return;
++    sessions_widget_ = views::BubbleDialogDelegate::CreateBubble(sessions_delegate_.get(), base::BindOnce(&LBrowserRail::OnSessionsClosed, weak_factory_.GetWeakPtr()));
++    sessions_widget_->Show();
++  }
++  void OnSessionsClosed(views::Widget::ClosedReason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(sessions_widget_));
++    runner->DeleteSoon(FROM_HERE, std::move(sessions_delegate_));
++  }
+   void ShowLinkReview() {
+     if (link_widget_) {
+       link_widget_->Activate();
+@@ -270,6 +285,8 @@ class LBrowserRail : public views::View {
+   std::unique_ptr<views::Widget> commands_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> link_delegate_;
+   std::unique_ptr<views::Widget> link_widget_;
++  std::unique_ptr<views::BubbleDialogDelegate> sessions_delegate_;
++  std::unique_ptr<views::Widget> sessions_widget_;
+   base::WeakPtrFactory<LBrowserRail> weak_factory_{this};
+ };
+ }  // namespace
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+new file mode 100644
+index 0000000000..8fdbf6e4a6
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -0,0 +1,492 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_sessions_view.h"
++
++#include <algorithm>
++#include <optional>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "base/files/file_path.h"
++#include "base/functional/bind.h"
++#include "base/i18n/case_conversion.h"
++#include "base/memory/raw_ptr.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/uuid.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
++#include "chrome/browser/ui/navigator/browser_navigator.h"
++#include "chrome/browser/ui/simple_message_box.h"
++#include "chrome/browser/ui/tabs/tab_enums.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "components/prefs/pref_service.h"
++#include "content/public/browser/navigation_controller.h"
++#include "content/public/browser/web_contents.h"
++#include "project_l/preference_names.h"
++#include "project_l/session_snapshots.h"
++#include "ui/base/base_window.h"
++#include "ui/base/models/simple_combobox_model.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/color/color_id.h"
++#include "ui/gfx/range/range.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/checkbox.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/combobox/combobox.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/scroll_view.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/focus/focus_manager.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/view_tracker.h"
++#include "ui/views/widget/widget.h"
++
++namespace {
++using l_browser::SessionSnapshot;
++using l_browser::SnapshotLibrary;
++using l_browser::SnapshotTab;
++bool Regular(Profile* profile) {
++  return profile && !profile->IsOffTheRecord() && !profile->IsGuestSession();
++}
++struct WindowReview {
++  std::vector<SnapshotTab> pages;
++  int omitted = 0;
++  bool bounded = true;
++};
++WindowReview Review(BrowserView* view) {
++  WindowReview result;
++  auto* model = view->browser()->tab_strip_model();
++  // Refuse a partial scan, rather than silently truncating a large window.
++  if (model->count() > 256) {
++    result.bounded = false;
++    return result;
++  }
++  for (int i = 0; i < model->count(); ++i) {
++    auto* page = model->GetWebContentsAt(i);
++    const auto& url = page->GetLastCommittedURL();
++    if (!l_browser::IsSnapshotUrlValid(url) ||
++        page->GetController().GetPendingEntry()) {
++      ++result.omitted;
++      continue;
++    }
++    result.pages.push_back({url, model->IsTabPinned(i)});
++  }
++  return result;
++}
++void RestorePages(SessionSnapshot snapshot,
++                  base::FilePath expected_profile,
++                  BrowserWindowInterface* window) {
++  // The asynchronous creator delivers a fully initialized browser. No child
++  // WebContents is created by us, and existing windows/tabs are never replaced.
++  if (!window) {
++    chrome::ShowWarningMessageBoxAsync(
++        gfx::NativeWindow(), u"Session snapshot",
++        u"A new browser window could not be created. Your snapshot and current "
++        u"pages are unchanged.");
++    return;
++  }
++  if (!Regular(window->GetProfile()) ||
++      window->GetProfile()->GetPath() != expected_profile) {
++    window->GetWindow()->Close();
++    chrome::ShowWarningMessageBoxAsync(
++        gfx::NativeWindow(), u"Session snapshot",
++        u"The requested regular profile could not be opened. No saved pages "
++        u"were navigated.");
++    return;
++  }
++  auto* model = window->GetTabStripModel();
++  size_t added = 0;
++  for (const auto& tab : snapshot.tabs) {
++    NavigateParams params(window, tab.url, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
++    params.disposition = added ? WindowOpenDisposition::NEW_BACKGROUND_TAB
++                               : WindowOpenDisposition::NEW_FOREGROUND_TAB;
++    params.should_trigger_session_restore = false;
++    params.window_action = NavigateParams::WindowAction::kNoAction;
++    params.tabstrip_index = model->count();
++    params.tabstrip_add_types =
++        AddTabTypes::ADD_FORCE_INDEX |
++        (tab.pinned ? AddTabTypes::ADD_PINNED : AddTabTypes::ADD_NONE);
++    Navigate(&params);
++    if (params.browser != window || !params.navigated_or_inserted_contents) {
++      break;
++    }
++    ++added;
++  }
++  if (!added && model->empty()) {
++    window->GetWindow()->Close();
++  } else {
++    window->GetWindow()->Show();
++    window->GetWindow()->Activate();
++  }
++  if (added != snapshot.tabs.size()) {
++    chrome::ShowWarningMessageBoxAsync(
++        gfx::NativeWindow(), u"Session snapshot",
++        base::NumberToString16(added) +
++            u" pages were opened. A policy or window change prevented the "
++            u"rest. No existing pages were closed; the saved collection is "
++            u"unchanged.");
++  }
++}
++class SessionsBubble : public views::BubbleDialogDelegate {
++ public:
++  SessionsBubble(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        browser_(browser),
++        prefs_(browser->GetProfile()->GetPrefs()) {
++    if (browser_->GetFocusManager()) {
++      previous_focus_.SetView(browser_->GetFocusManager()->GetFocusedView());
++    }
++    SetTitle(u"Session snapshots");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    auto* body = SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    Label(
++        body,
++        u"Local URL collections, within this profile. Save a reviewed window; "
++        u"restore into a new window without replacing your current pages.");
++    name_ = body->AddChildView(std::make_unique<views::Textfield>());
++    name_->SetPlaceholderText(u"Snapshot name (up to 48 characters)");
++    name_->GetViewAccessibility().SetName(u"Snapshot name");
++    name_->SetPreferredSize(gfx::Size(480, 32));
++    current_ = Label(body, u"");
++    review_list_ = List(body, u"Reviewed current window URLs");
++    auto* row = Row(body);
++    Button(row, u"Review current window", 0);
++    save_ = Button(row, u"Save reviewed window", 1);
++    chooser_ = Combo(body, u"Saved snapshots");
++    chooser_->SetCallback(base::BindRepeating(&SessionsBubble::Selection,
++                                              base::Unretained(this)));
++    saved_list_ = List(body, u"Selected saved snapshot URLs");
++    row = Row(body);
++    restore_ = Button(row, u"Restore in new window", 2);
++    rename_ = Button(row, u"Rename", 3);
++    remove_ = Button(row, u"Delete to recovery", 4);
++    expire_ = body->AddChildView(std::make_unique<views::Checkbox>(u""));
++    expire_->SetVisible(false);
++    deleted_ = Combo(body, u"Recently deleted snapshots");
++    deleted_->SetCallback(base::BindRepeating(&SessionsBubble::DeletedSelection,
++                                              base::Unretained(this)));
++    recover_ = Button(body, u"Recover selected snapshot", 5);
++    Label(body,
++          u"URLs and pinning only. Forms, logins, page history, groups/spaces "
++          u"and split layouts are not saved. Duplicate addresses are kept. "
++          u"Internal, credential-bearing and pending-navigation tabs are "
++          u"excluded.");
++    Label(body,
++          u"Up to 16 snapshots, 128 web tabs each. The last 8 deleted "
++          u"snapshots can "
++          u"be recovered; later deletions remove the oldest recovery entry. "
++          u"Collections stay local and are excluded from appearance exports.");
++    status_ = Label(body, u"");
++    Refresh();
++    ReviewCurrent();
++  }
++  views::View* GetInitiallyFocusedView() override { return name_; }
++  void WindowClosing() override {
++    const auto reason = GetWidget()->closed_reason();
++    const bool dismissed =
++        reason == views::Widget::ClosedReason::kEscKeyPressed ||
++        reason == views::Widget::ClosedReason::kCloseButtonClicked;
++    auto* owner = browser_->GetWidget();
++    if (dismissed && owner && owner->IsActive() && owner->IsVisible()) {
++      if (auto* focus = previous_focus_.view(); focus && focus->IsDrawn()) {
++        focus->RequestFocus();
++      } else if (auto* page = browser_->GetActiveWebContents()) {
++        page->Focus();
++      }
++    }
++  }
++
++ private:
++  views::Label* Label(views::View* body, const std::u16string& text) {
++    auto* label = body->AddChildView(std::make_unique<views::Label>(text));
++    label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    label->SetMultiLine(true);
++    label->SetMaximumWidth(480);
++    return label;
++  }
++  views::View* Row(views::View* body) {
++    auto* row = body->AddChildView(std::make_unique<views::View>());
++    row->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++    return row;
++  }
++  views::MdTextButton* Button(views::View* parent,
++                              const std::u16string& text,
++                              int action) {
++    return parent->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&SessionsBubble::Run, base::Unretained(this),
++                            action),
++        text));
++  }
++  views::Combobox* Combo(views::View* parent, const std::u16string& text) {
++    auto* result = parent->AddChildView(std::make_unique<views::Combobox>(
++        std::make_unique<ui::SimpleComboboxModel>(
++            std::vector<ui::SimpleComboboxModel::Item>{})));
++    result->GetViewAccessibility().SetName(text);
++    return result;
++  }
++  views::ScrollView* List(views::View* parent, const std::u16string& name) {
++    auto* list = parent->AddChildView(std::make_unique<views::ScrollView>());
++    list->ClipHeightTo(0, 96);
++    list->SetHorizontalScrollBarMode(
++        views::ScrollView::ScrollBarMode::kDisabled);
++    list->GetViewAccessibility().SetName(name);
++    return list;
++  }
++  void URLs(views::ScrollView* list, const std::vector<SnapshotTab>& pages) {
++    auto* body = list->SetContents(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 3));
++    for (size_t i = 0; i < pages.size(); ++i) {
++      auto* field = body->AddChildView(std::make_unique<views::Textfield>());
++      field->SetReadOnly(true);
++      field->SetTextColorId(ui::kColorSysOnSurface);
++      field->SetText(base::UTF8ToUTF16(pages[i].url.spec()));
++      field->SetSelectedRange(gfx::Range(0));
++      field->GetViewAccessibility().SetName(
++          u"URL " + base::NumberToString16(i + 1) +
++          (pages[i].pinned ? u", pinned" : u""));
++      field->SetPreferredSize(gfx::Size(480, 28));
++    }
++  }
++  const SessionSnapshot* Selected(bool deleted = false) const {
++    if (!library_) {
++      return nullptr;
++    }
++    const auto& items = deleted ? library_->deleted : library_->saved;
++    size_t index =
++        (deleted ? deleted_ : chooser_)->GetSelectedIndex().value_or(0);
++    return index && index <= items.size() ? &items[index - 1] : nullptr;
++  }
++  void Note(const std::u16string& text) {
++    status_->SetText(text);
++    SizeToContents();
++  }
++  void Selection() {
++    const auto* item = Selected();
++    if (item) {
++      name_->SetText(item->name);
++    }
++    URLs(saved_list_, item ? item->tabs : std::vector<SnapshotTab>{});
++    for (auto* button : {restore_.get(), rename_.get(), remove_.get()}) {
++      button->SetEnabled(item != nullptr);
++    }
++    if (GetWidget()) {
++      SizeToContents();
++    }
++  }
++  void DeletedSelection() { recover_->SetEnabled(Selected(true) != nullptr); }
++  void Populate(views::Combobox* combo,
++                const std::vector<SessionSnapshot>& items,
++                const std::u16string& placeholder) {
++    std::vector<ui::SimpleComboboxModel::Item> choices;
++    choices.emplace_back(placeholder);
++    for (const auto& item : items) {
++      choices.emplace_back(item.name + u" · " +
++                           base::NumberToString16(item.tabs.size()) + u" tabs");
++    }
++    combo->SetOwnedModel(
++        std::make_unique<ui::SimpleComboboxModel>(std::move(choices)));
++    combo->SetSelectedIndex(0);
++  }
++  void Refresh() {
++    library_ = l_browser::ReadSnapshotLibrary(
++        prefs_->GetDict(l_browser::prefs::kSessionSnapshots));
++    Populate(chooser_,
++             library_ ? library_->saved : std::vector<SessionSnapshot>{},
++             u"Choose a saved snapshot");
++    Populate(deleted_,
++             library_ ? library_->deleted : std::vector<SessionSnapshot>{},
++             u"Recently deleted");
++    Selection();
++    DeletedSelection();
++    expire_->SetChecked(false);
++    const bool full = library_ && library_->deleted.size() ==
++                                      l_browser::kSnapshotDeletedLimit;
++    expire_->SetVisible(full);
++    if (full) {
++      expire_->SetText(
++          u"On this deletion, permanently remove oldest recovery: " +
++          library_->deleted.back().name);
++    }
++    if (!library_) {
++      Note(
++          u"Snapshot data is unavailable or a newer version. It was retained "
++          u"without changes.");
++    }
++  }
++  void ReviewCurrent() {
++    review_ = Review(browser_);
++    URLs(review_list_, review_.pages);
++    current_->SetText(!review_.bounded
++                          ? u"Review is limited to windows with 256 tabs. "
++                            u"Nothing will be saved."
++                          : base::NumberToString16(review_.pages.size()) +
++                                u" web tabs reviewed · " +
++                                base::NumberToString16(review_.omitted) +
++                                u" tabs excluded");
++    save_->SetEnabled(library_.has_value() && review_.bounded &&
++                      !review_.pages.empty() &&
++                      review_.pages.size() <= l_browser::kSnapshotTabLimit &&
++                      library_->saved.size() < l_browser::kSnapshotCountLimit);
++    if (GetWidget()) {
++      SizeToContents();
++    }
++  }
++  bool NameAvailable(const SnapshotLibrary& data,
++                     const std::u16string& name,
++                     const std::string& except = {}) {
++    return std::ranges::none_of(data.saved, [&](const auto& item) {
++      return item.id != except &&
++             base::i18n::ToLower(item.name) == base::i18n::ToLower(name);
++    });
++  }
++  void Run(int action) {
++    if (!Regular(browser_->GetProfile())) {
++      return;
++    }
++    if (action == 0) {
++      ReviewCurrent();
++      return;
++    }
++    auto data = l_browser::ReadSnapshotLibrary(
++        prefs_->GetDict(l_browser::prefs::kSessionSnapshots));
++    if (!data || !library_) {
++      Note(u"Stored snapshot data needs review. No changes were made.");
++      return;
++    }
++    if (data->revision != library_->revision) {
++      Refresh();
++      ReviewCurrent();
++      Note(
++          u"Snapshots changed in another window. Review the refreshed list "
++          u"before continuing.");
++      return;
++    }
++    if (action == 4 &&
++        data->deleted.size() == l_browser::kSnapshotDeletedLimit &&
++        !expire_->GetChecked()) {
++      Note(
++          u"Recovery is full. Explicitly approve removing the named oldest "
++          u"recovery item before deleting this snapshot. No data was changed.");
++      expire_->RequestFocus();
++      return;
++    }
++    const auto* selected = Selected(action == 5);
++    const std::string id = selected ? selected->id : "";
++    if (action == 2) {
++      if (!selected) {
++        return;
++      }
++      if (GetBrowserWindowCreationStatusForProfile(*browser_->GetProfile()) !=
++          BrowserWindowInterface::CreationStatus::kOk) {
++        Note(
++            u"A regular window cannot be opened now. Your pages are "
++            u"unchanged.");
++        return;
++      }
++      SessionSnapshot snapshot = *selected;
++      BrowserWindowCreateParams params(browser_->GetProfile(), true);
++      params.should_trigger_session_restore = false;
++      CreateBrowserWindow(std::move(params),
++                          base::BindOnce(&RestorePages, std::move(snapshot),
++                                         browser_->GetProfile()->GetPath()));
++      GetWidget()->Close();
++      return;
++    }
++    const std::u16string name(
++        base::TrimWhitespace(name_->GetText(), base::TRIM_ALL));
++    if ((action == 1 || action == 3) &&
++        (!l_browser::IsSnapshotNameValid(name) ||
++         !NameAvailable(*data, name, action == 3 ? id : ""))) {
++      Note(u"Use a distinct visible name of 1–48 characters.");
++      name_->RequestFocus();
++      return;
++    }
++    std::optional<SnapshotLibrary> changed;
++    if (action == 1) {
++      const auto live = Review(browser_);
++      if (!live.bounded || live.omitted != review_.omitted ||
++          !std::ranges::equal(live.pages, review_.pages,
++                              [](const auto& a, const auto& b) {
++                                return a.url == b.url && a.pinned == b.pinned;
++                              })) {
++        ReviewCurrent();
++        Note(
++            u"The window changed. Review its current URLs before saving "
++            u"again.");
++        return;
++      }
++      changed = l_browser::AddSessionSnapshot(
++          *data, data->revision,
++          {base::Uuid::GenerateRandomV4().AsLowercaseString(), name,
++           review_.pages});
++    } else if (action == 3) {
++      changed =
++          l_browser::RenameSessionSnapshot(*data, data->revision, id, name);
++    } else if (action == 4) {
++      changed = l_browser::DeleteSessionSnapshot(*data, data->revision, id);
++    } else if (action == 5) {
++      if (!selected || !NameAvailable(*data, selected->name)) {
++        Note(
++            u"A saved snapshot already uses that name. Rename it before "
++            u"recovering this one.");
++        return;
++      }
++      changed = l_browser::RecoverSessionSnapshot(*data, data->revision, id);
++    }
++    auto encoded =
++        changed ? l_browser::WriteSnapshotLibrary(*changed) : std::nullopt;
++    if (!encoded) {
++      Note(
++          u"The snapshot could not be changed. Check its limits, name and "
++          u"selection. Existing data was retained.");
++      return;
++    }
++    prefs_->SetDict(l_browser::prefs::kSessionSnapshots, std::move(*encoded));
++    prefs_->CommitPendingWrite();
++    Refresh();
++    ReviewCurrent();
++    Note(action == 4 ? u"Moved to recovery. Your open pages were not changed."
++         : action == 5
++             ? u"Snapshot recovered. No pages were opened."
++             : u"Snapshot saved locally. Your open pages were not changed.");
++  }
++  raw_ptr<BrowserView> browser_;
++  raw_ptr<PrefService> prefs_;
++  views::ViewTracker previous_focus_;
++  std::optional<SnapshotLibrary> library_;
++  WindowReview review_;
++  raw_ptr<views::Checkbox> expire_ = nullptr;
++  raw_ptr<views::Textfield> name_ = nullptr;
++  raw_ptr<views::Label> current_ = nullptr;
++  raw_ptr<views::Label> status_ = nullptr;
++  raw_ptr<views::ScrollView> review_list_ = nullptr;
++  raw_ptr<views::ScrollView> saved_list_ = nullptr;
++  raw_ptr<views::Combobox> chooser_ = nullptr;
++  raw_ptr<views::Combobox> deleted_ = nullptr;
++  raw_ptr<views::MdTextButton> save_ = nullptr;
++  raw_ptr<views::MdTextButton> restore_ = nullptr;
++  raw_ptr<views::MdTextButton> rename_ = nullptr;
++  raw_ptr<views::MdTextButton> remove_ = nullptr;
++  raw_ptr<views::MdTextButton> recover_ = nullptr;
++};
++}  // namespace
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserSessions(
++    views::View* anchor,
++    BrowserView* browser) {
++  if (!Regular(browser->GetProfile())) {
++    return nullptr;
++  }
++  return std::make_unique<SessionsBubble>(anchor, browser);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.h b/chrome/browser/ui/views/frame/l_browser_sessions_view.h
+new file mode 100644
+index 0000000000..e75c56e464
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.h
+@@ -0,0 +1,13 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SESSIONS_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_SESSIONS_VIEW_H_
++#include <memory>
++namespace views {
++class View;
++class BubbleDialogDelegate;
++}  // namespace views
++class BrowserView;
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserSessions(
++    views::View* anchor,
++    BrowserView* browser);
++#endif
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+index 49ef16a5eb..7b29d76eca 100644
+--- a/project_l/preference_names.h
++++ b/project_l/preference_names.h
+@@ -3,6 +3,7 @@
+ #define PROJECT_L_PREFERENCE_NAMES_H_
+ namespace l_browser::prefs {
+ inline constexpr char kKeyboardShortcuts[] = "l_browser.keyboard.shortcuts";
++inline constexpr char kSessionSnapshots[] = "l_browser.sessions.snapshots";
+ inline constexpr char kSpaces[] = "l_browser.spaces.registry";
+ inline constexpr char kSelectedSpace[] = "l_browser.spaces.selected";
+ inline constexpr char kStartShowClock[] = "l_browser.start.show_clock";
+diff --git a/project_l/session_snapshots.cc b/project_l/session_snapshots.cc
+index b7a81b89c0..10db70cb3a 100644
+--- a/project_l/session_snapshots.cc
++++ b/project_l/session_snapshots.cc
+@@ -191,6 +191,22 @@ std::optional<SnapshotLibrary> AddSessionSnapshot(
+   next.saved.push_back(snapshot);
+   return Checked(std::move(next));
+ }
++std::optional<SnapshotLibrary> RenameSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected,
++    const std::string& id,
++    const std::u16string& name) {
++  if (!CanChange(current, expected) || !IsSnapshotNameValid(name)) {
++    return std::nullopt;
++  }
++  auto next = current;
++  auto item = std::ranges::find(next.saved, id, &SessionSnapshot::id);
++  if (item == next.saved.end()) {
++    return std::nullopt;
++  }
++  item->name = name;
++  return Checked(std::move(next));
++}
+ std::optional<SnapshotLibrary> DeleteSessionSnapshot(
+     const SnapshotLibrary& current,
+     int expected,
+diff --git a/project_l/session_snapshots.h b/project_l/session_snapshots.h
+index c6997cf458..c73930d88a 100644
+--- a/project_l/session_snapshots.h
++++ b/project_l/session_snapshots.h
+@@ -43,6 +43,11 @@ std::optional<SnapshotLibrary> AddSessionSnapshot(
+     const SnapshotLibrary& current,
+     int expected_revision,
+     const SessionSnapshot& snapshot);
++std::optional<SnapshotLibrary> RenameSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected_revision,
++    const std::string& id,
++    const std::u16string& name);
+ std::optional<SnapshotLibrary> DeleteSessionSnapshot(
+     const SnapshotLibrary& current,
+     int expected_revision,
+diff --git a/project_l/session_snapshots_unittest.cc b/project_l/session_snapshots_unittest.cc
+index d5faf67ea2..de10ad6b5e 100644
+--- a/project_l/session_snapshots_unittest.cc
++++ b/project_l/session_snapshots_unittest.cc
+@@ -176,6 +176,19 @@ TEST(SessionSnapshots, BoundsCountTabsUrlsAndAggregateStorage) {
+   item.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
+   EXPECT_FALSE(AddSessionSnapshot(*two, 2, item));
+ }
++TEST(SessionSnapshots, RenameIsValidatedAndRevisionChecked) {
++  const auto item = Sample();
++  auto first = AddSessionSnapshot({}, 0, item);
++  ASSERT_TRUE(first);
++  auto renamed = RenameSessionSnapshot(*first, 1, item.id, u"Later research");
++  ASSERT_TRUE(renamed);
++  EXPECT_EQ(renamed->saved[0].name, u"Later research");
++  EXPECT_EQ(renamed->saved[0].id, item.id);
++  EXPECT_EQ(first->saved[0].name, item.name);
++  EXPECT_FALSE(RenameSessionSnapshot(*renamed, 1, item.id, u"Stale"));
++  EXPECT_FALSE(RenameSessionSnapshot(*renamed, 2, item.id, u"bad\nname"));
++  EXPECT_FALSE(RenameSessionSnapshot(*renamed, 2, "missing", u"Valid"));
++}
+ TEST(SessionSnapshots, KeepsOnlyEightRecoverableDeletions) {
+   SnapshotLibrary library;
+   std::string first;
+-- 
+2.54.0 (Apple Git-157)
+

@@ -755,5 +755,47 @@
     "tree": "c52d819f0909403f3e5e03415a6b32a877d2b665",
     "sha256": "f2107fcd1a98d21a88d60248cfba181f480a77453a84f7cf1d661bcca026541e",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0098-native-window-snapshot-review-and-restore.patch",
+    "commit": "c746eca761d51b26551cd71a69e11a28cd745a70",
+    "tree": "7b43c05f12dd6fddfe1e271d0227fb39d979e970",
+    "sha256": "249923c348aaab379dad58f39409a5113189aa0f446f4076b6829d09ce575e82",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0099-session-panel-native-focus-handoff.patch",
+    "commit": "c11194de437b60017214d4e88ffbab5d13de24a1",
+    "tree": "c319306308fcd35f38d016d250536c3c3c6a73b0",
+    "sha256": "dfc0c93ef3a4d411ed48a5044f8e8819766e81cfefbd4e029deea8fc110029cf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0100-persistent-native-session-review-lifecycle.patch",
+    "commit": "ee61bc4273beee8b967bada8b9702459cf7b9871",
+    "tree": "1f3ff3e8f95a8578cfd7e244473d2e0f699fb616",
+    "sha256": "4aad9edae26f6287b286fb23a869264d4c9dfcedefdb0eec46dfbe98dd8cdea1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0101-direct-native-snapshot-selection.patch",
+    "commit": "53ccd8421275d72bc16f86d87232073491a05dd3",
+    "tree": "7b44b2270b2a8bf11eed7730ddcb707e9bdcecc5",
+    "sha256": "57fe74002ca31bc3d1571feb4254df297040d9374f3cd3465875367b68f17f98",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0102-bounded-native-session-editor-layout.patch",
+    "commit": "2207753298bd4e523e297a8b16fb1a527834e616",
+    "tree": "fe363c5ab969bc28dad7ba382f2c4fe4a82d2ad3",
+    "sha256": "a15efc9a7f63abc929b0f82829bf9c118b390e8c8b7a9f87dc739fbf614e67cd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0103-native-session-scroll-content-sizing.patch",
+    "commit": "310650d7f5856705b99dab78dcf28580d542794f",
+    "tree": "0a75db7e474e94eacc5be00e2ba57ba698af2e3d",
+    "sha256": "895bfd16114537784824e2f7e6e2c982301239e05a870546dc3b12a59a166dbd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

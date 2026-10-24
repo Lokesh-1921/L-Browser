@@ -5,7 +5,43 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — named looks pushed; model and identity refresh checkpoint
+## Live handoff — native window snapshots verified, push pending
+
+- Objective: all26 master sections, Mac arm64/2 jobs, existing private redesign
+  branch. Active155/clean156 archive/data/security/licenses preserved. No release.
+  Root5b95e6d previously pushed;98–103 checkpoint ready for review/normal push.
+- Native103310650d7f5856705b99dab78dcf28580d542794f, tree
+  0a75db7e474e94eacc5be00e2ba57ba698af2e3d,103 patches strictly replayed. Builds:
+  1004/18.71s,1013/17.47s,1023/17.64s,1033/17.20s. Eleven model tests PASS30ms;
+  161 root tests PASS10.541s; project validator PASS. No build/download/test active.
+- Actual window snapshots review/save/duplicate-name rejection/rename/delete/recover,
+  five ordered URL new-window restore, real pins, source eight-tab space retained,
+  normal restart choices, private command exclusion, Tab/Space selection and Escape
+  focus passed bounded checks. Final103 restore/scroll checked. [Evidence](../reports/verified/2026-10-24-session-snapshots-native.json).
+  Nested-menu DCHECK is a FAILED test, repaired with direct native choice buttons;
+  original pages restored.102 scroll clipping repaired103. Right-edge overlay text
+  is still tight in one capture; next visual fix. No full VoiceOver/crash/bounds pass.
+- Current owned app6134 running; source window and one newly restored pinned test
+  window. No Keychain helper/prompt. Main SHA78098…8fce unchanged. Recheck processes.
+  Snapshots store URLs/pins only; selected/space/group/split scope, corruption/
+  interrupted writes/policy/stale-editor runtime and archive unfinished.
+- Exact next: review staged/source-capture/privacy/remote checks, commit/push this
+  bounded milestone. Immediately continue native editor gutter/narrow refinement
+  and inspect upstream156 horizontal-tab option against rail/commands/space behavior;
+  keep unavailable layout combinations hidden if unsafe. Remaining master features
+  listed in FEATURE-STATUS remain partial, not completion of all26.
+- Logs outsideGit: engine-156-session-snapshots-{ui,focus,lifecycle,direct-choice,
+  layout,scroll}-build.log; scroll-launch.log; engine-156-session-snapshot-final-
+  model-tests.log; engine-156-root-session-checkpoint-tests.log;
+  engine-156-port-replay.json. Raw screenshots under ignored reports/local/
+  engine-156-product/. Local crash report retained. Fixture servers53444/53441/53442
+  retained; no profiles/media/notes/credentials/toolchains/build outputs in Git.
+- Launch current candidate only when closed:
+  `cd /Users/human/Downloads/HumanBP && python3 scripts/engine_port.py launch`.
+  Before rebuild, quit owned app normally, capture next patch, then
+  `python3 scripts/engine_port.py build`; inspect active work before duplicate actions.
+
+## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
 - Objective unchanged: all26 sections on private codex/l-browser-native-redesign,
   Mac arm64/2 jobs, preserve155 active pin/clean156 archive/data/license/security.
