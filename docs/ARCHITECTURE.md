@@ -623,3 +623,20 @@ reload, restored noninitial entry and no pending navigation. No activation, fetc
 or pending destination is used. Snapshot restoration remains URL/pin-only into a
 new window.25 native tests and the dated scoped runtime report cover bounded cases;
 raw stored-type corruption, interrupted writes and complete accessibility remain open.
+
+## Snapshot preference admission —25 October candidate156
+
+The separate `session_snapshot_store` adapter uses public PrefService metadata
+before typed access. A present user value that resolves to the registered default
+is rejected: Chromium can ignore a wrong stored type, which must not be interpreted
+as a fresh empty snapshot library. It does not call GetUserPrefValue as a corruption
+probe because that API emits a diagnostic dump on wrong types. Real PrefService
+fixtures cover this behavior and preservation of the artificial raw value.
+
+Initialization/read errors, read-only stores, policy/extension/recommended values,
+unknown/future/malformed documents and missing/wrong registrations refuse access.
+Writes re-read admission and revision, require the exact next revision and validate
+the complete document before one SetDict. Normal PrefService disk persistence is
+retained; this does not add a crash-atomic journal, repair a corrupt parent node,
+guarantee power-loss recovery or permit private/guest callers. The native UI still
+checks regular-profile admission separately. No reset discards unavailable data.

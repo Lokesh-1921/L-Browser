@@ -166,6 +166,55 @@ class EnginePortSafetyTests(unittest.TestCase):
                 engine_port.build(self.root, self.data)
         self.assertFalse((output / engine_port.RECORD).exists())
 
+    def test_named_synthetic_profile_is_separate_owned_and_private(self):
+        normal = engine_port.profile(self.root, self.data)
+        (normal / 'preserve-fixture').write_text('not copied')
+        isolated = engine_port.profile(self.root, self.data, 'snapshot-future')
+        self.assertNotEqual(isolated, normal)
+        self.assertFalse((isolated / 'preserve-fixture').exists())
+        marker = json.loads((isolated / '.project-l-profile.json').read_text())
+        self.assertEqual(marker['purpose'], 'isolated-engine-product-test')
+        self.assertEqual(marker['test_label'], 'snapshot-future')
+        self.assertEqual(stat.S_IMODE(isolated.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((isolated / '.project-l-profile.json').stat().st_mode), 0o600)
+        self.assertEqual(engine_port.profile(self.root, self.data, 'snapshot-future'), isolated)
+        self.assertEqual((normal / 'preserve-fixture').read_text(), 'not copied')
+
+    def test_unsafe_synthetic_labels_refused_before_directory_creation(self):
+        for label in ['', '../normal', 'x/y', 'Upper', '-start', 'a' * 41, 123]:
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                engine_port.profile(self.root, self.data, label)
+        self.assertFalse((self.root / 'profiles').exists())
+
+    def test_synthetic_profile_marker_mismatch_preserves_files(self):
+        isolated = engine_port.profile(self.root, self.data, 'snapshot-future')
+        marker = isolated / '.project-l-profile.json'
+        original = marker.read_text()
+        marker.write_text(original.replace('snapshot-future', 'other-label'))
+        with self.assertRaisesRegex(ValueError, 'Unowned'):
+            engine_port.profile(self.root, self.data, 'snapshot-future')
+        self.assertIn('other-label', marker.read_text())
+
+    def test_synthetic_symlink_refused_without_touching_target(self):
+        target = self.root / 'unrelated'
+        target.mkdir()
+        parent = self.root / 'profiles'
+        parent.mkdir()
+        (parent / ('engine-product-' + self.data['chromium_version'] + '-test-fixture')).symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            engine_port.profile(self.root, self.data, 'fixture')
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_synthetic_profile_option_rejected_for_build_and_inspect(self):
+        for action in ['build', 'inspect']:
+            with self.subTest(action=action), \
+                 patch.object(sys, 'argv', ['engine_port.py', action, '--test-profile', 'fixture']), \
+                 patch.object(engine_port, 'context') as context, \
+                 patch.object(engine_port, 'build') as build:
+                self.assertEqual(engine_port.main(), 1)
+                context.assert_not_called()
+                build.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

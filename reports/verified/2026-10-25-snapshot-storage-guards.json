@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "fail_closed_snapshot_preference_storage",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "7a47cbdd7faddb30362c57d78744b31e56d4acc2",
+  "native_tree": "1a6f2d0c0eda55c1154c4d645cab9c5fdef4fae2",
+  "patch_count": 111,
+  "series_sha256": "f042ec1caf74eeaa3179db9c6e5b7e43800e2641c35d120763ef4479b6d8397b",
+  "cause": "PrefService typed reads ignore wrong stored types and return the registered default. A snapshot reader using GetDict alone could confuse damaged data with a new empty library.",
+  "fix": "Public preference metadata/default-pointer admission before typed access; fail closed on wrong type, unavailable initialization/read errors, read-only, non-user controlling stores, malformed/future schema. Write boundary re-reads admission/revision, requires exact next revision and validates before one SetDict. No repair/reset or data deletion.",
+  "automated": {
+    "native_store_cases": 11,
+    "passed": 11,
+    "milliseconds": 5,
+    "coverage": [
+      "All six non-dictionary raw types retained on refused read/write",
+      "Future/malformed/unknown fields",
+      "Stale, negative, overflow and nonsequential revisions; invalid next document",
+      "Policy/extension/recommended overrides",
+      "Read-only/read-error/missing/wrong registration",
+      "Pending async initialization and new-file initialization",
+      "Valid default/explicit empty store and exact URL/pin roundtrip"
+    ],
+    "root_tests": 166,
+    "root_test_seconds": 10.175,
+    "focused_engine_port_tests": 18,
+    "project_validator": "PASS",
+    "strict_replay": "111 patches to exact tree; no worktree mutation"
+  },
+  "builds": [
+    {
+      "patch": 110,
+      "actions": 3,
+      "seconds": 17.05
+    },
+    {
+      "patch": 111,
+      "actions": 3,
+      "seconds": 17.46
+    }
+  ],
+  "conditions": {
+    "jobs": 2,
+    "configured_gn_check": true,
+    "architecture": "native macOS arm64",
+    "test_profiles": "Two newly created independently marked synthetic profiles; no original data copied or fault-injected",
+    "profile_permissions": "0700 directory,0600 marker/seed",
+    "active_pin_promoted": false,
+    "public_release": false
+  },
+  "observed": {
+    "wrong_type": "Eligible HTTPS page, one reviewed URL, explicit unavailable warning, disabled Save/restore/rename/delete/recover even after name/Refresh. Normal quit retained exact artificial string.",
+    "future_version": "Eligible HTTPS page; same refusal. Final111 lists explicitly distinguish unavailable collections from empty libraries. Exact seeded future dictionary retained after normal quit and final-build retest.",
+    "normal_profile": "All five existing collections remained. Saved a one-page synthetic collection, Delete to recovery and Recover succeeded without changing source tabs. Normal quit/relaunch retained six collections and exact new HTTPS URL; original eight-tab source space and HTTPS rendered.",
+    "private": "Fresh private query had no snapshot action; test closed.",
+    "system_defaults": "First-run default-browser switch explicitly turned off in both fresh fault profiles before continuing; no default-browser change requested.",
+    "screenshots": "Actual native unavailable-state image inspected locally; raw capture kept outside tracked files."
+  },
+  "failed_attempts": [
+    "First dependency build stopped during review of incorrect fixture initialization; incremental work retained.",
+    "Initial test run hit TestingPrefStore pre-initialization-only read-error setter DCHECK. Fixture corrected to construct error stores before PrefService initialization; no assertion disabled. Final11 cases passed."
+  ],
+  "limits": [
+    "GUI policy/read-only/init-error matrix not fully exercised; those are automated PrefService fixtures.",
+    "No whole-profile/parent-node repair, custom crash journal or power-loss guarantee.",
+    "Raw JSON truncation, full crash/low-memory/storage-failure and recovery retention bounds remain open.",
+    "Full VoiceOver and all26 master sections remain incomplete."
+  ]
+}

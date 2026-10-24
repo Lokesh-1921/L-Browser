@@ -169,11 +169,19 @@ def build(work, data):
     print('Candidate product compiled/recorded; actual launch/regressions and pin promotion remain separate.')
 
 
-def profile(work, data):
-    path = work / 'profiles' / ('engine-product-' + data['chromium_version'])
+def profile(work, data, test_label=None):
+    if test_label is not None and (
+            not isinstance(test_label, str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,39}', test_label)):
+        raise ValueError('Test profile label must be 1–40 lowercase letters/digits/hyphens, starting with a letter')
+    name = 'engine-product-' + data['chromium_version']
+    if test_label is not None:
+        name += '-test-' + test_label
+    path = work / 'profiles' / name
     marker = path / '.project-l-profile.json'
     expected = {'schema_version': 1, 'purpose': 'isolated-engine-product-candidate',
                 'chromium_commit': data['chromium_commit'], 'chromium_version': data['chromium_version']}
+    if test_label is not None:
+        expected.update(purpose='isolated-engine-product-test', test_label=test_label)
     if path.resolve() != path:
         raise ValueError('Product candidate profile symlink refused')
     if path.exists():
@@ -190,7 +198,7 @@ def profile(work, data):
     return path
 
 
-def launch(work, data):
+def launch(work, data, test_label=None):
     engine_update.require_idle(work)
     src, output, manifest, series = context(work, data)
     configuration = product.product_config()
@@ -214,7 +222,7 @@ def launch(work, data):
     suffix = '/' + configuration['mac_app_name'] + '/Contents/MacOS/' + configuration['display_name']
     if any(suffix in line for line in processes.splitlines()):
         raise ValueError('L Browser is already running; inspect its existing window/profile before testing')
-    owned = profile(work, data)
+    owned = profile(work, data, test_label)
     log = work / 'logs/engine-port-launch.log'
     log.parent.mkdir(exist_ok=True, mode=0o700)
     command = ['/usr/bin/open', '-n', '-a', str(app), '--args', '--user-data-dir=' + str(owned),
@@ -230,8 +238,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['inspect', 'build', 'launch'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
+    parser.add_argument('--test-profile', help='Launch only: separately marked synthetic-test profile label; never copies the existing profile')
     args = parser.parse_args()
     try:
+        if args.test_profile is not None and args.action != 'launch':
+            raise ValueError('--test-profile is for launch only')
         if (platform.system(), platform.machine()) != ('Darwin', 'arm64'):
             raise ValueError('Native macOS arm64 required')
         work, data = args.work.expanduser().resolve(), engine_update.candidate()
@@ -243,7 +254,10 @@ def main():
                 'meaning': 'source/provenance check only; inspect active process/log and actual build/runtime result'}, indent=2))
         else:
             with engine_update.operation_lock(work):
-                (build if args.action == 'build' else launch)(work, data)
+                if args.action == 'build':
+                    build(work, data)
+                else:
+                    launch(work, data, args.test_profile)
         return 0
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print('STOP: ' + str(error) + '. Preserve source/output and inspect logs.', file=sys.stderr)

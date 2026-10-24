@@ -15,14 +15,14 @@ The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 109-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 111-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
 | 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
-| 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Organization/split restoration, crash/corruption/interrupted writes and archive remain unfinished. |
+| 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Wrong-type/future preference GUI refusal and11 storage-admission cases now pass bounded checks. Organization/split restoration, broad crash/corruption/interrupted writes and archive remain unfinished. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
 | 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. General registry, aliases, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Native tonal/focus profile-accent consistency across spaces now bounded verified on156. Named library now bounded verified on156; placement/tab options and full contrast/OS/crash rollback remain. |
@@ -222,3 +222,9 @@ is open. [Evidence](../reports/verified/2026-10-24-horizontal-native-access.json
 real native selection/focused-group capture, dormant restored entries, changed-review
 and concurrent-editor refusal, private exclusion and normal restart checked on109.
 Only URLs/pins are saved; no claim of group, space or split-layout restoration.
+
+[Snapshot storage guards](../reports/verified/2026-10-25-snapshot-storage-guards.json):
+wrong-type/future-version fixtures refused in the real browser without replacing
+their raw data. Existing normal library, new save/recovery/private exclusion and
+normal restart checked on111.11 separate PrefService cases and166 tooling tests pass;
+whole-profile corruption, power loss and crash-atomic recovery remain unqualified.

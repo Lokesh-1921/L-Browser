@@ -5,30 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — scoped snapshot milestone verified; commit/push pending
+## Live handoff — storage repair verified; checkpoint push pending
 
-- Continue all26 sections on private codex/l-browser-native-redesign; rootfecc4b4
-  pushed. Native1090b8352a7c6 captured/replayed to exact treea4df3e99. Active155
-  unchanged; no setup, new checkout, data/license/visibility/security changes.
-- Actual scope save/restore, real Cmd-click selection, dormant restored URLs,
-  changed-review/stale-editor refusals, owner close and private exclusion passed
-  bounded checks. Normal quit/relaunch now also retained five saved collections,
-  exact group/selected URLs, original8-tab Port156 space and rendered HTTPS.
-  Rejected draft absent. See25October scoped snapshot evidence.
--109 built3 actions/16.57s,2 jobs/full configured GN check.25 native tests PASS25ms;
-  strict109 replay and project validator PASS. Earlier161 root tests PASS10.541s
-  reused: no build-tool Python changes. Broader crash/corruption/VoiceOver open.
-- Owned candidate17764 running original source only; no build/download/test/helper.
-  Fixture15922:53444 and preserved split72886:53441/72887:53442 retained; recheck.
-  Logs outsideGit under ~/project-l-work/logs/: engine-156-session-scopes-
-  {dormant-build,dormant-launch,restart}.log, engine-156-session-dormant-model-tests.log,
-  engine-156-port-replay.json. Raw capture ignored reports/local/engine-156-product/.
-- Root107–109 patches/manifest, HTMLhint, evidence/docs awaiting staged privacy/
-  artifact audit, remote/private checks, normal commit/push. Native clean.
-  Exact next: finish that checkpoint then investigate fail-closed stored snapshot
-  corruption handling using public PrefService APIs; never alter existing profile
-  data to inject faults. Full protection center, archive, Quick Peek and the broader
-  all26 registry remain unfinished. Launch when idle: python3 scripts/engine_port.py launch.
+- Scoped snapshot checkpointfea0ca0 confirmed pushed privately on current branch
+  codex/l-browser-native-redesign. Native1117a47cbdd7f captured/replayed to exact
+  tree1a6f2d0c0e; active155 unchanged. No setup/new checkout/data/license/visibility/
+  security changes. Native source clean. All26 registry still partial.
+- New fail-closed snapshot store module refuses wrong-type/default fallback,
+  unavailable/read-only/policy data and stale/nonsequential writes.11 PrefService
+  tests PASS5ms;166 root tests PASS10.175s,18 focused tool tests PASS; validator PASS.
+  First fixture setter misuse DCHECK recorded, corrected without assertion suppression.
+- Product1103actions17.05s;1113/17.46s,2jobs/full configured GN check. Actual isolated
+  wrong-type/future GUI refused mutations with eligible HTTPS pages, exact seeds
+  retained after normal quits.111 explains unavailable lists. No existing profile
+  fault-injected. Guarded --test-profile launcher isolates marked synthetic fixtures.
+- Existing library retained; real new save/Delete to recovery/Recover succeeded;
+  normal restart retained six choices/exact new URL, original8-tab source/HTTPS.
+  Private query omitted snapshots; private test closed. Broader crash/power-loss/
+  parent corruption/VoiceOver and all26 remaining acceptance stay open.
+- Candidate24489 running original source only. No build/download/test/replay/helper.
+  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before reuse.
+  New fault profiles retained outsideGit. Logs ~/project-l-work/logs/engine-156-
+  snapshot-store-{tests,tests-retry,tests-final,build,copy-build,normal-launch,normal-restart}.log;
+  snapshot-{wrong-type,future,future-copy}-launch.log, snapshot-root-tests.log,
+  snapshot-profile-tests.log and engine-156-port-replay.json. Raw captures ignored.
+- Root pending:110–111 patches/manifest, guarded test-profile tool/tests, evidence/docs.
+  Exact next: staged private-data/artifact/diff audit, current remote/private check,
+  normal commit/push; then add native command access to existing search-engine/site
+  alias and memory-saver settings and verify on separately marked synthetic data.
+  No fake resource limits, duplicated lifecycle implementation or private settings leak.
+  Launch existing candidate when idle: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

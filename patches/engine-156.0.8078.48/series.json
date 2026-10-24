@@ -839,5 +839,19 @@
     "tree": "a4df3e99edd09219348fe1c7f7d5469beed54228",
     "sha256": "65be943ef8b98fb03d02e6555b7a18a08c227e5aeb2dd84343cf4a3f59e6b013",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0110-fail-closed-session-preference-storage.patch",
+    "commit": "c759b73f347d65dad799b96bf2d807693642ba94",
+    "tree": "33d67c26f74188fc07a32c8b290635add143f8d4",
+    "sha256": "ab6f94dc690092bf8e6d0acb4b233b31458b896c753ad23bbe1fcdf71725808c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0111-unavailable-session-collection-explanation.patch",
+    "commit": "7a47cbdd7faddb30362c57d78744b31e56d4acc2",
+    "tree": "1a6f2d0c0eda55c1154c4d645cab9c5fdef4fae2",
+    "sha256": "ff5f4efce58776ea0a71945a2f54ebd227050ad85cc9a5df9572530cd3edcd59",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

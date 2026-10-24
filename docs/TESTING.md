@@ -550,8 +550,11 @@ owned-data fault fixtures; do not claim them from model checks.
 
 ##156 native session snapshot checks
 
-Build/run `//project_l:session_snapshots_tests` with two compilation jobs. Eleven
-native cases qualify the strict model and rename/recovery/revision bounds only.
+Build/run `//project_l:session_snapshots_tests` with two compilation jobs.25
+native cases cover the strict model, scope selection and dormant restored-entry gates.
+Build/run `//project_l:session_snapshot_store_tests` for11 separate PrefService
+admission/write checks, including malformed raw types and stale revisions.
+These automated checks do not imply crash/power-loss or full GUI qualification.
 In an owned regular candidate profile, Shift+Cmd+P → **Session snapshots** → Return.
 Review exact URLs and exclusions, enter an artificial name and Save. Native
 selection buttons expose saved/recovery collections without a nested menu.
@@ -585,3 +588,20 @@ recently closed entries (`TabRestoreServiceHelper::IsTabInteresting`). Reopen ma
 then restore an earlier tab/window; verify actual selected URL before the next
 close. Don't use a blank new-tab close as proof of restoration failure or success.
 No full drag/VoiceOver/extension/permission/split matrix is implied by these checks.
+
+### Isolated stored-data faults on candidate156
+
+`python3 scripts/engine_port.py launch --test-profile snapshot-fault` uses a separate
+marked profile beneath the existing workspace, with the same exact build/patch/
+identity checks and refusal to duplicate a running app. Labels are bounded lowercase
+letters/digits/hyphens, starting with a letter; no arbitrary path or profile copy.
+The regular candidate profile is not changed. Quit the owned instance normally
+before another launch/build. Do not seed faults into an existing user profile.
+
+For a newly created synthetic fixture only, seed a wrong-type snapshot value or
+future dictionary before launch. Navigate to a public/local web page, open Session
+snapshots, and verify the unavailable-data explanation, disabled Save/restore/edit
+controls and unchanged source page. Quit normally and compare only the artificial
+snapshot subtree against its seed. Preserve that fixture for inspection. Also test
+the normal candidate's stored library and new save/recovery after the guard change.
+Never commit Preferences, snapshots, URLs from user sessions or raw local logs.
