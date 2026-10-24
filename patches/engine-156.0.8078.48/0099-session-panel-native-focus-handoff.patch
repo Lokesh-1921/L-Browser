@@ -1,0 +1,37 @@
+From c11194de437b60017214d4e88ffbab5d13de24a1 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 18:22:43 +0530
+Subject: [PATCH] Open the session panel after the command bubble closes
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 4403706fb4..096fd97bf8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -181,6 +181,12 @@ class LBrowserRail : public views::View {
+     commands_widget_->Show();
+   }
+   void ShowSessions() {
++    // Let the command bubble finish its native close/focus transition before
++    // activating a different owned bubble. No timeout or reload is involved.
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
++        base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
++  }
++  void OpenSessions() {
+     if (browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession()) return;
+     if (sessions_widget_) { sessions_widget_->Activate(); return; }
+     views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get()) : static_cast<views::View*>(browser_->toolbar());
+@@ -188,6 +194,7 @@ class LBrowserRail : public views::View {
+     if (!sessions_delegate_) return;
+     sessions_widget_ = views::BubbleDialogDelegate::CreateBubble(sessions_delegate_.get(), base::BindOnce(&LBrowserRail::OnSessionsClosed, weak_factory_.GetWeakPtr()));
+     sessions_widget_->Show();
++    sessions_widget_->Activate();
+   }
+   void OnSessionsClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+-- 
+2.54.0 (Apple Git-157)
+

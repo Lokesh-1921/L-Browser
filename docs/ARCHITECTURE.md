@@ -502,3 +502,141 @@ export field is added. The rail owns the dialog through the existing delegate/
 widget lifecycle. Cancel is the safe initial keyboard focus; native Escape remains.
 Native utility tests exercise the production parser rather than a second-language
 implementation. Runtime scope is recorded separately in STATUS.
+
+### Read-only duplicate discovery —24October candidate156
+
+Native commands derive a bounded snapshot from the current profile's real tab
+models across windows. `project_l/tab_duplicates` compares full committed
+Chromium-canonical HTTP(S) URLs; query, fragment and scheme remain significant.
+No maintained second tab list, persistent index or remote query. At execution,
+URL/count/ownership are revalidated; selecting a row activates its existing page
+and never closes it. The off-record collection stays separate. Limits1000 tabs,
+8KiB addresses and8 displayed rows are explicit in source/UI/testing docs. No
+claim that same URL means identical form state, or that all such tabs are safe
+to close. Snapshot/archive and general command registry remain separate work.
+
+
+## Named appearance library —156 candidate,24 October
+
+`preset_library.ts`, `preset_store.ts` and `preset_view.ts` extend the existing
+Customize transaction and version5 parser; they do not add another preference
+adapter. Up to16 named appearance/layout snapshots are stored in the internal
+start-origin IndexedDB. A strict version1 document has a monotonic revision, four
+previous libraries,48-character visible names and a256KiB bound. Unknown/private
+fields and future versions fail closed without overwriting storage. Each write
+compares the opening revision inside the same strict-durability IDB transaction.
+Corrupt/unavailable library storage disables library controls; other Customize
+controls remain usable. No background observer or ordinary-website API is added.
+
+Library edits remain in memory until Apply; Cancel/page close drops them. Saved
+looks preview through the native single-owner customization adapter. Media remains
+in its existing separate slot and never enters a look; notebook, timer contents,
+URLs, credentials and sessions are excluded. Existing appearance Export exports
+only current appearance. Native/media/library writes are not a cross-store
+crash-atomic transaction. A later Apply failure attempts each independent store
+compensation; revision checks refuse to overwrite newer library changes. Previous
+libraries provide bounded recovery, not a profile backup. Site-data deletion can
+remove this store. Private/guest start-page admission stays denied.
+
+Runtime/model evidence is in `2026-10-24-saved-looks.json`. Quota/eviction/corruption/
+concurrent native-failure and complete accessibility cases remain open.
+
+Development identity caveat, checked24 October: linker ad-hoc designated
+requirements use a particular executable CodeDirectory hash. A native relink can
+invalidate a previously trusted development build even when its path is unchanged.
+Observed Keychain lookup waits recurred after the earlier successful88-build
+authorization; current identity refresh is pending, no secret/key replacement or
+cryptographic fallback. This is separate from future stable Developer ID signing.
+[Apple requirement language](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html),
+[Apple code-signature identity](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/AboutCS/AboutCS.html).
+
+
+## Native session snapshots —24 October candidate156
+
+`project_l/session_snapshots.{h,cc}` is an original bounded data module with an
+11-case native test target. Its version1 document keeps up to16 named collections
+of128 canonical HTTP(S) URLs/pin flags, plus8 recoverable deletions. Intentional
+duplicates and order are retained. A2MiB document cap,8KiB URL cap, exact keys,
+UUID IDs, visible names and monotonic revision checks reject unknown/future/
+corrupt/unsafe/stale data. Invalid data is retained without mutation. URLs are
+sensitive profile data, excluded from Git and appearance exports.
+
+`l_browser_sessions_view` is a separate native Views adapter, opened through
+Session snapshots in commands. It registers one unsynced profile dictionary;
+private/guest contexts cannot open or execute it. Review reads the owner's real
+TabStripModel (up to256 tabs, refusing larger partial scans), skips internal,
+credential-bearing and pending-navigation pages, and shows exact URL/pin scope.
+Save rechecks current pages and revision. Explicit recoverable deletion preserves
+pages; when recovery is full, an unchecked named-oldest approval is required.
+Normal profile writes use PrefService; this is not a custom crash-atomic journal.
+
+Restore uses Chromium's asynchronous initialized-window creator, verifies the
+regular profile/path, then native Navigate for each URL with pin placement. It
+opens a new window and never replaces the source pages. Partial/policy failure
+gets an explicit warning; saved data remains unchanged. Only URLs and pinning are
+saved: no forms, credentials, navigation history, group/space/split layout or
+arbitrary webpage state. Those richer scopes remain separate acceptance work.
+
+The multi-step panel stays open across window comparisons; explicit Close/Escape
+restores prior focus only in the active owner. Opening waits for actual command
+widget closure. Saved/recovery choices use bounded scrollable focusable buttons;
+a nested-combobox keyboard check hit the upstream MenuController::SelectByChar
+DCHECK and is recorded as a failure, with no suppressed assertion. Runtime and
+interruption/corruption coverage must be assessed independently of model tests.
+
+
+Follow-up: that existing same-app identity refresh subsequently returned success
+after local user authentication. Current executable normal navigation and two
+normal encrypted-cookie restarts passed bounded checks. No password bytes, key
+replacement or new signing key; see24October identity-refresh evidence. This
+does not make ad-hoc development identity stable across future relinks.
+
+
+## Native bubble anchors across tab layouts —24 October
+
+`l_browser_bubble_anchor` validates the preferred rail control is drawn with
+nonempty visible/screen bounds. Hidden rail/old-toolbar layouts fall back to the
+actual active native tab view, then a visible toolbar; unavailable layout returns
+no anchor, never an invalid bubble rectangle. Commands activate explicitly.
+Shortcut, snapshot, link-review and existing space-manager surfaces share this
+selection. Manage spaces waits for actual command-widget closure and rechecks the
+same saved-group/recovery readiness as the rail. No second registry or timed delay.
+
+The optional horizontal mode uses upstream IDC_TOGGLE_VERTICAL_TABS/profile pref.
+Temporary per-window focus remains vertical-only: enabling vertical tabs would
+otherwise change every window's profile preference. Horizontal command search
+hides focus; the shortcut editor states the constraint. Mode transfer/preset
+integration and full horizontal compatibility/accessibility remain unfinished.
+
+## Scoped snapshot review —25 October candidate156
+
+`project_l/session_snapshot_review` is a pure, bounded review module shared with
+the native adapter and tests. The real owner TabStripModel supplies selection,
+pinning and focused-group membership. Missing groups and internal-only selections
+never fall back to the whole window. Save recaptures the scope and checks both
+review equality and the profile library revision; changed pages or another editor
+require fresh review instead of silent overwrite.
+
+Dormant restored pages may lack a frame commit. The adapter reads the existing
+public NavigationController restored entry only for an empty frame URL, needed
+reload, restored noninitial entry and no pending navigation. No activation, fetch
+or pending destination is used. Snapshot restoration remains URL/pin-only into a
+new window.25 native tests and the dated scoped runtime report cover bounded cases;
+raw stored-type corruption, interrupted writes and complete accessibility remain open.
+
+## Snapshot preference admission —25 October candidate156
+
+The separate `session_snapshot_store` adapter uses public PrefService metadata
+before typed access. A present user value that resolves to the registered default
+is rejected: Chromium can ignore a wrong stored type, which must not be interpreted
+as a fresh empty snapshot library. It does not call GetUserPrefValue as a corruption
+probe because that API emits a diagnostic dump on wrong types. Real PrefService
+fixtures cover this behavior and preservation of the artificial raw value.
+
+Initialization/read errors, read-only stores, policy/extension/recommended values,
+unknown/future/malformed documents and missing/wrong registrations refuse access.
+Writes re-read admission and revision, require the exact next revision and validate
+the complete document before one SetDict. Normal PrefService disk persistence is
+retained; this does not add a crash-atomic journal, repair a corrupt parent node,
+guarantee power-loss recovery or permit private/guest callers. The native UI still
+checks regular-profile admission separately. No reset discards unavailable data.

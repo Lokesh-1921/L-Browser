@@ -1,0 +1,370 @@
+From 27fa22678d62a21ec3622dc00d15e9cc6a456015 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 19:10:00 +0530
+Subject: [PATCH] Keep native commands and space management reachable with
+ horizontal tabs
+
+---
+ chrome/browser/ui/BUILD.gn                    |  8 ++--
+ .../ui/views/frame/l_browser_bubble_anchor.cc | 34 +++++++++++++++
+ .../ui/views/frame/l_browser_bubble_anchor.h  | 11 +++++
+ .../ui/views/frame/l_browser_commands_view.cc | 18 +++++---
+ .../ui/views/frame/l_browser_commands_view.h  |  3 +-
+ .../ui/views/frame/l_browser_rail_view.cc     | 43 +++++++++++++++----
+ .../views/frame/l_browser_shortcuts_view.cc   |  2 +-
+ .../ui/views/frame/l_browser_spaces_view.cc   |  7 ++-
+ .../ui/views/frame/l_browser_spaces_view.h    |  1 +
+ 9 files changed, 106 insertions(+), 21 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_bubble_anchor.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_bubble_anchor.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 44930178fc..036a32f2b4 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1823,8 +1823,8 @@ static_library("ui") {
+     "//net",
+     "//project_l:clean_link",
+     "//project_l:identity",
+-    "//project_l:tab_duplicates",
+     "//project_l:session_snapshots",
++    "//project_l:tab_duplicates",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+     "//services/metrics/public/cpp:ukm_builders",
+@@ -3538,20 +3538,22 @@ static_library("ui") {
+       "views/frame/browser_view.cc",
+       "views/frame/horizontal_tab_strip_region_view.cc",
+       "views/frame/horizontal_tab_strip_region_view.h",
++      "views/frame/l_browser_bubble_anchor.cc",
++      "views/frame/l_browser_bubble_anchor.h",
+       "views/frame/l_browser_commands_view.cc",
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_link_review.cc",
+       "views/frame/l_browser_link_review.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
++      "views/frame/l_browser_sessions_view.cc",
++      "views/frame/l_browser_sessions_view.h",
+       "views/frame/l_browser_shortcut_conflicts_mac.h",
+       "views/frame/l_browser_shortcut_conflicts_mac.mm",
+       "views/frame/l_browser_shortcuts_view.cc",
+       "views/frame/l_browser_shortcuts_view.h",
+       "views/frame/l_browser_spaces_view.cc",
+       "views/frame/l_browser_spaces_view.h",
+-      "views/frame/l_browser_sessions_view.cc",
+-      "views/frame/l_browser_sessions_view.h",
+       "views/frame/vertical_tab_strip_region_view.cc",
+       "views/frame/vertical_tab_strip_region_view.h",
+     ]
+diff --git a/chrome/browser/ui/views/frame/l_browser_bubble_anchor.cc b/chrome/browser/ui/views/frame/l_browser_bubble_anchor.cc
+new file mode 100644
+index 0000000000..11a19a24c9
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_bubble_anchor.cc
+@@ -0,0 +1,34 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
++
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
++#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
++#include "components/tabs/public/tab_interface.h"
++#include "ui/views/view.h"
++namespace {
++bool Drawn(views::View* view) {
++  return view && view->IsDrawn() && !view->GetVisibleBounds().IsEmpty() &&
++         !view->GetBoundsInScreen().IsEmpty();
++}
++}  // namespace
++views::View* LBrowserBubbleAnchor(BrowserView* browser,
++                                  views::View* preferred) {
++  if (Drawn(preferred)) {
++    return preferred;
++  }
++  // The rail and old native toolbar can both be hidden in Chromium's horizontal
++  // / WebUI-toolbar layout. Use the actual active tab's visible native view.
++  if (auto* tab = browser->browser()->tab_strip_model()->GetActiveTab()) {
++    if (auto* region = browser->tab_strip_view()) {
++      auto* anchor = region->GetTabAnchorView(tab->GetHandle());
++      if (Drawn(anchor)) {
++        return anchor;
++      }
++    }
++  }
++  auto* toolbar = browser->toolbar();
++  return Drawn(toolbar) ? toolbar : nullptr;
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_bubble_anchor.h b/chrome/browser/ui/views/frame/l_browser_bubble_anchor.h
+new file mode 100644
+index 0000000000..1008916c4f
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_bubble_anchor.h
+@@ -0,0 +1,11 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_BUBBLE_ANCHOR_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_BUBBLE_ANCHOR_H_
++namespace views {
++class View;
++}
++class BrowserView;
++// Returns a live, drawn native anchor in the current window, or nullptr while
++// its layout is unavailable. Does not create a surface or change tab state.
++views::View* LBrowserBubbleAnchor(BrowserView* browser, views::View* preferred);
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index ca17a2cbc3..8b7703513f 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -59,6 +59,7 @@ struct Command { const char16_t* text; int id; };
+ constexpr auto kCommands = std::to_array<Command>({
+     {u"Address and search", IDC_FOCUS_LOCATION},
+     {u"New tab", IDC_NEW_TAB},
++    {u"Switch tab layout", IDC_TOGGLE_VERTICAL_TABS},
+     {u"Reopen closed tab", IDC_RESTORE_TAB},
+     {u"Search tabs", IDC_TAB_SEARCH},
+     {u"New split view", IDC_NEW_SPLIT_TAB},
+@@ -105,11 +106,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+                  base::RepeatingClosure customize,
+                  base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+                  base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+-                 base::RepeatingClosure sessions)
++                 base::RepeatingClosure sessions,
++                 base::RepeatingClosure manage_spaces)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+         shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
+-        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), spaces_(spaces) {
++        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), manage_spaces_(std::move(manage_spaces)), spaces_(spaces) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -335,10 +337,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+             {u"Focus other split pane", -6}, {u"Copy clean link", -7},
+-            {u"Find duplicate tabs", -8}, {u"Session snapshots", -9}})) {
++            {u"Find duplicate tabs", -8}, {u"Session snapshots", -9},
++            {u"Manage spaces", -10}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -10 ? spaces_ && !IsPrivateContext() && !manage_spaces_.is_null()
+             : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+             : extra.id == -8 ? true
+             : extra.id == -7 ? !clean_link_.is_null() &&
+@@ -520,6 +524,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       else if (result.command == -3) focus_.Run();
+       else if (result.command == -7) clean_link_.Run();
+       else if (result.command == -9) sessions_.Run();
++      else if (result.command == -10) manage_spaces_.Run();
+       else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+@@ -559,7 +564,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+   }
+   raw_ptr<BrowserView> browser_;
+-  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_;
++  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_, manage_spaces_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+@@ -587,8 +592,9 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     views::View* anchor, BrowserView* browser, base::RepeatingClosure customize,
+     base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+     base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+-                 base::RepeatingClosure sessions) {
++                 base::RepeatingClosure sessions,
++                 base::RepeatingClosure manage_spaces) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+                                           std::move(shortcuts), std::move(focus),
+-                                          std::move(clean_link), spaces, std::move(sessions));
++                                          std::move(clean_link), spaces, std::move(sessions), std::move(manage_spaces));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index bf7319b74e..061a1deb3a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -18,5 +18,6 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     base::RepeatingClosure focus = {},
+     base::RepeatingClosure clean_link = {},
+     LBrowserSpacesView* spaces = nullptr,
+-    base::RepeatingClosure sessions = {});
++    base::RepeatingClosure sessions = {},
++    base::RepeatingClosure manage_spaces = {});
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index e80038c286..9826739d81 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
+ #include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_commands_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_shortcuts_view.h"
+@@ -96,7 +97,8 @@ class LBrowserRail : public views::View {
+   }
+   bool AcceleratorPressed(const ui::Accelerator& accelerator) override {
+     if (accelerator == shortcuts_[0]) ShowCommands();
+-    else if (accelerator == shortcuts_[1]) ToggleFocus();
++    else if (accelerator == shortcuts_[1] &&
++             views::AsViewClass<VerticalTabStripRegionView>(browser_->tab_strip_view())) ToggleFocus();
+     else return false;
+     return true;
+   }
+@@ -133,7 +135,9 @@ class LBrowserRail : public views::View {
+   }
+   void ShowShortcuts() {
+     if (shortcuts_widget_) { shortcuts_widget_->Activate(); return; }
+-    shortcuts_delegate_ = CreateLBrowserShortcuts(shortcuts_button_, browser_);
++    auto* anchor = LBrowserBubbleAnchor(browser_, shortcuts_button_);
++    if (!anchor) return;
++    shortcuts_delegate_ = CreateLBrowserShortcuts(anchor, browser_);
+     shortcuts_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         shortcuts_delegate_.get(), base::BindOnce(&LBrowserRail::OnShortcutsClosed,
+                                                  weak_factory_.GetWeakPtr()));
+@@ -167,18 +171,36 @@ class LBrowserRail : public views::View {
+       commands_widget_->Activate();
+       return;
+     }
+-    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get())
+-                                     : static_cast<views::View*>(browser_->toolbar());
++    auto* anchor = LBrowserBubbleAnchor(browser_, commands_);
++    if (!anchor) return;
+     commands_delegate_ = CreateLBrowserCommands(anchor, browser_,
+         base::BindRepeating(&LBrowserRail::ShowAppearance, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ShowShortcuts, weak_factory_.GetWeakPtr()),
+-        base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr()),
++        views::AsViewClass<VerticalTabStripRegionView>(browser_->tab_strip_view())
++            ? base::BindRepeating(&LBrowserRail::ToggleFocus, weak_factory_.GetWeakPtr())
++            : base::RepeatingClosure(),
+         base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()),
+-        spaces_, base::BindRepeating(&LBrowserRail::ShowSessions, weak_factory_.GetWeakPtr()));
++        spaces_, base::BindRepeating(&LBrowserRail::ShowSessions, weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&LBrowserRail::ShowSpaceManager, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+     commands_widget_->Show();
++    commands_widget_->Activate();
++  }
++  void ShowSpaceManager() {
++    spaces_pending_ = true;
++    if (commands_widget_) {
++      if (!commands_widget_->IsClosed()) commands_widget_->Close();
++      return;
++    }
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
++        base::BindOnce(&LBrowserRail::OpenSpaceManager, weak_factory_.GetWeakPtr()));
++  }
++  void OpenSpaceManager() {
++    spaces_pending_ = false;
++    if (spaces_ && !browser_->GetProfile()->IsOffTheRecord() &&
++        !browser_->GetProfile()->IsGuestSession()) spaces_->OpenManager();
+   }
+   void ShowSessions() {
+     sessions_pending_ = true;
+@@ -197,7 +219,8 @@ class LBrowserRail : public views::View {
+       sessions_pending_ = false; sessions_widget_->Activate(); return;
+     }
+     sessions_pending_ = false;
+-    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get()) : static_cast<views::View*>(browser_->toolbar());
++    auto* anchor = LBrowserBubbleAnchor(browser_, commands_);
++    if (!anchor) return;
+     sessions_delegate_ = CreateLBrowserSessions(anchor, browser_);
+     if (!sessions_delegate_) return;
+     sessions_widget_ = views::BubbleDialogDelegate::CreateBubble(sessions_delegate_.get(), base::BindOnce(&LBrowserRail::OnSessionsClosed, weak_factory_.GetWeakPtr()));
+@@ -214,8 +237,8 @@ class LBrowserRail : public views::View {
+       link_widget_->Activate();
+       return;
+     }
+-    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get())
+-                                    : static_cast<views::View*>(browser_->toolbar());
++    auto* anchor = LBrowserBubbleAnchor(browser_, commands_);
++    if (!anchor) return;
+     link_delegate_ = CreateLBrowserLinkReview(anchor, browser_);
+     link_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         link_delegate_.get(),
+@@ -285,6 +308,7 @@ class LBrowserRail : public views::View {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+     runner->DeleteSoon(FROM_HERE, std::move(commands_widget_));
+     runner->DeleteSoon(FROM_HERE, std::move(commands_delegate_));
++    if (spaces_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSpaceManager, weak_factory_.GetWeakPtr()));
+     if (sessions_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
+   }
+   raw_ptr<BrowserView> browser_;
+@@ -295,6 +319,7 @@ class LBrowserRail : public views::View {
+   PrefChangeRegistrar registrar_;
+   std::array<ui::Accelerator, 2> shortcuts_;
+   bool shortcuts_registered_ = false;
++  bool spaces_pending_ = false;
+   std::unique_ptr<views::BubbleDialogDelegate> shortcuts_delegate_;
+   std::unique_ptr<views::Widget> shortcuts_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> commands_delegate_;
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index 4296f605b0..8efb848355 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -72,7 +72,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+     filter_->SetPreferredSize(gfx::Size(420, 36));
+     filter_->set_controller(this);
+     auto* note = body->AddChildView(std::make_unique<views::Label>(
+-        u"Edit L Browser commands. Established browser shortcuts stay native."));
++        u"Edit L Browser commands. Focus mode uses vertical tabs. Established browser shortcuts stay native."));
+     note->SetMultiLine(true);
+     note->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+     note->SetMaximumWidth(420);
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index f480d27e6e..69bef1a1cf 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -225,6 +226,7 @@ class SpacesView : public LBrowserSpacesView,
+     return result;
+   }
+   bool SelectSpace(const std::string& id) override { return Select(id); }
++  void OpenManager() override { ShowManager(); }
+   std::string Selected() const {
+     if (!model_ || !model_->GetFocusedGroup()) {
+       return {};
+@@ -619,10 +621,13 @@ class SpacesView : public LBrowserSpacesView,
+       widget_->Activate();
+       return;
+     }
+-    bubble_ = std::make_unique<SpacesBubble>(manage_, this);
++    auto* anchor = LBrowserBubbleAnchor(browser_, manage_);
++    if (!anchor) return;
++    bubble_ = std::make_unique<SpacesBubble>(anchor, this);
+     widget_ = views::BubbleDialogDelegate::CreateBubble(
+         bubble_.get(), base::BindOnce(&SpacesView::OnClosed, weak_factory_.GetWeakPtr()));
+     widget_->Show();
++    widget_->Activate();
+   }
+   void OnClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+index a822a09c4e..d0035979b1 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -23,6 +23,7 @@ class LBrowserSpacesView : public views::View {
+  public:
+   virtual std::vector<LBrowserSpaceResult> SearchableSpaces() const = 0;
+   virtual bool SelectSpace(const std::string& id) = 0;
++  virtual void OpenManager() = 0;
+ };
+ 
+ // Normal-profile organization over Chromium's real, persisted tab groups.
+-- 
+2.54.0 (Apple Git-157)
+

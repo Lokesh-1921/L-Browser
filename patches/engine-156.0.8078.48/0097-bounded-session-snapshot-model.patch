@@ -1,0 +1,544 @@
+From 19dc51f047b66002257484279fd396a42e835aaa Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 14:13:44 +0530
+Subject: [PATCH] Define bounded recoverable session snapshot data without
+ exposing unfinished UI
+
+---
+ project_l/BUILD.gn                      |  21 +++
+ project_l/session_snapshots.cc          | 230 ++++++++++++++++++++++++
+ project_l/session_snapshots.h           |  55 ++++++
+ project_l/session_snapshots_unittest.cc | 193 ++++++++++++++++++++
+ 4 files changed, 499 insertions(+)
+ create mode 100644 project_l/session_snapshots.cc
+ create mode 100644 project_l/session_snapshots.h
+ create mode 100644 project_l/session_snapshots_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 97a7c21e16..33e2993e6b 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -48,3 +48,24 @@ executable("tab_duplicates_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("session_snapshots") {
++  sources = [
++    "session_snapshots.cc",
++    "session_snapshots.h",
++  ]
++  public_deps = [
++    "//base",
++    "//url",
++  ]
++}
++
++executable("session_snapshots_tests") {
++  testonly = true
++  sources = [ "session_snapshots_unittest.cc" ]
++  deps = [
++    ":session_snapshots",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/session_snapshots.cc b/project_l/session_snapshots.cc
+new file mode 100644
+index 0000000000..b7a81b89c0
+--- /dev/null
++++ b/project_l/session_snapshots.cc
+@@ -0,0 +1,230 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshots.h"
++
++#include <algorithm>
++#include <limits>
++#include <set>
++
++#include "base/json/json_writer.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/uuid.h"
++
++namespace l_browser {
++namespace {
++constexpr size_t kUrlBytes = 8192;
++base::ListValue EncodeItems(const std::vector<SessionSnapshot>& items) {
++  base::ListValue result;
++  for (const auto& item : items) {
++    base::ListValue tabs;
++    for (const auto& tab : item.tabs) {
++      tabs.Append(base::DictValue()
++                      .Set("url", tab.url.spec())
++                      .Set("pinned", tab.pinned));
++    }
++    result.Append(base::DictValue()
++                      .Set("id", item.id)
++                      .Set("name", base::UTF16ToUTF8(item.name))
++                      .Set("tabs", std::move(tabs)));
++  }
++  return result;
++}
++std::optional<std::vector<SessionSnapshot>> DecodeItems(
++    const base::ListValue& items,
++    size_t maximum,
++    std::set<std::string>& ids,
++    size_t& address_bytes) {
++  if (items.size() > maximum) {
++    return std::nullopt;
++  }
++  std::vector<SessionSnapshot> result;
++  for (const auto& value : items) {
++    const auto* item = value.GetIfDict();
++    if (!item || item->size() != 3) {
++      return std::nullopt;
++    }
++    const auto* id = item->FindString("id");
++    const auto* name = item->FindString("name");
++    const auto* tabs = item->FindList("tabs");
++    if (!id || !base::Uuid::ParseLowercase(*id).is_valid() ||
++        !ids.insert(*id).second || !name || name->size() > 192 ||
++        !base::IsStringUTF8(*name) ||
++        !IsSnapshotNameValid(base::UTF8ToUTF16(*name)) || !tabs ||
++        tabs->empty() || tabs->size() > kSnapshotTabLimit) {
++      return std::nullopt;
++    }
++    SessionSnapshot decoded{*id, base::UTF8ToUTF16(*name), {}};
++    // Preserve order and intentional duplicate addresses. A snapshot is not an
++    // implicit tab-cleanup operation. Browser restore owns native pin
++    // placement.
++    for (const auto& tab_value : *tabs) {
++      const auto* tab = tab_value.GetIfDict();
++      if (!tab || tab->size() != 2) {
++        return std::nullopt;
++      }
++      const auto* address = tab->FindString("url");
++      const auto pinned = tab->FindBool("pinned");
++      if (!address || address->size() > kUrlBytes || !pinned) {
++        return std::nullopt;
++      }
++      GURL url(*address);
++      if (!IsSnapshotUrlValid(url) || url.spec() != *address) {
++        return std::nullopt;
++      }
++      address_bytes += address->size();
++      if (address_bytes > kSnapshotDocumentLimit) {
++        return std::nullopt;
++      }
++      decoded.tabs.push_back({std::move(url), *pinned});
++    }
++    result.push_back(std::move(decoded));
++  }
++  return result;
++}
++bool CanChange(const SnapshotLibrary& current, int expected) {
++  return current.revision == expected &&
++         current.revision < std::numeric_limits<int>::max() &&
++         WriteSnapshotLibrary(current).has_value();
++}
++std::optional<SnapshotLibrary> Checked(SnapshotLibrary next) {
++  ++next.revision;
++  return WriteSnapshotLibrary(next) ? std::make_optional(std::move(next))
++                                    : std::nullopt;
++}
++}  // namespace
++
++bool IsSnapshotNameValid(const std::u16string& name) {
++  if (name.empty() || name.size() > 48 ||
++      base::TrimWhitespace(name, base::TRIM_ALL) != name) {
++    return false;
++  }
++  // Reject controls/bidi overrides and invalid UTF-16, rather than disguising a
++  // stored name. Names are display text, never a file name or executable input.
++  if (base::UTF8ToUTF16(base::UTF16ToUTF8(name)) != name) {
++    return false;
++  }
++  return std::ranges::none_of(name, [](char16_t c) {
++    return c < 0x20 || (c >= 0x7f && c <= 0x9f) ||
++           (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) ||
++           (c >= 0x2060 && c <= 0x206f) || c == 0xfeff;
++  });
++}
++bool IsSnapshotUrlValid(const GURL& url) {
++  return url.is_valid() && url.SchemeIsHTTPOrHTTPS() && !url.has_username() &&
++         !url.has_password() && url.spec().size() <= kUrlBytes;
++}
++std::optional<SnapshotLibrary> ReadSnapshotLibrary(
++    const base::DictValue& data) {
++  if (data.empty()) {
++    return SnapshotLibrary{};
++  }
++  if (data.size() != 4 || data.FindInt("version") != 1) {
++    return std::nullopt;
++  }
++  const auto revision = data.FindInt("revision");
++  const auto* saved = data.FindList("saved");
++  const auto* deleted = data.FindList("deleted");
++  if (!revision || *revision < 0 || !saved || !deleted ||
++      saved->size() > kSnapshotCountLimit ||
++      deleted->size() > kSnapshotDeletedLimit) {
++    return std::nullopt;
++  }
++  std::set<std::string> ids;
++  size_t address_bytes = 0;
++  auto decoded_saved =
++      DecodeItems(*saved, kSnapshotCountLimit, ids, address_bytes);
++  auto decoded_deleted =
++      DecodeItems(*deleted, kSnapshotDeletedLimit, ids, address_bytes);
++  if (!decoded_saved || !decoded_deleted) {
++    return std::nullopt;
++  }
++  std::string text;
++  if (!base::JSONWriter::Write(data, &text) ||
++      text.size() > kSnapshotDocumentLimit) {
++    return std::nullopt;
++  }
++  return SnapshotLibrary{*revision, std::move(*decoded_saved),
++                         std::move(*decoded_deleted)};
++}
++std::optional<base::DictValue> WriteSnapshotLibrary(
++    const SnapshotLibrary& library) {
++  if (library.saved.size() > kSnapshotCountLimit ||
++      library.deleted.size() > kSnapshotDeletedLimit || library.revision < 0) {
++    return std::nullopt;
++  }
++  size_t address_bytes = 0;
++  for (const auto* items : {&library.saved, &library.deleted}) {
++    for (const auto& item : *items) {
++      if (!base::Uuid::ParseLowercase(item.id).is_valid() ||
++          !IsSnapshotNameValid(item.name) || item.tabs.empty() ||
++          item.tabs.size() > kSnapshotTabLimit) {
++        return std::nullopt;
++      }
++      for (const auto& tab : item.tabs) {
++        if (!IsSnapshotUrlValid(tab.url)) {
++          return std::nullopt;
++        }
++        address_bytes += tab.url.spec().size();
++        if (address_bytes > kSnapshotDocumentLimit) {
++          return std::nullopt;
++        }
++      }
++    }
++  }
++  auto value = base::DictValue()
++                   .Set("version", 1)
++                   .Set("revision", library.revision)
++                   .Set("saved", EncodeItems(library.saved))
++                   .Set("deleted", EncodeItems(library.deleted));
++  return ReadSnapshotLibrary(value) ? std::make_optional(std::move(value))
++                                    : std::nullopt;
++}
++std::optional<SnapshotLibrary> AddSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected,
++    const SessionSnapshot& snapshot) {
++  if (!CanChange(current, expected) ||
++      current.saved.size() >= kSnapshotCountLimit) {
++    return std::nullopt;
++  }
++  auto next = current;
++  next.saved.push_back(snapshot);
++  return Checked(std::move(next));
++}
++std::optional<SnapshotLibrary> DeleteSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected,
++    const std::string& id) {
++  if (!CanChange(current, expected)) {
++    return std::nullopt;
++  }
++  auto next = current;
++  auto item = std::ranges::find(next.saved, id, &SessionSnapshot::id);
++  if (item == next.saved.end()) {
++    return std::nullopt;
++  }
++  next.deleted.insert(next.deleted.begin(), std::move(*item));
++  next.saved.erase(item);
++  if (next.deleted.size() > kSnapshotDeletedLimit) {
++    next.deleted.resize(kSnapshotDeletedLimit);
++  }
++  return Checked(std::move(next));
++}
++std::optional<SnapshotLibrary> RecoverSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected,
++    const std::string& id) {
++  if (!CanChange(current, expected) ||
++      current.saved.size() >= kSnapshotCountLimit) {
++    return std::nullopt;
++  }
++  auto next = current;
++  auto item = std::ranges::find(next.deleted, id, &SessionSnapshot::id);
++  if (item == next.deleted.end()) {
++    return std::nullopt;
++  }
++  next.saved.push_back(std::move(*item));
++  next.deleted.erase(item);
++  return Checked(std::move(next));
++}
++}  // namespace l_browser
+diff --git a/project_l/session_snapshots.h b/project_l/session_snapshots.h
+new file mode 100644
+index 0000000000..c6997cf458
+--- /dev/null
++++ b/project_l/session_snapshots.h
+@@ -0,0 +1,55 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SESSION_SNAPSHOTS_H_
++#define PROJECT_L_SESSION_SNAPSHOTS_H_
++
++#include <optional>
++#include <string>
++#include <vector>
++
++#include "base/containers/span.h"
++#include "base/values.h"
++#include "url/gurl.h"
++
++namespace l_browser {
++inline constexpr size_t kSnapshotCountLimit = 16;
++inline constexpr size_t kSnapshotTabLimit = 128;
++inline constexpr size_t kSnapshotDeletedLimit = 8;
++inline constexpr size_t kSnapshotDocumentLimit = 2 * 1024 * 1024;
++struct SnapshotTab {
++  GURL url;
++  bool pinned = false;
++};
++struct SessionSnapshot {
++  std::string id;
++  std::u16string name;
++  std::vector<SnapshotTab> tabs;
++};
++struct SnapshotLibrary {
++  int revision = 0;
++  std::vector<SessionSnapshot> saved;
++  std::vector<SessionSnapshot> deleted;
++};
++// URL/pin collections only. No cookies, forms, page state, private-window data,
++// credentials, media or arbitrary restore commands belong in this schema.
++// Callers must admit only regular profiles and use the live real tab model.
++bool IsSnapshotNameValid(const std::u16string& name);
++bool IsSnapshotUrlValid(const GURL& url);
++std::optional<SnapshotLibrary> ReadSnapshotLibrary(const base::DictValue& data);
++std::optional<base::DictValue> WriteSnapshotLibrary(
++    const SnapshotLibrary& library);
++// expected_revision refuses stale UI writes; all malformed/future data must be
++// retained by the caller, never replaced with an empty library on read failure.
++std::optional<SnapshotLibrary> AddSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected_revision,
++    const SessionSnapshot& snapshot);
++std::optional<SnapshotLibrary> DeleteSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected_revision,
++    const std::string& id);
++std::optional<SnapshotLibrary> RecoverSessionSnapshot(
++    const SnapshotLibrary& current,
++    int expected_revision,
++    const std::string& id);
++}  // namespace l_browser
++#endif  // PROJECT_L_SESSION_SNAPSHOTS_H_
+diff --git a/project_l/session_snapshots_unittest.cc b/project_l/session_snapshots_unittest.cc
+new file mode 100644
+index 0000000000..d5faf67ea2
+--- /dev/null
++++ b/project_l/session_snapshots_unittest.cc
+@@ -0,0 +1,193 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshots.h"
++
++#include <limits>
++
++#include "base/strings/string_number_conversions.h"
++#include "base/uuid.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++SessionSnapshot Sample() {
++  return {base::Uuid::GenerateRandomV4().AsLowercaseString(),
++          u"Research",
++          {{GURL("https://example.test/path?x=1#section"), true},
++           {GURL("https://other.test/"), false},
++           {GURL("https://example.test/path?x=1#section"), false}}};
++}
++base::DictValue Document() {
++  return *WriteSnapshotLibrary(SnapshotLibrary{1, {Sample()}, {}});
++}
++}  // namespace
++TEST(SessionSnapshots, EmptyRegisteredPrefAndRoundTrip) {
++  EXPECT_TRUE(ReadSnapshotLibrary(base::DictValue())->saved.empty());
++  const auto raw = Document();
++  auto decoded = ReadSnapshotLibrary(raw);
++  ASSERT_TRUE(decoded);
++  EXPECT_EQ(decoded->revision, 1);
++  ASSERT_EQ(decoded->saved.size(), 1u);
++  EXPECT_EQ(decoded->saved[0].name, u"Research");
++  ASSERT_EQ(decoded->saved[0].tabs.size(), 3u);
++  EXPECT_TRUE(decoded->saved[0].tabs[0].pinned);
++  EXPECT_FALSE(decoded->saved[0].tabs[1].pinned);
++  EXPECT_EQ(decoded->saved[0].tabs[0].url.spec(),
++            "https://example.test/path?x=1#section");
++  EXPECT_EQ(decoded->saved[0].tabs[0].url, decoded->saved[0].tabs[2].url);
++  EXPECT_EQ(WriteSnapshotLibrary(*decoded), raw);
++}
++TEST(SessionSnapshots, FutureMalformedAndUnknownFieldsFailClosed) {
++  for (auto key : {"version", "revision", "saved", "deleted"}) {
++    auto raw = Document();
++    raw.Remove(key);
++    EXPECT_FALSE(ReadSnapshotLibrary(raw));
++  }
++  auto future = Document();
++  future.Set("version", 2);
++  const auto preserved = future.Clone();
++  EXPECT_FALSE(ReadSnapshotLibrary(future));
++  EXPECT_EQ(future, preserved);
++  auto extra = Document();
++  extra.Set("cookies", "not allowed");
++  EXPECT_FALSE(ReadSnapshotLibrary(extra));
++  auto negative = Document();
++  negative.Set("revision", -1);
++  EXPECT_FALSE(ReadSnapshotLibrary(negative));
++  auto wrong = Document();
++  wrong.Set("revision", "1");
++  EXPECT_FALSE(ReadSnapshotLibrary(wrong));
++}
++TEST(SessionSnapshots, RejectsPrivateOrExecutableSchemaFields) {
++  for (const auto* key :
++       {"history", "forms", "passwords", "script", "wallpaper", "file_path"}) {
++    auto raw = Document();
++    raw.FindList("saved")->front().GetDict().Set(key, "excluded");
++    EXPECT_FALSE(ReadSnapshotLibrary(raw));
++  }
++  auto raw = Document();
++  raw.FindList("saved")
++      ->front()
++      .GetDict()
++      .FindList("tabs")
++      ->front()
++      .GetDict()
++      .Set("page_state", "excluded");
++  EXPECT_FALSE(ReadSnapshotLibrary(raw));
++}
++TEST(SessionSnapshots, RejectsInvalidOrUnsafeDestinations) {
++  for (const auto* address :
++       {"chrome://newtab/", "file:///tmp/example", "javascript:alert(1)",
++        "data:text/plain,test", "https://user@example.test/",
++        "https://user:password@example.test/", "not a url"}) {
++    auto item = Sample();
++    item.tabs[0].url = GURL(address);
++    EXPECT_FALSE(AddSessionSnapshot({}, 0, item));
++  }
++  auto raw = Document();
++  raw.FindList("saved")
++      ->front()
++      .GetDict()
++      .FindList("tabs")
++      ->front()
++      .GetDict()
++      .Set("url", "https://EXAMPLE.test");
++  EXPECT_FALSE(ReadSnapshotLibrary(raw));
++}
++TEST(SessionSnapshots, NamesAreBoundedVisibleText) {
++  EXPECT_TRUE(IsSnapshotNameValid(u"Work & research"));
++  for (auto name : {u"", u" ", u" Work", u"Work ", u"line\nname",
++                    u"hidden\u202e", u"zero\u200b"}) {
++    EXPECT_FALSE(IsSnapshotNameValid(name));
++  }
++  EXPECT_FALSE(IsSnapshotNameValid(std::u16string(49, u'x')));
++  EXPECT_FALSE(IsSnapshotNameValid(std::u16string(1, 0xd800)));
++}
++TEST(SessionSnapshots, IdentityAndTabShapeAreValidated) {
++  auto item = Sample();
++  item.id = "invalid";
++  EXPECT_FALSE(AddSessionSnapshot({}, 0, item));
++  item = Sample();
++  item.tabs.clear();
++  EXPECT_FALSE(AddSessionSnapshot({}, 0, item));
++  auto raw = Document();
++  raw.FindList("saved")
++      ->front()
++      .GetDict()
++      .FindList("tabs")
++      ->front()
++      .GetDict()
++      .Set("pinned", "false");
++  EXPECT_FALSE(ReadSnapshotLibrary(raw));
++}
++TEST(SessionSnapshots, RevisionAndIdentityConflictsNeverOverwrite) {
++  const auto item = Sample();
++  auto first = AddSessionSnapshot({}, 0, item);
++  ASSERT_TRUE(first);
++  const auto before = WriteSnapshotLibrary(*first);
++  EXPECT_EQ(first->revision, 1);
++  EXPECT_FALSE(AddSessionSnapshot(*first, 0, Sample()));
++  EXPECT_FALSE(AddSessionSnapshot(*first, 1, item));
++  EXPECT_FALSE(DeleteSessionSnapshot(*first, 0, item.id));
++  EXPECT_FALSE(DeleteSessionSnapshot(*first, 1, "missing"));
++  EXPECT_EQ(WriteSnapshotLibrary(*first), before);
++  first->revision = std::numeric_limits<int>::max();
++  EXPECT_FALSE(DeleteSessionSnapshot(*first, first->revision, item.id));
++}
++TEST(SessionSnapshots, DeleteAndRecoverRetainOriginalIdentityAndPages) {
++  const auto item = Sample();
++  const auto first = AddSessionSnapshot({}, 0, item);
++  ASSERT_TRUE(first);
++  auto deleted = DeleteSessionSnapshot(*first, 1, item.id);
++  ASSERT_TRUE(deleted);
++  EXPECT_TRUE(deleted->saved.empty());
++  ASSERT_EQ(deleted->deleted.size(), 1u);
++  EXPECT_EQ(deleted->deleted[0].id, item.id);
++  auto restored = RecoverSessionSnapshot(*deleted, 2, item.id);
++  ASSERT_TRUE(restored);
++  EXPECT_EQ(restored->revision, 3);
++  EXPECT_TRUE(restored->deleted.empty());
++  ASSERT_EQ(restored->saved.size(), 1u);
++  EXPECT_EQ(restored->saved[0].tabs[0].url, item.tabs[0].url);
++  EXPECT_FALSE(RecoverSessionSnapshot(*restored, 3, item.id));
++}
++TEST(SessionSnapshots, BoundsCountTabsUrlsAndAggregateStorage) {
++  SnapshotLibrary library;
++  for (size_t i = 0; i < kSnapshotCountLimit; ++i) {
++    auto next = AddSessionSnapshot(library, library.revision, Sample());
++    ASSERT_TRUE(next);
++    library = std::move(*next);
++  }
++  EXPECT_FALSE(AddSessionSnapshot(library, library.revision, Sample()));
++  auto item = Sample();
++  item.tabs.resize(kSnapshotTabLimit + 1, item.tabs[0]);
++  EXPECT_FALSE(AddSessionSnapshot({}, 0, item));
++  item = Sample();
++  item.tabs[0].url = GURL("https://example.test/?q=" + std::string(8192, 'x'));
++  EXPECT_FALSE(AddSessionSnapshot({}, 0, item));
++  item = Sample();
++  item.tabs.assign(
++      kSnapshotTabLimit,
++      {GURL("https://example.test/?q=" + std::string(6000, 'x')), false});
++  SnapshotLibrary large;
++  auto one = AddSessionSnapshot(large, 0, item);
++  ASSERT_TRUE(one);
++  item.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
++  auto two = AddSessionSnapshot(*one, 1, item);
++  ASSERT_TRUE(two);
++  item.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
++  EXPECT_FALSE(AddSessionSnapshot(*two, 2, item));
++}
++TEST(SessionSnapshots, KeepsOnlyEightRecoverableDeletions) {
++  SnapshotLibrary library;
++  std::string first;
++  for (size_t i = 0; i < 10; ++i) {
++    auto item = Sample();
++    if (i == 0) {
++      first = item.id;
++    }
++    library = *AddSessionSnapshot(library, library.revision, item);
++    library = *DeleteSessionSnapshot(library, library.revision, item.id);
++  }
++  EXPECT_EQ(library.deleted.size(), kSnapshotDeletedLimit);
++  EXPECT_FALSE(RecoverSessionSnapshot(library, library.revision, first));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

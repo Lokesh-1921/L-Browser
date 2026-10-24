@@ -1,0 +1,177 @@
+From 0b8352a7c6e342b264a363638cfad859e3eca679 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 23:52:36 +0530
+Subject: [PATCH] Review dormant restored tab URLs without activating their
+ pages
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 25 +++++++--
+ project_l/session_snapshot_review.cc          | 14 +++++
+ project_l/session_snapshot_review.h           | 11 ++++
+ project_l/session_snapshot_review_unittest.cc | 54 +++++++++++++++++++
+ 4 files changed, 99 insertions(+), 5 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 4c23545954..1a63d10bd0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "components/prefs/pref_service.h"
+ #include "content/public/browser/navigation_controller.h"
++#include "content/public/browser/navigation_entry.h"
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/preference_names.h"
+ #include "project_l/session_snapshot_review.h"
+@@ -68,10 +69,21 @@ SnapshotReview Review(BrowserView* view, SnapshotReviewScope scope) {
+   candidates.reserve(model->count());
+   for (int i = 0; i < model->count(); ++i) {
+     auto* page = model->GetWebContentsAt(i);
+-    candidates.push_back({page->GetLastCommittedURL(), model->IsTabPinned(i),
+-                          model->IsTabSelected(i),
++    auto& controller = page->GetController();
++    const auto* entry = controller.GetEntryCount()
++                            ? controller.GetLastCommittedEntry()
++                            : nullptr;
++    const bool pending = controller.GetPendingEntry() != nullptr;
++    // Restored background tabs can have no live frame commit yet. Read only the
++    // existing restored navigation record; never activate, load or use a new
++    // pending target to make a snapshot look complete.
++    const auto url = l_browser::SnapshotCaptureUrl(
++        {page->GetLastCommittedURL(), entry ? entry->GetURL() : GURL(), pending,
++         controller.NeedsReload(), entry && entry->IsRestored(),
++         !entry || entry->IsInitialEntry()});
++    candidates.push_back({url, model->IsTabPinned(i), model->IsTabSelected(i),
+                           focused && model->GetTabGroupForTab(i) == focused,
+-                          page->GetController().GetPendingEntry() != nullptr});
++                          pending});
+   }
+   return l_browser::ReviewSnapshotCandidates(candidates, scope,
+                                              focused.has_value());
+@@ -400,8 +412,11 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+             ? u"Review is limited to windows with 256 tabs. "
+               u"Nothing will be saved."
+             : base::NumberToString16(review_.pages.size()) +
+-                  u" web tabs reviewed · " +
+-                  base::NumberToString16(review_.omitted) + u" tabs excluded");
++                  (review_.pages.size() == 1 ? u" web tab reviewed · "
++                                             : u" web tabs reviewed · ") +
++                  base::NumberToString16(review_.omitted) +
++                  (review_.omitted == 1 ? u" tab excluded"
++                                        : u" tabs excluded"));
+     save_->SetEnabled(library_.has_value() && review_.available &&
+                       review_.bounded && !review_.pages.empty() &&
+                       review_.pages.size() <= l_browser::kSnapshotTabLimit &&
+diff --git a/project_l/session_snapshot_review.cc b/project_l/session_snapshot_review.cc
+index 609bd21ae8..574fbe2ebd 100644
+--- a/project_l/session_snapshot_review.cc
++++ b/project_l/session_snapshot_review.cc
+@@ -1,6 +1,20 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "project_l/session_snapshot_review.h"
+ namespace l_browser {
++GURL SnapshotCaptureUrl(const SnapshotNavigationState& state) {
++  if (state.pending) {
++    return {};
++  }
++  if (IsSnapshotUrlValid(state.frame_url)) {
++    return state.frame_url;
++  }
++  if (state.frame_url.is_empty() && state.needs_reload && state.restored &&
++      !state.initial_entry && IsSnapshotUrlValid(state.entry_url)) {
++    return state.entry_url;
++  }
++  return {};
++}
++
+ SnapshotReview ReviewSnapshotCandidates(
+     base::span<const SnapshotCandidate> pages,
+     SnapshotReviewScope scope,
+diff --git a/project_l/session_snapshot_review.h b/project_l/session_snapshot_review.h
+index b3fd3d8d29..d2720ad9f4 100644
+--- a/project_l/session_snapshot_review.h
++++ b/project_l/session_snapshot_review.h
+@@ -17,6 +17,17 @@ struct SnapshotCandidate {
+   bool in_focused_group = false;
+   bool pending_navigation = false;
+ };
++// Only a real frame commit or an unloaded, restored non-initial history entry
++// may supply the reviewed URL. A new/ongoing navigation must never be captured.
++struct SnapshotNavigationState {
++  GURL frame_url;
++  GURL entry_url;
++  bool pending = false;
++  bool needs_reload = false;
++  bool restored = false;
++  bool initial_entry = true;
++};
++GURL SnapshotCaptureUrl(const SnapshotNavigationState& state);
+ struct SnapshotReview {
+   std::vector<SnapshotTab> pages;
+   int omitted = 0;
+diff --git a/project_l/session_snapshot_review_unittest.cc b/project_l/session_snapshot_review_unittest.cc
+index 13dd7283b7..cb0e70b908 100644
+--- a/project_l/session_snapshot_review_unittest.cc
++++ b/project_l/session_snapshot_review_unittest.cc
+@@ -104,4 +104,58 @@ TEST(SessionSnapshotReview, InvalidScopeFailsClosed) {
+   EXPECT_FALSE(review.available);
+   EXPECT_TRUE(review.pages.empty());
+ }
++TEST(SessionSnapshotNavigation, RealCommitWinsOverOtherEntryMetadata) {
++  SnapshotNavigationState state{GURL("https://real.test/a?q=1#part"),
++                                GURL("https://other.test/")};
++  EXPECT_EQ(SnapshotCaptureUrl(state), state.frame_url);
++}
++TEST(SessionSnapshotNavigation, PendingNavigationNeverBecomesCapture) {
++  SnapshotNavigationState state{GURL("https://real.test/"),
++                                GURL("https://restored.test/"),
++                                true,
++                                true,
++                                true,
++                                false};
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  state.frame_url = GURL();
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++}
++TEST(SessionSnapshotNavigation,
++     DormantRestoredEntryIsCapturedWithoutAFrameCommit) {
++  SnapshotNavigationState state{
++      GURL(), GURL("https://restored.test/a?x=2#part"), false, true, true,
++      false};
++  EXPECT_EQ(SnapshotCaptureUrl(state), state.entry_url);
++}
++TEST(SessionSnapshotNavigation, EveryDormantEntryGuardIsRequired) {
++  const SnapshotNavigationState ready{
++      GURL(), GURL("https://restored.test/"), false, true, true, false};
++  auto state = ready;
++  state.needs_reload = false;
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  state = ready;
++  state.restored = false;
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  state = ready;
++  state.initial_entry = true;
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  state = ready;
++  state.frame_url = GURL("chrome://newtab/");
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  state = ready;
++  state.frame_url = GURL("about:blank");
++  EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++}
++TEST(SessionSnapshotNavigation, UnsafeRestoredHistoryCannotSupplyACaptureUrl) {
++  for (auto address :
++       {"https://user:password@example.test/", "file:///tmp/local",
++        "data:text/plain,test", "javascript:alert(1)", "chrome://settings/"}) {
++    SnapshotNavigationState state{GURL(), GURL(address), false,
++                                  true,   true,          false};
++    EXPECT_TRUE(SnapshotCaptureUrl(state).is_empty());
++  }
++}
++TEST(SessionSnapshotNavigation, EmptyMetadataFailsClosed) {
++  EXPECT_TRUE(SnapshotCaptureUrl({}).is_empty());
++}
+ }  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "native_window_session_snapshots",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "310650d7f5856705b99dab78dcf28580d542794f",
+  "native_tree": "0a75db7e474e94eacc5be00e2ba57ba698af2e3d",
+  "patch_count": 103,
+  "series_sha256": "2e3cdf947a789df6ed4b8a50795bf9bd2b728e256c69f9c966deced41a508908",
+  "entry": "Shift+Cmd+P \u2192 Session snapshots \u2192 Return; regular profile only",
+  "scope": "Explicit current-window review of committed HTTP(S) URLs and pin flags; new-window restoration. Current pages are never replaced. No forms, logins, navigation history, groups/spaces/splits or arbitrary page state saved.",
+  "bounds": {
+    "saved": 16,
+    "tabs_per_snapshot": 128,
+    "review_scan_max": 256,
+    "deleted_recovery": 8,
+    "document_bytes": 2097152,
+    "url_bytes": 8192,
+    "name_utf16_units": 48,
+    "store": "Unsynced regular-profile PrefService dictionary; sensitive URLs excluded from appearance transfer and Git"
+  },
+  "automated": {
+    "native_model_tests": {
+      "run": 11,
+      "passed": 11,
+      "milliseconds": 30,
+      "scope": "Strict document/name/URL/identity parsing, bounds, revisions, rename and delete/recovery; no UI or crash inference"
+    },
+    "root_tests": {
+      "run": 161,
+      "passed": 161,
+      "seconds": 10.541
+    },
+    "project_validator": "PASS",
+    "strict_patch_replay": "103 patches to exact tree; worktree not changed; not a runtime claim"
+  },
+  "builds": [
+    {
+      "patch": 98,
+      "actions": 15,
+      "seconds": 41.61
+    },
+    {
+      "patch": 100,
+      "actions": 4,
+      "seconds": 18.71
+    },
+    {
+      "patch": 101,
+      "actions": 3,
+      "seconds": 17.47
+    },
+    {
+      "patch": 102,
+      "actions": 3,
+      "seconds": 17.64
+    },
+    {
+      "patch": 103,
+      "actions": 3,
+      "seconds": 17.2
+    }
+  ],
+  "build_conditions": {
+    "jobs": 2,
+    "native_arm64": true,
+    "output": "Existing full candidate component output; configured GN check retained",
+    "main_executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+    "public_distribution": false
+  },
+  "observed": {
+    "review_save": "Native owner review showed five synthetic/public web URLs and four excluded internal tabs. QA collection saved; selecting showed exact URL order/query/fragment.",
+    "edit": "Duplicate saved name rejected visibly. Rename succeeded, Delete moved into recovery without changing source tabs, Recover restored collection without opening pages.",
+    "restore": "Five actual tabs opened in a new native regular window, HTTPS rendered. Native review in restored window showed same five exact ordered addresses and zero exclusions.",
+    "pins": "Pinned first page through upstream tab menu; Save and Restore opened a new window with real pinned first tab plus four ordinary pages. Rechecked in final103 build.",
+    "preservation": "After closing only created test windows, original Port156 eight-tab group remained with original page rendered. Hidden internal startup tab retained.",
+    "persistence": "Normal menu Quit/relaunch retained both artificial saved choices; pinned saved URL review retained pin flag. Normal startup HTTP/HTTPS rendered; main identity unchanged.",
+    "private": "Fresh Incognito command search for Session snapshots returned no matching action. Factory and execution guards independently reject private/guest in source; guest runtime not run.",
+    "keyboard": "Tab traversed selectable read-only URLs to saved choice, Space selected and previewed it; Escape closed editor and returned focus to actual page.",
+    "layout": "Persistent editor retained draft across focus transitions. Final103 preferred-content scroll reached lower limitations/status. Focus ring received padding. Raw screenshots inspected locally; some CUA union/white-margin captures were discarded as layout evidence."
+  },
+  "failures_and_fixes": [
+    "98/99 transient multi-step editor dismissed during focus comparisons;100 uses explicit Close/Escape/Restore and actual command-close callback.",
+    "100 dropdown keyboard interaction caused actual MenuController::SelectByChar DCHECK/SIGABRT. Native Restore retained prior pages.101 replaces only project snapshot nested menus with bounded focusable native buttons; no assertion/security suppression.",
+    "102 viewport clipped content without scrolling at preferred size;103 enables content sizing. Active-focus coordinate scroll then visibly reached lower status.",
+    "Overlay scrollbar/right-edge text remains visually tight in one final capture; follow-up layout refinement required."
+  ],
+  "unverified_or_deferred": [
+    "Stale editor and live-review-change races in actual GUI (model revision rejection tested).",
+    "Corrupt/future stored profile data, interrupted writes/crash/power loss and policy failure runtime matrix.",
+    "16/128/256/8 runtime bounds, irreversible oldest-recovery expiry, large collections and low memory.",
+    "Full VoiceOver, guest/multi-profile, narrow display/multiple screens and complete accessibility.",
+    "Selected-tabs/space restore, organization/split layouts, deliberate deduplication, recoverable tab archiving and preference backup.",
+    "Engine156 pin promotion, all26 master requirements and public release remain incomplete."
+  ]
+}

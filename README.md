@@ -21,8 +21,8 @@ qualification remains open.
 
 **Engine update review open (23 October 2026):** the preserved product is
 155.0.8059.85. The 156.0.8078.48 clean baseline and native port compile/launch have
-bounded evidence; scoped normal-start Keychain/restart checks now pass after the authorized development identity addition. Broader runtime and security gates remain open.
-Candidate commands include explicit URL/campaign-link copying with native review;
+bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink required an authorized same-app identity refresh; two normal cookie restarts then passed. Broader identity coverage remains open; see STATUS. Broader runtime and security gates remain open.
+Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
 this is not a promoted engine pin or public release.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
 
@@ -61,14 +61,18 @@ merely to launch it. Keep component apps inside their complete output tree.
   of Chrome/Chromium profiles or credentials.
 - Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
   sidebar, local search across real tabs/bookmarks/history/actions (⇧⌘P), and
-  the existing omnibox/security controls. A searchable native shortcut editor
+  the existing omnibox/security controls. The156 candidate also supports the native
+  horizontal tab mode with commands/panels available through ⇧⌘P; temporary focus
+  and the utility rail remain vertical-only. A searchable native shortcut editor
   configures command search/focus with conflict checks; upstream shortcuts stay
   native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
 - Local internal start page and appearance studio: system/light/dark, accent,
   local image/WebM wallpaper and editable destinations. Customize retains its layout presets
   and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
-  content corners, optional start modules and reversible preview. Version 5 settings
+  content corners, optional start modules and reversible preview. The156 candidate adds up to16 named saved looks, duplication,
+  draft Undo and four previous-library recoveries, using the same appearance schema;
+  files and private content are excluded. Version 5 settings
   transfer validates appearance/layout only and migrates versions 1–4. Clock, timer and optional notebook support bounded move/resize, lock, reset and editing-session
   undo/redo with pointer, keyboard and button controls. Timer
   contents remain private local data and are excluded from appearance exports.
@@ -81,6 +85,11 @@ merely to launch it. Keep component apps inside their complete output tree.
 - Named spaces over Chromium saved tab groups: native switching, names/icons/accents,
   order, real tab membership and selected-space restart restoration. Removing a
   space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
+- Candidate156 native session snapshots: explicitly review/save a window, selected tabs or a focused group/space's web URLs
+  and pins, rename, delete/recover and restore into a new window. Private windows
+  cannot save snapshots; existing pages remain open. Forms, logins, page history,
+  spaces/groups and split layouts are not captured. Crash/corruption and wider
+  session qualification remain open.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.

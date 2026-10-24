@@ -508,3 +508,100 @@ Cancel starts focused, Shift+Tab reaches Copy reviewed link, Space activates it,
 and Escape dismisses with focus restored. Use synthetic URLs only. No browser data
 is included in the native tests or appearance exports. Normal-start Keychain and
 full VoiceOver/OS/policy coverage remain open; see the dated clean-links evidence.
+
+### Candidate156 duplicate discovery
+
+In an owned disposable profile, Shift+Cmd+P → type **Find duplicate tabs** → Return.
+Matching is the complete committed Chromium-canonical HTTP(S) URL, including query
+and fragment; internal/credential URLs and addresses over8KiB are omitted. Up
+to1000 real tabs are scanned and8 rows shown; type to narrow results. Category
+buttons return to ordinary search. The feature only activates a live existing tab.
+
+Use the existing127.0.0.1:53444 fixture: two copies of
+`/fixture/?duplicate=exact#same` in different windows must match;
+`?duplicate=exact#other` and`?duplicate=other#same` must remain distinct. One private
+copy must not combine with normal copies; two private copies match only each other.
+Close only these owned fixture tabs; don't clear unrelated data. Check final
+filtered-empty text, keyboard/category exit, navigation/closure while results are
+open and1000-tab boundaries separately. Native helper tests target
+`//project_l:tab_duplicates_tests`; see dated evidence for actually run scope.
+No automatic closing, archive, session snapshot or full stress/accessibility claim.
+
+
+##156 named saved-look slice
+
+Run `node --import ./tests/register_ts.mjs tests/preset_library_test.mts` with
+Chromium's pinned arm64 Node (see authoring commands above).47 pure-model checks
+cover bounds, allowlists, migration, revision conflicts and recovery. This does
+not test actual IDB failures or native preview.
+
+In the owned156 candidate: Customize → Theme → Saved looks. Save current, Apply,
+reopen/select and preview after changing light/dark/accent. Cancel must restore
+the opening appearance and discard library edits. Duplicate/rename/update, Undo,
+duplicate-name error and Apply; delete a test look, Apply, reopen and Restore
+previous library, Apply. Quit normally and verify choices and live native preview
+after restart. Search saved looks must open/focus its control. Use Tab/Return,
+scroll and narrow layouts; Apply/Cancel remain reachable. Private windows have no
+Customize and direct internal page is denied. No real media/notes/credentials
+should be inspected, exported or included in test fixtures. Further quota, future/
+corrupt stored records, concurrent native failure and crash recovery require
+owned-data fault fixtures; do not claim them from model checks.
+
+
+##156 native session snapshot checks
+
+Build/run `//project_l:session_snapshots_tests` with two compilation jobs.25
+native cases cover the strict model, scope selection and dormant restored-entry gates.
+Build/run `//project_l:session_snapshot_store_tests` for11 separate PrefService
+admission/write checks, including malformed raw types and stale revisions.
+These automated checks do not imply crash/power-loss or full GUI qualification.
+In an owned regular candidate profile, Shift+Cmd+P → **Session snapshots** → Return.
+Review exact URLs and exclusions, enter an artificial name and Save. Native
+selection buttons expose saved/recovery collections without a nested menu.
+Check duplicate-name rejection, Rename, Delete to recovery, Recover, and Restore
+in new window. Source tabs must stay intact; queries/fragments, duplicate URLs,
+order and pins must match. No real user session should be used as a fixture.
+
+Quit normally/relaunch and check saved choices. Private/guest contexts must have
+no command or persistence. Check two editors: a stale revision must refresh and
+refuse the attempted mutation. Review then change a source tab: saving must
+require a new review. Exercise Tab/Space/Escape/focus restoration, narrow/short
+windows and accessible URL selection. Future/corrupt store, policy failure,
+interrupted writes,128-tab/16-collection/8-recovery limits need separate owned-data
+fixtures. Never infer those passes from the pure model or successful compilation.
+At eight deleted items, oldest-item expiry permanently removes the named recovery
+entry. Use synthetic data and explicit consent for this destructive-path test.
+
+
+##156 horizontal layout checks
+
+Use Shift+Cmd+P → Switch tab layout (or upstream tab context menu). Keep a real
+HTTPS page open; check command query/Return, Manage spaces, Session snapshots,
+Keyboard shortcuts and Copy clean link/Cancel. Private search must omit saved
+spaces/snapshots and normal history/bookmarks. Focus mode is vertical-only; verify
+that action is absent horizontally, then switch vertical and test enter/exit.
+Quit/relaunch to verify native mode persistence; leave the original choice intact.
+
+Test close/reopen with a **navigated** synthetic page in a separate owned window.
+Chromium intentionally omits a single untouched, unpinned new-tab navigation from
+recently closed entries (`TabRestoreServiceHelper::IsTabInteresting`). Reopen may
+then restore an earlier tab/window; verify actual selected URL before the next
+close. Don't use a blank new-tab close as proof of restoration failure or success.
+No full drag/VoiceOver/extension/permission/split matrix is implied by these checks.
+
+### Isolated stored-data faults on candidate156
+
+`python3 scripts/engine_port.py launch --test-profile snapshot-fault` uses a separate
+marked profile beneath the existing workspace, with the same exact build/patch/
+identity checks and refusal to duplicate a running app. Labels are bounded lowercase
+letters/digits/hyphens, starting with a letter; no arbitrary path or profile copy.
+The regular candidate profile is not changed. Quit the owned instance normally
+before another launch/build. Do not seed faults into an existing user profile.
+
+For a newly created synthetic fixture only, seed a wrong-type snapshot value or
+future dictionary before launch. Navigate to a public/local web page, open Session
+snapshots, and verify the unavailable-data explanation, disabled Save/restore/edit
+controls and unchanged source page. Quit normally and compare only the artificial
+snapshot subtree against its seed. Preserve that fixture for inspection. Also test
+the normal candidate's stored library and new save/recovery after the guard change.
+Never commit Preferences, snapshots, URLs from user sessions or raw local logs.

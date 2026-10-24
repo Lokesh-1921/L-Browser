@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "read_only_duplicate_tab_discovery",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "fc347948138f16bdb268ce9a87f5d49880abfb6b",
+  "native_tree": "fbdd52c14222938d86f66ecdb9fe9372c34cb45e",
+  "series_sha256": "bf49f38872768f8463035a577a43faf7211da3a6b6b58ec51b70df239535e99a",
+  "patch_count": 94,
+  "behavior": "Shift+Cmd+P \u2192 Find duplicate tabs \u2192 Return. Derived index over current profile real committed tabs, entire Chromium-canonical HTTP(S) address including query/fragment. Results only activate existing tabs. Choose a category to return to ordinary search.",
+  "bounds": {
+    "tabs_inspected_max": 1000,
+    "url_bytes_max": 8192,
+    "results_max": 8,
+    "truncation": "Explicit limit-reached status; long/invalid/internal/credential-bearing URLs excluded. Query filters displayed results.",
+    "private": "Current off-record BrowserCollection only, no normal-profile merge."
+  },
+  "preservation": "No tab closing, URL rewrite, archive, new page, persistent index, background loop, network query or appearance-export field. Live URL/duplicate count and tab ownership rechecked on execution.",
+  "build": {
+    "jobs": 2,
+    "initial_actions": 4,
+    "initial_seconds": 17.31,
+    "final_actions": 3,
+    "final_seconds": 17.61,
+    "configured_gn_check": "36123/36403 targets, PASS; upstream exclusions retained",
+    "native_helper_tests": {
+      "target": "//project_l:tab_duplicates_tests",
+      "compiled_actions": 2,
+      "compiled_seconds": 4.45,
+      "run": 6,
+      "passed": 6,
+      "scope": "Exact count/canonical equality; query/fragment/scheme separation; excluded/credential URLs; URL/scan bounds and empty input."
+    }
+  },
+  "observed": {
+    "empty": "4 initial tabs, then7 including distinct query/fragment fixtures \u2192 no duplicate web tabs.",
+    "cross_window": "Matching committed address in second normal window \u2192 exactly2 result rows/2copies,8 inspected; other query/fragment addresses excluded.",
+    "activation": "Down/Return activated existing one-tab window; default Return activated original tab in other window with Port1566-tab group. Rescan still8 real tabs.",
+    "private": "One private tab matching2 normal tabs \u2192 no duplicates/1 inspected; second private copy \u21922copies/2 inspected, not4. Closing one private fixture removed duplicate results.",
+    "category_exit": "Tabs category restored ordinary placeholder/search and No matching results.",
+    "final_wording": "Filtered query after final rebuild/restart says No matching duplicate web tabs. Fresh private page says1 tab inspected.",
+    "restart": "Final artifact normal launch rendered HTTPS and restored selected native space. Duplicate index rebuilt from currently open tabs; no index persistence promised.",
+    "normal_shutdown": "Native menu quit completed after final checks."
+  },
+  "failed_or_limited": [
+    "Initial filtered-empty wording incorrectly implied no duplicates anywhere; corrected in94 and actual final wording checked.",
+    "Two multi-action UI sequences were interrupted by changed-window protection; rebound existing windows and verified their actual state before continuing. No duplicate app launched.",
+    "Some screenshots have CUA window-union/white-area cropping artifacts; not a full clipping/layout pass.",
+    "No1000-tab runtime stress, stale-navigation race, full VoiceOver/guest/multi-profile/multi-display or broad crash/accessibility qualification.",
+    "No automatic cleanup/archive or full26-section completion claimed."
+  ],
+  "patch_replay": "94 strict patches to exact final native tree; no source worktree mutation."
+}

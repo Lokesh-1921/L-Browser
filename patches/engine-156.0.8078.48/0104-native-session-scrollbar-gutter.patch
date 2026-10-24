@@ -1,0 +1,64 @@
+From 45e98de9d2378e91a0acae9e13e8bced52885d1d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 19:07:41 +0530
+Subject: [PATCH] Reserve session editor text and focus space beside overlay
+ scrollbars
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc        | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index e280715cbb..3cdf3758bb 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -161,7 +161,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+         views::ScrollView::ScrollBarMode::kDisabled);
+     auto* body = viewport->SetContents(std::make_unique<views::View>());
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++        views::BoxLayout::Orientation::kVertical,
++        gfx::Insets::TLBR(0, 0, 0, 12), 8));
+     Label(
+         body,
+         u"Local URL collections, within this profile. Save a reviewed window; "
+@@ -169,7 +170,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     name_ = body->AddChildView(std::make_unique<views::Textfield>());
+     name_->SetPlaceholderText(u"Snapshot name (up to 48 characters)");
+     name_->GetViewAccessibility().SetName(u"Snapshot name");
+-    name_->SetPreferredSize(gfx::Size(480, 32));
++    name_->SetPreferredSize(gfx::Size(448, 32));
+     current_ = Label(body, u"");
+     review_list_ = List(body, u"Reviewed current window URLs");
+     auto* row = Row(body);
+@@ -227,7 +228,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     auto* label = body->AddChildView(std::make_unique<views::Label>(text));
+     label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+     label->SetMultiLine(true);
+-    label->SetMaximumWidth(480);
++    label->SetMaximumWidth(448);
+     return label;
+   }
+   views::View* Row(views::View* body) {
+@@ -268,7 +269,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+       field->GetViewAccessibility().SetName(
+           u"URL " + base::NumberToString16(i + 1) +
+           (pages[i].pinned ? u", pinned" : u""));
+-      field->SetPreferredSize(gfx::Size(480, 28));
++      field->SetPreferredSize(gfx::Size(448, 28));
+     }
+   }
+   const SessionSnapshot* Selected(bool deleted = false) const {
+@@ -341,6 +342,9 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+                               deleted, item.id),
+           item.name + u" · " + base::NumberToString16(item.tabs.size()) +
+               u" tabs"));
++      button->SetPreferredSize(gfx::Size(448, 36));
++      button->SetMaxSize(gfx::Size(448, 36));
++      button->SetTooltipText(item.name);
+       button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+       buttons.emplace_back(button, item.id);
+     }
+-- 
+2.54.0 (Apple Git-157)
+

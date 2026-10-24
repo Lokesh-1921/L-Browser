@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "native_horizontal_tab_layout_access",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "671fef80ad2942308f4e00c018b24bdccdd5eccb",
+  "native_tree": "06c4a1e471cc76a669d7a5d12c275f5d8c6362b9",
+  "patch_count": 106,
+  "series_sha256": "01852b0e96f4c2d4d0d864bf0f0aee43fd961b6895ab68a5108ea1825082f353",
+  "implementation": "Reuse upstream horizontal/vertical controller and existing Chromium preference. Shared native anchor helper accepts drawn/nonempty views, otherwise actual visible active tab. No second tab/space/preference registry.",
+  "commands": [
+    "Switch tab layout (native IDC_TOGGLE_VERTICAL_TABS)",
+    "Manage spaces (existing saved-group adapter; service/recovery readiness rechecked)"
+  ],
+  "constraints": [
+    "Utility rail and temporary focus mode are vertical-only; focus action hidden in horizontal search and editor explains requirement. No profile-wide layout switch to simulate temporary per-window focus.",
+    "Tab display mode is the upstream profile preference, outside current v5 appearance exports and saved-look scope. Full customization integration remains open."
+  ],
+  "build": {
+    "jobs": 2,
+    "patch105": {
+      "actions": 8,
+      "seconds": 30.83
+    },
+    "patch106": {
+      "actions": 5,
+      "seconds": 23.86
+    },
+    "configured_gn_check": "PASS with original exclusions",
+    "strict_patch_replay": "106 patches to exact native tree; no worktree mutation",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "original_failure": "103 horizontal switch kept pages but Cmd+Shift+P repeatedly produced ScreenCaptureKit invalid-parameter/no usable panel. Source fallback could use hidden/empty old toolbar. Kept as failed check, not proof of a browser crash.",
+    "fixed_commands": "106 normal launch preserved horizontal layout and original eight-tab group. Cmd+Shift+P opened usable Go anywhere, keyboard query/Return worked.",
+    "panels": "Manage spaces opened existing native manager with original Port156 name/icon/accent; snapshots reviewed five real web URLs/four exclusions with saved choices; shortcut editor opened and showed vertical focus constraint; Copy clean link showed accurate https://example.com origin and unchanged URL.",
+    "private": "Fresh horizontal Incognito commands have All/Tabs/Actions only. Manage spaces and Session snapshots searches returned no matches. Test private window closed.",
+    "layout": "Native Switch tab layout command returned to vertical tools, same eight-tab group retained. Temporary focus shortcut entered/exited and restored actual tabs with origin/rail retained. Switched horizontal again without replacing pages.",
+    "new_tab_and_reopen": "Dedicated two-tab test window: Cmd+T, navigate unique local fixture, Cmd+W returned to first fixture, Cmd+Shift+T restored exact second fixture URL; entire test window closed. No storage-clear/auth action invoked.",
+    "blank_tab_limit": "Untouched new-tab closure was not a recently-closed entry. Earlier rapid check restored a previous real window/page, then a close reached source Example. Source restored immediately, original eight-tab group retained; initial sequence not passed. Pinned/untouched-newtab rule confirmed in pinned TabRestoreServiceHelper::IsTabInteresting. No upstream restore behavior changed.",
+    "snapshot_gutter": "104 final editor selection/outer scroll screenshot inspected: lower limitations/status text wraps with right padding beside overlay scrollbar; focus outline preserved."
+  },
+  "limits": [
+    "No horizontal full VoiceOver/drag/multiselect/extension-popup/permission/fullscreen/split/multi-display stress qualification.",
+    "Some transient native panels dismiss when UI tool rebinds app; direct handoff AX used, no physical editing pass inferred.",
+    "No new performance/battery/codec/security or public release claim.",
+    "All26 master sections remain partial; protection/Quick Peek/archive/update/release work is unfinished."
+  ]
+}

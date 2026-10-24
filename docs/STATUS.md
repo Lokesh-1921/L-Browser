@@ -1,42 +1,150 @@
 # Current progress — L Browser
 
-Updated **2026-10-24**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-25**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation — normal156 restart and space commands verified, bounded
+## Live handoff — storage repair verified; checkpoint push pending
 
-- Root branch `codex/l-browser-native-redesign`, prior `591ff1f` confirmed pushed
-  privately. Candidate88 native `863ef15a44fdeb87416bf2702c9719ff8fe5a294`, exact
-  replay tree `39add59acf6a5e532ad1744919642543f0829097`.155 pin/output/profiles,
-  clean156 whole-tree checkpoint and prior source history preserved. Full26 partial.
-- Explicit Lokesh authorization received for existing development Keychain item.
-  Candidate added to decrypt ACL only, retaining155 and other ACLs. Readback2
-  trusted apps/both paths; no key bytes requested/exported/replaced. Owned normal
-  fixture now loads; normal menu quit/restart preserves both encrypted toy cookies
-  plus localStorage/IndexedDB/CacheStorage/scoped worker. Fresh private markers null.
-  No full lock/deny/password/passkey/signed-upgrade or public signature claim.
-  [Scoped evidence](../reports/verified/2026-10-23-keychain-startup-comparison.json).
-- Native commands search actual spaces through the existing adapter. All/Spaces
-  filtering, Return → real Port156 group, restart and private provider exclusion
-  observed. Metadata integration failures retained; repaired build5 actions/23.55s,
-  2 jobs, full configured GN check36121/36401 targets; strict88-patch replay PASS.
-  [Evidence](../reports/verified/2026-10-24-space-commands.json). General registry,
-  aliases, chains, stale-ID/multiwindow/VoiceOver qualification remain open.
-- Candidate owned profile running; fixture63992 remains127.0.0.1:53444. No compiler,
-  sync/download/test active. CUA timed out after private closure; idle main-loop
-  sample retained, existing-process reopen recovered normal window. Recheck before
-  any build. Captures ignored at reports/local/engine-156-product/.
-- Logs outside Git: engine-156-command-spaces-{build,metadata-build,public-build}.log,
-  engine-156-port-replay.json, engine-keychain-acl-after.json,
-  engine-156-post-acl-restart-launch.log, engine-156-after-private-close-sample.txt.
-- Root pending checkpoint:86–88 patches/manifest, two sanitized evidence reports,
-  documentation. No media/profiles/keys/builds included. Next: commit/push this
-  bounded milestone normally, then unify native command/tonal focus colors with
-  shared Crimson theme tokens. Quit owned app normally before incremental build;
-  `python3 scripts/engine_port.py build`, then `python3 scripts/engine_port.py launch`.
-  Active engine pin stays155 until security/service/wider runtime gates pass.
+- Scoped snapshot checkpointfea0ca0 confirmed pushed privately on current branch
+  codex/l-browser-native-redesign. Native1117a47cbdd7f captured/replayed to exact
+  tree1a6f2d0c0e; active155 unchanged. No setup/new checkout/data/license/visibility/
+  security changes. Native source clean. All26 registry still partial.
+- New fail-closed snapshot store module refuses wrong-type/default fallback,
+  unavailable/read-only/policy data and stale/nonsequential writes.11 PrefService
+  tests PASS5ms;166 root tests PASS10.175s,18 focused tool tests PASS; validator PASS.
+  First fixture setter misuse DCHECK recorded, corrected without assertion suppression.
+- Product1103actions17.05s;1113/17.46s,2jobs/full configured GN check. Actual isolated
+  wrong-type/future GUI refused mutations with eligible HTTPS pages, exact seeds
+  retained after normal quits.111 explains unavailable lists. No existing profile
+  fault-injected. Guarded --test-profile launcher isolates marked synthetic fixtures.
+- Existing library retained; real new save/Delete to recovery/Recover succeeded;
+  normal restart retained six choices/exact new URL, original8-tab source/HTTPS.
+  Private query omitted snapshots; private test closed. Broader crash/power-loss/
+  parent corruption/VoiceOver and all26 remaining acceptance stay open.
+- Candidate24489 running original source only. No build/download/test/replay/helper.
+  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before reuse.
+  New fault profiles retained outsideGit. Logs ~/project-l-work/logs/engine-156-
+  snapshot-store-{tests,tests-retry,tests-final,build,copy-build,normal-launch,normal-restart}.log;
+  snapshot-{wrong-type,future,future-copy}-launch.log, snapshot-root-tests.log,
+  snapshot-profile-tests.log and engine-156-port-replay.json. Raw captures ignored.
+- Root pending:110–111 patches/manifest, guarded test-profile tool/tests, evidence/docs.
+  Exact next: staged private-data/artifact/diff audit, current remote/private check,
+  normal commit/push; then add native command access to existing search-engine/site
+  alias and memory-saver settings and verify on separately marked synthetic data.
+  No fake resource limits, duplicated lifecycle implementation or private settings leak.
+  Launch existing candidate when idle: python3 scripts/engine_port.py launch.
+
+## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
+
+- Objective unchanged: all26 sections on private codex/l-browser-native-redesign,
+  Mac arm64/2 jobs, preserve155 active pin/clean156 archive/data/license/security.
+  Root3057ed9022ffe8e94b8f6e632212d047404109a3 saved-look push CONFIRMED.
+  Full product partial; no release or engine promotion.
+- Native97 `19dc51f047b66002257484279fd396a42e835aaa`, exact tree
+  `c52d819f0909403f3e5e03415a6b32a877d2b665`, captured/replayed exactly. Snapshot
+  model hidden/unlinked,10 native tests PASS; no real save/restore/store UI yet.
+  Build3/4.94s then2/4.57s. Product0 compile actions/4.63s/full configured GN check;
+  main SHA78098a29…8fce unchanged.161 root tests9.663s/project validator PASS.
+- Saved looks96 bounded runtime create/Apply/preview/Cancel/Undo/name validation,
+  delete+previous recovery/restart/search/keyboard/private denial PASS.47 model
+  and related authoring tests PASS. Quota/crash/full accessibility open.
+- Recurrent ad-hoc Keychain identity wait RESOLVED for current executable only:
+  existing helper/session83102 returned0 after user local system prompt completion,
+  trusted count2 retained155+156, no password bytes/key replacement/new signing key.
+  Fresh HTTP/HTTPS, two normal quits/relaunches and artificial cookie/local/IDB/cache/
+  scoped worker alpha PASS; private all null/no worker. Fixture-cookie metadata
+  lengths0 plaintext/51 encrypted each, no values read. Source/code pages/hash
+  verified, not a sealed public bundle. [Evidence](../reports/verified/2026-10-24-keychain-identity-refresh.json).
+  Later relink can change identity; no automatic refresh or broad Keychain pass.
+- Current owned candidate app94188 running normal window; private test closed.
+  No build/download/test/helper/replay active. Fixture63992:53444 and preserved
+  split72886:53441/72887:53442 loopback servers remain. Recheck actual processes.
+  Logs outsideGit: engine-156-identity-refresh-{launch,restart1,restart2}.log;
+  engine-156-after-identity-refresh-sample.txt; model/build/replay/root-regression
+  and security-refresh logs under ~/project-l-work/logs/. Local one-time refresh
+  helper/source retained there; screenshots ignored reports/local/engine-156-product/.
+- Security checker online exit2: active155 immutable tag matches, newer nonzero
+  releases156.48/.47,155.86. Critical155 applicability/backports conservatively
+  unresolved; candidate vendor fix-release matches, not independent per-fix proof.
+  Selected engine-prefix diff untouched, OSCrypt changes identity names only.
+  Wider runtime/security/signing/updater/license/network gates remain open.
+- Pending root checkpoint:97 snapshot model/evidence, security triage, exact current
+  identity refresh and docs; ordinary commit/push after review, do not merge main.
+  Next execute native snapshot review/save/restore adapter using real regular-
+  profile tabs, same bounded model, new-window restore and private exclusion; no
+  visible controls until build/runtime checks. Inspect API/ownership before changes.
+  Quit owned app normally before native build. `python3 scripts/engine_port.py build`
+  then guarded `python3 scripts/engine_port.py launch` when idle. Broader master
+  tasks continue; preserve all original/runtime failure evidence.
+
+## Previous checkpoint — duplicate discovery verified; saved appearance library next
+
+- Root `4015ae4` confirmed pushed privately (Crimson native controls); same branch
+  codex/l-browser-native-redesign. Full26 brief partial, all preservation/license/
+  security boundaries retained. Active pin155; candidate156 not promoted/released.
+- Native94 `fc347948138f16bdb268ce9a87f5d49880abfb6b` captured/replayed to exact tree
+  `fbdd52c14222938d86f66ecdb9fe9372c34cb45e`. Product93 built4 actions/17.31s;
+  final94 built3/17.61s with2 jobs/full configured GN check. New helper target
+  compiled2/4.45s;6 native tests actually PASS. Project validator PASS.
+- Actual read-only duplicate action: exact addresses across normal windows →2
+  copies/8 scanned; query/fragment variants excluded; keyboard selected existing
+  tab in other window. Private1 matching normal copies →0duplicates; private2 →2
+  only, closing1 removed result. Category exit and filtered-empty/singular text
+  checked; final normal restart rendered HTTPS/selected-space restore.
+  [Evidence](../reports/verified/2026-10-24-duplicate-tabs.json). No closing/index
+  persistence/auto-archive claim; stress/races/VoiceOver remain unverified.
+- Browser quit normally after final checks. No build/download/test/app running.
+  Fixture63992 still127.0.0.1:53444. Recheck before any continuation. Logs outside
+  Git: engine-156-duplicate-{tabs,wording}-build.log, corresponding launch logs,
+  engine-156-duplicate-tabs-unit-summary.json, engine-156-port-replay.json.
+  Raw captures ignored under reports/local/engine-156-product/. No private data
+  included. Root pending checkpoint:93–94 patches/evidence/docs; native clean.
+- Exact next: checkpoint/push verified duplicate feature; continue existing
+  customization foundation with a bounded local named-appearance library using
+  existing v5 parser and native preview transaction. Current presets are fixed
+  only; no saved user-preset library yet. Media/notes/URLs must never enter it.
+  Inspect current authoring modules/storage before implementing, keep unfinished
+  controls hidden, add focused schema/store checks, then native build/runtime.
+- Launch156 when idle: `python3 scripts/engine_port.py launch`. For captured native
+  edits quit normally, `python3 scripts/engine_port.py build` (2 jobs). Broader
+  Keychain/security/service/release and all26 acceptance gaps remain documented.
+
+## Active continuation — native Crimson controls verified; duplicate discovery next
+
+- Root branch `codex/l-browser-native-redesign`; `b578341` confirmed pushed privately
+  (space commands + authorized Keychain/restart). Full26-section brief remains
+  partial; current active155 pin and clean156 baseline/output/profile history kept.
+- Candidate92 native `a2500c087890bd0db703f090123d2c727391b17e` built2 actions/19.73s,
+  2 jobs + full configured GN check. Shared tonal/focus colors now follow profile
+  accent through focused spaces. Actual light/dark/Fern preview, Cancel to dark,
+  keyboard category/space execution and private provider/presentation checks PASS
+  bounded. Saved group metadata untouched; high-contrast/forced-color source guard
+  preserved, broader assistive/OS/extension matrix unrun.
+  [Evidence](../reports/verified/2026-10-24-native-crimson-controls.json).
+- Initial visual checks89/90 stayed purple; group-focus temporary color override
+  identified. Wrong-method91 edit caught; own pre-build stopped before compilation,
+  corrected in92. Failed observations preserved, no output/history discarded.
+  Strict92-patch replay PASS. Capture text-on-selection~12:1+, focus-on-surface~4:1+
+  in3 actual captures; approximate pixel samples are not a full accessibility audit.
+- Current process check after interruption: browser/build/download/test all CLOSED;
+  fixture63992 still127.0.0.1:53444. Recheck before launch/build. Last private UI
+  close request did not execute after automation deactivated; later process check
+  found no browser at all. No duplicate app was launched to recover it.
+- Root pending checkpoint:89–92 patches/manifest + this evidence/docs. Logs outside
+  Git: engine-156-crimson-{tonal,controls,space-accent,space-accent-repair}-build.log;
+  engine-156-port-replay.json; engine-156-crimson-capture-contrast.json. Raw captures
+  ignored under reports/local/engine-156-product/. No private data staged.
+- Exact next: commit/push verified color repair, then implement read-only duplicate
+  tab discovery in existing native commands, using actual profile-scoped tab model,
+  exact full web addresses and bounded scans. Never auto-close tabs or persist URLs.
+  Existing upstream tab search retained; no matching current product workflow found.
+  Continue targeted build/runtime/private checks before another checkpoint.
+- Launch existing156 candidate (when idle): `python3 scripts/engine_port.py launch`.
+  For later captured source changes, normal quit then `python3 scripts/engine_port.py build`.
+  Startup/Keychain broader lock/deny/password/passkey/signed-upgrade and security
+  gates remain; no active-pin promotion, public release or licensing change.
 
 ## Previous checkpoint — native copy review verified in bounded private scope
 

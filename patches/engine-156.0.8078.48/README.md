@@ -78,3 +78,14 @@ five-action build pass; All/Spaces filtering, Return selection of a real group a
 private exclusion have dated evidence. The scoped authorized Keychain identity
 addition enabled owned normal-profile encrypted-cookie restart checks; this does
 not promote156 or establish a public signature/signed upgrade.
+
+Patches0089–0092 unify concrete native tonal/focus colors and preserve the profile
+accent through focused spaces in Crimson. Original space colors and other theme
+paths remain. The first visual failures and pre-build correction are recorded;
+final light/dark/Fern/Cancel/private observations and exact replay are dated in
+2026-10-24-native-crimson-controls.json. No broad accessibility qualification.
+
+Patches0093–0094 add read-only exact-URL duplicate discovery to existing commands,
+a bounded native helper/test target and clear filtered-empty status. Actual
+normal variants/cross-window/private/keyboard checks and6 native tests are in
+2026-10-24-duplicate-tabs.json. No tab closing, persisted index or auto-archive.

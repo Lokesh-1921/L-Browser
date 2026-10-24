@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "session_snapshot_model_foundation_only",
+  "native_head": "19dc51f047b66002257484279fd396a42e835aaa",
+  "native_tree": "c52d819f0909403f3e5e03415a6b32a877d2b665",
+  "patch_count": 97,
+  "series_sha256": "d4d3ce8f7afffd376cfa5bbdaaee6954399a9e788c50f863b5dd1b3a88665f14",
+  "feature_status": "In progress; no save/restore UI, registered browser preference or runtime snapshot feature is exposed.",
+  "scope": "Separate original native helper module and focused test executable. It is not linked into browser UI, does not access profiles, and makes no network or browser-state changes.",
+  "schema": {
+    "version": 1,
+    "saved_max": 16,
+    "tabs_per_snapshot_max": 128,
+    "recoverable_deletions_max": 8,
+    "document_bytes_max": 2097152,
+    "url_bytes_max": 8192,
+    "names": "Visible trimmed valid Unicode, up to48 UTF16 code units, no control/bidi override characters.",
+    "urls": "Full Chromium-canonical HTTP(S) including query/fragment; no embedded credentials or internal/file/script destinations. Intentional duplicate/order and pinned flag retained.",
+    "state": "Monotonic signed-int revision, UUID IDs, exact allowlist; reject future/malformed documents without rewriting; stale writes/ID conflicts refused.",
+    "excluded": "Cookies, forms, passwords, page state, scripts, arbitrary commands and media. Private/guest exclusion must be enforced by future real-profile adapter; model alone does not establish it."
+  },
+  "automated": {
+    "native_target": "//project_l:session_snapshots_tests",
+    "tests_run": 10,
+    "passed": 10,
+    "first_compile_actions": 3,
+    "first_compile_seconds": 4.94,
+    "final_compile_actions": 2,
+    "final_compile_seconds": 4.57,
+    "cases": [
+      "Empty-pref/default and exact roundtrip with full URLs/order/duplicate/pin bits",
+      "Future/missing/unknown fields, version/revision type and preservation",
+      "Private/executable field rejection",
+      "Unsafe/credential/internal/invalid/noncanonical destinations",
+      "Visible Unicode names and malformed UTF16",
+      "UUID, empty tabs and wrong pin type",
+      "Revision/identity conflicts and overflow without input mutation",
+      "Recoverable deletion retains identity/pages",
+      "Snapshot/tab/URL/aggregate byte bounds",
+      "Only eight recent deletions recoverable"
+    ]
+  },
+  "product_build": {
+    "jobs": 2,
+    "actions": 0,
+    "seconds": 4.63,
+    "configured_gn_check": "PASS; full configured target graph, existing exclusions retained",
+    "main_executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+    "meaning": "Unchanged browser executable; guards/provenance refreshed for captured helper-only source. No new app-runtime pass."
+  },
+  "unverified": [
+    "No actual capture from live tab model, native store/session writes, new-window restore, private/profile isolation, UI or browser interaction tests.",
+    "Groups/spaces/split layouts, current-page state, favicon/title metadata, selection and crash/interrupted-write recovery are not implemented by this helper.",
+    "Keychain same-app identity refresh subsequently succeeded; normal HTTP/HTTPS/two cookie restarts passed bounded checks. Snapshot save/restore UI remains absent."
+  ],
+  "next_action": "After startup gate is resolved, connect a normal-profile-only native review/save/restore flow to actual tabs, restore new window by default, explicitly disclose excluded/skipped state and retained duplicates, then build/runtime/private/restart/failure verify before exposing controls."
+}

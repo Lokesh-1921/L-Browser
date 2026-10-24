@@ -88,8 +88,15 @@
     #sections button[aria-selected=true] { color:var(--ink); box-shadow:inset 0 -2px var(--accent); }
     .swatches { display:flex; gap:6px; margin-top:22px; } .swatches button { flex:1; font-size:11px; }
     .swatches button[aria-pressed=true] { border-color:var(--accent); }
-    .studio-footer { display:block; border-top:1px solid var(--edge); margin-top:22px; }
+    .studio-footer { display:block; position:sticky; bottom:-28px; z-index:2;
+      background:var(--surface); border-top:1px solid var(--edge); margin-top:22px; padding-bottom:14px; }
     .studio-footer .actions { display:inline-flex; margin-top:14px; } .studio-footer .actions:last-child { float:right; }
+    #look-library { border-top:1px solid var(--edge); margin-top:18px; padding-top:14px; }
+    #look-library summary { cursor:pointer; font-weight:600; }
+    #look-library .field { margin-top:12px; }
+    #look-library .field input,#look-library .field select { max-width:58%; min-width:0; }
+    #look-library .actions { margin-top:10px; }
+    #look-library .actions button { font-size:11px; padding:8px 10px; }
     .layout-map { display:grid; gap:6px; margin-top:20px; font-size:11px; }
     .layout-map span,.layout-map strong { padding:10px; border:1px solid var(--edge); border-radius:6px; font-weight:400; }
     .layout-map strong { border:2px dashed var(--accent); }
@@ -211,7 +218,7 @@
       <p id="canvas-status" role="status" aria-live="polite"></p>
       <div class="actions"><button id="canvas-undo">Undo</button><button id="canvas-redo">Redo</button><button id="canvas-reset">Restore layout</button><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div>
     </section>
-    <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · Commands in the rail</span></footer>
+    <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · ⌘T for a new tab</span></footer>
     <p id="message" role="status" aria-live="polite"></p>
   </main>
   <dialog id="notebook" aria-labelledby="notebook-title" aria-describedby="notebook-privacy">
@@ -257,6 +264,16 @@
       <div class="actions"><button id="neutral">Default iris</button></div>
       <fieldset class="schemes"><legend>Content corners</legend><label><input type="radio" name="radius" value="0">Square</label><label><input type="radio" name="radius" value="8">Subtle</label><label><input type="radio" name="radius" value="12">Soft</label></fieldset>
       <p class="notice">System accessibility settings always take priority. Page content and security prompts keep their own colors.</p>
+      <details id="look-library"><summary>Saved looks</summary>
+        <label class="field">Saved appearance<select id="look-choice"><option value="">Choose a saved look</option></select></label>
+        <label class="field">Look name<input id="look-name" type="text" maxlength="96" placeholder="A name for this look"></label>
+        <div class="actions"><button id="look-new">Save current look</button><button id="look-preview">Preview selected</button><button id="look-duplicate">Duplicate selected</button></div>
+        <div class="actions"><button id="look-update">Update selected</button><button id="look-rename">Rename selected</button><button id="look-delete">Delete selected</button><button id="look-undo">Undo library edit</button></div>
+        <label class="field">Library recovery<select id="look-previous"></select></label>
+        <div class="actions"><button id="look-restore">Restore previous library</button></div>
+        <p class="notice">Up to 16 looks and four previous libraries, on this profile only. Appearance and layout are included; wallpaper files, shortcuts, notes, browsing data and credentials are excluded. Existing Export shares the current appearance only.</p>
+        <p id="look-status" class="notice" role="status"></p>
+      </details>
     </section>
     <section id="panel-layout" role="tabpanel" aria-labelledby="section-layout" hidden>
       <fieldset class="schemes"><legend>Tab density</legend><label><input type="radio" name="density" value="0">Compact</label><label><input type="radio" name="density" value="1">Comfortable</label></fieldset>

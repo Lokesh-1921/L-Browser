@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "profile_local_saved_appearance_library",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "a149fbba10dd09415b2a452e5e96c4b9f34afd7c",
+  "native_tree": "cb47e0b5d6390753bff97e3eb7bfc8df5a24f2ab",
+  "patch_count": 96,
+  "series_sha256": "ed0b89462f0fe61b1191db9a15751703888f8cd5e5735ee09d93ba8b1dd26dd3",
+  "implementation": {
+    "location": "Customize \u2192 Theme \u2192 Saved looks; also searchable through Customize settings",
+    "storage": "Internal start-origin IndexedDB, version1, one serialized read/write compare-and-save transaction; native preview remains the existing sole profile owner.",
+    "bounds": "16 uniquely named looks,48 visible name characters,4 previous libraries,16 draft Undo steps,256KiB stored-document bound; validated version5 appearance allowlist.",
+    "excluded": "Media bytes/paths, shortcuts/destination URLs, notebook/timer contents, credentials, browsing history, cookies and sessions. Existing Export still exports current appearance only.",
+    "recovery": "Cancel discards draft without library write; Apply retains previous libraries; later native/media failure attempts independent compensation with compare-and-save, never overwriting a newer revision. No cross-store crash-atomicity claim.",
+    "security": "Private/guest internal page remains denied; ordinary websites gain no API. No network service, executable themes or new permissions."
+  },
+  "build": {
+    "jobs": 2,
+    "initial_actions": 15,
+    "initial_seconds": 11.59,
+    "refinement_actions": 15,
+    "refinement_seconds": 7.05,
+    "gn_check": "Passed configured full check; existing upstream exclusions retained.",
+    "strict_patch_replay": "96 patches to exact recorded tree, worktree unchanged"
+  },
+  "automated": {
+    "saved_library": 47,
+    "appearance_schema": 90,
+    "accent_contrast": 867,
+    "scene_lifecycle": 29,
+    "timer": 21,
+    "widget_geometry": 615,
+    "widget_controller": 18,
+    "local_media": 47,
+    "notebook_model": 50,
+    "notebook_refresh": 5,
+    "scope": "Authoring/model regressions; not native interaction or full IDB fault qualification."
+  },
+  "observed": {
+    "create_apply": "Saved Crimson look, applied, reopened and selected it from actual saved choices.",
+    "preview_cancel": "Changed to light/Fern, previewed saved Crimson restoring dark/red; duplicate/rename/update draft then Cancel restored opening theme and retained only original library.",
+    "undo": "Duplicated selected look, Undo removed staged duplicate and disabled itself.",
+    "second_look": "Saved light/Fern appearance separately and applied.",
+    "delete_recovery": "Deleted second look and applied; next Customize offered previous2-look library; Restore/Apply recovered it.",
+    "restart": "After normal Quit and refinement rebuild/relaunch both named choices and light/Fern persisted. Keyboard Tab/Return previewed saved Crimson; Apply restored dark/red.",
+    "validation": "Attempted duplicate name; visible error, existing chosen identity retained.",
+    "search_keyboard": "Search saved looks \u2192 one result \u2192 expanded disclosure and focused selector. Tab/Return invoked Preview selected.",
+    "private": "Private window lacks Customize; direct internal URL failed ERR_INVALID_URL and no saved-library surface rendered.",
+    "visual": "Actual light/native frame captured; refinement reduced library spacing and retained visible sticky Apply/Cancel. Full narrow/contrast/VoiceOver matrix remains open."
+  },
+  "failures_or_open": [
+    "Normal restored and fresh web pages stayed pending after the final restart; process sample again waited in Keychain FindGenericPassword/Security IPC. Appearance UI and storage checks above passed independently. Reopened startup gate, not a new general browsing pass.",
+    "Trusted ACL metadata still contains preserved155 and156 paths. The native executable identity differs from originally authorized build88. Same-app identity refresh under existing authorization is pending in macOS SecurityAgent; no success yet and no key value requested.",
+    "No actual IDB quota/eviction/corrupted-store/concurrent-tab native-failure fault injection or process-crash transaction guarantee. Pure-model conflict/version/recovery checks are separate.",
+    "No full VoiceOver/reduced-transparency/high-contrast/multi-profile/international keyboard/full-window-size matrix.",
+    "No new codec or wallpaper correctness claim; file/content state excluded by schema and unchanged by saved-look operations.",
+    "Complete26-section product and engine promotion/release remain unfinished."
+  ],
+  "followup": "Same-app identity refresh later succeeded after local user authentication. Normal HTTP/HTTPS and two encrypted-cookie restarts passed bounded checks; see2026-10-24-keychain-identity-refresh.json. Original failed startup observations remain above."
+}

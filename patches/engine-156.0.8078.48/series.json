@@ -692,5 +692,166 @@
     "tree": "39add59acf6a5e532ad1744919642543f0829097",
     "sha256": "52b9c2e059cc5885b21e432f6ab42c8f7dbe36144936c5ed392b69d94e533934",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0089-crimson-native-tonal-and-focus.patch",
+    "commit": "7ce800b90358371fca072ff585d222f05df5dae7",
+    "tree": "1bfbc2054686301252268554abddf2eb5412b91c",
+    "sha256": "e0b60ae342e59bc8fe0c519bcdbc436d14557a6baf787c1e08f17fda907e14a8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0090-crimson-resolved-control-colors.patch",
+    "commit": "ce18c1ba8163e6ef19669f074dd3408bbbb8f3a8",
+    "tree": "5f7ce10667febd048314e04ef947a754a367ce50",
+    "sha256": "91f72b914169bb7a41899ae7e44235f1c52805aefc05037006bce21db8556ad5",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0091-crimson-profile-accent-in-spaces.patch",
+    "commit": "43e4316c37db84a0cb61b74d7436c080940567fd",
+    "tree": "7add6cfd0ae937b4dae1dadeae8761e8e353b6c1",
+    "sha256": "5f7f0ab4e4ee5222eb915ec684baa11bb74acd757b7a8963f260ebd365796d6c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0092-crimson-override-guard-in-key-provider.patch",
+    "commit": "a2500c087890bd0db703f090123d2c727391b17e",
+    "tree": "f1044bb860ba3948419e87716f0b4fed7447de56",
+    "sha256": "71672b5b045674c24ec216c917c40338b7daeebb388ceebdb813997fa6925796",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0093-read-only-duplicate-tab-discovery.patch",
+    "commit": "d3d696ddee7ff9bd8ba8d254a43710a0abe94073",
+    "tree": "8b70e194cf97c93142cacfcec8539ff8e62a749f",
+    "sha256": "5ed4eb7b3a289c13811697e116f8257209f3a2e8b11e7fe241eddb75dc098cb6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0094-duplicate-search-empty-state-wording.patch",
+    "commit": "fc347948138f16bdb268ce9a87f5d49880abfb6b",
+    "tree": "fbdd52c14222938d86f66ecdb9fe9372c34cb45e",
+    "sha256": "0a04d427b176b29d944e7b0506b2dcea61a0777940f7490da83eaf2c3b8a98a8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0095-named-appearance-library.patch",
+    "commit": "f519ef501a04dc3c255521e3f082c3bfb0d2d593",
+    "tree": "191963a652a8a6025b8c0019b0b8c3681aaca9e6",
+    "sha256": "7887ee5253f132a4c51c1d51bcebdc0a4712ae9463d60ab77767b87fb02863a0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0096-saved-looks-customize-controls.patch",
+    "commit": "a149fbba10dd09415b2a452e5e96c4b9f34afd7c",
+    "tree": "cb47e0b5d6390753bff97e3eb7bfc8df5a24f2ab",
+    "sha256": "dfe1f3fa4e04c22cdb3492fadb1da9663354bef0b0762f1a822d6038db542e4b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0097-bounded-session-snapshot-model.patch",
+    "commit": "19dc51f047b66002257484279fd396a42e835aaa",
+    "tree": "c52d819f0909403f3e5e03415a6b32a877d2b665",
+    "sha256": "f2107fcd1a98d21a88d60248cfba181f480a77453a84f7cf1d661bcca026541e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0098-native-window-snapshot-review-and-restore.patch",
+    "commit": "c746eca761d51b26551cd71a69e11a28cd745a70",
+    "tree": "7b43c05f12dd6fddfe1e271d0227fb39d979e970",
+    "sha256": "249923c348aaab379dad58f39409a5113189aa0f446f4076b6829d09ce575e82",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0099-session-panel-native-focus-handoff.patch",
+    "commit": "c11194de437b60017214d4e88ffbab5d13de24a1",
+    "tree": "c319306308fcd35f38d016d250536c3c3c6a73b0",
+    "sha256": "dfc0c93ef3a4d411ed48a5044f8e8819766e81cfefbd4e029deea8fc110029cf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0100-persistent-native-session-review-lifecycle.patch",
+    "commit": "ee61bc4273beee8b967bada8b9702459cf7b9871",
+    "tree": "1f3ff3e8f95a8578cfd7e244473d2e0f699fb616",
+    "sha256": "4aad9edae26f6287b286fb23a869264d4c9dfcedefdb0eec46dfbe98dd8cdea1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0101-direct-native-snapshot-selection.patch",
+    "commit": "53ccd8421275d72bc16f86d87232073491a05dd3",
+    "tree": "7b44b2270b2a8bf11eed7730ddcb707e9bdcecc5",
+    "sha256": "57fe74002ca31bc3d1571feb4254df297040d9374f3cd3465875367b68f17f98",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0102-bounded-native-session-editor-layout.patch",
+    "commit": "2207753298bd4e523e297a8b16fb1a527834e616",
+    "tree": "fe363c5ab969bc28dad7ba382f2c4fe4a82d2ad3",
+    "sha256": "a15efc9a7f63abc929b0f82829bf9c118b390e8c8b7a9f87dc739fbf614e67cd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0103-native-session-scroll-content-sizing.patch",
+    "commit": "310650d7f5856705b99dab78dcf28580d542794f",
+    "tree": "0a75db7e474e94eacc5be00e2ba57ba698af2e3d",
+    "sha256": "895bfd16114537784824e2f7e6e2c982301239e05a870546dc3b12a59a166dbd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0104-native-session-scrollbar-gutter.patch",
+    "commit": "45e98de9d2378e91a0acae9e13e8bced52885d1d",
+    "tree": "0fd116747c2fc9ddb6018ba99c750ca43fbc3c71",
+    "sha256": "64886ac8c910181bdcac48d0c4609006c634077f4ae91215441b3aa66ca44f5b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0105-native-horizontal-layout-command-access.patch",
+    "commit": "27fa22678d62a21ec3622dc00d15e9cc6a456015",
+    "tree": "2880d4ce1a3aefcf933bf59cee80c03454743e73",
+    "sha256": "b27f0e08eb44169c545369671b5ab31e2807a677272a4bf26b9ee653094302da",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0106-native-space-command-readiness.patch",
+    "commit": "671fef80ad2942308f4e00c018b24bdccdd5eccb",
+    "tree": "06c4a1e471cc76a669d7a5d12c275f5d8c6362b9",
+    "sha256": "aa3a180a1894338e31be3bf5e41abbce5b57cf480b9226c81416884b9b58321a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0107-native-session-selection-and-group-review.patch",
+    "commit": "c33e91bc405878d737891fe6ef02d4863d67c2c1",
+    "tree": "c935e2fafb4c563a4dee116c419d144015da30aa",
+    "sha256": "5b05ae74c59ff041e7c727e3a0bb7842184ec89bd6d99a4ccd556478e5abe4a6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0108-native-scope-integration-and-layout-hints.patch",
+    "commit": "5a1eadfb9da1ee7eee6c1d6a573d717acac00b12",
+    "tree": "fe9e0dc1c0b6dbc52d8722cf7a75355b242e8057",
+    "sha256": "ac181ebf76338a157c90f14a93437f45984fb17a2e6f5a329cec611ff1bf68f0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0109-dormant-restored-session-capture.patch",
+    "commit": "0b8352a7c6e342b264a363638cfad859e3eca679",
+    "tree": "a4df3e99edd09219348fe1c7f7d5469beed54228",
+    "sha256": "65be943ef8b98fb03d02e6555b7a18a08c227e5aeb2dd84343cf4a3f59e6b013",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0110-fail-closed-session-preference-storage.patch",
+    "commit": "c759b73f347d65dad799b96bf2d807693642ba94",
+    "tree": "33d67c26f74188fc07a32c8b290635add143f8d4",
+    "sha256": "ab6f94dc690092bf8e6d0acb4b233b31458b896c753ad23bbe1fcdf71725808c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0111-unavailable-session-collection-explanation.patch",
+    "commit": "7a47cbdd7faddb30362c57d78744b31e56d4acc2",
+    "tree": "1a6f2d0c0eda55c1154c4d645cab9c5fdef4fae2",
+    "sha256": "ff5f4efce58776ea0a71945a2f54ebd227050ad85cc9a5df9572530cd3edcd59",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

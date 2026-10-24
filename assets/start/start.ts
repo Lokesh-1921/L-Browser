@@ -7,6 +7,7 @@ import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoS
 import type {VideoAsset} from './local_video.js';
 import {WidgetEditor} from './widget_editor.js';
 import {NotebookView} from './notebook_view.js';
+import {PresetView} from './preset_view.js';
 import {resolveAccent} from './appearance_color.js';
 import {FlowScene} from './flow_scene.js';
 import {FocusTimer} from './flow_widgets.js';
@@ -183,6 +184,7 @@ function preview(state:Appearance):Promise<boolean> {
   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
   return previewQueue;
 }
+const looks=new PresetView(()=>current,preview);
 const panelNames=['appearance','layout','start','motion','widgets','performance'];
 function selectPanel(name:string,focus=false) {
   for(const section of panelNames) {
@@ -196,6 +198,7 @@ function selectPanel(name:string,focus=false) {
 const settingsQuery=element<HTMLInputElement>('settings-query');
 const settingsIndex=[
   ['Native visual style','appearance','#visual-style','theme crimson classic obsidian'],
+  ['Saved looks','appearance','#look-choice','presets library name save duplicate recover'],
   ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
   ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
   ['Focus timer','widgets','#show-timer','clock countdown'],
@@ -237,7 +240,8 @@ function searchSettings() {
     button.append(section);
     button.addEventListener('click',()=>{
       settingsQuery.value=''; searchSettings(); selectPanel(panel);
-      document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`)?.focus();
+      const target=document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`);
+      const details=target?.closest('details');if(details){details.open=true;}target?.focus();
     });
     row.append(button); results.append(row);
   }
@@ -289,6 +293,7 @@ async function openStudio() {
     await loadVideo();
     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
     loadWallpaper(); originalWallpaper=wallpaper; originalVideo=cloneVideo(videoAsset); closing=false; editing=false;
+    await looks.begin();
     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
     element('edit-layout').textContent='Edit layout';
     settingsQuery.value=''; searchSettings();
@@ -299,15 +304,34 @@ async function openStudio() {
 function clearStudioRoute() { if(location.hash==='#appearance') { history.replaceState(null,'',location.pathname); } }
 async function finish(apply:boolean) {
   if(closing||importingVideo) { if(importingVideo){announce('Wait for video validation before Apply or Cancel.');}return; } closing=true;
+  studio.inert=true;
   const previewSaved=await previewQueue;
-  if(apply && !previewSaved) { closing=false; return; }
-  if(apply) {try {await writeVideo(videoAsset);if(!saveWallpaper()){await writeVideo(originalVideo);closing=false;return;}} catch(e) {announce(e instanceof Error?e.message:'Could not save video.');closing=false;return;}}
-  const result=await handler.finishCustomization(apply);
-  if(!result.accepted) { if(apply){await writeVideo(originalVideo);saveWallpaper(originalWallpaper);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+  if(apply && !previewSaved) { studio.inert=false; closing=false; return; }
+  let savedLibrary:number|null=null;
+  const recover=async()=>{
+    if(!apply){return;}
+    const failures:string[]=[];
+    try{await writeVideo(originalVideo);}catch{failures.push('Previous video storage needs review.');}
+    if(!saveWallpaper(originalWallpaper)){failures.push('Previous wallpaper storage needs review.');}
+    // Try each compensation even if another store fails. These stores do not
+    // form a crash-atomic transaction with the native preference adapter.
+    try{await looks.rollback(savedLibrary);}catch(e){failures.push(e instanceof Error?e.message:'Saved-look recovery needs review.');}
+    if(failures.length){throw Error(failures.join(' ')+' Keep this tab open.');}
+  };
+  try {
+    if(apply){await writeVideo(videoAsset);if(!saveWallpaper()){throw Error('Wallpaper storage is unavailable.');}savedLibrary=await looks.commit();}
+    const result=await handler.finishCustomization(apply);
+    if(!result.accepted){throw Error('Customize could not finish. Reopen this tab and try again.');}
+  }catch(e){
+    let message=e instanceof Error?e.message:'Customize could not finish.';
+    try{await recover();}catch(recovery){message+=' '+(recovery instanceof Error?recovery.message:'Previous storage needs review. Keep this tab open.');}
+    announce(message);studio.inert=false;closing=false;return;
+  }
   if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
   if(apply){mediaChannel.postMessage('changed');}
   originalVideo=null;originalWallpaper=null;original=null;
-  studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+  looks.end();
+  studio.close();studio.inert=false; setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
 }
 window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
 element('customize').addEventListener('click',openStudio);
