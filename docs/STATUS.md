@@ -1,43 +1,34 @@
 # Current progress — L Browser
 
-Updated **2026-10-24**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-25**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — horizontal native access verified, checkpoint pending
+## Live handoff — scoped snapshot milestone verified; commit/push pending
 
-- Continue all26 sections on private redesign branch. Rootee16b3a snapshot push
-  confirmed. Native106671fef80ad2942308f4e00c018b24bdccdd5eccb/tree
-  06c4a1e471cc76a669d7a5d12c275f5d8c6362b9 captured/replayed106 exact patches.
-  Builds1058/30.83s,1065/23.86s,2 jobs/full configured GN check. Validator PASS;
-  existing161 root and11 native snapshot tests retained. No build/download active.
-- Actual horizontal restart, usable native command search, existing Spaces manager,
-  snapshots, shortcut editor, link review, private exclusions and native layout
-  toggle passed bounded checks. Vertical focus enter/exit restored real tabs.
-  Snapshot gutter/scroll readability repaired104. [Evidence](../reports/verified/2026-10-24-horizontal-native-access.json).
-  Full accessibility/drag/extension/split matrix remains open.
-- Untouched-newtab reopen test restored an earlier window (upstream deliberately
-  omits blank NTP). A rapid follow-on close reached source Example; immediately
-  restored with native Reopen, eight-tab group retained. No pass claimed for that
-  sequence. Separate navigated two-tab fixture close/reopen exactURL PASS; test
-  window closed. Uncertain extra NTP retained rather than deleting existing data.
-- Owned app9011 remains running, original8-tab space + retained internal NTP,
-  horizontal layout selected for checks. No Keychain helper/prompt. All user data,
-  profiles/media/credentials/outputs outsideGit. Active155 lock unchanged; no release.
-- Exact next: staged audit/private remote check then commit/push104–106 coherent
-  checkpoint. Immediately fix start-page hint that incorrectly says Commands in
-  the rail in horizontal mode, using layout-independent established shortcuts;
-  build/launch verify. Then continue remaining master tasks, starting snapshot
-  stale/live-review qualification or protection native adapter without adding
-  unsupported services/data dependencies. Full26 remains incomplete.
-- Logs outsideGit: engine-156-horizontal-{access,ready}-build.log, ready-launch.log,
-  engine-156-port-replay.json, earlier snapshot/root/model logs. Raw screenshots
-  ignored reports/local/engine-156-product/; video shown there is retained local
-  fixture media, not a newly designed wallpaper. Loopback53444/53441/53442 retained.
-- Current candidate launch when closed: `python3 scripts/engine_port.py launch`.
-  Quit owned app normally before any build; next captured patch then
-  `python3 scripts/engine_port.py build` (guarded2 jobs), no setup/download.
+- Continue all26 sections on private codex/l-browser-native-redesign; rootfecc4b4
+  pushed. Native1090b8352a7c6 captured/replayed to exact treea4df3e99. Active155
+  unchanged; no setup, new checkout, data/license/visibility/security changes.
+- Actual scope save/restore, real Cmd-click selection, dormant restored URLs,
+  changed-review/stale-editor refusals, owner close and private exclusion passed
+  bounded checks. Normal quit/relaunch now also retained five saved collections,
+  exact group/selected URLs, original8-tab Port156 space and rendered HTTPS.
+  Rejected draft absent. See25October scoped snapshot evidence.
+-109 built3 actions/16.57s,2 jobs/full configured GN check.25 native tests PASS25ms;
+  strict109 replay and project validator PASS. Earlier161 root tests PASS10.541s
+  reused: no build-tool Python changes. Broader crash/corruption/VoiceOver open.
+- Owned candidate17764 running original source only; no build/download/test/helper.
+  Fixture15922:53444 and preserved split72886:53441/72887:53442 retained; recheck.
+  Logs outsideGit under ~/project-l-work/logs/: engine-156-session-scopes-
+  {dormant-build,dormant-launch,restart}.log, engine-156-session-dormant-model-tests.log,
+  engine-156-port-replay.json. Raw capture ignored reports/local/engine-156-product/.
+- Root107–109 patches/manifest, HTMLhint, evidence/docs awaiting staged privacy/
+  artifact audit, remote/private checks, normal commit/push. Native clean.
+  Exact next: finish that checkpoint then investigate fail-closed stored snapshot
+  corruption handling using public PrefService APIs; never alter existing profile
+  data to inject faults. Full protection center, archive, Quick Peek and the broader
+  all26 registry remain unfinished. Launch when idle: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

@@ -818,5 +818,26 @@
     "tree": "06c4a1e471cc76a669d7a5d12c275f5d8c6362b9",
     "sha256": "aa3a180a1894338e31be3bf5e41abbce5b57cf480b9226c81416884b9b58321a",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0107-native-session-selection-and-group-review.patch",
+    "commit": "c33e91bc405878d737891fe6ef02d4863d67c2c1",
+    "tree": "c935e2fafb4c563a4dee116c419d144015da30aa",
+    "sha256": "5b05ae74c59ff041e7c727e3a0bb7842184ec89bd6d99a4ccd556478e5abe4a6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0108-native-scope-integration-and-layout-hints.patch",
+    "commit": "5a1eadfb9da1ee7eee6c1d6a573d717acac00b12",
+    "tree": "fe9e0dc1c0b6dbc52d8722cf7a75355b242e8057",
+    "sha256": "ac181ebf76338a157c90f14a93437f45984fb17a2e6f5a329cec611ff1bf68f0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0109-dormant-restored-session-capture.patch",
+    "commit": "0b8352a7c6e342b264a363638cfad859e3eca679",
+    "tree": "a4df3e99edd09219348fe1c7f7d5469beed54228",
+    "sha256": "65be943ef8b98fb03d02e6555b7a18a08c227e5aeb2dd84343cf4a3f59e6b013",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

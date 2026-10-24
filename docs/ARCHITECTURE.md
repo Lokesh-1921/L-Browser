@@ -607,3 +607,19 @@ Temporary per-window focus remains vertical-only: enabling vertical tabs would
 otherwise change every window's profile preference. Horizontal command search
 hides focus; the shortcut editor states the constraint. Mode transfer/preset
 integration and full horizontal compatibility/accessibility remain unfinished.
+
+## Scoped snapshot review —25 October candidate156
+
+`project_l/session_snapshot_review` is a pure, bounded review module shared with
+the native adapter and tests. The real owner TabStripModel supplies selection,
+pinning and focused-group membership. Missing groups and internal-only selections
+never fall back to the whole window. Save recaptures the scope and checks both
+review equality and the profile library revision; changed pages or another editor
+require fresh review instead of silent overwrite.
+
+Dormant restored pages may lack a frame commit. The adapter reads the existing
+public NavigationController restored entry only for an empty frame URL, needed
+reload, restored noninitial entry and no pending navigation. No activation, fetch
+or pending destination is used. Snapshot restoration remains URL/pin-only into a
+new window.25 native tests and the dated scoped runtime report cover bounded cases;
+raw stored-type corruption, interrupted writes and complete accessibility remain open.

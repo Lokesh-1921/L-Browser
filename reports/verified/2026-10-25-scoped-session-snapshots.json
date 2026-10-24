@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "scoped_native_session_snapshots",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "0b8352a7c6e342b264a363638cfad859e3eca679",
+  "native_tree": "a4df3e99edd09219348fe1c7f7d5469beed54228",
+  "patch_count": 109,
+  "series_sha256": "3e8942726e9b6439c902579af0db58b2dedae9e97a0fbaed0aa70194740dd733",
+  "scope": "Regular-profile URL/pin collections from a window, real selected tabs, or the focused group/space. Scope membership is captured; group/space/split metadata is not saved. Restore always opens a new window.",
+  "automated": {
+    "native_tests": 25,
+    "native_tests_passed": 25,
+    "native_tests_milliseconds": 25,
+    "project_validator": "PASS",
+    "strict_patch_replay": "109 patches, exact recorded tree, worktree unchanged",
+    "root_regression": "161 tests passed in 10.541 seconds earlier in this same integration; no build-tool Python changes since"
+  },
+  "builds": [
+    {
+      "patch": 108,
+      "actions": 13,
+      "seconds": 18.95
+    },
+    {
+      "patch": 109,
+      "actions": 3,
+      "seconds": 16.57
+    }
+  ],
+  "conditions": {
+    "jobs": 2,
+    "architecture": "native macOS arm64",
+    "configured_gn_check": true,
+    "active_engine_pin_changed": false,
+    "public_release": false
+  },
+  "observed": {
+    "dormant_restore": "Cold startup restored the original eight-tab Port156 group. Window review included all five real web URLs without activating dormant tabs; four internal pages excluded. Focused group reviewed five web URLs and three exclusions.",
+    "group": "Saved five reviewed group URLs and restored into a separate five-page normal window. Source group retained.",
+    "selected": "Cmd-click selected first and last actual native tabs; Selected review contained exactly their two addresses. Save/restore created a separate two-page window; HTTPS and second local fixture rendered.",
+    "unavailable": "Focused group disabled when no group focused. Selecting only an internal new tab produced zero web URLs, one exclusion and disabled Save; no whole-window fallback.",
+    "changed_review": "Cmd+T changed the source after review. Save refused, explained scope change and refreshed; no draft was saved.",
+    "stale_editor": "A second editor saved a new collection. The older editor refused stale revision, refreshed to the five-item library and retained draft text without overwriting the newer save.",
+    "owner_close": "Closing only the owned test window while its persistent editor was open returned to the original source without observed crash.",
+    "private": "Fresh private command search returned no Session snapshots action; private test window closed.",
+    "normal_restart": "Normal menu Quit followed by guarded launch retained all five saved choices, including the exact two selected addresses and five group addresses. Rejected draft absent. Original eight-tab space and HTTPS rendered.",
+    "layout": "Horizontal start-page hint now states Cmd+L and Cmd+T instead of referring to the hidden rail. Native scope panel screenshot inspected locally."
+  },
+  "failure_and_fix": "108 cold-restored review initially saw only the active URL: dormant restored pages had no committed frame yet.109 reads the existing public restored navigation entry only when the frame URL is empty, reload is needed, the entry is restored and noninitial, and no navigation is pending. It never activates/fetches pages. Six regression cases cover this gate alongside eight scope cases and eleven model cases.",
+  "unverified_or_deferred": [
+    "Corrupt raw profile value types and interrupted writes/crash/power loss runtime matrix.",
+    "16/128/256/8 runtime limits, low memory and oldest recovery expiry.",
+    "Full VoiceOver, guest/multi-profile, multi-display and large collections.",
+    "Restoring group/space/split relationships, deduplication policy and recoverable tab archiving.",
+    "Full 26-section brief, engine pin promotion and public release remain incomplete."
+  ]
+}
