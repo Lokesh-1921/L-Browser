@@ -1,0 +1,363 @@
+From f519ef501a04dc3c255521e3f082c3bfb0d2d593 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 13:50:07 +0530
+Subject: [PATCH] Stage validated named appearances in the existing Customize
+ transaction
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |  3 +
+ .../new_tab_page_third_party.html             | 10 ++
+ .../new_tab_page_third_party.ts               | 36 +++++--
+ .../preset_library.ts                         | 62 ++++++++++++
+ .../new_tab_page_third_party/preset_store.ts  | 42 ++++++++
+ .../new_tab_page_third_party/preset_view.ts   | 99 +++++++++++++++++++
+ 6 files changed, 246 insertions(+), 6 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/preset_library.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/preset_store.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/preset_view.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 9307bb02ab..3621b5e9fe 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -22,6 +22,9 @@ build_webui("build") {
+     "notebook_store.ts",
+     "notebook_view.ts",
+     "notebook_refresh.ts",
++    "preset_library.ts",
++    "preset_store.ts",
++    "preset_view.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 28409f6feb..47b6914a0a 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -257,6 +257,16 @@
+       <div class="actions"><button id="neutral">Default iris</button></div>
+       <fieldset class="schemes"><legend>Content corners</legend><label><input type="radio" name="radius" value="0">Square</label><label><input type="radio" name="radius" value="8">Subtle</label><label><input type="radio" name="radius" value="12">Soft</label></fieldset>
+       <p class="notice">System accessibility settings always take priority. Page content and security prompts keep their own colors.</p>
++      <details id="look-library"><summary>Saved looks</summary>
++        <label class="field">Saved appearance<select id="look-choice"><option value="">Choose a saved look</option></select></label>
++        <label class="field">Look name<input id="look-name" type="text" maxlength="96" placeholder="A name for this look"></label>
++        <div class="actions"><button id="look-new">Save current look</button><button id="look-preview">Preview selected</button><button id="look-duplicate">Duplicate selected</button></div>
++        <div class="actions"><button id="look-update">Update selected</button><button id="look-rename">Rename selected</button><button id="look-delete">Delete selected</button><button id="look-undo">Undo library edit</button></div>
++        <label class="field">Library recovery<select id="look-previous"></select></label>
++        <div class="actions"><button id="look-restore">Restore previous library</button></div>
++        <p class="notice">Up to 16 looks and four previous libraries, on this profile only. Appearance and layout are included; wallpaper files, shortcuts, notes, browsing data and credentials are excluded. Existing Export shares the current appearance only.</p>
++        <p id="look-status" class="notice" role="status"></p>
++      </details>
+     </section>
+     <section id="panel-layout" role="tabpanel" aria-labelledby="section-layout" hidden>
+       <fieldset class="schemes"><legend>Tab density</legend><label><input type="radio" name="density" value="0">Compact</label><label><input type="radio" name="density" value="1">Comfortable</label></fieldset>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index a91b11671b..a6f75a5083 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -7,6 +7,7 @@ import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoS
+ import type {VideoAsset} from './local_video.js';
+ import {WidgetEditor} from './widget_editor.js';
+ import {NotebookView} from './notebook_view.js';
++import {PresetView} from './preset_view.js';
+ import {resolveAccent} from './appearance_color.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+@@ -183,6 +184,7 @@ function preview(state:Appearance):Promise<boolean> {
+   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
+   return previewQueue;
+ }
++const looks=new PresetView(()=>current,preview);
+ const panelNames=['appearance','layout','start','motion','widgets','performance'];
+ function selectPanel(name:string,focus=false) {
+   for(const section of panelNames) {
+@@ -196,6 +198,7 @@ function selectPanel(name:string,focus=false) {
+ const settingsQuery=element<HTMLInputElement>('settings-query');
+ const settingsIndex=[
+   ['Native visual style','appearance','#visual-style','theme crimson classic obsidian'],
++  ['Saved looks','appearance','#look-choice','presets library name save duplicate recover'],
+   ['Background motion','motion','#scene-mode','animation crimson current still ribbons'],
+   ['Scene performance','performance','#scene-quality','balanced expressive still cpu'],
+   ['Focus timer','widgets','#show-timer','clock countdown'],
+@@ -237,7 +240,8 @@ function searchSettings() {
+     button.append(section);
+     button.addEventListener('click',()=>{
+       settingsQuery.value=''; searchSettings(); selectPanel(panel);
+-      document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`)?.focus();
++      const target=document.querySelector<HTMLElement>(`#panel-${panel} ${selector}`);
++      const details=target?.closest('details');if(details){details.open=true;}target?.focus();
+     });
+     row.append(button); results.append(row);
+   }
+@@ -289,6 +293,7 @@ async function openStudio() {
+     await loadVideo();
+     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
+     loadWallpaper(); originalWallpaper=wallpaper; originalVideo=cloneVideo(videoAsset); closing=false; editing=false;
++    await looks.begin();
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
+     element('edit-layout').textContent='Edit layout';
+     settingsQuery.value=''; searchSettings();
+@@ -299,15 +304,34 @@ async function openStudio() {
+ function clearStudioRoute() { if(location.hash==='#appearance') { history.replaceState(null,'',location.pathname); } }
+ async function finish(apply:boolean) {
+   if(closing||importingVideo) { if(importingVideo){announce('Wait for video validation before Apply or Cancel.');}return; } closing=true;
++  studio.inert=true;
+   const previewSaved=await previewQueue;
+-  if(apply && !previewSaved) { closing=false; return; }
+-  if(apply) {try {await writeVideo(videoAsset);if(!saveWallpaper()){await writeVideo(originalVideo);closing=false;return;}} catch(e) {announce(e instanceof Error?e.message:'Could not save video.');closing=false;return;}}
+-  const result=await handler.finishCustomization(apply);
+-  if(!result.accepted) { if(apply){await writeVideo(originalVideo);saveWallpaper(originalWallpaper);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
++  if(apply && !previewSaved) { studio.inert=false; closing=false; return; }
++  let savedLibrary:number|null=null;
++  const recover=async()=>{
++    if(!apply){return;}
++    const failures:string[]=[];
++    try{await writeVideo(originalVideo);}catch{failures.push('Previous video storage needs review.');}
++    if(!saveWallpaper(originalWallpaper)){failures.push('Previous wallpaper storage needs review.');}
++    // Try each compensation even if another store fails. These stores do not
++    // form a crash-atomic transaction with the native preference adapter.
++    try{await looks.rollback(savedLibrary);}catch(e){failures.push(e instanceof Error?e.message:'Saved-look recovery needs review.');}
++    if(failures.length){throw Error(failures.join(' ')+' Keep this tab open.');}
++  };
++  try {
++    if(apply){await writeVideo(videoAsset);if(!saveWallpaper()){throw Error('Wallpaper storage is unavailable.');}savedLibrary=await looks.commit();}
++    const result=await handler.finishCustomization(apply);
++    if(!result.accepted){throw Error('Customize could not finish. Reopen this tab and try again.');}
++  }catch(e){
++    let message=e instanceof Error?e.message:'Customize could not finish.';
++    try{await recover();}catch(recovery){message+=' '+(recovery instanceof Error?recovery.message:'Previous storage needs review. Keep this tab open.');}
++    announce(message);studio.inert=false;closing=false;return;
++  }
+   if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
+   if(apply){mediaChannel.postMessage('changed');}
+   originalVideo=null;originalWallpaper=null;original=null;
+-  studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
++  looks.end();
++  studio.close();studio.inert=false; setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+ }
+ window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
+ element('customize').addEventListener('click',openStudio);
+diff --git a/chrome/browser/resources/new_tab_page_third_party/preset_library.ts b/chrome/browser/resources/new_tab_page_third_party/preset_library.ts
+new file mode 100644
+index 0000000000..ee662721b4
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/preset_library.ts
+@@ -0,0 +1,62 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {parseAppearance} from './appearance_schema.js';
++import type {Appearance} from './appearance_schema.js';
++
++export interface SavedLook {id:string; name:string; appearance:Appearance;}
++export interface LookLibrary {version:1; revision:number; items:SavedLook[]; previous:SavedLook[][];}
++export const maxSavedLooks=16;
++const maxLibraryBytes=262144;
++export function emptyLookLibrary():LookLibrary {return {version:1,revision:0,items:[],previous:[]};}
++function object(value:unknown,keys:string[]):Record<string,unknown> {
++  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||
++      !keys.every(k=>Object.prototype.hasOwnProperty.call(value,k))) {throw Error('Unsupported saved-look data. Stored data was retained.');}
++  return value as Record<string,unknown>;
++}
++export function lookName(value:string):string {
++  const name=value.normalize('NFC').trim();
++  if(!name||Array.from(name).length>48||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/.test(name)) {
++    throw Error('Use a visible name of 1–48 characters.');
++  }
++  return name;
++}
++export function validateLooks(value:unknown):SavedLook[] {
++  if(!Array.isArray(value)||value.length>maxSavedLooks) {throw Error('Save at most 16 looks.');}
++  const ids=new Set<string>(),names=new Set<string>();
++  return value.map(raw=>{
++    const item=object(raw,['id','name','appearance']);
++    if(typeof item['id']!=='string'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(item['id'])||
++        typeof item['name']!=='string') {throw Error('Invalid saved-look identity. Stored data was retained.');}
++    const name=lookName(item['name']),key=name.toLowerCase();
++    if(name!==item['name']||ids.has(item['id'])||names.has(key)) {throw Error('Saved looks need distinct names and identities.');}
++    ids.add(item['id']);names.add(key);
++    // Same strict versioned allowlist as file imports and the native adapter.
++    // No wallpaper bytes/paths, destinations, notebook/timer contents or URLs.
++    const appearance=parseAppearance(JSON.stringify(item['appearance']));
++    return {id:item['id'],name,appearance};
++  });
++}
++export function validateLookLibrary(value:unknown):LookLibrary {
++  if(value===undefined) {return emptyLookLibrary();}
++  if(new TextEncoder().encode(JSON.stringify(value)).byteLength>maxLibraryBytes) {throw Error('Saved-look storage exceeds its safe size. Stored data was retained.');}
++  const data=object(value,['version','revision','items','previous']);
++  if(data['version']!==1||!Number.isSafeInteger(data['revision'])||(data['revision'] as number)<0||
++      !Array.isArray(data['previous'])||data['previous'].length>4) {throw Error('Unsupported saved-look version. Stored data was retained.');}
++  return {version:1,revision:data['revision'] as number,items:validateLooks(data['items']),previous:data['previous'].map(validateLooks)};
++}
++export class LookLibraryConflict extends Error {
++  readonly latest:LookLibrary;
++  constructor(latest:LookLibrary) {super('Saved looks changed in another tab. Reopen Customize to review the saved library; your appearance preview is unchanged.');this.latest=latest;}
++}
++export function nextLookLibrary(stored:unknown,expected:number,items:SavedLook[]):LookLibrary {
++  const current=validateLookLibrary(stored);
++  if(current.revision!==expected) {throw new LookLibraryConflict(current);}
++  if(current.revision===Number.MAX_SAFE_INTEGER) {throw Error('Saved-look revision limit reached. Stored data was retained.');}
++  return validateLookLibrary({version:1,revision:current.revision+1,items,
++    previous:[current.items,...current.previous].slice(0,4)});
++}
++export function rollbackLookLibrary(stored:unknown,expected:number,opening:LookLibrary):LookLibrary {
++  const current=validateLookLibrary(stored),prior=validateLookLibrary(opening);
++  if(current.revision!==expected) {throw new LookLibraryConflict(current);}
++  if(current.revision===Number.MAX_SAFE_INTEGER) {throw Error('Saved-look revision limit reached.');}
++  return validateLookLibrary({...prior,revision:current.revision+1});
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/preset_store.ts b/chrome/browser/resources/new_tab_page_third_party/preset_store.ts
+new file mode 100644
+index 0000000000..b522cacfb7
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/preset_store.ts
+@@ -0,0 +1,42 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {nextLookLibrary,rollbackLookLibrary,validateLookLibrary} from './preset_library.js';
++import type {LookLibrary,SavedLook} from './preset_library.js';
++
++async function database():Promise<IDBDatabase> {
++  return new Promise((resolve,reject)=>{
++    const request=indexedDB.open('l-browser-appearance-library',1);let settled=false;
++    request.onupgradeneeded=()=>request.result.createObjectStore('state');
++    request.onsuccess=()=>{
++      if(settled) {request.result.close();return;}settled=true;
++      request.result.onversionchange=()=>request.result.close();resolve(request.result);
++    };
++    request.onerror=()=>{if(!settled){settled=true;reject(Error('Saved-look storage is unavailable. Stored data was retained.'));}};
++    request.onblocked=()=>{if(!settled){settled=true;reject(Error('Close older Customize tabs and try again.'));}};
++  });
++}
++export async function readLookLibrary():Promise<LookLibrary> {
++  const db=await database();
++  try {return await new Promise((resolve,reject)=>{
++    const tx=db.transaction('state','readonly'),request=tx.objectStore('state').get('current');
++    tx.oncomplete=()=>{try {resolve(validateLookLibrary(request.result));}catch(e){reject(e);}};
++    tx.onabort=()=>reject(Error('Saved looks could not be read. Stored data was retained.'));
++  });}finally{db.close();}
++}
++async function update(change:(stored:unknown)=>LookLibrary):Promise<LookLibrary> {
++  const db=await database();
++  try {return await new Promise((resolve,reject)=>{
++    const tx=db.transaction('state','readwrite',{durability:'strict'}),store=tx.objectStore('state');
++    const request=store.get('current');let result:LookLibrary;let failure:unknown;
++    request.onsuccess=()=>{try{result=change(request.result);store.put(result,'current');}catch(e){failure=e;tx.abort();}};
++    tx.oncomplete=()=>resolve(result);
++    tx.onabort=()=>reject(failure||Error('Saved looks could not be saved. Check storage; the previous library was retained.'));
++  });}finally{db.close();}
++}
++export function saveLookLibrary(expected:number,items:SavedLook[]):Promise<LookLibrary> {
++  return update(stored=>nextLookLibrary(stored,expected,items));
++}
++// Compensation for a later native/media Apply failure. Never overwrite a newer
++// concurrent library. This is not a cross-store crash-atomic transaction.
++export function restoreLookLibrary(expected:number,opening:LookLibrary):Promise<LookLibrary> {
++  return update(stored=>rollbackLookLibrary(stored,expected,opening));
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/preset_view.ts b/chrome/browser/resources/new_tab_page_third_party/preset_view.ts
+new file mode 100644
+index 0000000000..8c653773b9
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/preset_view.ts
+@@ -0,0 +1,99 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {emptyLookLibrary,lookName,maxSavedLooks,validateLooks} from './preset_library.js';
++import type {LookLibrary,SavedLook} from './preset_library.js';
++import {readLookLibrary,restoreLookLibrary,saveLookLibrary} from './preset_store.js';
++import type {Appearance} from './appearance_schema.js';
++
++export class PresetView {
++  private opening:LookLibrary=emptyLookLibrary();private draft:SavedLook[]=[];
++  private undo:SavedLook[][]=[];private ready=false;private busy=false;private blocked=false;
++  private current:()=>Appearance;private preview:(value:Appearance)=>Promise<boolean>;
++  private el<T extends HTMLElement>(id:string):T {return document.getElementById(id) as T;}
++  constructor(current:()=>Appearance,preview:(value:Appearance)=>Promise<boolean>) {
++    this.current=current;this.preview=preview;
++    this.el('look-choice').addEventListener('change',()=>{const item=this.selected();this.el<HTMLInputElement>('look-name').value=item?.name||'';this.controls();});
++    this.el('look-new').addEventListener('click',()=>this.edit(()=>this.create(this.current(),this.el<HTMLInputElement>('look-name').value)));
++    this.el('look-duplicate').addEventListener('click',()=>this.edit(()=>{
++      const item=this.selected();if(!item){return;}
++      const base=Array.from(item.name).slice(0,35).join('');let name=base+' copy',number=2;
++      while(this.draft.some(p=>p.name.toLowerCase()===name.toLowerCase())) {name=base+' copy '+number++;}
++      this.create(item.appearance,name);
++    }));
++    this.el('look-preview').addEventListener('click',()=>void this.previewSelected());
++    this.el('look-update').addEventListener('click',()=>this.edit(()=>{
++      const selected=this.selected();if(selected){this.change(this.draft.map(p=>p.id===selected.id?{...p,appearance:this.current()}:p),selected.id);}
++    }));
++    this.el('look-rename').addEventListener('click',()=>this.edit(()=>{
++      const selected=this.selected();if(selected){const name=lookName(this.el<HTMLInputElement>('look-name').value);this.change(this.draft.map(p=>p.id===selected.id?{...p,name}:p),selected.id);}
++    }));
++    this.el('look-delete').addEventListener('click',()=>this.edit(()=>{
++      const selected=this.selected();if(selected){this.change(this.draft.filter(p=>p.id!==selected.id),'');}
++    }));
++    this.el('look-undo').addEventListener('click',()=>{
++      if(this.busy||!this.ready){return;}const previous=this.undo.pop();if(previous){this.draft=previous;this.render('');this.note('Library edit undone. Apply to store it, or Cancel to discard.');}
++    });
++    this.el('look-restore').addEventListener('click',()=>this.edit(()=>{
++      const previous=this.opening.previous[Number(this.el<HTMLSelectElement>('look-previous').value)];if(previous){this.change(previous,'');}
++    }));
++    this.controls();
++  }
++  private note(text:string){this.el('look-status').textContent=text;}
++  private selected(){return this.draft.find(p=>p.id===this.el<HTMLSelectElement>('look-choice').value);}
++  private edit(fn:()=>void){
++    if(!this.ready||this.busy||this.blocked){return;}
++    try{fn();this.note('Saved-look edits are staged. Apply to store them, or Cancel to discard.');}
++    catch(e){this.note(e instanceof Error?e.message:'This saved look could not be changed.');}
++  }
++  private create(appearance:Appearance,rawName:string){
++    if(this.draft.length===maxSavedLooks){throw Error('Save at most 16 looks. Delete one in this draft first.');}
++    const item={id:crypto.randomUUID(),name:lookName(rawName),appearance};this.change([...this.draft,item],item.id);
++  }
++  private change(items:SavedLook[],selection:string){
++    const valid=validateLooks(items);this.undo.push(structuredClone(this.draft));this.undo=this.undo.slice(-16);
++    this.draft=valid;this.render(selection);
++  }
++  private render(selection:string){
++    const choices=this.el<HTMLSelectElement>('look-choice');choices.replaceChildren(new Option('Choose a saved look',''));
++    for(const item of this.draft){choices.add(new Option(item.name,item.id));}choices.value=selection;
++    const previous=this.el<HTMLSelectElement>('look-previous');previous.replaceChildren();
++    this.opening.previous.forEach((items,index)=>previous.add(new Option(`Previous library ${index+1} (${items.length} looks)`,String(index))));
++    this.el<HTMLInputElement>('look-name').value=this.selected()?.name||'';this.controls();
++  }
++  private controls(){
++    const unavailable=!this.ready||this.busy||this.blocked,selected=!!this.selected();
++    this.el<HTMLSelectElement>('look-choice').disabled=unavailable;
++    this.el<HTMLInputElement>('look-name').disabled=unavailable;
++    this.el<HTMLSelectElement>('look-previous').disabled=unavailable||!this.opening.previous.length;
++    this.el<HTMLButtonElement>('look-new').disabled=unavailable||this.draft.length>=maxSavedLooks;
++    this.el<HTMLButtonElement>('look-duplicate').disabled=unavailable||!selected||this.draft.length>=maxSavedLooks;
++    for(const id of ['look-preview','look-update','look-rename','look-delete']){this.el<HTMLButtonElement>(id).disabled=unavailable||!selected;}
++    this.el<HTMLButtonElement>('look-undo').disabled=unavailable||!this.undo.length;
++    this.el<HTMLButtonElement>('look-restore').disabled=unavailable||!this.opening.previous.length;
++  }
++  async begin(){
++    this.ready=false;this.blocked=false;this.undo=[];this.controls();
++    try{this.opening=await readLookLibrary();this.draft=structuredClone(this.opening.items);this.ready=true;this.render('');this.note('Local appearance and layout only. Library edits are kept on Apply; Cancel discards them.');}
++    catch(e){this.note(e instanceof Error?e.message:'Saved looks are unavailable. Stored data was retained.');}
++    this.controls();
++  }
++  private async previewSelected(){
++    const selected=this.selected();if(!selected||!this.ready||this.busy||this.blocked){return;}
++    this.busy=true;this.controls();
++    try{if(await this.preview(structuredClone(selected.appearance))){this.note('Saved look is previewed. Apply to keep it; Cancel restores your opening appearance. Wallpaper files and private widget contents are unchanged.');}}
++    catch(e){this.note(e instanceof Error?e.message:'This look could not be previewed.');}
++    finally{this.busy=false;this.controls();}
++  }
++  async commit():Promise<number|null>{
++    if(this.blocked){throw Error('Saved-look recovery needs review. Cancel and reopen Customize.');}
++    if(!this.ready||JSON.stringify(this.draft)===JSON.stringify(this.opening.items)){return null;}
++    this.busy=true;this.controls();
++    try{return (await saveLookLibrary(this.opening.revision,validateLooks(this.draft))).revision;}
++    finally{this.busy=false;this.controls();}
++  }
++  async rollback(revision:number|null):Promise<void>{
++    if(revision===null){return;}
++    try{this.opening=await restoreLookLibrary(revision,this.opening);}
++    catch{this.blocked=true;this.controls();throw Error('The appearance could not finish and saved looks changed concurrently. Keep this tab open or Cancel, then review the previous-library recovery controls.');}
++  }
++  end(){this.ready=false;this.blocked=false;this.draft=[];this.undo=[];this.controls();}
++}
+-- 
+2.54.0 (Apple Git-157)
+

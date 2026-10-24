@@ -734,5 +734,19 @@
     "tree": "fbdd52c14222938d86f66ecdb9fe9372c34cb45e",
     "sha256": "0a04d427b176b29d944e7b0506b2dcea61a0777940f7490da83eaf2c3b8a98a8",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0095-named-appearance-library.patch",
+    "commit": "f519ef501a04dc3c255521e3f082c3bfb0d2d593",
+    "tree": "191963a652a8a6025b8c0019b0b8c3681aaca9e6",
+    "sha256": "7887ee5253f132a4c51c1d51bcebdc0a4712ae9463d60ab77767b87fb02863a0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0096-saved-looks-customize-controls.patch",
+    "commit": "a149fbba10dd09415b2a452e5e96c4b9f34afd7c",
+    "tree": "cb47e0b5d6390753bff97e3eb7bfc8df5a24f2ab",
+    "sha256": "dfe1f3fa4e04c22cdb3492fadb1da9663354bef0b0762f1a822d6038db542e4b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

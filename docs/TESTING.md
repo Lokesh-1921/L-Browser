@@ -526,3 +526,23 @@ filtered-empty text, keyboard/category exit, navigation/closure while results ar
 open and1000-tab boundaries separately. Native helper tests target
 `//project_l:tab_duplicates_tests`; see dated evidence for actually run scope.
 No automatic closing, archive, session snapshot or full stress/accessibility claim.
+
+
+##156 named saved-look slice
+
+Run `node --import ./tests/register_ts.mjs tests/preset_library_test.mts` with
+Chromium's pinned arm64 Node (see authoring commands above).47 pure-model checks
+cover bounds, allowlists, migration, revision conflicts and recovery. This does
+not test actual IDB failures or native preview.
+
+In the owned156 candidate: Customize → Theme → Saved looks. Save current, Apply,
+reopen/select and preview after changing light/dark/accent. Cancel must restore
+the opening appearance and discard library edits. Duplicate/rename/update, Undo,
+duplicate-name error and Apply; delete a test look, Apply, reopen and Restore
+previous library, Apply. Quit normally and verify choices and live native preview
+after restart. Search saved looks must open/focus its control. Use Tab/Return,
+scroll and narrow layouts; Apply/Cancel remain reachable. Private windows have no
+Customize and direct internal page is denied. No real media/notes/credentials
+should be inspected, exported or included in test fixtures. Further quota, future/
+corrupt stored records, concurrent native failure and crash recovery require
+owned-data fault fixtures; do not claim them from model checks.

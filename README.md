@@ -21,7 +21,7 @@ qualification remains open.
 
 **Engine update review open (23 October 2026):** the preserved product is
 155.0.8059.85. The 156.0.8078.48 clean baseline and native port compile/launch have
-bounded evidence; scoped normal-start Keychain/restart checks now pass after the authorized development identity addition. Broader runtime and security gates remain open.
+bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink reopened the development Keychain identity/startup gate; see STATUS. Broader runtime and security gates remain open.
 Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
 this is not a promoted engine pin or public release.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
@@ -68,7 +68,9 @@ merely to launch it. Keep component apps inside their complete output tree.
   local image/WebM wallpaper and editable destinations. Customize retains its layout presets
   and adds Crimson Flow and Focus,
   tab density, sidebar width/collapse, constrained native toolbar actions/order/labels,
-  content corners, optional start modules and reversible preview. Version 5 settings
+  content corners, optional start modules and reversible preview. The156 candidate adds up to16 named saved looks, duplication,
+  draft Undo and four previous-library recoveries, using the same appearance schema;
+  files and private content are excluded. Version 5 settings
   transfer validates appearance/layout only and migrates versions 1–4. Clock, timer and optional notebook support bounded move/resize, lock, reset and editing-session
   undo/redo with pointer, keyboard and button controls. Timer
   contents remain private local data and are excluded from appearance exports.

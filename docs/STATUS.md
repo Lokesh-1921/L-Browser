@@ -5,7 +5,45 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — duplicate discovery verified; saved appearance library next
+## Live handoff — saved looks verified bounded; startup identity reopened
+
+- Current objective: continue all26 sections on the existing private redesign
+  branch, native Mac arm64/2 jobs; preserve data/155 pin/clean156 checkpoint,
+  licensing/security and no public release. Root88f5c43 push confirmed; this
+  checkpoint adds saved looks. Broader feature inventory remains partial.
+- Native96 `a149fbba10dd09415b2a452e5e96c4b9f34afd7c`, exact tree
+  `cb47e0b5d6390753bff97e3eb7bfc8df5a24f2ab`;95+96 captured. Builds15 actions/11.59s
+  then15/7.05s, full configured GN check/2 jobs.96 strict replay PASS, source clean.
+  Authoring checks:47 library,90 schema,867 color,29 scene,21 timer,615 geometry,
+  18 widget-controller,47 media,50 notebook,5 refresh PASS; project validator PASS.
+- Actual owned app: create/Apply, preview dark/red from light/Fern, Cancel discards
+  duplicate/rename/update draft, Undo, second look, recoverable deletion and
+  previous-library restore, normal restart of library/preferences, duplicate-name
+  error, settings search expansion/focus and Tab/Return preview PASS bounded.
+  Private editor absent and direct internal route denied. Sticky Apply/Cancel
+  visible in inspected actual capture. [Evidence](../reports/verified/2026-10-24-saved-looks.json).
+  Quota/eviction/crash/concurrent native-failure/full accessibility remain open.
+- Reopened blocker: normal restored/fresh pages pending on final restart; sample
+  again waits Keychain FindGenericPassword/Security IPC. Earlier authorization
+  covered build88; later C++ relink changed ad-hoc code identity while trusted path
+  remained present. Metadata still has155+156; key value never requested. Exact
+  current source/build/executable/code pages verified. Same-app identity refresh
+  under prior authorization is pending (helper90795, exec session83102), NOT a pass.
+  SecurityAgent90435 is running; CUA explicitly refuses that system app. User asked
+  to inspect/complete local prompt; never enter or send passwords through tools/chat.
+- No browser/build/download/test running after normal Quit. Fixture63992:53444
+  and old split fixtures72886:53441/72887:53442 remain loopback; recheck processes.
+  Local-only helper/source: ~/project-l-work/logs/refresh_candidate_keychain[.m].
+  Logs: engine-156-saved-looks-{build,refinement-build,launch,refinement-launch}.log,
+  engine-156-saved-looks-startup-sample.txt, engine-156-port-replay.json. Raw captures
+  ignored under reports/local/engine-156-product/. No media/user state enters Git.
+- Next: inspect pending helper result before any repeat; on success metadata-only
+  readback, then `python3 scripts/engine_port.py launch` (owned156 profile), verify
+  real local/HTTPS browsing and normal Quit/relaunch. Keep startup gate open if not
+  successful; continue independent original-model/source work. Saved-look checkpoint
+  review/commit/push pending, ordinary feature branch only; no active-pin promotion.
+
+## Previous checkpoint — duplicate discovery verified; saved appearance library next
 
 - Root `4015ae4` confirmed pushed privately (Crimson native controls); same branch
   codex/l-browser-native-redesign. Full26 brief partial, all preservation/license/
