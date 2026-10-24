@@ -720,5 +720,19 @@
     "tree": "f1044bb860ba3948419e87716f0b4fed7447de56",
     "sha256": "71672b5b045674c24ec216c917c40338b7daeebb388ceebdb813997fa6925796",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0093-read-only-duplicate-tab-discovery.patch",
+    "commit": "d3d696ddee7ff9bd8ba8d254a43710a0abe94073",
+    "tree": "8b70e194cf97c93142cacfcec8539ff8e62a749f",
+    "sha256": "5ed4eb7b3a289c13811697e116f8257209f3a2e8b11e7fe241eddb75dc098cb6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0094-duplicate-search-empty-state-wording.patch",
+    "commit": "fc347948138f16bdb268ce9a87f5d49880abfb6b",
+    "tree": "fbdd52c14222938d86f66ecdb9fe9372c34cb45e",
+    "sha256": "0a04d427b176b29d944e7b0506b2dcea61a0777940f7490da83eaf2c3b8a98a8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

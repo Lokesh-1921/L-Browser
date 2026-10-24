@@ -508,3 +508,21 @@ Cancel starts focused, Shift+Tab reaches Copy reviewed link, Space activates it,
 and Escape dismisses with focus restored. Use synthetic URLs only. No browser data
 is included in the native tests or appearance exports. Normal-start Keychain and
 full VoiceOver/OS/policy coverage remain open; see the dated clean-links evidence.
+
+### Candidate156 duplicate discovery
+
+In an owned disposable profile, Shift+Cmd+P → type **Find duplicate tabs** → Return.
+Matching is the complete committed Chromium-canonical HTTP(S) URL, including query
+and fragment; internal/credential URLs and addresses over8KiB are omitted. Up
+to1000 real tabs are scanned and8 rows shown; type to narrow results. Category
+buttons return to ordinary search. The feature only activates a live existing tab.
+
+Use the existing127.0.0.1:53444 fixture: two copies of
+`/fixture/?duplicate=exact#same` in different windows must match;
+`?duplicate=exact#other` and`?duplicate=other#same` must remain distinct. One private
+copy must not combine with normal copies; two private copies match only each other.
+Close only these owned fixture tabs; don't clear unrelated data. Check final
+filtered-empty text, keyboard/category exit, navigation/closure while results are
+open and1000-tab boundaries separately. Native helper tests target
+`//project_l:tab_duplicates_tests`; see dated evidence for actually run scope.
+No automatic closing, archive, session snapshot or full stress/accessibility claim.

@@ -502,3 +502,15 @@ export field is added. The rail owns the dialog through the existing delegate/
 widget lifecycle. Cancel is the safe initial keyboard focus; native Escape remains.
 Native utility tests exercise the production parser rather than a second-language
 implementation. Runtime scope is recorded separately in STATUS.
+
+### Read-only duplicate discovery —24October candidate156
+
+Native commands derive a bounded snapshot from the current profile's real tab
+models across windows. `project_l/tab_duplicates` compares full committed
+Chromium-canonical HTTP(S) URLs; query, fragment and scheme remain significant.
+No maintained second tab list, persistent index or remote query. At execution,
+URL/count/ownership are revalidated; selecting a row activates its existing page
+and never closes it. The off-record collection stays separate. Limits1000 tabs,
+8KiB addresses and8 displayed rows are explicit in source/UI/testing docs. No
+claim that same URL means identical form state, or that all such tabs are safe
+to close. Snapshot/archive and general command registry remain separate work.

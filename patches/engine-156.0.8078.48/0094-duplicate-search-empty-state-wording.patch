@@ -1,0 +1,32 @@
+From fc347948138f16bdb268ce9a87f5d49880abfb6b Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 13:25:34 +0530
+Subject: [PATCH] Distinguish filtered duplicate results from an empty profile
+ scan
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index dd543f6bea..809604e8aa 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -416,9 +416,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     std::u16string message;
+     if (!error.empty()) message = std::move(error);
+     else if (duplicate_search_) {
+-      message = (results_.empty() ? u"No duplicate web tabs" : u"Exact committed web addresses") +
++      const auto* description = !results_.empty() ? u"Exact committed web addresses"
++          : query_.empty() ? u"No duplicate web tabs" : u"No matching duplicate web tabs";
++      message = description +
+           std::u16string(u" · ") + base::NumberToString16(duplicate_inspected_) +
+-          (duplicate_truncated_ ? u" tabs inspected (limit reached)" : u" tabs inspected") +
++          (duplicate_inspected_ == 1 ? u" tab inspected" : u" tabs inspected") +
++          (duplicate_truncated_ ? u" (limit reached)" : u"") +
+           u"\nNo tabs closed · Up to 8 matches · Choose a category to leave";
+     }
+     else if (history_pending_) message = u"Searching local history…";
+-- 
+2.54.0 (Apple Git-157)
+

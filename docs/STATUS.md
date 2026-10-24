@@ -5,6 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Live handoff — duplicate discovery verified; saved appearance library next
+
+- Root `4015ae4` confirmed pushed privately (Crimson native controls); same branch
+  codex/l-browser-native-redesign. Full26 brief partial, all preservation/license/
+  security boundaries retained. Active pin155; candidate156 not promoted/released.
+- Native94 `fc347948138f16bdb268ce9a87f5d49880abfb6b` captured/replayed to exact tree
+  `fbdd52c14222938d86f66ecdb9fe9372c34cb45e`. Product93 built4 actions/17.31s;
+  final94 built3/17.61s with2 jobs/full configured GN check. New helper target
+  compiled2/4.45s;6 native tests actually PASS. Project validator PASS.
+- Actual read-only duplicate action: exact addresses across normal windows →2
+  copies/8 scanned; query/fragment variants excluded; keyboard selected existing
+  tab in other window. Private1 matching normal copies →0duplicates; private2 →2
+  only, closing1 removed result. Category exit and filtered-empty/singular text
+  checked; final normal restart rendered HTTPS/selected-space restore.
+  [Evidence](../reports/verified/2026-10-24-duplicate-tabs.json). No closing/index
+  persistence/auto-archive claim; stress/races/VoiceOver remain unverified.
+- Browser quit normally after final checks. No build/download/test/app running.
+  Fixture63992 still127.0.0.1:53444. Recheck before any continuation. Logs outside
+  Git: engine-156-duplicate-{tabs,wording}-build.log, corresponding launch logs,
+  engine-156-duplicate-tabs-unit-summary.json, engine-156-port-replay.json.
+  Raw captures ignored under reports/local/engine-156-product/. No private data
+  included. Root pending checkpoint:93–94 patches/evidence/docs; native clean.
+- Exact next: checkpoint/push verified duplicate feature; continue existing
+  customization foundation with a bounded local named-appearance library using
+  existing v5 parser and native preview transaction. Current presets are fixed
+  only; no saved user-preset library yet. Media/notes/URLs must never enter it.
+  Inspect current authoring modules/storage before implementing, keep unfinished
+  controls hidden, add focused schema/store checks, then native build/runtime.
+- Launch156 when idle: `python3 scripts/engine_port.py launch`. For captured native
+  edits quit normally, `python3 scripts/engine_port.py build` (2 jobs). Broader
+  Keychain/security/service/release and all26 acceptance gaps remain documented.
+
 ## Active continuation — native Crimson controls verified; duplicate discovery next
 
 - Root branch `codex/l-browser-native-redesign`; `b578341` confirmed pushed privately

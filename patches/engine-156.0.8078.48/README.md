@@ -84,3 +84,8 @@ accent through focused spaces in Crimson. Original space colors and other theme
 paths remain. The first visual failures and pre-build correction are recorded;
 final light/dark/Fern/Cancel/private observations and exact replay are dated in
 2026-10-24-native-crimson-controls.json. No broad accessibility qualification.
+
+Patches0093–0094 add read-only exact-URL duplicate discovery to existing commands,
+a bounded native helper/test target and clear filtered-empty status. Actual
+normal variants/cross-window/private/keyboard checks and6 native tests are in
+2026-10-24-duplicate-tabs.json. No tab closing, persisted index or auto-archive.

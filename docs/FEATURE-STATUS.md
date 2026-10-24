@@ -21,7 +21,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
 | 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
-| 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Horizontal option, duplicates/archive/nested folders/opener grouping not delivered. |
+| 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Read-only duplicate discovery now bounded verified on156. Horizontal option, archive/nested folders/opener grouping not delivered. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Named snapshots, recoverable archive, safe new-space/window restore and local preference recovery not delivered. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
 | 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. General registry, aliases, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
@@ -59,7 +59,7 @@ is private local NTP storage; appearance transfer contains only its layout.
 | Crimson new-tab automatic scene lifecycle | Custom repair implemented and verified in bounded scope | Visible Cmd+T/sidebar/background selection, normal session restart, cross-tab theme/motion and minimize/resize checked; 27 deterministic lifecycle regressions. Larger/OS/GPU-loss qualification remains. |
 | Local video wallpapers | Verified in bounded scope | Profile-origin IndexedDB slot, WebM validation/decoder probe/poster, Apply/Cancel, restart and hidden-page lifecycle. Broader codec/OS/resource qualification remains. |
 | Richer widget layout/data and named presets | Partly verified, named library planned | Clock/timer/notebook geometry, pointer/key editing and Undo/Redo have bounded checks. Notes/checklist panel, version recovery, conflicts and optional shared widget received dated checks; named preset library remains open. |
-| Snapshots, duplicate detection and recoverable archive | Not implemented | Real tab model, non-destructive new-window/space restore, private-window exclusion and lifecycle protection for unsaved work/media/capture. Archive default off. |
+| Snapshots and recoverable archive | Not implemented | Real tab model, non-destructive new-window/space restore, private-window exclusion and lifecycle protection for unsaved work/media/capture. Archive default off. |
 | Onboarding/default-browser and public release/update delivery | Incomplete | Permission-based bookmark import, actual protocol registration, truthful About/support; Developer ID, notarization and signed update checks separately. |
 
 ## Service integration decisions
@@ -101,7 +101,7 @@ official terms/entitlements before choosing a provider or implementing access.
 | Native split view | Native integration implemented; product qualification incomplete | Commands reuse real tab/split model and MultiContentsView. Two pages, focus action, layouts, separation/input retention, picker, deny-origin prompt, download, page fullscreen, private window and full-session restart received bounded checks. Earlier inactive-page activation showed stale UI; the 2026-10-22 retest did not reproduce it in either layout. A permission-free popup fixture passed stacked input/dismissal. Full VoiceOver, broader extensions, cross-window/media and recovery remain unqualified. |
 | Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
 | Named session snapshots | Not implemented | Sensitive normal-profile data; restore non-destructively to a new window/space, excluded from appearance exports and Git. |
-| Duplicate cleanup, archive and multi-select workflow | Not implemented as a product workflow | Native tab search exists. Automated archiving must remain off until lifecycle safeguards are verified. |
+| Duplicate discovery, archive and multi-select workflow | Read-only duplicate discovery bounded verified on156; cleanup/archive/multi-select product workflow unfinished | Exact committed web URLs within profile, keyboard activation/cross-window/private checks in dated report. No automatic closing. Archive remains off/unimplemented. |
 | Search aliases and gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom retained. Explicit reviewed clean-link copying now bounded verified in156 candidate; see dated report. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
@@ -127,6 +127,7 @@ Reference sources/platform limits for local media are in ARCHITECTURE (checked
 | SESSION-01 | Named recoverable tab collections | Native sessions/groups; custom snapshots **Planned** | Real tab model; private exclusion; sensitive local schema, interruption-safe writes | Restore to new window/space without overwriting forms; corruption/deletion/recovery fixtures. |
 | SPLIT-01 | Two real pages in one window | Native integration **Implemented, partly unverified** | Existing MultiContentsView/tab model; earlier inactive-pane observation monitored | Prior evidence retained; current link/focus retest and permission-free popup pass in bounded scope. Full VoiceOver/extensions/recovery remain gates before expansion. |
 | PEEK-01 | Explicit link preview | **Planned** | Browser-owned WebContents lifecycle/origin/permission handling | Escape/focus, promote, downloads/popups tests; no hover fetch or iframe substitute. |
+| TAB-DUP-01 | Find repeated open pages without losing work | Existing profile TabStripModel; custom **Verified, bounded** on156 |1000-tab scan/8KiB URLs, full committed address; no persistence or automatic closing |6 native tests + actual normal variants/cross-window activation/private scope/final empty-state checks; broad stress/race/VoiceOver next. [Evidence](../reports/verified/2026-10-24-duplicate-tabs.json). |
 | SERVICES-01 | Optional account/provider tools | **External dependency / Deferred** | Provider, data flow, license, credentials, cost and user decision | Existing service table remains authoritative; no paid infrastructure, AI/VPN/sync or unavailable working-looking button added. |
 
 
@@ -202,3 +203,4 @@ normal encrypted-cookie restart/private-empty checks. No active pin promotion.
 records actual light/dark/alternate-accent/Cancel/keyboard/private checks separately
 from compilation/replay and approximate screenshot contrast samples. Full assisted
 accessibility and high-contrast/OS/extension-theme matrix remain open.
+

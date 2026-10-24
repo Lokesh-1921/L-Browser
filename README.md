@@ -22,7 +22,7 @@ qualification remains open.
 **Engine update review open (23 October 2026):** the preserved product is
 155.0.8059.85. The 156.0.8078.48 clean baseline and native port compile/launch have
 bounded evidence; scoped normal-start Keychain/restart checks now pass after the authorized development identity addition. Broader runtime and security gates remain open.
-Candidate commands include explicit URL/campaign-link copying with native review;
+Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
 this is not a promoted engine pin or public release.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
 
