@@ -61,7 +61,9 @@ merely to launch it. Keep component apps inside their complete output tree.
   of Chrome/Chromium profiles or credentials.
 - Native tool rail beside Chromium's real vertical tabs, with collapsible/resizable
   sidebar, local search across real tabs/bookmarks/history/actions (⇧⌘P), and
-  the existing omnibox/security controls. A searchable native shortcut editor
+  the existing omnibox/security controls. The156 candidate also supports the native
+  horizontal tab mode with commands/panels available through ⇧⌘P; temporary focus
+  and the utility rail remain vertical-only. A searchable native shortcut editor
   configures command search/focus with conflict checks; upstream shortcuts stay
   native. Temporary per-window focus mode (⌥⇧⌘X) keeps the rail and site identity.
 - Local internal start page and appearance studio: system/light/dark, accent,

@@ -797,5 +797,26 @@
     "tree": "0a75db7e474e94eacc5be00e2ba57ba698af2e3d",
     "sha256": "895bfd16114537784824e2f7e6e2c982301239e05a870546dc3b12a59a166dbd",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0104-native-session-scrollbar-gutter.patch",
+    "commit": "45e98de9d2378e91a0acae9e13e8bced52885d1d",
+    "tree": "0fd116747c2fc9ddb6018ba99c750ca43fbc3c71",
+    "sha256": "64886ac8c910181bdcac48d0c4609006c634077f4ae91215441b3aa66ca44f5b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0105-native-horizontal-layout-command-access.patch",
+    "commit": "27fa22678d62a21ec3622dc00d15e9cc6a456015",
+    "tree": "2880d4ce1a3aefcf933bf59cee80c03454743e73",
+    "sha256": "b27f0e08eb44169c545369671b5ab31e2807a677272a4bf26b9ee653094302da",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0106-native-space-command-readiness.patch",
+    "commit": "671fef80ad2942308f4e00c018b24bdccdd5eccb",
+    "tree": "06c4a1e471cc76a669d7a5d12c275f5d8c6362b9",
+    "sha256": "aa3a180a1894338e31be3bf5e41abbce5b57cf480b9226c81416884b9b58321a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

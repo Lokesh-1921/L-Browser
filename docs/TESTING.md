@@ -568,3 +568,20 @@ interrupted writes,128-tab/16-collection/8-recovery limits need separate owned-d
 fixtures. Never infer those passes from the pure model or successful compilation.
 At eight deleted items, oldest-item expiry permanently removes the named recovery
 entry. Use synthetic data and explicit consent for this destructive-path test.
+
+
+##156 horizontal layout checks
+
+Use Shift+Cmd+P → Switch tab layout (or upstream tab context menu). Keep a real
+HTTPS page open; check command query/Return, Manage spaces, Session snapshots,
+Keyboard shortcuts and Copy clean link/Cancel. Private search must omit saved
+spaces/snapshots and normal history/bookmarks. Focus mode is vertical-only; verify
+that action is absent horizontally, then switch vertical and test enter/exit.
+Quit/relaunch to verify native mode persistence; leave the original choice intact.
+
+Test close/reopen with a **navigated** synthetic page in a separate owned window.
+Chromium intentionally omits a single untouched, unpinned new-tab navigation from
+recently closed entries (`TabRestoreServiceHelper::IsTabInteresting`). Reopen may
+then restore an earlier tab/window; verify actual selected URL before the next
+close. Don't use a blank new-tab close as proof of restoration failure or success.
+No full drag/VoiceOver/extension/permission/split matrix is implied by these checks.

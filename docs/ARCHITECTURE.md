@@ -590,3 +590,20 @@ after local user authentication. Current executable normal navigation and two
 normal encrypted-cookie restarts passed bounded checks. No password bytes, key
 replacement or new signing key; see24October identity-refresh evidence. This
 does not make ad-hoc development identity stable across future relinks.
+
+
+## Native bubble anchors across tab layouts —24 October
+
+`l_browser_bubble_anchor` validates the preferred rail control is drawn with
+nonempty visible/screen bounds. Hidden rail/old-toolbar layouts fall back to the
+actual active native tab view, then a visible toolbar; unavailable layout returns
+no anchor, never an invalid bubble rectangle. Commands activate explicitly.
+Shortcut, snapshot, link-review and existing space-manager surfaces share this
+selection. Manage spaces waits for actual command-widget closure and rechecks the
+same saved-group/recovery readiness as the rail. No second registry or timed delay.
+
+The optional horizontal mode uses upstream IDC_TOGGLE_VERTICAL_TABS/profile pref.
+Temporary per-window focus remains vertical-only: enabling vertical tabs would
+otherwise change every window's profile preference. Horizontal command search
+hides focus; the shortcut editor states the constraint. Mode transfer/preset
+integration and full horizontal compatibility/accessibility remain unfinished.
