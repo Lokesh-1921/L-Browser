@@ -692,5 +692,33 @@
     "tree": "39add59acf6a5e532ad1744919642543f0829097",
     "sha256": "52b9c2e059cc5885b21e432f6ab42c8f7dbe36144936c5ed392b69d94e533934",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0089-crimson-native-tonal-and-focus.patch",
+    "commit": "7ce800b90358371fca072ff585d222f05df5dae7",
+    "tree": "1bfbc2054686301252268554abddf2eb5412b91c",
+    "sha256": "e0b60ae342e59bc8fe0c519bcdbc436d14557a6baf787c1e08f17fda907e14a8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0090-crimson-resolved-control-colors.patch",
+    "commit": "ce18c1ba8163e6ef19669f074dd3408bbbb8f3a8",
+    "tree": "5f7ce10667febd048314e04ef947a754a367ce50",
+    "sha256": "91f72b914169bb7a41899ae7e44235f1c52805aefc05037006bce21db8556ad5",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0091-crimson-profile-accent-in-spaces.patch",
+    "commit": "43e4316c37db84a0cb61b74d7436c080940567fd",
+    "tree": "7add6cfd0ae937b4dae1dadeae8761e8e353b6c1",
+    "sha256": "5f7f0ab4e4ee5222eb915ec684baa11bb74acd757b7a8963f260ebd365796d6c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0092-crimson-override-guard-in-key-provider.patch",
+    "commit": "a2500c087890bd0db703f090123d2c727391b17e",
+    "tree": "f1044bb860ba3948419e87716f0b4fed7447de56",
+    "sha256": "71672b5b045674c24ec216c917c40338b7daeebb388ceebdb813997fa6925796",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

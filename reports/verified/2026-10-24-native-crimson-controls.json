@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "native_crimson_selection_consistency",
+  "engine": "156.0.8078.48",
+  "native_head": "a2500c087890bd0db703f090123d2c727391b17e",
+  "native_tree": "f1044bb860ba3948419e87716f0b4fed7447de56",
+  "series_sha256": "37442f3fb0a37a4d73524d0628e3b80bbe78c833d1fc3bccf869e637fcd3f314",
+  "patch_count": 92,
+  "implementation": "Shared Crimson ColorProvider supplier defines native tonal selection, readable foreground and focused border. Crimson keeps profile accent when native focused saved group offers a temporary color override; saved-group color data unchanged. Non-Crimson/private/policy/extension behavior remains on prior source path.",
+  "build": {
+    "jobs": 2,
+    "final_incremental_actions": 2,
+    "final_duration_seconds": 19.73,
+    "configured_gn_check": "36121/36401 targets, PASS; upstream exclusions retained",
+    "prior_work": "89 and90 compiled2actions each, but first visual checks remained purple. Source inspection identified focused-group user-color override;91 wrong-method edit was caught and owned pre-build interrupted before compilation.92 scopes guard to key provider. No history rewrite or discarded output."
+  },
+  "observed": {
+    "dark": "Native red focus and burgundy category/result selection;6 categories fit.",
+    "light": "Live preview produced porcelain surfaces, dark text and crimson focus/selection. Capture inspected.",
+    "alternate_accent": "Fern live preview changed native focus and selection.",
+    "cancel": "Restored original dark Crimson across native commands.",
+    "keyboard": "Tab to Spaces category, Space selected filter, Return selected existing Port156; no fake tab/space model.",
+    "focused_space": "Purple saved-space selection no longer overrides profile Crimson in command surface.",
+    "private": "Incognito commands retain own neutral/blue upstream presentation, only All/Tabs/Actions and no normal Port156 result.",
+    "restart": "Final artifact launched owned normal profile with saved group; pages eventually rendered. Startup latency not measured/qualified."
+  },
+  "capture_samples": {
+    "method": "Approximate sRGB ratios from dominant flat backgrounds and dense text/focus edge pixels in actual CUA1024x576 captures. Compression/antialiasing/color management limit precision; not a complete rendered contrast or accessibility audit.",
+    "values": {
+      "light": {
+        "sampled_background": [
+          254,
+          250,
+          251
+        ],
+        "sampled_selected": [
+          242,
+          206,
+          210
+        ],
+        "sampled_dense_text": [
+          38,
+          21,
+          29
+        ],
+        "sampled_focus_edge": [
+          212,
+          71,
+          88
+        ],
+        "text_on_selected": 12.04,
+        "text_on_surface": 16.8,
+        "focus_on_surface": 4.19
+      },
+      "restored-dark": {
+        "sampled_background": [
+          20,
+          18,
+          23
+        ],
+        "sampled_selected": [
+          65,
+          30,
+          37
+        ],
+        "sampled_dense_text": [
+          244,
+          239,
+          243
+        ],
+        "sampled_focus_edge": [
+          210,
+          72,
+          87
+        ],
+        "text_on_selected": 12.86,
+        "text_on_surface": 16.38,
+        "focus_on_surface": 4.26
+      },
+      "fern-preview": {
+        "sampled_background": [
+          254,
+          250,
+          251
+        ],
+        "sampled_selected": [
+          213,
+          219,
+          217
+        ],
+        "sampled_dense_text": [
+          39,
+          22,
+          30
+        ],
+        "sampled_focus_edge": [
+          86,
+          120,
+          104
+        ],
+        "text_on_selected": 12.27,
+        "text_on_surface": 16.63,
+        "focus_on_surface": 4.74
+      }
+    }
+  },
+  "preserved": "Existing appearance preview/persistence/migration schemas and media/widget data unchanged. Native APIs still own focus/hover/pressed/disabled handling; high-contrast/forced-color guard retained.",
+  "replay": "Strict92-patch replay to exact native tree, no worktree mutation.",
+  "limitations": [
+    "Full VoiceOver/high-contrast/reduced-transparency, arbitrary accent/OS/theme-extension matrices remain unverified.",
+    "Early popup captures included window-union white area; later focused light/dark/Fern/private captures inspected. Those artifacts do not qualify window clipping.",
+    "Start page reported browser-paused video/static poster during preview; no new media lifecycle or performance qualification claimed.",
+    "No public distribution signature or active engine pin promotion."
+  ]
+}

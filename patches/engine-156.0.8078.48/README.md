@@ -78,3 +78,9 @@ five-action build pass; All/Spaces filtering, Return selection of a real group a
 private exclusion have dated evidence. The scoped authorized Keychain identity
 addition enabled owned normal-profile encrypted-cookie restart checks; this does
 not promote156 or establish a public signature/signed upgrade.
+
+Patches0089–0092 unify concrete native tonal/focus colors and preserve the profile
+accent through focused spaces in Crimson. Original space colors and other theme
+paths remain. The first visual failures and pre-build correction are recorded;
+final light/dark/Fern/Cancel/private observations and exact replay are dated in
+2026-10-24-native-crimson-controls.json. No broad accessibility qualification.

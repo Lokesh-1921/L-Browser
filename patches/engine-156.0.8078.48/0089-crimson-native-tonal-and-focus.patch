@@ -1,0 +1,51 @@
+From 7ce800b90358371fca072ff585d222f05df5dae7 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 00:05:25 +0530
+Subject: [PATCH] Unify native tonal selection and focus with the Crimson
+ palette
+
+---
+ .../themes/l_browser_theme_supplier.cc        | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/themes/l_browser_theme_supplier.cc b/chrome/browser/themes/l_browser_theme_supplier.cc
+index 364f217823..2377ccc7ea 100644
+--- a/chrome/browser/themes/l_browser_theme_supplier.cc
++++ b/chrome/browser/themes/l_browser_theme_supplier.cc
+@@ -30,6 +30,12 @@ class CrimsonTheme final : public ui::ColorProviderKey::ThemeInitializerSupplier
+     const SkColor ink = dark ? kText : 0xff29131e;
+     const SkColor accent = key.user_color.value_or(kPrimary);
+     const SkColor selected = color_utils::AlphaBlend(accent, surface, 0.24f);
++    const SkColor selected_ink =
++        color_utils::BlendForMinContrast(ink, selected).color;
++    const SkColor primary =
++        color_utils::BlendForMinContrast(accent, surface).color;
++    const SkColor focus = color_utils::BlendForMinContrast(
++        accent, surface, std::nullopt, 3.0f).color;
+     auto& m = provider->AddMixer();
+     for (const auto id : {ui::kColorSysSurface, ui::kColorSysSurface1,
+          ui::kColorSysSurface2, ui::kColorMenuBackground}) m[id] = {surface};
+@@ -37,10 +43,17 @@ class CrimsonTheme final : public ui::ColorProviderKey::ThemeInitializerSupplier
+     m[ui::kColorSysOnSurface] = {ink};
+     m[ui::kColorSysOnSurfaceVariant] = {dark ? kSecondary : 0xff67515f};
+     m[ui::kColorMenuItemForeground] = {ink};
+-    m[ui::kColorSysPrimary] = {dark ? kInteraction : 0xffa8213a};
+-    m[ui::kColorSysOnPrimary] = {dark ? kObsidian : kText};
++    m[ui::kColorSysPrimary] = {primary};
++    m[ui::kColorSysOnPrimary] = {
++        color_utils::GetColorWithMaxContrast(primary)};
+     m[ui::kColorSysPrimaryContainer] = {selected};
+-    m[ui::kColorSysOnPrimaryContainer] = {ink};
++    m[ui::kColorSysOnPrimaryContainer] = {selected_ink};
++    // Native command/category buttons consume tonal colors, not primary
++    // containers. Keep their selection and focus in the same profile palette.
++    // High contrast/forced colors keep the upstream mixer via the guard above.
++    m[ui::kColorSysTonalContainer] = {selected};
++    m[ui::kColorSysOnTonalContainer] = {selected_ink};
++    m[ui::kColorSysStateFocusRing] = {focus};
+     m[ui::kColorFrameActive] = {frame};
+     m[ui::kColorFrameInactive] = {frame};
+     m[kColorToolbar] = {surface};
+-- 
+2.54.0 (Apple Git-157)
+

@@ -25,7 +25,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Named snapshots, recoverable archive, safe new-space/window restore and local preference recovery not delivered. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
 | 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. General registry, aliases, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
-| 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Named preset library, placement/tab options and full contrast/OS/crash rollback remain. |
+| 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Native tonal/focus profile-accent consistency across spaces now bounded verified on156. Named preset library, placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory controls/protected-activity behavior, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
 | 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Print preview rendered3 pages; Save panel stayed disabled in both product and preserved unmodified155, no PDF exported; cause unqualified. Tags/linked notes/capture/offline/site block/speech incomplete. |
@@ -197,3 +197,8 @@ normal restart and private exclusion observed. Stable-ID deletion/rename races,
 full multiwindow and VoiceOver remain unverified. Existing scoped Keychain evidence
 now includes the explicitly authorized candidate identity addition and actual
 normal encrypted-cookie restart/private-empty checks. No active pin promotion.
+
+[Native Crimson control evidence](../reports/verified/2026-10-24-native-crimson-controls.json)
+records actual light/dark/alternate-accent/Cancel/keyboard/private checks separately
+from compilation/replay and approximate screenshot contrast samples. Full assisted
+accessibility and high-contrast/OS/extension-theme matrix remain open.

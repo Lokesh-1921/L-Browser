@@ -55,3 +55,9 @@ in the development build. Named spaces now use Chromium saved groups and focused
 profile-owned organization metadata; bounded runtime acceptance is in STATUS. Preserve keyboard, accessibility and
 extension behavior. Every visible control must work and persist; unfinished features
 stay off/hidden in release builds.
+
+24October candidate156 native refinement: tonal command/category selections and
+focused text-field borders now consume the shared profile palette. Crimson keeps
+that accent when a saved group offers a temporary window color; stored space
+colors remain unchanged. Light/dark/Fern preview and Cancel have bounded runtime
+evidence. Contrast/forced-color source guards remain; full OS accessibility is open.
