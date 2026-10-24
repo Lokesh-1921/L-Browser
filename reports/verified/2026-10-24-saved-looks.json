@@ -56,5 +56,6 @@
     "No full VoiceOver/reduced-transparency/high-contrast/multi-profile/international keyboard/full-window-size matrix.",
     "No new codec or wallpaper correctness claim; file/content state excluded by schema and unchanged by saved-look operations.",
     "Complete26-section product and engine promotion/release remain unfinished."
-  ]
+  ],
+  "followup": "Same-app identity refresh later succeeded after local user authentication. Normal HTTP/HTTPS and two encrypted-cookie restarts passed bounded checks; see2026-10-24-keychain-identity-refresh.json. Original failed startup observations remain above."
 }

@@ -546,3 +546,9 @@ Customize and direct internal page is denied. No real media/notes/credentials
 should be inspected, exported or included in test fixtures. Further quota, future/
 corrupt stored records, concurrent native failure and crash recovery require
 owned-data fault fixtures; do not claim them from model checks.
+
+
+Snapshot data foundation has `//project_l:session_snapshots_tests` (two compilation
+jobs). Ten native cases qualify only the pure data module; no UI, actual profile
+persistence, private exclusion or restore workflow is inferred. See the dated
+model evidence and next adapter gates in ARCHITECTURE.

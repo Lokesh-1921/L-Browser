@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "kind": "authorized_same_development_app_identity_refresh",
+  "native_head": "19dc51f047b66002257484279fd396a42e835aaa",
+  "main_executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+  "before": "Normal restored/fresh pages pending after native relink; worker sample waits FindGenericPassword/Security IPC. Trusted paths still155+156; original authorization corresponded to an earlier executable.",
+  "authorization": "Existing user authorization for verified156 development app; refreshed only its existing trusted code identity, retained155 and other ACLs. User completed local macOS authentication; no password entered through tools/chat.",
+  "operation": {
+    "osstatus": 0,
+    "password_data_requested": false,
+    "decrypt_trusted_count_after": 2,
+    "preserved155_present": true,
+    "candidate156_present": true,
+    "key_replaced_exported_or_read": false,
+    "signing_identity_created": false,
+    "scope_expanded": false
+  },
+  "preconditions": "Captured source/build record/executable SHA verified; main code pages/designated requirement verified. Component app has no sealed resource envelope; not a full shipped-bundle verification. Browser quit normally before metadata update.",
+  "observed": {
+    "normal_navigation": "Fresh local fixture request and real HTTPS document rendered after refresh.",
+    "first_restart": "Normal native-menu Quit and guarded same-profile launch rendered HTTPS; fixture JS/HttpOnly cookies plus localStorage/IDB/CacheStorage/scoped worker all alpha.",
+    "second_restart": "Repeated normal Quit/guarded launch; real HTTPS and same artificial cookie/site stores alpha again.",
+    "private": "Fresh private same-origin fixture returned null for both cookies/local/IDB/cache and no scoped worker; normal fixture remained alpha after private window closed.",
+    "sample": "Post-refresh main-process sample contained no KeychainPassword/GetKeyTask/FindGenericPassword/SecItemCopyMatching stacks.",
+    "cookie_at_rest": "Read-only SQL restricted to2 named artificial loopback cookies returned plaintext length0 and encrypted length51 each; no plaintext/ciphertext bytes requested."
+  },
+  "limitations": [
+    "Bounded identity/navigation/encrypted-cookie restart only; not password/passkey, locked/denied Keychain, signed upgrade or all-OS qualification.",
+    "Ad-hoc code identity can change on later native relink. No automatic ACL mutation or cryptographic fallback is added to the browser. Stable development/public signing is a separate explicit decision.",
+    "Initial stale cookie read returned null because fixture cookies have one-hour expiry; synthetic alpha label was reseeded before the two restart checks.",
+    "System SecurityAgent is inaccessible to CUA; required authentication was completed locally by the user.",
+    "Current active155 lock remains unpromoted; full26 sections and broader security/release gates remain open."
+  ],
+  "references": [
+    {
+      "url": "https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html",
+      "checked_on": "2026-10-24",
+      "scope": "macOS code identity; hash requirement refers to one specific executable version"
+    }
+  ]
+}

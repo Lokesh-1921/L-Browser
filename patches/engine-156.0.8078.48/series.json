@@ -748,5 +748,12 @@
     "tree": "cb47e0b5d6390753bff97e3eb7bfc8df5a24f2ab",
     "sha256": "dfe1f3fa4e04c22cdb3492fadb1da9663354bef0b0762f1a822d6038db542e4b",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0097-bounded-session-snapshot-model.patch",
+    "commit": "19dc51f047b66002257484279fd396a42e835aaa",
+    "tree": "c52d819f0909403f3e5e03415a6b32a877d2b665",
+    "sha256": "f2107fcd1a98d21a88d60248cfba181f480a77453a84f7cf1d661bcca026541e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

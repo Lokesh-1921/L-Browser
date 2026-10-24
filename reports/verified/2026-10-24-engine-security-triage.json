@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-24",
+  "scope": "development engine/security triage, not release acceptance",
+  "official_announcement": "https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02018666648.html",
+  "official_release_metadata": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20",
+  "local_checker_result": {
+    "command": "python3 scripts/check_upstream.py --online",
+    "exit_code": 2,
+    "active_pin": "155.0.8059.85",
+    "immutable_pin_tag_matches": true,
+    "newer_nonzero_versions": [
+      "156.0.8078.48",
+      "156.0.8078.47",
+      "155.0.8059.86"
+    ],
+    "meaning": "Review required; no lock change or download. Rollout fractions are source metadata, not vulnerability qualification."
+  },
+  "candidate": {
+    "version": "156.0.8078.48",
+    "commit": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+    "vendor_fix_release_matches": true,
+    "independent_exploit_or_backport_qualification": false,
+    "release_accepted": false
+  },
+  "critical_advisories": [
+    {
+      "id": "CVE-2026-113341",
+      "component": "Skia",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    },
+    {
+      "id": "CVE-2026-113279",
+      "component": "Accessibility",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    },
+    {
+      "id": "CVE-2026-113072",
+      "component": "CSS",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    },
+    {
+      "id": "CVE-2026-113280",
+      "component": "Paint",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    },
+    {
+      "id": "CVE-2026-113271",
+      "component": "Accessibility",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    },
+    {
+      "id": "CVE-2026-113303",
+      "component": "WebRTC",
+      "retained155_disposition": "Treat as potentially affected; no public release clearance without explicit backport or non-applicability proof.",
+      "candidate156_disposition": "Candidate matches vendor published fixed release; independent per-fix review and product regression remain open."
+    }
+  ],
+  "source_review": {
+    "checked_prefixes": [
+      "third_party/skia",
+      "third_party/blink/renderer/core/css",
+      "third_party/blink/renderer/core/paint",
+      "third_party/webrtc",
+      "ui/accessibility",
+      "content/browser/accessibility",
+      "content/renderer/accessibility"
+    ],
+    "downstream_modified_paths_in_these_prefixes": [],
+    "limit": "No direct edits in these selected source prefixes does not prove every fix/dependency/build path or eliminate downstream interaction risk.",
+    "os_crypt_adapter": "Reviewed exact candidate diff: branding identity header and own service/account names only, with build dependency; no password-generation/read/encryption fallback algorithm change."
+  },
+  "blockers": [
+    "Scoped normal-start identity gate subsequently passed two normal cookie restarts after authorized refresh; broader Keychain/password/passkey/signed upgrade gates remain.",
+    "Broader native browsing/profile/session/accessibility/permission/extension/security regression incomplete.",
+    "Critical fix applicability/backports for retained155 not independently cleared.",
+    "Developer ID/notarization/authenticated updater/license/network inventory and release gates incomplete."
+  ],
+  "next_actions": [
+    "Keep same-app identity refresh evidence scoped to current executable; no automatic ACL mutation or active-pin promotion.",
+    "Verify normal HTTP/HTTPS/encrypted-cookie restart on exact recorded candidate, then wider regression matrix.",
+    "Review restricted upstream details when available and record source/configuration-specific conclusions before any release or pin promotion.",
+    "Keep first release blocked until applicable critical/known-exploited fixes and release gates are demonstrably satisfied."
+  ]
+}

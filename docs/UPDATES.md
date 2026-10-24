@@ -327,3 +327,49 @@ A read-only default-Keychain status query returned unlocked/readable/writable,
 while the owned candidate sample waited in item lookup. These are distinct checks:
 status is not item authorization. That status probe accessed neither item bytes nor ACLs. A subsequent scoped metadata-only comparison found the decrypt ACL trusts the preserved155 path and lacks the156 path; Lokesh later explicitly authorized adding the verified156 identity. Only the copied decrypt ACL application list was extended, retaining155 and all other ACLs; metadata readback found both identities. No password data was requested/returned or key replaced/exported. Owned normal navigation and encrypted-cookie restart now pass bounded checks; broader Keychain lifecycle and engine release gates stay open.
 API status semantics checked23October against [Apple's documentation](https://developer.apple.com/documentation/security/seckeychainstatus-values).
+
+
+##24 October security and development-identity continuation
+
+The read-only official checker ran again and exited2: immutable155 tag matches,
+but newer nonzero Mac arm64 releases include156.0.8078.48/.47 and155.0.8059.86.
+No pin/source/toolchain download or promotion occurred. The20October desktop
+announcement was rechecked successfully. The six Critical IDs listed above are
+conservatively treated as potentially affecting retained155 until a specific
+backport/non-applicability determination is documented.156.0.8078.48 matches the
+vendor's fixed release; this is not independent exploit or per-fix verification.
+
+A read-only candidate diff found no downstream edits in the selected Skia, Blink
+CSS/paint, WebRTC or core accessibility source prefixes. This does not prove every
+fix/dependency/build path or eliminate product interaction risk. The OSCrypt Mac
+diff retains upstream password/key handling and changes only own service/account
+identity and its header/build dependency. [Dated triage and exact scope](../reports/verified/2026-10-24-engine-security-triage.json).
+
+The156 port and subsequent native features are captured and compile; saved-look
+checks are bounded runtime evidence. Normal pages later waited again in Keychain
+lookup after a native relink. The trusted-app path was still present, but linker
+ad-hoc identity is specific to a code hash. Refresh of the same previously
+authorized development app identity is pending in macOS SecurityAgent; no success
+claimed, key value requested, key reset or fallback encryption. The UI tool denies
+SecurityAgent access; local user authentication is a handoff if requested. No
+stable signing identity/key is created without Lokesh's explicit decision.
+[Apple identity requirements](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html),
+[code-signature tracking](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/AboutCS/AboutCS.html), checked24October.
+
+Next gates: finish that existing operation, qualify normal navigation and encrypted
+state across two normal quits/relaunches, then remaining profile/private/session/
+permission/extension/accessibility/security checks. Do not replace old evidence
+with a broad pass, promote the active pin from a unit test, or ship retained155.
+The public signing/notarization/updater/license/network inventory gates remain.
+
+
+24October follow-up: the existing authorized refresh returned success after Lokesh
+completed local system authentication. Metadata retained exactly155+156 trusted
+entries, with no password data requested. Current source/build/main hash verified;
+normal local/HTTPS navigation and two normal quits/relaunches retained both
+artificial cookies and local/IDB/cache/scoped worker stores. Fresh private fixture
+remained empty. Read-only lengths of the two named fixture-cookie records were
+0 plaintext/51 encrypted bytes, with no values read. The earlier startup failures
+remain recorded. [Exact identity/runtime scope](../reports/verified/2026-10-24-keychain-identity-refresh.json).
+Later relinks may change ad-hoc identity again; broader Keychain and release gates
+remain open, no automatic ACL refresh or new signing identity is implemented.

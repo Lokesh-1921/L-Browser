@@ -549,3 +549,32 @@ authorization; current identity refresh is pending, no secret/key replacement or
 cryptographic fallback. This is separate from future stable Developer ID signing.
 [Apple requirement language](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html),
 [Apple code-signature identity](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/AboutCS/AboutCS.html).
+
+
+## Session snapshot model foundation —24 October, not exposed
+
+`project_l/session_snapshots.{h,cc}` is an original bounded data module and
+standalone10-case native test target. It does not register a profile preference,
+capture browser data or expose UI yet. Its version1 document keeps up to16 named
+collections of128 canonical web URLs/pin flags, plus8 recent recoverable deletions.
+It preserves intentional duplicate addresses and order; no implicit cleanup. A2MiB
+document cap,8KiB URL cap, exact keys, UUID IDs, visible names and monotonic revision
+checks reject unknown/future/corrupt/unsafe/stale data. Read failure must preserve
+the original document. No media, forms, authentication, passwords or executable
+restore commands belong in this schema. URLs can be sensitive: future storage
+must stay in the owning regular profile, outside Git/appearance exports.
+
+The next native adapter must explicitly review what can be saved/skipped from the
+real tab model, reject private/guest contexts, revalidate selected IDs/revision,
+restore into a new regular window by default and keep the current pages intact.
+Tab-group/space/split layout and arbitrary webpage state are not in this initial
+model. Do not advertise browser session snapshots until actual save/restore,
+private exclusion, restart, interruption/corruption and focus/navigation checks
+pass. [Model-only evidence](../reports/verified/2026-10-24-session-snapshot-model.json).
+
+
+Follow-up: that existing same-app identity refresh subsequently returned success
+after local user authentication. Current executable normal navigation and two
+normal encrypted-cookie restarts passed bounded checks. No password bytes, key
+replacement or new signing key; see24October identity-refresh evidence. This
+does not make ad-hoc development identity stable across future relinks.
