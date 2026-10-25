@@ -719,3 +719,13 @@ callback posts it without retaining the closing view or WebContents. Private and
 guest windows get no opener. Security/cookies/site settings remain upstream and
 above the optional entry. The editor reviews the current committed origin when
 opened; opening PageInfo does not change a policy or fetch another site.
+
+Candidate128–129 adds bounded in-memory site pauses to the same native policy
+owner.32temporary hosts merge within the128combined-exception bound only after
+full model validation. No pause enters PrefService or appearance exports. A valid
+changed saved document clears them; malformed/future documents retain previous
+installed rules and report unavailable. Restart/component-owner replacement clears
+the in-memory state. UI Pause/Resume is explicitly immediate for new requests;
+Cancel only cancels draft rule edits. Same-profile regular windows share the pause;
+private traffic stays deliberately excluded.24native cases and actual3→9→3,
+valid-rule-change clearing, cross-window and restart checks are in the pause report.

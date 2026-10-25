@@ -5,33 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native site-information entry verified, 26 October
+## Live handoff — temporary site pause verified, 26 October
 
-- Rootbb04f58 editor120–126 push CONFIRMED, private codex/l-browser-native-redesign.
- 127 checkpoint pending root commit/push. All26 remains partial; active155 pin,
- Mac arm64/2jobs/data/Keychain/license/security preserved. No release/publication.
-- Native12732e7689dca/tree aa14bdf389 captured127patch exact replay PASS;5steps/
- 22.85s/fullGN/2jobs. Actual PageInfo HTTP/HTTPS security/cookies/settings retained;
- same editor opened with correct current origin; private entry absent;3 repeated
- secure-site transitions/Escape restored webpage focus. Actual screenshots inspected.
- Evidence: reports/verified/2026-10-26-site-information-rules.json. Validator PASS;
- existing174root/20native checks reused as unchanged model/tooling evidence.
--126 editor detailed evidence retained separately. Future117GUI refused editing/
- Reset/Apply+Refresh and retained exactversion2 afterQuit. Normal editor122 reset
- explicitoff persisted;3/9matcher/exception/private/stale/keyboard checks passed.
-- App25566 currently owned network-editor-122 running ExampleDomain; private closed.
- No build/download/test/replay/helper active. Fixture5124:53443 retained. User local
- Keychain prompt after127 completed; same pending real navigation rendered. Further
- identity stability/VoiceOver/horizontal-entry/owner races remain unverified.
-- Current root127 patch/series, architecture/features/privacy worksheet/evidence/
- handoff pending audit. Native source clean. Logs outsideGit site-network-rules-
- {build,launch}, port-replay.json and test stderr1ibomv52. Actual screenshots ignored
- reports/local/engine-156-product/site-info-network-rules-127.png. Never commit them.
-- Next: audit/commit/push127 verified milestone, then bounded temporary site pause
- using existing native matcher with truthful session-only behavior; no duplicate
- policy model, provider list/cosmetic/counter/update claim. Recheck processes;
- normalQuit owned app before any incremental build. No setup/animation repetition.
-- Idle launch: python3 scripts/engine_port.py launch; build2jobs only when idle.
+- Root9240480 PageInfo andbb04f58 editor pushes CONFIRMED on private existing
+ codex/l-browser-native-redesign.128–129 checkpoint pending root audit/commit/push.
+ Full26 remains partial, active155 pin/old clean baseline/profiles/Keychain/license/
+ security preserved, Macarm64/2jobs. No release, visibility or signing-key change.
+- Native1295d0381a4ef/tree8e4245ca003c captured129exact replay PASS. Product5steps/
+ 16.73s/fullGN/2jobs; model14+store10 PASS (6steps5.08s); validator PASS. Existing
+ root174 tests unchanged and previouslypassed. New evidence26October site-pause.
+- Actual nativePause→fixture9 from3; Cancel preserves immediate pause per UI;
+ Resume→3; changed valid saved rules clearpause→3; second regular window shared
+ pause→9. NormalQuit retained exact intended2hosts/0exceptions (no pause write);
+ unchanged-binaryrestart showed Pause and fixture3. Private fixture9/noeditor.
+ Screenshot inspected, actions/footer visible with independently scrolling form.
+ Component reload race/managed/guest/future-pause/fullaccessibility not qualified.
+- All test windows quit normally, no app/build/download/test/helper expected active.
+ Fixture5124:53443 retained. Logs ~/project-l-work/logs/engine-156-site-pause-
+ {native-tests,build,launch,restart-launch}.log, port-replay.json; raw screenshots/
+ stderr/profiles excluded. Recheck processes. Native source clean; root128–129/
+ manifest/docs/evidence pending checkpoint. Original profile not modified.
+- Keychain prompts recur after relinks AND unchanged restart. User local approvals
+ unblocked same pending requests; persistence NOT fixed. Existing read-only helper
+ --inspect found2trustedpaths155+156; no password requested or ACL write. Current
+ linker-ad-hoc main designated cdhasha4e46447ec5f32630e1d767e76237e7dae54ad95,
+ unboundplist/no sealedresources. No public signing/bundle-security claim.
+- Next: audit/commit/push129, then inspect existing authorized identity-refresh
+ workflow and compare current code identity/ACL safely to address repeated prompts;
+ no new key/recipient, no passwords, no private OS APIs or weaker trust. If blocked,
+ preserve browser and continue independent remaining master features. Broader
+ production lists/license/cosmetics/counters/updates/QuickPeek/archive/accessibility/
+ release gates remain open. Existing26-section inventory is authoritative.
+- Idle launch: python3 scripts/engine_port.py launch. No setup/animation repetition.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

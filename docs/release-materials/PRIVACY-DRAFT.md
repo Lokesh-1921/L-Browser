@@ -47,3 +47,10 @@ protection and cannot edit the normal profile's policy. Private browsing is not
 anonymity. Corrupt/future data is retained with editing disabled rather than erased.
 The broader Chromium network/privacy audit and maintained-list integration remain
 release gates; these development observations are not a published policy.
+
+Temporary site pauses are profile-wide for regular windows, memory-only and
+limited to32hosts. They do not change the saved exception list. Explicit Pause
+and Resume affect new requests immediately; Cancel does not undo those actions.
+A valid saved-rule change, restart or component reload clears them. Rejected
+invalid policies may retain prior session rules; the UI reports unavailable. No
+pause state or domain lists belong in appearance exports, telemetry or source Git.

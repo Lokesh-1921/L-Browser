@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "memory_only_site_pause",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "5d0381a4eff3402e480e322bb30c0d475883c018",
+  "native_tree": "8e4245ca003ca5de33d4d90ed888bea16e1d09a4",
+  "patch_count": 129,
+  "series_sha256": "05f1ff9a1eff2d593af4ca0ee5693e4003d8b1b7640303737df139dd6c9ca5b4",
+  "implementation": {
+    "limits": "32 temporary hosts and128combined exceptions. Full canonical model validation; saved policy unchanged. No arbitrary DNR/script/header rules.",
+    "lifetime": "Regular-profile memory only, same component owner/native matcher. Normal restart/component reload or a valid changed saved document clears pauses; invalid documents preserve prior installed rules and report unavailable.",
+    "controls": "Current committed HTTP/HTTPS host only; explicit immediate Pause/Resume, no reload, clear Cancel explanation. Disabled for off/unavailable/applying/stale/controlled state. Private editor absent.",
+    "acknowledgment": "Actual native callback/rule-count status, not preference or desired pause flag alone."
+  },
+  "automated": {
+    "native_model_cases": 14,
+    "native_store_cases": 10,
+    "result": "24 passed;6 build steps/5.08s. Four new pause cases check canonical validation, duplicates, original-policy immutability and pause/combined bounds.",
+    "strict_replay": "129patches PASS exact tree, source unchanged",
+    "project_validator": "PASS",
+    "root_checks": "174 existing tests passed earlier9.911s, unchanged build-tool/Python paths; not new native pause evidence."
+  },
+  "build": {
+    "steps": 5,
+    "seconds": 16.73,
+    "jobs": 2,
+    "configured_gn_check": true
+  },
+  "observed": {
+    "baseline": "Native third-party localhost policy installed through UI; actual fixture3 received first-party labels.",
+    "pause": "Explicit Pause for reviewed127.0.0.1 acknowledged; Cancel closed draft; next actual fixture9labels. Saved exception list stayed0.",
+    "resume": "Reopen and Resume reinstated3 actual labels.",
+    "changed_policy": "Paused again, added original example.test via UI andApply. Valid saved-document change reset pause button; fixture3labels.",
+    "cross_window": "Pause again in first window; fresh second regular window same fixture received9labels and showed Resume, no saved exceptions.",
+    "restart": "NormalQuit with pause active. Exact saved version1 policy contained only two intended blocked hosts and0exceptions. Guarded same-binary restart; user completed local Keychain prompt; UI showed Pause, notResume; actual fixture3labels.",
+    "private": "Final build private fixture9labels; custom editor command no result. Private closed normally.",
+    "visual": "Actual129 native screenshot inspected: pause/scope near top, only form scrolls, fixed actions and footer remain visible. Full VoiceOver not inferred."
+  },
+  "limitations": [
+    "No maintained provider lists/cosmetics/actual counters/signed filter-update or broader compatibility/performance qualification. This extends custom domain rules only.",
+    "Component reload expiry is source-lifetime/model reasoning, not an actual reload/unload race pass. Main-frame and worker-cache boundaries unchanged.",
+    "Managed/guest/invalid-data pause GUI and high-volume/race/VoiceOver/OS matrix remain open.",
+    "Keychain prompts recurred after relinks AND unchanged restart; local approvals unblocked pages but authorization persistence is not qualified. Read-only ACL inspection found retained155+156paths/count2 without requesting password bytes. No ACL write this milestone.",
+    "Active155 not promoted; no release/visibility/license changes. All26 master sections remain partial or ongoing."
+  ]
+}

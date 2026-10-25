@@ -965,5 +965,19 @@
     "tree": "aa14bdf3899cb10e73234bb81c3a1710e0ae7d4e",
     "sha256": "ea9595dba2a796a9779662244f3db6d26b52293264a16c4681b76b8695dd8082",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0128-bounded-memory-only-site-pauses.patch",
+    "commit": "2a8b8939482003281d3f32537d0a998ffa6c6c61",
+    "tree": "55cea36e18185dd4309f878c58f854d9f457b99b",
+    "sha256": "3f7e0f13543d0eb1105a97bdc1b4e352a1d4f6f2ccd4769cf2871767a9dfb9bf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0129-native-site-pause-controls.patch",
+    "commit": "5d0381a4eff3402e480e322bb30c0d475883c018",
+    "tree": "8e4245ca003ca5de33d4d90ed888bea16e1d09a4",
+    "sha256": "4a284488038a4d510c5a44af92ba2738d206fb82d70ec16c386c7e5c1ca68d3e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
