@@ -712,3 +712,10 @@ scrolls/flexes; status, actions and scope remain visible after row population.
 Twenty native model/store cases and bounded actual UI/request checks are recorded
 in the26October editor report. Lists/cosmetics/updates/counters, PageInfo controls,
 full private protection and broad accessibility remain independent acceptance gates.
+
+Candidate127 adds a regular HTTP/HTTPS PageInfo entry into that same editor.
+BrowserView owns a weakly bound rail action; PageInfo's actual WindowClosing
+callback posts it without retaining the closing view or WebContents. Private and
+guest windows get no opener. Security/cookies/site settings remain upstream and
+above the optional entry. The editor reviews the current committed origin when
+opened; opening PageInfo does not change a policy or fetch another site.

@@ -958,5 +958,12 @@
     "tree": "db4f4b43b1b473211aab50bf20222701f87de92d",
     "sha256": "6eb8d25e910d2a30c29e7bc798ad38915d66523e9c20a6233617987612edab4c",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0127-site-information-network-rules-entry.patch",
+    "commit": "32e7689dca3cd6d6cb4d42171ad15d97e7502220",
+    "tree": "aa14bdf3899cb10e73234bb81c3a1710e0ae7d4e",
+    "sha256": "ea9595dba2a796a9779662244f3db6d26b52293264a16c4681b76b8695dd8082",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

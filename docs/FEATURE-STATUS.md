@@ -268,3 +268,9 @@ have bounded runtime checks.20 native model/store tests and174 root tests are
 separate evidence. Full26 completion states above remain partial/maintained.
 No maintained third-party list/cosmetics/decision statistics/update pipeline or
 PageInfo protection center is claimed; full accessibility and policy/guest UI matrix remain open.
+
+[Site-information entry evidence](../reports/verified/2026-10-26-site-information-rules.json):
+127 reuses the same editor from regular HTTP/HTTPS PageInfo. Native security,
+cookie and site-settings controls remain above it. HTTP/HTTPS origin review,
+three repeated transitions/focus restoration and private-entry exclusion received
+actual checks. Full protection-center and broad accessibility gates remain open.

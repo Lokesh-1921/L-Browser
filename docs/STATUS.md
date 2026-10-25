@@ -5,36 +5,33 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — guarded network editor verified, 26 October
+## Live handoff — native site-information entry verified, 26 October
 
-- Root1edf3e6 pushed; current120–126 editor checkpoint ready for commit/push on
-  private codex/l-browser-native-redesign. Active155 remains;156 not promoted.
-  Full26 brief partial. Profiles/Keychain/security/license preserved, no release.
-- Native12670db60f9f4/tree db4f4b43b1 captured126patch exact replay PASS. Product
-  3steps/15.69s/fullGN/2jobs.1253steps/16.70s; native store/model10+10 PASS;
-  root174tests9.911s and validator PASS. Source clean, root patches/docs/evidence
-  pending. Evidence reports/verified/2026-10-26-native-network-rule-editor.json.
-- Actual UI Add/remove/filter/URL+registry+duplicate refusal; oneReturn oneAdd;
-  Cancel/ResetCancel; Apply matcher acknowledgment;3 blocked-vs9 exception actual
-  fixture labels; stale two-window Apply refusal andRefresh; normalrestart retained
-  policy; private command hidden/private9 vsnormal3;126 ResetApply off →9 labels
-  and saved afterQuit. Future117GUI refused edit/reset/Apply even afterRefresh;
-  exact version2 raw policy retained afterQuit. Do not reset future fixture.
-- Fixed123 AX group assertion and125 footer clipping;126 final screenshot footer
-  and actions visible with form scroll/flex. No assertion/security disabled.
-  Users completed local macOS Keychain prompts after relinks; pending fixture
-  resumed. Broader identity/VoiceOver/extension/durability matrix remains open.
-- Both profiles/apps quit normally, no build/download/test/helper expected running.
-  Fixture5124:53443 remains. Logs outsideGit: engine-156-network-editor-{keyboard,
-  footer}-{build,launch}, network-editor-future-launch, editor-125-startup-sample,
-  port-replay.json, network-editor-root-tests and syntheticstderr. Raw screenshots
-  ignored reports/local/engine-156-product/. Recheck processes before continuation.
-- Next: audit staged/native captures, commit/push verified126 editor. Then integrate
-  existing editor into site controls with safe native lifetime/focus; no duplicate
-  preference/model/UI. No production list/cosmetic/counter/update claim. Continue
-  master requirements; full coverage registry remains docs/FEATURE-STATUS.md.
-- Idle launch: python3 scripts/engine_port.py launch. Reuse candidate output;
-  no sync/setup/animation repetition. Build2jobs only after normal appQuit.
+- Rootbb04f58 editor120–126 push CONFIRMED, private codex/l-browser-native-redesign.
+ 127 checkpoint pending root commit/push. All26 remains partial; active155 pin,
+ Mac arm64/2jobs/data/Keychain/license/security preserved. No release/publication.
+- Native12732e7689dca/tree aa14bdf389 captured127patch exact replay PASS;5steps/
+ 22.85s/fullGN/2jobs. Actual PageInfo HTTP/HTTPS security/cookies/settings retained;
+ same editor opened with correct current origin; private entry absent;3 repeated
+ secure-site transitions/Escape restored webpage focus. Actual screenshots inspected.
+ Evidence: reports/verified/2026-10-26-site-information-rules.json. Validator PASS;
+ existing174root/20native checks reused as unchanged model/tooling evidence.
+-126 editor detailed evidence retained separately. Future117GUI refused editing/
+ Reset/Apply+Refresh and retained exactversion2 afterQuit. Normal editor122 reset
+ explicitoff persisted;3/9matcher/exception/private/stale/keyboard checks passed.
+- App25566 currently owned network-editor-122 running ExampleDomain; private closed.
+ No build/download/test/replay/helper active. Fixture5124:53443 retained. User local
+ Keychain prompt after127 completed; same pending real navigation rendered. Further
+ identity stability/VoiceOver/horizontal-entry/owner races remain unverified.
+- Current root127 patch/series, architecture/features/privacy worksheet/evidence/
+ handoff pending audit. Native source clean. Logs outsideGit site-network-rules-
+ {build,launch}, port-replay.json and test stderr1ibomv52. Actual screenshots ignored
+ reports/local/engine-156-product/site-info-network-rules-127.png. Never commit them.
+- Next: audit/commit/push127 verified milestone, then bounded temporary site pause
+ using existing native matcher with truthful session-only behavior; no duplicate
+ policy model, provider list/cosmetic/counter/update claim. Recheck processes;
+ normalQuit owned app before any incremental build. No setup/animation repetition.
+- Idle launch: python3 scripts/engine_port.py launch; build2jobs only when idle.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
