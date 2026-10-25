@@ -1,0 +1,228 @@
+From 66d9aae9b69d6c503b2b1a53a3fa8b327900a3ac Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 22:40:04 +0530
+Subject: [PATCH] Report acknowledged network policy state through the guarded
+ store
+
+---
+ chrome/browser/extensions/BUILD.gn            |  2 +-
+ chrome/browser/extensions/component_loader.h  |  2 +
+ .../extensions/l_browser_network_policy.cc    | 85 ++++++++++++-------
+ .../extensions/l_browser_network_policy.h     | 20 ++++-
+ 4 files changed, 75 insertions(+), 34 deletions(-)
+
+diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
+index 14e125b5e9..a754ebdd35 100644
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -642,7 +642,7 @@ source_set("extensions") {
+     "//net",
+     "//net:extras",
+     "//project_l:identity",
+-    "//project_l:network_protection_policy",
++    "//project_l:network_protection_store",
+     "//services/metrics/public/cpp:ukm_builders",
+     "//storage/browser",
+     "//third_party/zlib/google:zip",
+diff --git a/chrome/browser/extensions/component_loader.h b/chrome/browser/extensions/component_loader.h
+index bf6c82be8a..6b26d3ccf3 100644
+--- a/chrome/browser/extensions/component_loader.h
++++ b/chrome/browser/extensions/component_loader.h
+@@ -67,6 +67,8 @@ class ComponentLoader : public KeyedService {
+   // KeyedService:
+   void Shutdown() override;
+ 
++  LBrowserNetworkPolicy* l_browser_network_policy() { return l_browser_network_policy_.get(); }
++
+   size_t registered_extensions_count() const {
+     return component_extensions_.size();
+   }
+diff --git a/chrome/browser/extensions/l_browser_network_policy.cc b/chrome/browser/extensions/l_browser_network_policy.cc
+index 39a6e07b93..9927f9c8de 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.cc
++++ b/chrome/browser/extensions/l_browser_network_policy.cc
+@@ -12,7 +12,7 @@
+ #include "extensions/browser/extension_registry.h"
+ #include "extensions/common/api/declarative_net_request.h"
+ #include "extensions/common/extension.h"
+-#include "project_l/network_protection_policy.h"
++#include "project_l/network_protection_store.h"
+ #include "project_l/preference_names.h"
+ #include "project_l/protection_component_identity.h"
+ 
+@@ -24,52 +24,59 @@ LBrowserNetworkPolicy::LBrowserNetworkPolicy(Profile* profile)
+   registrar_.Add(l_browser::prefs::kNetworkProtectionPolicy,
+                  base::BindRepeating(&LBrowserNetworkPolicy::ApplyLatest,
+                                      weak_factory_.GetWeakPtr()));
++  if (profile_->GetPrefs()->GetInitializationStatus() ==
++      PrefService::INITIALIZATION_STATUS_WAITING) {
++    profile_->GetPrefs()->AddPrefInitObserver(base::BindOnce(
++        [](base::WeakPtr<LBrowserNetworkPolicy> policy, bool) {
++          if (policy) {
++            policy->ApplyLatest();
++          }
++        },
++        weak_factory_.GetWeakPtr()));
++  }
+   ApplyLatest();
+ }
+-LBrowserNetworkPolicy::~LBrowserNetworkPolicy() = default;
++LBrowserNetworkPolicy::~LBrowserNetworkPolicy() {
++  SetStatus(Status::kUnavailable);
++}
++base::CallbackListSubscription LBrowserNetworkPolicy::Observe(
++    base::RepeatingClosure callback) {
++  return observers_.Add(std::move(callback));
++}
++void LBrowserNetworkPolicy::SetStatus(Status status) {
++  if (status_ != status) {
++    status_ = status;
++    observers_.Notify();
++  }
++}
+ void LBrowserNetworkPolicy::ApplyLatest() {
+   if (applying_) {
+     pending_ = true;
+     return;
+   }
+-  const auto* prefs = profile_->GetPrefs();
+-  const auto state = prefs->GetInitializationStatus();
+-  if (state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
+-      state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) {
+-    return;
+-  }
+-  const auto* pref =
+-      prefs->FindPreference(l_browser::prefs::kNetworkProtectionPolicy);
+-  const auto* value = pref ? pref->GetValue() : nullptr;
+-  // Reject wrong-type fallback without reading or replacing malformed user
+-  // data.
+-  if (!value || !value->is_dict() ||
+-      (pref->HasUserSetting() &&
+-       value == prefs->GetDefaultPrefValue(
+-                    l_browser::prefs::kNetworkProtectionPolicy))) {
++  const auto snapshot =
++      l_browser::ReadNetworkProtectionPreference(*profile_->GetPrefs());
++  if (!snapshot) {
++    SetStatus(Status::kInvalid);
+     LOG(WARNING)
+         << "L Browser network policy unavailable; prior session rules retained";
+     return;
+   }
+-  const auto policy = l_browser::ReadNetworkProtectionPolicy(*value);
+-  if (!policy) {
+-    LOG(WARNING)
+-        << "L Browser network policy rejected; prior session rules retained";
+-    return;
+-  }
+   const auto* extension =
+       ExtensionRegistry::Get(profile_)->enabled_extensions().GetByID(
+           project_l::kProtectionComponentId);
+   auto* monitor = declarative_net_request::RulesMonitorService::Get(profile_);
+   if (!extension || !monitor) {
++    SetStatus(Status::kUnavailable);
+     return;
+   }
+   std::vector<api::declarative_net_request::Rule> next;
+-  for (const auto& item : l_browser::NetworkProtectionRules(*policy)) {
++  for (const auto& item : l_browser::NetworkProtectionRules(snapshot->policy)) {
+     api::declarative_net_request::Rule rule;
+     std::u16string error;
+     if (!api::declarative_net_request::Rule::Populate(item, rule, error)) {
+       // Never echo imported domain values or native parser diagnostics.
++      SetStatus(Status::kFailed);
+       LOG(WARNING) << "L Browser network policy conversion rejected";
+       return;
+     }
+@@ -79,20 +86,34 @@ void LBrowserNetworkPolicy::ApplyLatest() {
+   for (const auto& rule : monitor->GetSessionRules(extension->id())) {
+     previous.push_back(rule.id);
+   }
++  const size_t expected_count = next.size();
+   applying_ = true;
+-  monitor->UpdateSessionRules(*extension, std::move(previous), std::move(next),
+-                              base::BindOnce(&LBrowserNetworkPolicy::OnApplied,
+-                                             weak_factory_.GetWeakPtr()));
++  SetStatus(Status::kApplying);
++  monitor->UpdateSessionRules(
++      *extension, std::move(previous), std::move(next),
++      base::BindOnce(&LBrowserNetworkPolicy::OnApplied,
++                     weak_factory_.GetWeakPtr(), expected_count));
+ }
+-void LBrowserNetworkPolicy::OnApplied(std::optional<std::string> error) {
++void LBrowserNetworkPolicy::OnApplied(size_t expected_count,
++                                      std::optional<std::string> error) {
+   applying_ = false;
+-  if (error) {
+-    LOG(WARNING)
+-        << "L Browser network policy installation failed; prior rules retained";
+-  }
+   if (pending_) {
+     pending_ = false;
+     ApplyLatest();
++    return;
++  }
++  auto* monitor = declarative_net_request::RulesMonitorService::Get(profile_);
++  const bool enabled =
++      ExtensionRegistry::Get(profile_)->enabled_extensions().Contains(
++          project_l::kProtectionComponentId);
++  if (error || !monitor || !enabled ||
++      monitor->GetSessionRulesValue(project_l::kProtectionComponentId).size() !=
++          expected_count) {
++    SetStatus(Status::kFailed);
++    LOG(WARNING)
++        << "L Browser network policy installation failed; prior rules retained";
++    return;
+   }
++  SetStatus(expected_count ? Status::kActive : Status::kOff);
+ }
+ }  // namespace extensions
+diff --git a/chrome/browser/extensions/l_browser_network_policy.h b/chrome/browser/extensions/l_browser_network_policy.h
+index 5639d83781..97f2917270 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.h
++++ b/chrome/browser/extensions/l_browser_network_policy.h
+@@ -5,6 +5,7 @@
+ #include <optional>
+ #include <string>
+ 
++#include "base/callback_list.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "components/prefs/pref_change_registrar.h"
+@@ -15,16 +16,33 @@ namespace extensions {
+ // unload/reload. No observer or rule update survives that owner.
+ class LBrowserNetworkPolicy {
+  public:
++  enum class Status {
++    kUnavailable,
++    kOff,
++    kApplying,
++    kActive,
++    kInvalid,
++    kFailed
++  };
+   explicit LBrowserNetworkPolicy(Profile* profile);
++  Status status() const { return status_; }
++  base::WeakPtr<LBrowserNetworkPolicy> GetWeakPtr() {
++    return weak_factory_.GetWeakPtr();
++  }
++  base::CallbackListSubscription Observe(base::RepeatingClosure callback);
++
+   ~LBrowserNetworkPolicy();
+   LBrowserNetworkPolicy(const LBrowserNetworkPolicy&) = delete;
+   LBrowserNetworkPolicy& operator=(const LBrowserNetworkPolicy&) = delete;
+ 
+  private:
+   void ApplyLatest();
+-  void OnApplied(std::optional<std::string> error);
++  void OnApplied(size_t expected_count, std::optional<std::string> error);
++  void SetStatus(Status status);
+   raw_ptr<Profile> profile_;
+   PrefChangeRegistrar registrar_;
++  Status status_ = Status::kUnavailable;
++  base::RepeatingClosureList observers_;
+   bool applying_ = false;
+   bool pending_ = false;
+   base::WeakPtrFactory<LBrowserNetworkPolicy> weak_factory_{this};
+-- 
+2.54.0 (Apple Git-157)
+

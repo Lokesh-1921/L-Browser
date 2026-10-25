@@ -909,5 +909,54 @@
     "tree": "4374caf501ac2cd0e0caa42369e26e04cc55090a",
     "sha256": "f41a1cf9ad3e0321a6ab860c6d47f9a6f804d330d330615d4d4298e37036495e",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0120-guard-network-policy-preference-edits.patch",
+    "commit": "70bd83294a16a633846302a35758135ed7b08aeb",
+    "tree": "d4456f9b0e5e08efcd5ce0f53177030d91e50599",
+    "sha256": "b45f977684d7d91e84e0ae3705a8f22d5f44434300bdf6957e71caaf29a54313",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0121-acknowledged-network-policy-state.patch",
+    "commit": "66d9aae9b69d6c503b2b1a53a3fa8b327900a3ac",
+    "tree": "340a487f31daf95c85ea255c4dd0006b9a91569c",
+    "sha256": "13ffdb3b8eb593a1c5c89ccdffd0fcd56d3a76da9f504b9f39f3800d9b84182f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0122-native-custom-network-rule-editor.patch",
+    "commit": "a735c33d6daa5df8844e2c897a71e013a2cfb83f",
+    "tree": "545599620d07aa52ea3dbce4e8d49b68ea180a88",
+    "sha256": "9c3be1b18b0d93119dc7ae761f3acfda0c19a170a14a6784923ce823af9bb33e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0123-native-rule-editor-api-repairs.patch",
+    "commit": "5919851d9b325bc1c3597af8f95220a23b14b854",
+    "tree": "cb4cf376abffd2173926f94fb27dd13a645667b7",
+    "sha256": "141d64d6ca856c197556e8922e0c83033d03c5d1a2f31df8ab03c95630c1edd3",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0124-network-editor-accessibility-roles.patch",
+    "commit": "746c5cb578a28a54dc0ec4f95033ef55e38030e3",
+    "tree": "d6640241bf80643dd2cb934907f3391362ad4e60",
+    "sha256": "7a10ba7bab4742ac96bca91b7e3f4916822e8526cbc835b6b8c03995c1afa5c7",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0125-editor-keyboard-and-viewport.patch",
+    "commit": "4516e5b0a6037b2a068cb3ead39cbe4afdde287a",
+    "tree": "d2ba2b1a7d03eaa5161da1c84bb8c55e4e2e8571",
+    "sha256": "2b1df57e50fa1cfef21aaa5fe3e5ca80cf34c035d1ec0b0181b377ea14dbef56",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0126-rule-editor-flexible-form.patch",
+    "commit": "70db60f9f4511a6d3abcd494bcdfca8e548d9761",
+    "tree": "db4f4b43b1b473211aab50bf20222701f87de92d",
+    "sha256": "6eb8d25e910d2a30c29e7bc798ad38915d66523e9c20a6233617987612edab4c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

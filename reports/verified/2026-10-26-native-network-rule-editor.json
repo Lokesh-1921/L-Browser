@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "guarded_native_custom_network_rule_editor",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "70db60f9f4511a6d3abcd494bcdfca8e548d9761",
+  "native_tree": "db4f4b43b1b473211aab50bf20222701f87de92d",
+  "patch_count": 126,
+  "series_sha256": "c5f4c59df195320aab3a6793be3b35754d2234a8c1ca5f14a03872669506826c",
+  "scope": "Original user-selected domain rules in regular profiles; not a finished maintained ad/tracker protection center.",
+  "implementation": {
+    "store": "One canonical version1 unsynced preference; exact reviewed-document comparison before full validated write. Refuses pending, failed, read-only, controlled, wrong-type and future stores without reset.",
+    "status": "Active/off only after native matcher callback and expected installed session-rule count. Saved preference is not treated as matcher success.",
+    "editor": "Native Views command-search panel: mode, bounded hostname lists, filtering/removal, reviewed-host exception, Apply/Cancel/Reset/Refresh. No website API or third-party code.",
+    "lifetime": "Weak callbacks, observed preference changes, event-deferred row rebuild; command-widget close callback before editor creation. Private/guest refusal in command and factory."
+  },
+  "builds": {
+    "122": "Failed API compatibility; corrected without analysis suppression.",
+    "123": "10 steps/23.73 seconds/2jobs, fullGN; first editor open failed required AX role.",
+    "124": "3steps/15.53s; group roles fixed assertion; actual editor opened.",
+    "125": "3steps/16.70s; Return handled only on key press; action/footer outside form scroll.",
+    "126": "3steps/15.69s; form flex/shrink preserves footer after async row population. Exact replay PASS."
+  },
+  "automated": {
+    "native_store_cases": 10,
+    "native_model_cases": 10,
+    "native_result": "20 passed; store uses TestingPrefService, including stale, read-only, managed/recommended/extension, wrong-type/future and serialization guards.",
+    "root_tests": 174,
+    "root_seconds": 9.911,
+    "project_validator": "PASS",
+    "strict_replay": "126 patches to exact captured tree; source unchanged"
+  },
+  "observed": {
+    "initial_cancel": "124 draft localhost +third-party canceled; reopen showed saved off and0hosts.",
+    "apply": "124 native Add localhost +Third-party +Apply acknowledged active. Fixture actual labels3 first-party; six cross-host labels absent.",
+    "site_exception": "124 native reviewed127.0.0.1 exception +Apply restored9 actual request labels.",
+    "reset_cancel": "Reset draft thenCancel/reopen retained saved third-party/host/exception.",
+    "return_regression": "125 one Return adds example.test once, clears input and retains draft-success message. Old implementation called Add on keydown AND keyup, producing a false validation error.",
+    "validation": "Actual URL and co.uk rejected; duplicate localhost rejected; filter hides nonmatching hosts; explicit Remove updates count.",
+    "stale_windows": "125 two real normal windows: policy saved in one; existing other draft retained old list, Apply disabled and stale explanation. Refresh loaded2hosts; explicit exception removal saved.",
+    "restart": "125 after normalQuit/relaunch retained saved policy; local Keychain authorization completed by user and same pending fixture resumed.3 actual labels.126 retained2hosts/third-party/noexceptions and acknowledged active before any edits.",
+    "private": "125 private command search no editor result; private fixture9 labels while regular profile3. Private closed normally.",
+    "final_layout": "126 actual screenshot inspected: footer/scope and actions visible, form independently clipped/scrolling. No generic AX naming assertion.",
+    "reset_apply": "126 Reset draft thenApply acknowledged off with0hosts/0exceptions. After local user Keychain authorization, same pending fixture rendered;9 actual request labels. Explicit off policy retained after normalQuit.",
+    "future_document": "126 existing synthetic version2 policy: editor unavailable, form hidden, Apply and Reset disabled. Refresh retained refusal. Exact raw policy unchanged after normalQuit."
+  },
+  "failures_preserved": [
+    "123 first real open aborted AXNodeData::SetName because generic unnamed-role container had a name;124 assigns group roles before names, no assertion bypass.",
+    "125 initial footer remained below window after row growth;126 flexes the form only.",
+    "Development relinks triggered local Keychain authorization twice this continuation; users completed system prompts. Same pending fixtures resumed. No replacement/export/fallback crypto/insecure flags; broader identity persistence remains unqualified."
+  ],
+  "limitations": [
+    "No bundled maintained list, cosmetic filtering, real blocking counters, authenticated updates/rollback, PageInfo entry or temporary disable yet. Default off/private deliberately excluded.",
+    "Future GUI refusal and exact retention have bounded checks; full policy/guest, writer races, failed disk durability and controlled-store UI matrix remain open.",
+    "Full VoiceOver, OS contrast/transparency, IME, long-list stress, owner destruction and extension matrix remain open.",
+    "No public release or engine-pin promotion. All26 product sections remain partial or ongoing."
+  ],
+  "privacy": "Only synthetic loopback fixture and example.test configuration in evidence. Actual profiles/logs/crashes/screenshots remain excluded; user policy domain lists are not browsing-statistics counters."
+}

@@ -1,53 +1,40 @@
 # Current progress — L Browser
 
-Updated **2026-10-25**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-26**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native network-policy foundation verified; checkpoint preparation
+## Live handoff — guarded network editor verified, 26 October
 
-- Objective all26 sections, private codex/l-browser-native-redesign, Mac arm64/2jobs,
-  existing checkout/data/Keychain/license/security preserved, active155 unchanged.
-  Root247ccee privacy-default push CONFIRMED. Native119 (0a70a597e1) captured/replayed
-  exactly to4374caf501ac; source clean. Product11727steps/49.80s, final1192/24.32s,
-  full configured GN check. Native model10PASS1ms; root174PASS10.816s; launch21/
-  fixture8focused cases PASS; validator PASS. No source setup/download/pin promotion.
-- Native default-off version1 domain policy now feeds existing own component/DNR
-  session matcher. Actual original fixture: baseline9request/2worker labels;
-  third-party localhost3/1, generated/cache responses kept; top-site exception9/2;
-  private9/2 (119 request9 repeated). Normal119 restart reinstalled3request policy.
-  Subresources mode kept main localhost document; native DevTools explicitly showed
-  first-party app.js/favicon ERR_BLOCKED_BY_CLIENT. Future version2 rejected/all9
-  baseline labels and exact raw synthetic document retained after normal Quit.
-  No production blocker/list/cosmetics/center/counters/update/rollback claim.
-- Two117cold navigation attempts aborted in unchanged upstream WebUI popup state
-  validation.118 presentation selection failed on unreachable-code warning;119
-  conditional compilation corrected it without suppression. Upstream Views popup
-  now used onMac with checks/controllers/providers intact. Rapid cold/restart/new-
-  window/private navigation, native suggestions and HTTPS passed bounded checks.
-  Underlying optional WebUI race unqualified; screenshots ignored reports/local/
-  engine-156-product/{native-views-omnibox,subresource-devtools,original-profile}-119.png.
-- Guarded original candidate119 restored horizontal Port1568-tab group, HTTPS and
-  all6 snapshot entries; panel closed without writes and browser quit normally.
-  Old53444/53441/53442 fixture servers are no longer running; their old tabs show
-  network errors (not blocked-policy verdicts). Only fixture5124:53443 retained;
-  recheck before use. No app/build/download/test/replay/helper expected active.
-- Root116–119 patches/manifest, evidence/docs, optional owner-only synthetic stderr
-  capture helper/tests and original fixture enhancements pending audit/commit/push.
-  Raw profiles/policy/logs/crashes/screenshots remain outsideGit/ignored. Test
-  network-policy-117 retains version2 fault deliberately; never auto-reset it.
-  Logs ~/project-l-work/logs/engine-156-native-network-policy-{build,off-launch,
-  on-launch,on-retry,on-diagnostic-launch,exception-launch,subresource-launch,
-  future-launch}.log; native-views-omnibox-{build(failed118),repair-build,launch};
-  network-policy-{model,fixture,diagnostics,root}-tests, port-replay.json. Own local
-  crash reports215011/215255 retained. Optional stderr capture only marked tests.
-- Exact next: audit staged source/data/artifacts/remotes/private state, commit/push
-  coherent119 checkpoint, then continue native protection-center preference/store
-  and UI work with safe unavailable/future state, original-data preservation and
-  truthful no-provider status. Lists/license/update, GPC, accessibility, Quick Peek,
-  archive, broader performance and release gates remain open. Normal idle launch:
-  python3 scripts/engine_port.py launch. Do not repeat baseline/setup/fixed animation.
+- Root1edf3e6 pushed; current120–126 editor checkpoint ready for commit/push on
+  private codex/l-browser-native-redesign. Active155 remains;156 not promoted.
+  Full26 brief partial. Profiles/Keychain/security/license preserved, no release.
+- Native12670db60f9f4/tree db4f4b43b1 captured126patch exact replay PASS. Product
+  3steps/15.69s/fullGN/2jobs.1253steps/16.70s; native store/model10+10 PASS;
+  root174tests9.911s and validator PASS. Source clean, root patches/docs/evidence
+  pending. Evidence reports/verified/2026-10-26-native-network-rule-editor.json.
+- Actual UI Add/remove/filter/URL+registry+duplicate refusal; oneReturn oneAdd;
+  Cancel/ResetCancel; Apply matcher acknowledgment;3 blocked-vs9 exception actual
+  fixture labels; stale two-window Apply refusal andRefresh; normalrestart retained
+  policy; private command hidden/private9 vsnormal3;126 ResetApply off →9 labels
+  and saved afterQuit. Future117GUI refused edit/reset/Apply even afterRefresh;
+  exact version2 raw policy retained afterQuit. Do not reset future fixture.
+- Fixed123 AX group assertion and125 footer clipping;126 final screenshot footer
+  and actions visible with form scroll/flex. No assertion/security disabled.
+  Users completed local macOS Keychain prompts after relinks; pending fixture
+  resumed. Broader identity/VoiceOver/extension/durability matrix remains open.
+- Both profiles/apps quit normally, no build/download/test/helper expected running.
+  Fixture5124:53443 remains. Logs outsideGit: engine-156-network-editor-{keyboard,
+  footer}-{build,launch}, network-editor-future-launch, editor-125-startup-sample,
+  port-replay.json, network-editor-root-tests and syntheticstderr. Raw screenshots
+  ignored reports/local/engine-156-product/. Recheck processes before continuation.
+- Next: audit staged/native captures, commit/push verified126 editor. Then integrate
+  existing editor into site controls with safe native lifetime/focus; no duplicate
+  preference/model/UI. No production list/cosmetic/counter/update claim. Continue
+  master requirements; full coverage registry remains docs/FEATURE-STATUS.md.
+- Idle launch: python3 scripts/engine_port.py launch. Reuse candidate output;
+  no sync/setup/animation repetition. Build2jobs only after normal appQuit.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

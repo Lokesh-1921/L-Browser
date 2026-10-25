@@ -1,4 +1,4 @@
-# Native feature audit — updated25 October 2026
+# Native feature audit — updated26 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
@@ -15,7 +15,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 119-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 126-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics, decision counters and authenticated update/rollback remain missing. |
@@ -258,3 +258,13 @@ two cold WebUI-popup validation aborts; bounded rapid/new-window/private/HTTPS
 checks pass, underlying optional WebUI race remains unqualified.174 tooling tests
 are distinct from those observed browser checks. Original8-tab space and6 snapshot
 entries retained; all26 whole-section completion states remain partial/maintained.
+
+
+[Native rule-editor evidence](../reports/verified/2026-10-26-native-network-rule-editor.json):
+candidate120–126 adds guarded regular-profile custom hostname rules through native
+command search. Add/remove/filter, draft Cancel, reset, stale-window refusal, matcher
+acknowledgment, actual local allow/block/exception requests and private exclusion
+have bounded runtime checks.20 native model/store tests and174 root tests are
+separate evidence. Full26 completion states above remain partial/maintained.
+No maintained third-party list/cosmetics/decision statistics/update pipeline or
+PageInfo protection center is claimed; full accessibility and policy/guest UI matrix remain open.

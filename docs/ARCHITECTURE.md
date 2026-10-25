@@ -691,3 +691,24 @@ validation;118 selects Chromium's existing Views popup for native macOS presenta
 rather than relaxing assertions or adding delays. This is a presentation fallback,
 not a claim to have repaired the underlying optional WebUI race. Runtime repair
 checks now pass in bounded scope on119; no protection UI is exposed yet.
+
+
+## Guarded native custom network editor —26 October
+
+Candidate120–126 adds a real PrefService adapter and native Views editor over the
+same bounded domain policy and DNR component. The editor is in command search;
+it is not yet integrated in PageInfo. Exact reviewed-document comparison prevents
+a stale window overwriting newer settings. Controlled/read-only, uninitialized,
+malformed and future preferences are refused and retained. Reset is only a draft
+until Apply. Private/guest windows cannot open this editor.
+
+A successful preference write is distinct from matcher acknowledgment. Observed
+backend state becomes active/off only after native callback and expected session
+rule count; failed/unavailable states do not claim protection. Native row rebuilds
+are deferred until the event returns. Hostname Return submission handles key press
+only because TextfieldController also receives release events. Only the form
+scrolls/flexes; status, actions and scope remain visible after row population.
+
+Twenty native model/store cases and bounded actual UI/request checks are recorded
+in the26October editor report. Lists/cosmetics/updates/counters, PageInfo controls,
+full private protection and broad accessibility remain independent acceptance gates.
