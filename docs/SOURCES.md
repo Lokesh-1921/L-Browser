@@ -145,3 +145,19 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   `components/component_updater/component_updater_url_constants.cc`,
   `components/activity_reporter/constants.h`. Default mode is best-effort stripping,
   not a reason to share raw logs; endpoint constants are not complete attribution.
+
+## Native productivity settings —25 October 2026
+
+- [Chrome desktop site-search documentation](https://support.google.com/chrome/answer/95426?hl=en):
+  editable name/keyword/query-template site searches. This is reference behavior,
+  not proof of L Browser acceptance. The candidate's existing command controller
+  IDC_EDIT_SEARCH_ENGINES opens its native search settings/editor; no alias engine
+  or external service is copied into the project. Query-template execution and
+  persistence require a local fixture check. Private/guest command routes are hidden.
+- [Chrome desktop performance documentation](https://support.google.com/chrome/answer/12929150?hl=en-GB):
+  Memory Saver can deactivate eligible background tabs and reload them when used;
+  keep-active exclusions and protected activity matter. macOS is in desktop scope,
+  mobile is outside this project. Candidate IDC_PERFORMANCE opens the existing
+  settings page. Settings persistence alone does not qualify actual deactivation,
+  protection of forms/media/capture or battery/resource gains. No RAM/CPU hard limit
+  is implemented. The pinned native source remains the implementation authority.

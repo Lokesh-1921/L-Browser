@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "native_search_and_memory_settings_access",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "e8383c65c9346cd25a7fca26971a67a2b500c1ca",
+  "native_tree": "3d30d9585314fb613e50fa6e1188931a9914dea8",
+  "patch_count": 113,
+  "series_sha256": "60eaea0a2896051df1d7609849363cd484e7af21aafe7ef8d89a1b9d25e64b4e",
+  "implementation": "Two regular-profile command entries dispatch existing Chromium command-controller actions. No duplicate alias engine, settings store or tab lifecycle implementation. Private/guest providers omit these routes.112 also fixes singular collection labels.",
+  "build": {
+    "actions": 4,
+    "seconds": 16.98,
+    "jobs": 2,
+    "native_arm64": true,
+    "configured_gn_check": true
+  },
+  "automated": {
+    "project_validator": "PASS",
+    "strict_patch_replay": "113 patches, exact tree; worktree unchanged",
+    "tooling_regression": "166 tests passed earlier in current integration; no Python changes since"
+  },
+  "observed": {
+    "command_execution": "Shift+Cmd+P, query and Return opened actual chrome://settings/searchEngines and chrome://settings/performance native WebUI settings.",
+    "site_alias": "Added artificial L Browser local fixture / lqa / loopback query template in separately marked test profile. Explicit keyword+Tab mode navigated to the intended local fixture with q=crimson+flow.",
+    "memory_settings": "Enabled Memory Saver, selected Moderate, added only the open loopback test site to keep-active exceptions. Actual UI showed chosen values.",
+    "normal_restart": "Normal Quit and guarded relaunch retained enabled Memory Saver/Moderate/loopback exception. Saved alias re-entered keyword mode and navigated to q=after+restart; fixture rendered.",
+    "private": "Fresh private queries for both command names returned no results; test window closed. No normal saved-page/history results exposed.",
+    "visual": "Actual native performance-settings screenshot inspected with vertical tabs/native Crimson controls. No new local controls over ordinary websites."
+  },
+  "boundaries": [
+    "Only synthetic profile settings were changed; original candidate profile alias and memory choices were not edited.",
+    "First split automation calls dismissed the transient command panel; batching query/Return before a focus change completed native navigation. No speculative browser fix.",
+    "An initial overly fast alias sequence failed to enter keyword mode. Recognized lqa then explicit Tab produced the correct actual URL; no failed attempt claimed as pass.",
+    "Upstream default suggestions/preloading and a Gemini starter-pack row remain visible in the examined settings; no privacy/telemetry-free/AI-integration claim. Unconfigured starter-pack affordance is the next fix."
+  ],
+  "unverified_or_deferred": [
+    "Effective memory deactivation/reload, protected forms/media/capture/downloads, stress and actual memory/CPU/battery gains.",
+    "Guest runtime, full VoiceOver, system shortcuts/multidisplay.",
+    "Alias actions inside custom command-result search, broad shortcut registry/export and declarative chains.",
+    "Full26 master sections, active engine promotion and release."
+  ],
+  "primary_reference_checked_on": "2026-10-25",
+  "references": [
+    {
+      "url": "https://support.google.com/chrome/answer/95426?hl=en",
+      "scope": "Desktop reference only; candidate tested separately"
+    },
+    {
+      "url": "https://support.google.com/chrome/answer/12929150?hl=en-GB",
+      "scope": "Desktop memory-saving reference; settings persistence is not lifecycle/performance evidence"
+    }
+  ]
+}

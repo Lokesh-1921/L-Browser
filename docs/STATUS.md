@@ -5,36 +5,32 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — storage repair verified; checkpoint push pending
+## Live handoff — native settings routes verified; checkpoint push pending
 
-- Scoped snapshot checkpointfea0ca0 confirmed pushed privately on current branch
-  codex/l-browser-native-redesign. Native1117a47cbdd7f captured/replayed to exact
-  tree1a6f2d0c0e; active155 unchanged. No setup/new checkout/data/license/visibility/
-  security changes. Native source clean. All26 registry still partial.
-- New fail-closed snapshot store module refuses wrong-type/default fallback,
-  unavailable/read-only/policy data and stale/nonsequential writes.11 PrefService
-  tests PASS5ms;166 root tests PASS10.175s,18 focused tool tests PASS; validator PASS.
-  First fixture setter misuse DCHECK recorded, corrected without assertion suppression.
-- Product1103actions17.05s;1113/17.46s,2jobs/full configured GN check. Actual isolated
-  wrong-type/future GUI refused mutations with eligible HTTPS pages, exact seeds
-  retained after normal quits.111 explains unavailable lists. No existing profile
-  fault-injected. Guarded --test-profile launcher isolates marked synthetic fixtures.
-- Existing library retained; real new save/Delete to recovery/Recover succeeded;
-  normal restart retained six choices/exact new URL, original8-tab source/HTTPS.
-  Private query omitted snapshots; private test closed. Broader crash/power-loss/
-  parent corruption/VoiceOver and all26 remaining acceptance stay open.
-- Candidate24489 running original source only. No build/download/test/replay/helper.
-  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before reuse.
-  New fault profiles retained outsideGit. Logs ~/project-l-work/logs/engine-156-
-  snapshot-store-{tests,tests-retry,tests-final,build,copy-build,normal-launch,normal-restart}.log;
-  snapshot-{wrong-type,future,future-copy}-launch.log, snapshot-root-tests.log,
-  snapshot-profile-tests.log and engine-156-port-replay.json. Raw captures ignored.
-- Root pending:110–111 patches/manifest, guarded test-profile tool/tests, evidence/docs.
-  Exact next: staged private-data/artifact/diff audit, current remote/private check,
-  normal commit/push; then add native command access to existing search-engine/site
-  alias and memory-saver settings and verify on separately marked synthetic data.
-  No fake resource limits, duplicated lifecycle implementation or private settings leak.
-  Launch existing candidate when idle: python3 scripts/engine_port.py launch.
+- Rootb5dd415 storage repair andfea0ca0 scoped snapshots confirmed pushed privately
+  on codex/l-browser-native-redesign. Native113e8383c65c9 captured/replayed exactly
+  to3d30d95853; source clean. Product4actions16.98s/2jobs/full configured GN check.
+  Validator PASS; earlier166 tooling tests reused, no Python changes since.
+- Actual command query/Return opened native search/performance settings. Added only
+  synthetic local lqa alias; explicit keyword/Tab/query navigated exact fixtureURL.
+  Enabled Memory Saver/Moderate and loopback keep-active exception in test profile.
+  Normal quit/restart retained all; alias rendered q=after+restart. Private queries
+  omitted both editor actions; private closed. No effective eviction/resource-gain pass.
+- Owned26755 running separately marked snapshot-future-110 test profile, regular
+  window only. Original candidate profile left intact. No build/download/test/replay/
+  helper active. Fixture15922:53444 and split72886:53441/72887:53442 retained.
+  Logs engine-156-everyday-settings-{build,launch,restart}.log and engine-156-port-replay.json
+  under ~/project-l-work/logs/. Screenshot native-performance-settings-113.png ignored.
+- Root112–113 patches/manifest, evidence/source/testing/registry docs uncommitted.
+  Exact next: staged privacy/artifact/diff + remote/private audit, normal commit/push;
+  then gate the unconfigured Gemini starter-pack affordance observed in settings
+  using existing source service-eligibility paths. Do not delete user-created engines
+  or claim AI integration. Upstream suggestions/preloading/network inventory still open.
+- All26 remains partial.111 store11 native tests +166 tools and actual raw wrong-type/
+  future refusal/retention, normal save/recovery/restart preserved. Broad crash/power
+  loss/VoiceOver/blocker/archive/Quick Peek/release work open. Active155 unchanged; no
+  new setup/checkout/keys/license/visibility/security/public-release changes.
+  Launch original when idle: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

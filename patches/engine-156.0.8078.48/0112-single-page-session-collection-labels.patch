@@ -1,0 +1,25 @@
+From 89de3859d84875410db1e5b88ce3154b5a4d7ca1 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 00:54:15 +0530
+Subject: [PATCH] Use singular labels for one-page snapshot collections
+
+---
+ chrome/browser/ui/views/frame/l_browser_sessions_view.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 9dd5f5cb70..0acff329c9 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -360,7 +360,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+           base::BindRepeating(&SessionsBubble::Choose, base::Unretained(this),
+                               deleted, item.id),
+           item.name + u" · " + base::NumberToString16(item.tabs.size()) +
+-              u" tabs"));
++              (item.tabs.size() == 1 ? u" tab" : u" tabs")));
+       button->SetPreferredSize(gfx::Size(448, 36));
+       button->SetMaxSize(gfx::Size(448, 36));
+       button->SetTooltipText(item.name);
+-- 
+2.54.0 (Apple Git-157)
+

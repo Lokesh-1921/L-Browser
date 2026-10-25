@@ -605,3 +605,20 @@ controls and unchanged source page. Quit normally and compare only the artificia
 snapshot subtree against its seed. Preserve that fixture for inspection. Also test
 the normal candidate's stored library and new save/recovery after the guard change.
 Never commit Preferences, snapshots, URLs from user sessions or raw local logs.
+
+##156 native site-search and memory settings
+
+In a marked synthetic regular profile, Shift+Cmd+P → Search engines and site search
+aliases → Return opens the existing editor. Add an explicitly local loopback query
+template and harmless keyword; confirm keyword recognition, Tab, query and Return
+navigate to the exact fixture URL. Do not submit sensitive queries or change the
+user's default provider. Native omnibox keyword execution is distinct from command
+search: this milestone does not implement an alias-result provider there.
+
+Query Memory saver → Return. In the test profile only, choose enabled/mode and a
+keep-active test site. Normal Quit/relaunch must retain these values and the alias.
+Private/guest command providers must omit both editors. This does not qualify
+automatic deactivation, unsaved-form/media/capture exclusions, memory gains or
+battery use; those require independent protected-activity fixtures/measurements.
+Transient command overlays can close when automation changes native focus: batch
+query/Return before returning to another app, and verify actual navigation afterward.

@@ -853,5 +853,19 @@
     "tree": "1a6f2d0c0eda55c1154c4d645cab9c5fdef4fae2",
     "sha256": "ff5f4efce58776ea0a71945a2f54ebd227050ad85cc9a5df9572530cd3edcd59",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0112-single-page-session-collection-labels.patch",
+    "commit": "89de3859d84875410db1e5b88ce3154b5a4d7ca1",
+    "tree": "e9a616b551d09ab7689ed8e7f59cf964bab59171",
+    "sha256": "ed4ca3797dde8300168feb0cd41f0aee1bf9dd445b6cd1bcc2795cfdaf9886f6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0113-native-search-and-memory-settings-commands.patch",
+    "commit": "e8383c65c9346cd25a7fca26971a67a2b500c1ca",
+    "tree": "3d30d9585314fb613e50fa6e1188931a9914dea8",
+    "sha256": "38617ff1017b13ff50bf041c36722c76e15fd22d739119d133f58415f8e67dd1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
