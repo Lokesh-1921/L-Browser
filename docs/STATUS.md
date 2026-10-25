@@ -5,32 +5,32 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native settings routes verified; checkpoint push pending
+## Live handoff — service shortcut gate verified; checkpoint push pending
 
-- Rootb5dd415 storage repair andfea0ca0 scoped snapshots confirmed pushed privately
-  on codex/l-browser-native-redesign. Native113e8383c65c9 captured/replayed exactly
-  to3d30d95853; source clean. Product4actions16.98s/2jobs/full configured GN check.
-  Validator PASS; earlier166 tooling tests reused, no Python changes since.
-- Actual command query/Return opened native search/performance settings. Added only
-  synthetic local lqa alias; explicit keyword/Tab/query navigated exact fixtureURL.
-  Enabled Memory Saver/Moderate and loopback keep-active exception in test profile.
-  Normal quit/restart retained all; alias rendered q=after+restart. Private queries
-  omitted both editor actions; private closed. No effective eviction/resource-gain pass.
-- Owned26755 running separately marked snapshot-future-110 test profile, regular
-  window only. Original candidate profile left intact. No build/download/test/replay/
-  helper active. Fixture15922:53444 and split72886:53441/72887:53442 retained.
-  Logs engine-156-everyday-settings-{build,launch,restart}.log and engine-156-port-replay.json
-  under ~/project-l-work/logs/. Screenshot native-performance-settings-113.png ignored.
-- Root112–113 patches/manifest, evidence/source/testing/registry docs uncommitted.
-  Exact next: staged privacy/artifact/diff + remote/private audit, normal commit/push;
-  then gate the unconfigured Gemini starter-pack affordance observed in settings
-  using existing source service-eligibility paths. Do not delete user-created engines
-  or claim AI integration. Upstream suggestions/preloading/network inventory still open.
-- All26 remains partial.111 store11 native tests +166 tools and actual raw wrong-type/
-  future refusal/retention, normal save/recovery/restart preserved. Broad crash/power
-  loss/VoiceOver/blocker/archive/Quick Peek/release work open. Active155 unchanged; no
-  new setup/checkout/keys/license/visibility/security/public-release changes.
-  Launch original when idle: python3 scripts/engine_port.py launch.
+- Root1e176cb confirmed pushed privately on codex/l-browser-native-redesign. Native114
+  2869d98944 captured/replayed exactly to751edf98f9; clean source. Product5/19.95s,
+  2jobs/full configured GN check. Four actual KeywordProvider cases PASS18ms after
+  proper standard launcher/local resource initialization; failed harness attempts
+  retained, no assertions suppressed. Project validator PASS;166 tooling tests reused.
+- Actual legacy settings/@gemini gate, normal/private, preserved custom-name engine
+  local query/Edit/Cancel, local @tabs and normal-restart persistence pass bounded.
+  Modern settings experiment/all AI entry/guest/VoiceOver/network audit open. No AI
+  provider/account/terms/data-sharing integration enabled; no user engine deleted.
+- Test instance31877 quit normally; owned original candidate32106 running source
+  Port1568-tab space/HTTPS and six snapshot choices. Singular one-tab label confirmed.
+  No build/download/test/replay/helper active. Original data/profile/Keychain retained.
+  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before use.
+- Root114 patch/manifest + evidence/architecture/testing/registry/STATUS uncommitted.
+  Exact next: staged private-data/artifact/diff + remote/private checks, normal commit/
+  push; then continue privacy defaults/network qualification. Inspect native search
+  suggestion/preload preference registration and preserve explicit saved choices;
+  no claim that those defaults implement blocking or a telemetry-free browser.
+- Logs ~/project-l-work/logs/engine-156-service-shortcut-{tests,tests-final,
+  tests-resources,build,launch,restart,original-launch}.log + engine-156-port-replay.json.
+  Raw captures ignored. Full26 registry remains partial; blocker/archive/Quick Peek/
+  crash/accessibility/release/security gates open. Active155 unchanged; no new setup/
+  checkout/key/license/visibility/security/public-release changes.
+  Original idle launch: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

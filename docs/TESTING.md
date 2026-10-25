@@ -622,3 +622,17 @@ automatic deactivation, unsaved-form/media/capture exclusions, memory gains or
 battery use; those require independent protected-activity fixtures/measurements.
 Transient command overlays can close when automation changes native focus: batch
 query/Return before returning to another app, and verify actual navigation afterward.
+
+##156 unconfigured built-in service shortcut
+
+Build/run `//project_l:service_shortcuts_tests` with two jobs. The focused executable
+uses actual KeywordProvider/TemplateURLService test fixtures, the standard serial
+unit launcher and a declared generated local string pack. No test assertion is
+disabled. Cases separate built-in eligibility from custom engines/local scopes.
+
+In the marked synthetic profile, verify no built-in @gemini row or service keyword
+mode. Add only a local fixture engine with the same display name and a distinct
+synthetic keyword; verify exact destination, Edit/Cancel mapping and normal restart.
+Private @gemini must not enter the unavailable service. Keep ordinary URL/search
+behavior: do not block website navigation or delete user-created engines by name.
+The categorized settings experiment needs separate runtime acceptance.

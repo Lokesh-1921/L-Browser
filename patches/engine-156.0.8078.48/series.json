@@ -867,5 +867,12 @@
     "tree": "3d30d9585314fb613e50fa6e1188931a9914dea8",
     "sha256": "38617ff1017b13ff50bf041c36722c76e15fd22d739119d133f58415f8e67dd1",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0114-unconfigured-service-shortcut-eligibility.patch",
+    "commit": "2869d989446ec59d6c1687a56553549158ef246b",
+    "tree": "751edf98f943c5398536bbce54831d55164875cf",
+    "sha256": "bcd432546795bcb9776339ab4e5d5559a921cde0a7c959189595d41cbc5ef150",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

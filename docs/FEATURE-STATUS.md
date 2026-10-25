@@ -15,7 +15,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 113-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 114-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
@@ -34,7 +34,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
 | 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Save-panel failure open; signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
-| 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately. No AI subsystem or provider selected; no claim of working AI. |
+| 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately; built-in Gemini shortcut settings/keyword eligibility also gated with custom engines preserved in bounded checks. No AI subsystem or provider selected; no claim of working AI. |
 | 21 | Maintenance/release | Incomplete | Pins/replay/build/update tooling and security review active.156 port/security triage, license/network inventory, Developer ID/notarization/DMG and authenticated updater remain release gates. |
 | 22 | Architecture/security rules | Maintained, continuing | One Chromium engine/native models, typed prefs, modular scene/media/notebook code, import validation and preserved security defenses. Every new module/patch still requires review. |
 | 23 | Execution order | In progress | A bounded motion/media milestones complete; B partial; C foundation; D/E/F/G partial; H incomplete. Engine-security baseline gates new native changes; independent qualification continues. |
@@ -233,3 +233,8 @@ whole-profile corruption, power loss and crash-atomic recovery remain unqualifie
 command access reuses upstream site-search and performance preferences; actual
 loopback alias navigation and normal-restart persistence checked. Memory settings
 are verified as settings, not proof of deactivation or measured resource savings.
+
+[Unconfigured service-shortcut evidence](../reports/verified/2026-10-25-service-shortcut-eligibility.json):
+Gemini built-in settings/exact/partial keyword routes gated; four real provider
+regressions and bounded normal/private/custom-engine/restart checks pass on114.
+No AI integration or complete network-service audit is claimed.
