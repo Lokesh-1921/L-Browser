@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "opt_in_suggestions_and_speculative_preloading_defaults",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "b9d524f7581bae7f9b0d0fda69c585cd14614ddb",
+  "native_tree": "af2a46aec611a3e1e82c52c914fbc7a4d1782e9b",
+  "patch_count": 115,
+  "series_sha256": "3ca0b4eba4fee87a828d24cf3e20e35798b50fdad9c3b44ac2e018176fd68547",
+  "change": "Only registered defaults changed: automatic search suggestions false; speculative page preloading Disabled. No migration, stored-value clearing, policy override or security bypass.",
+  "build": {
+    "actions": 4,
+    "seconds": 15.84,
+    "jobs": 2,
+    "native_arm64": true,
+    "configured_gn_check": true
+  },
+  "automated": {
+    "strict_replay": "115 patches to exact tree; source clean",
+    "project_validator": "PASS",
+    "root_tests": 171,
+    "root_tests_seconds": 11.163,
+    "netlog_summary_tests": 10,
+    "summary_boundary": "16MiB input bound; endpoint classifier opted in explicitly; aggregate counts only; hostile hosts/ports/userinfo/unreviewed paths and invalid CLI names tested"
+  },
+  "observed": {
+    "fresh_profile": "Separate marked empty-preference synthetic profile: native suggestions OFF and preload OFF. Local HTTP fixture rendered.",
+    "stored_choice": "Second marked synthetic profile seeded only suggestions true and preloading Standard. Native UI kept both ON/Standard; those exact choices persisted after normal Quit.",
+    "restart": "Fresh-default instance normally quit/relaunched; actual native suggestions/preload stayed OFF.",
+    "https": "Example Domain actual HTTPS document rendered after explicit navigation in restarted default instance.",
+    "search": "Explicit Google search reached a provider challenge; no search-result pass and no CAPTCHA/security bypass.",
+    "original_data": "No original-profile preferences were injected, cleared or migrated. Original profile bounded retention checks from114 remain prior evidence, not a115 retest."
+  },
+  "network_samples": {
+    "mode": "Native stripped NetLog, no cookies/credentials or raw-byte capture; ordinary exporter manually started and stopped. No external viewer/upload. These samples were not exporter-size-capped.",
+    "default": {
+      "bytes": 73525,
+      "sha256": "105057666dc1170e4af49fc452e24f2927275261a2cae59a54b27eb35d4171cb",
+      "events": 0,
+      "request_start_events": 0,
+      "reviewed_google_suggestion_start_events": 0,
+      "workload": "Two harmless pasted omnibox prefixes without Return; only local1-of-1 suggestion visible."
+    },
+    "explicit_opt_in": {
+      "bytes": 901481,
+      "sha256": "95651e7a43b5084d9c12b0f78b1b44100308ef835c484535e65f91ad98e72135",
+      "events": 4309,
+      "request_start_events": 19,
+      "reviewed_google_suggestion_start_events": 3,
+      "workload": "Same two pasted prefixes without Return plus a known loopback navigation to establish exporter activity. Remote suggestion rows appeared; one known fixture navigation request start recorded."
+    },
+    "interpretation": "Reviewed public HTTPS Google completion endpoint starts, not proven successful requests or transmitted payloads. Workloads differ by the positive-control navigation; no total-request or general network-absence comparison. Other providers/regions and all outbound callers remain unqualified."
+  },
+  "failures_and_limits": [
+    "Two8MiB-limited native exporter attempts returned no active recording and0-byte files. Source suggests bounded scratch-directory failure; root cause and clean-upstream comparison unqualified. Ordinary export worked; no permissions or sandbox changed.",
+    "Initial ad-hoc classification checked only /complete/search and missed the actual /complete/s endpoint. Corrected helper covers both exact public paths; final counts above supersede the local stale ad-hoc summary.",
+    "No timing-matched performance, all preloading paths, policy/extension/guest matrix or full private qualification. Existing upstream defaults and explicit user/policy choices retain their ordinary precedence.",
+    "No blanket telemetry-free, anonymity, blocker or release-readiness claim. Active155 pin and release gates unchanged."
+  ]
+}

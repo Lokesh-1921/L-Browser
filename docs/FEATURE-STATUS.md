@@ -238,3 +238,12 @@ are verified as settings, not proof of deactivation or measured resource savings
 Gemini built-in settings/exact/partial keyword routes gated; four real provider
 regressions and bounded normal/private/custom-engine/restart checks pass on114.
 No AI integration or complete network-service audit is claimed.
+
+[Opt-in network defaults evidence](../reports/verified/2026-10-25-opt-in-network-defaults.json):
+115 changes only registered defaults for automatic suggestions and speculative page
+preloading. Fresh native settings/restart and retained explicit opt-in choices
+checked; bounded exporter samples distinguish completion endpoint starts with an
+explicit positive control. No general network-absence or payload claim. Manual
+Google search hit a provider challenge; HTTPS Example Domain rendered. Native
+size-limited NetLog export failed twice; ordinary manually stopped export worked.
+Broader policy/private/provider/preloading and outbound attribution remain open.

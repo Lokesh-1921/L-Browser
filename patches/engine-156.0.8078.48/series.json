@@ -874,5 +874,12 @@
     "tree": "751edf98f943c5398536bbce54831d55164875cf",
     "sha256": "bcd432546795bcb9776339ab4e5d5559a921cde0a7c959189595d41cbc5ef150",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0115-opt-in-search-suggestions-and-page-preloading.patch",
+    "commit": "b9d524f7581bae7f9b0d0fda69c585cd14614ddb",
+    "tree": "af2a46aec611a3e1e82c52c914fbc7a4d1782e9b",
+    "sha256": "24b72e786d011d955e6d7232de4be497f1c631dc25f331d47d1197ab6e0fb79f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

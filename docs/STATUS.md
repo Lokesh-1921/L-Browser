@@ -5,32 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — service shortcut gate verified; checkpoint push pending
+## Live handoff — opt-in network defaults verified; checkpoint preparation
 
-- Root1e176cb confirmed pushed privately on codex/l-browser-native-redesign. Native114
-  2869d98944 captured/replayed exactly to751edf98f9; clean source. Product5/19.95s,
-  2jobs/full configured GN check. Four actual KeywordProvider cases PASS18ms after
-  proper standard launcher/local resource initialization; failed harness attempts
-  retained, no assertions suppressed. Project validator PASS;166 tooling tests reused.
-- Actual legacy settings/@gemini gate, normal/private, preserved custom-name engine
-  local query/Edit/Cancel, local @tabs and normal-restart persistence pass bounded.
-  Modern settings experiment/all AI entry/guest/VoiceOver/network audit open. No AI
-  provider/account/terms/data-sharing integration enabled; no user engine deleted.
-- Test instance31877 quit normally; owned original candidate32106 running source
-  Port1568-tab space/HTTPS and six snapshot choices. Singular one-tab label confirmed.
-  No build/download/test/replay/helper active. Original data/profile/Keychain retained.
+- Objective: continue all26 sections on private codex/l-browser-native-redesign;
+  macOS arm64/2 jobs, existing data/security/licenses retained; active155 unchanged.
+  Root3d2c99c pushed. Native115 b9d524f758 captured/replayed exactly toaf2a46aec6;
+  source clean. Product4 actions/15.84s/full configured GN check. Validator and171
+  root tests PASS (11.163s), including10 aggregate-only NetLog helper checks.
+- Fresh isolated defaults: suggestions OFF and speculative page preload OFF in
+  native settings and after normal restart. Separate explicit opt-in fixture kept
+  ON/Standard and persisted it. Local HTTP and restarted HTTPS Example Domain
+  rendered. Explicit Google search reached a provider challenge; results unverified,
+  no bypass. Original profile unchanged;114 retention evidence remains prior-only.
+- Actual stripped native captures: default two harmless unsubmitted prefixes had0
+  events; positive opt-in sample had4309events/19request starts, including3 exact
+  reviewed Google completion endpoint starts and known fixture navigation. Remote
+  suggestion rows appeared only in positive sample. Not proof of general absence,
+  payload content, all providers or identical workloads. Aggregate evidence:
+  reports/verified/2026-10-25-opt-in-network-defaults.json.
+- Two size-limited exporter attempts failed0bytes; ordinary manually stopped export
+  worked. Bounded scratch-directory cause remains unqualified. No sandbox change.
+  Raw owner-only captures stay outsideGit under ~/project-l-work/logs/
+  network-audit-privacy-defaults-115/. No capture active. Earlier local ad-hoc summary
+  missed /complete/s; final reviewed helper counts supersede it. No raw values inGit.
+- Test browser35756 quit normally; exit verified. No build/download/test/replay/helper.
   Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before use.
-- Root114 patch/manifest + evidence/architecture/testing/registry/STATUS uncommitted.
-  Exact next: staged private-data/artifact/diff + remote/private checks, normal commit/
-  push; then continue privacy defaults/network qualification. Inspect native search
-  suggestion/preload preference registration and preserve explicit saved choices;
-  no claim that those defaults implement blocking or a telemetry-free browser.
-- Logs ~/project-l-work/logs/engine-156-service-shortcut-{tests,tests-final,
-  tests-resources,build,launch,restart,original-launch}.log + engine-156-port-replay.json.
-  Raw captures ignored. Full26 registry remains partial; blocker/archive/Quick Peek/
-  crash/accessibility/release/security gates open. Active155 unchanged; no new setup/
-  checkout/key/license/visibility/security/public-release changes.
-  Original idle launch: python3 scripts/engine_port.py launch.
+  Logs engine-156-private-defaults-{build,launch,optin-launch,restart,root-tests}.log
+  and engine-156-port-replay.json outsideGit. Local screenshot ignored.
+- Next: audit/stage/commit/push115 evidence, patch/manifest, helper/tests/docs. Then
+  continue native protection policy integration or independent remaining core work;
+  production blocker/site controls/lists/private semantics, GPC, Quick Peek, full
+  accessibility and release security gates remain incomplete. No duplicate setup.
+  Guarded normal launch when idle: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
