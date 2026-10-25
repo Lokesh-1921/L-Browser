@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "unconfigured_builtin_service_shortcut_gate",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "2869d989446ec59d6c1687a56553549158ef246b",
+  "native_tree": "751edf98f943c5398536bbce54831d55164875cf",
+  "patch_count": 114,
+  "series_sha256": "0090188e9f8a01a1ec6612f2c3aba70e55cab28486b2757c35559f133c4a0134",
+  "cause": "Native search settings still offered built-in Gemini even though no browser provider/account/terms/data-sharing integration was selected. Featured suggestions and exact/partial keyword paths had separate eligibility gates.",
+  "fix": "One closed product capability gates the Chrome autocomplete client and settings legacy/modern lists by built-in starter-pack ID. KeywordProvider exact lookup and partial/exact suggestions honor the client eligibility. Stored records and user-defined engines are not removed or rewritten.",
+  "build": {
+    "actions": 5,
+    "seconds": 19.95,
+    "jobs": 2,
+    "native_arm64": true,
+    "configured_gn_check": true
+  },
+  "automated": {
+    "real_keyword_provider_cases": 4,
+    "passed": 4,
+    "milliseconds": 18,
+    "coverage": [
+      "Disabled built-in exact lookup while retained in model; configured test client can resolve it",
+      "Custom engine with identical name/keyword still usable",
+      "Local tab/bookmark/history scopes remain eligible",
+      "Exact and partial suggestions obey provider eligibility"
+    ],
+    "harness": "Standard serial Chromium unit launcher and declared local generated string pack",
+    "strict_replay": "114 patches to exact tree; worktree unchanged",
+    "project_validator": "PASS",
+    "tooling_regression": "166 tests passed earlier in this integration; no Python edits since"
+  },
+  "observed": {
+    "settings": "Built-in @gemini absent; local tab/bookmark/history rows and existing lqa engine remained.",
+    "regular_keyword": "Typing @gemini and Tab selected ordinary search suggestions, never entered service keyword mode. No service query submitted.",
+    "custom_engine": "Explicitly added a synthetic custom engine named Gemini/local-gemini with loopback query template. It remained listed, entered native keyword mode and rendered the exact local destination. Edit opened its correct name/keyword/template after filtering; Cancel kept it.",
+    "local_tabs": "Native @tabs found and activated the other real fixture tab; its unused new tab was removed by upstream switch behavior.",
+    "private": "Fresh private @gemini plus Tab remained ordinary search, with clear Incognito state. Test closed.",
+    "restart": "Normal Quit/relaunch retained custom and local engines and built-in exclusion after model load.",
+    "original_profile": "After closing synthetic instance, guarded original candidate launch restored Port156 eight-tab space/HTTPS, six snapshot choices and the corrected singular one-tab label. No fault values or alias/memory changes injected into original profile."
+  },
+  "failed_attempts": [
+    "First focused executable omitted the standard test launcher; test-only service constructor CHECK_IS_TEST stopped it. Fixed harness rather than disabling assertion.",
+    "Next harness lacked ResourceBundle required by enabled suggestion formatting; proper declared generated pack added. Final four tests passed.",
+    "CUA text truncation/focus invalidation corrected by reading actual fields, rebinding the same verified test process and validating complete local template before Add; discarded screenshots are not proof."
+  ],
+  "limits": [
+    "Legacy list path has actual runtime coverage; modern categorized path changed in source but its experiment/runtime matrix is unverified.",
+    "No AI subsystem, provider, account or terms enabled. Ordinary user navigation to external websites is unaffected.",
+    "Upstream suggestions/preloading and broader outbound/service entry audit remain open.",
+    "Guest/VoiceOver/policy/extension keyword interactions and full26 product brief remain incomplete."
+  ]
+}

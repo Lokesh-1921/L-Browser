@@ -853,5 +853,33 @@
     "tree": "1a6f2d0c0eda55c1154c4d645cab9c5fdef4fae2",
     "sha256": "ff5f4efce58776ea0a71945a2f54ebd227050ad85cc9a5df9572530cd3edcd59",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0112-single-page-session-collection-labels.patch",
+    "commit": "89de3859d84875410db1e5b88ce3154b5a4d7ca1",
+    "tree": "e9a616b551d09ab7689ed8e7f59cf964bab59171",
+    "sha256": "ed4ca3797dde8300168feb0cd41f0aee1bf9dd445b6cd1bcc2795cfdaf9886f6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0113-native-search-and-memory-settings-commands.patch",
+    "commit": "e8383c65c9346cd25a7fca26971a67a2b500c1ca",
+    "tree": "3d30d9585314fb613e50fa6e1188931a9914dea8",
+    "sha256": "38617ff1017b13ff50bf041c36722c76e15fd22d739119d133f58415f8e67dd1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0114-unconfigured-service-shortcut-eligibility.patch",
+    "commit": "2869d989446ec59d6c1687a56553549158ef246b",
+    "tree": "751edf98f943c5398536bbce54831d55164875cf",
+    "sha256": "bcd432546795bcb9776339ab4e5d5559a921cde0a7c959189595d41cbc5ef150",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0115-opt-in-search-suggestions-and-page-preloading.patch",
+    "commit": "b9d524f7581bae7f9b0d0fda69c585cd14614ddb",
+    "tree": "af2a46aec611a3e1e82c52c914fbc7a4d1782e9b",
+    "sha256": "24b72e786d011d955e6d7232de4be497f1c631dc25f331d47d1197ab6e0fb79f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

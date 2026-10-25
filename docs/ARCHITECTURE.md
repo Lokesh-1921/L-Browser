@@ -640,3 +640,14 @@ the complete document before one SetDict. Normal PrefService disk persistence is
 retained; this does not add a crash-atomic journal, repair a corrupt parent node,
 guarantee power-loss recovery or permit private/guest callers. The native UI still
 checks regular-profile admission separately. No reset discards unavailable data.
+
+## Built-in service shortcut admission —25 October candidate156
+
+`services::GeminiShortcutConfigured()` remains closed pending an explicit provider/
+account/terms/data-sharing integration decision. Chrome autocomplete and native
+settings legacy/categorized lists use that admission; KeywordProvider reuses the
+client gate for exact lookup and suggestion pruning. Filtering uses upstream stable
+starter-pack IDs, never display names or URL substrings. It does not delete stored
+entries or affect a user engine with the same name/keyword. Original templates,
+local scopes, default search and ordinary website navigation retain their models.
+The modern settings experiment and wider optional-service audit remain unqualified.

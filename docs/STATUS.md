@@ -5,36 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — storage repair verified; checkpoint push pending
+## Live handoff — opt-in network defaults verified; checkpoint preparation
 
-- Scoped snapshot checkpointfea0ca0 confirmed pushed privately on current branch
-  codex/l-browser-native-redesign. Native1117a47cbdd7f captured/replayed to exact
-  tree1a6f2d0c0e; active155 unchanged. No setup/new checkout/data/license/visibility/
-  security changes. Native source clean. All26 registry still partial.
-- New fail-closed snapshot store module refuses wrong-type/default fallback,
-  unavailable/read-only/policy data and stale/nonsequential writes.11 PrefService
-  tests PASS5ms;166 root tests PASS10.175s,18 focused tool tests PASS; validator PASS.
-  First fixture setter misuse DCHECK recorded, corrected without assertion suppression.
-- Product1103actions17.05s;1113/17.46s,2jobs/full configured GN check. Actual isolated
-  wrong-type/future GUI refused mutations with eligible HTTPS pages, exact seeds
-  retained after normal quits.111 explains unavailable lists. No existing profile
-  fault-injected. Guarded --test-profile launcher isolates marked synthetic fixtures.
-- Existing library retained; real new save/Delete to recovery/Recover succeeded;
-  normal restart retained six choices/exact new URL, original8-tab source/HTTPS.
-  Private query omitted snapshots; private test closed. Broader crash/power-loss/
-  parent corruption/VoiceOver and all26 remaining acceptance stay open.
-- Candidate24489 running original source only. No build/download/test/replay/helper.
-  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before reuse.
-  New fault profiles retained outsideGit. Logs ~/project-l-work/logs/engine-156-
-  snapshot-store-{tests,tests-retry,tests-final,build,copy-build,normal-launch,normal-restart}.log;
-  snapshot-{wrong-type,future,future-copy}-launch.log, snapshot-root-tests.log,
-  snapshot-profile-tests.log and engine-156-port-replay.json. Raw captures ignored.
-- Root pending:110–111 patches/manifest, guarded test-profile tool/tests, evidence/docs.
-  Exact next: staged private-data/artifact/diff audit, current remote/private check,
-  normal commit/push; then add native command access to existing search-engine/site
-  alias and memory-saver settings and verify on separately marked synthetic data.
-  No fake resource limits, duplicated lifecycle implementation or private settings leak.
-  Launch existing candidate when idle: python3 scripts/engine_port.py launch.
+- Objective: continue all26 sections on private codex/l-browser-native-redesign;
+  macOS arm64/2 jobs, existing data/security/licenses retained; active155 unchanged.
+  Root3d2c99c pushed. Native115 b9d524f758 captured/replayed exactly toaf2a46aec6;
+  source clean. Product4 actions/15.84s/full configured GN check. Validator and171
+  root tests PASS (11.163s), including10 aggregate-only NetLog helper checks.
+- Fresh isolated defaults: suggestions OFF and speculative page preload OFF in
+  native settings and after normal restart. Separate explicit opt-in fixture kept
+  ON/Standard and persisted it. Local HTTP and restarted HTTPS Example Domain
+  rendered. Explicit Google search reached a provider challenge; results unverified,
+  no bypass. Original profile unchanged;114 retention evidence remains prior-only.
+- Actual stripped native captures: default two harmless unsubmitted prefixes had0
+  events; positive opt-in sample had4309events/19request starts, including3 exact
+  reviewed Google completion endpoint starts and known fixture navigation. Remote
+  suggestion rows appeared only in positive sample. Not proof of general absence,
+  payload content, all providers or identical workloads. Aggregate evidence:
+  reports/verified/2026-10-25-opt-in-network-defaults.json.
+- Two size-limited exporter attempts failed0bytes; ordinary manually stopped export
+  worked. Bounded scratch-directory cause remains unqualified. No sandbox change.
+  Raw owner-only captures stay outsideGit under ~/project-l-work/logs/
+  network-audit-privacy-defaults-115/. No capture active. Earlier local ad-hoc summary
+  missed /complete/s; final reviewed helper counts supersede it. No raw values inGit.
+- Test browser35756 quit normally; exit verified. No build/download/test/replay/helper.
+  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before use.
+  Logs engine-156-private-defaults-{build,launch,optin-launch,restart,root-tests}.log
+  and engine-156-port-replay.json outsideGit. Local screenshot ignored.
+- Next: audit/stage/commit/push115 evidence, patch/manifest, helper/tests/docs. Then
+  continue native protection policy integration or independent remaining core work;
+  production blocker/site controls/lists/private semantics, GPC, Quick Peek, full
+  accessibility and release security gates remain incomplete. No duplicate setup.
+  Guarded normal launch when idle: python3 scripts/engine_port.py launch.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

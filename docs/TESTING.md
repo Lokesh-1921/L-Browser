@@ -605,3 +605,34 @@ controls and unchanged source page. Quit normally and compare only the artificia
 snapshot subtree against its seed. Preserve that fixture for inspection. Also test
 the normal candidate's stored library and new save/recovery after the guard change.
 Never commit Preferences, snapshots, URLs from user sessions or raw local logs.
+
+##156 native site-search and memory settings
+
+In a marked synthetic regular profile, Shift+Cmd+P → Search engines and site search
+aliases → Return opens the existing editor. Add an explicitly local loopback query
+template and harmless keyword; confirm keyword recognition, Tab, query and Return
+navigate to the exact fixture URL. Do not submit sensitive queries or change the
+user's default provider. Native omnibox keyword execution is distinct from command
+search: this milestone does not implement an alias-result provider there.
+
+Query Memory saver → Return. In the test profile only, choose enabled/mode and a
+keep-active test site. Normal Quit/relaunch must retain these values and the alias.
+Private/guest command providers must omit both editors. This does not qualify
+automatic deactivation, unsaved-form/media/capture exclusions, memory gains or
+battery use; those require independent protected-activity fixtures/measurements.
+Transient command overlays can close when automation changes native focus: batch
+query/Return before returning to another app, and verify actual navigation afterward.
+
+##156 unconfigured built-in service shortcut
+
+Build/run `//project_l:service_shortcuts_tests` with two jobs. The focused executable
+uses actual KeywordProvider/TemplateURLService test fixtures, the standard serial
+unit launcher and a declared generated local string pack. No test assertion is
+disabled. Cases separate built-in eligibility from custom engines/local scopes.
+
+In the marked synthetic profile, verify no built-in @gemini row or service keyword
+mode. Add only a local fixture engine with the same display name and a distinct
+synthetic keyword; verify exact destination, Edit/Cancel mapping and normal restart.
+Private @gemini must not enter the unavailable service. Keep ordinary URL/search
+behavior: do not block website navigation or delete user-created engines by name.
+The categorized settings experiment needs separate runtime acceptance.
