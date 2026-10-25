@@ -36,6 +36,34 @@ class EnginePortSafetyTests(unittest.TestCase):
     def save(self, entries):
         (self.folder / 'series.json').write_text(json.dumps(entries))
 
+    def test_diagnostic_capture_uses_unique_owner_only_files(self):
+        first = engine_port.test_stderr_file(self.root, 'native-check')
+        first.write_text('retained local diagnostic')
+        second = engine_port.test_stderr_file(self.root, 'native-check')
+        self.assertNotEqual(first, second)
+        self.assertEqual(first.read_text(), 'retained local diagnostic')
+        self.assertEqual(first.parent, self.root / 'logs')
+        self.assertEqual(stat.S_IMODE(second.stat().st_mode), 0o600)
+
+    def test_diagnostic_capture_rejects_unsafe_labels_and_symlink_directory(self):
+        for label in [None, '', '../private', 'a/b', 'A', 'x' * 41]:
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                engine_port.test_stderr_file(self.root, label)
+        target = self.root / 'retained'
+        target.mkdir()
+        (self.root / 'logs').symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            engine_port.test_stderr_file(self.root, 'native-check')
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_diagnostic_cli_requires_explicit_synthetic_launch(self):
+        for args in [['launch'], ['build', '--test-profile', 'fixture'], ['inspect']]:
+            with self.subTest(args=args), patch.object(sys, 'argv', ['engine_port.py', *args, '--capture-test-stderr']), \
+                 patch('sys.stderr'), patch.object(engine_update, 'candidate') as candidate:
+                self.assertEqual(engine_port.main(), 1)
+                candidate.assert_not_called()
+
+
     def test_exact_port_series_is_read_without_mutation(self):
         before = self.patch.read_bytes()
         manifest, entries = engine_port.reviewed_series(self.data, self.root)

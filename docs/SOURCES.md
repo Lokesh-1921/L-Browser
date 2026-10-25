@@ -173,3 +173,20 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   speculative preloading is configurable; disabled-default settings alone do not
   prove every preconnect/prefetch path is absent. Pinned profile/preloading registry
   source determines defaults; no saved choices or policies are rewritten.
+
+## Native network-policy integration —25 October 2026
+
+- [Chromium DNR reference](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest):
+  session/static/dynamic lifecycle, atomic rule validation, resource/domain/top-domain
+  conditions and precedence. Browser source at156.0.8078.48 is authoritative for
+  RulesMonitorService/ApiCallQueue/verified matcher install, component/private policy
+  and loader lifetime. Request-start absence alone is not a block verdict.
+- [Peter Lowe list overview](https://pgl.yoyo.org/as/) permits combination/reposting;
+  [inclusion policy](https://pgl.yoyo.org/as/policy.php) explains dedicated domains
+  and validation. No explicit definitive commercial redistribution grant was
+  established for the exact prospective artifact; the site's separate
+  [McRae terms](https://pgl.yoyo.org/license/) apply only to works marked that way
+  and contain a commercial restriction. Applicability unresolved: no list was
+  incorporated, stored as a build input or relabeled public domain. Proceed with original
+  local fixture data while a separately licensed, reproducible production pack is
+  evaluated. No original L Browser contribution license was changed.

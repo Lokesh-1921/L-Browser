@@ -198,7 +198,22 @@ def profile(work, data, test_label=None):
     return path
 
 
-def launch(work, data, test_label=None):
+def test_stderr_file(work, test_label):
+    if not isinstance(test_label, str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,39}', test_label):
+        raise ValueError('Diagnostic capture requires a bounded synthetic-test label')
+    folder = work / 'logs'
+    if folder.resolve() != folder:
+        raise ValueError('Diagnostic log directory symlink refused')
+    folder.mkdir(exist_ok=True, mode=0o700)
+    with tempfile.NamedTemporaryFile(dir=folder, prefix='engine-port-test-' + test_label + '-',
+                                     suffix='.stderr.log', delete=False) as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        return Path(stream.name)
+
+
+def launch(work, data, test_label=None, capture_test_stderr=False):
+    if capture_test_stderr and test_label is None:
+        raise ValueError('Diagnostic capture is restricted to separately marked synthetic profiles')
     engine_update.require_idle(work)
     src, output, manifest, series = context(work, data)
     configuration = product.product_config()
@@ -225,8 +240,13 @@ def launch(work, data, test_label=None):
     owned = profile(work, data, test_label)
     log = work / 'logs/engine-port-launch.log'
     log.parent.mkdir(exist_ok=True, mode=0o700)
-    command = ['/usr/bin/open', '-n', '-a', str(app), '--args', '--user-data-dir=' + str(owned),
-               '--no-default-browser-check', 'chrome://newtab/']
+    command = ['/usr/bin/open', '-n', '-a', str(app)]
+    if capture_test_stderr:
+        diagnostic = test_stderr_file(work, test_label)
+        command += ['--stderr', str(diagnostic)]
+        print('Local synthetic-profile stderr file: ' + str(diagnostic))
+    command += ['--args', '--user-data-dir=' + str(owned),
+                '--no-default-browser-check', 'chrome://newtab/']
     with log.open('ab') as stream:
         os.fchmod(stream.fileno(), 0o600)
         subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT,
@@ -239,8 +259,11 @@ def main():
     parser.add_argument('action', choices=['inspect', 'build', 'launch'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
     parser.add_argument('--test-profile', help='Launch only: separately marked synthetic-test profile label; never copies the existing profile')
+    parser.add_argument('--capture-test-stderr', action='store_true', help='Launch only: owner-only local stderr file for a separately marked synthetic profile; never uploaded')
     args = parser.parse_args()
     try:
+        if args.capture_test_stderr and (args.action != 'launch' or args.test_profile is None):
+            raise ValueError('--capture-test-stderr requires launch and --test-profile')
         if args.test_profile is not None and args.action != 'launch':
             raise ValueError('--test-profile is for launch only')
         if (platform.system(), platform.machine()) != ('Darwin', 'arm64'):
@@ -257,7 +280,7 @@ def main():
                 if args.action == 'build':
                     build(work, data)
                 else:
-                    launch(work, data, args.test_profile)
+                    launch(work, data, args.test_profile, args.capture_test_stderr)
         return 0
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print('STOP: ' + str(error) + '. Preserve source/output and inspect logs.', file=sys.stderr)

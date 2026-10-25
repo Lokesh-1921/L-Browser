@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "kind": "browser_owned_network_policy_foundation_and_native_popup_fallback",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "0a70a597e11d087e75942af16e9d2d7f89ec2407",
+  "native_tree": "4374caf501ac2cd0e0caa42369e26e04cc55090a",
+  "patch_count": 119,
+  "series_sha256": "bc43dbee9e20d4e186188e83ee6af19b74a565997343fff45996ef98ce898da9",
+  "scope": "Original local domain-policy foundation only; no production protection center, bundled provider list, cosmetic filter, remote update or real-site blocking claim. Default empty/off; private requests deliberately excluded.",
+  "implementation": {
+    "schema": "Version1 complete dictionary: mode off/third-party/subresources, blocked_domains (4096), site_exceptions (128). Canonical domains/IPs only; public/private suffix-wide, duplicate, executable, malformed and future values rejected.",
+    "matcher": "Existing browser-owned component and Chromium DNR session-rule manager. One fixed block action, never main-frame, no regex/redirect/header modification or script. Top-domain exceptions.",
+    "lifetime": "Owned by ComponentLoader, observer/weak callback cleanup at Shutdown/unload/reload; declared matcher factory dependency; coalesced updates. Error messages omit input values.",
+    "persistence": "Unsynced regular-profile policy; valid policy reinstalled at startup. Session rules are not persisted; invalid startup installs nothing, no last-known-good journal. Rejected replacement retains prior current-session rules only."
+  },
+  "builds": {
+    "policy117": {
+      "steps": 27,
+      "seconds": 49.8,
+      "jobs": 2,
+      "configured_gn_check": true
+    },
+    "popup118": "Failed unreachable-code warning; preserved, corrected with conditional compilation, no warning suppression.",
+    "final119": {
+      "steps": 2,
+      "seconds": 24.32,
+      "jobs": 2,
+      "configured_gn_check": true,
+      "arm64": true
+    }
+  },
+  "automated": {
+    "native_model_cases": 10,
+    "passed": 10,
+    "milliseconds": 1,
+    "root_tests": 174,
+    "root_tests_seconds": 10.816,
+    "focused_launch_safety_cases": 21,
+    "fixture_server_cases": 8,
+    "strict_replay": "119 patches to exact tree; source worktree unchanged",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "default_off": "Owned empty-policy fixture: all8 client cases succeed,9 received labels (3 first-party,6 cross-host). Worker generated/cache responses and both network fetches succeeded;2 network labels.",
+    "third_party": "Only localhost blocked, from127.0.0.1 top site. Allowed/first-party-tracker/redirect labels retained (3); cross-host fetch/redirect/script/image/frame/WebSocket failed or rendered an error and their6 labels absent. Frame load alone not treated as success. Same result after normal restart on119.",
+    "worker": "First-party worker fetch retained1 label; cross-host worker fetch failed and its label absent. Generated/CacheStorage responses stay outside this network hook and still succeed.",
+    "private": "Private requests9/worker2 labels on117; private requests9 again on119. The regular policy is not applied or presented as private protection.",
+    "top_site_exception": "Explicit127.0.0.1 exception restored9 request labels and2 worker-network labels after normal restart.",
+    "subresources": "From unlisted127 top site,3 ordinary labels remained. Direct localhost main document rendered; native DevTools showed app.js and favicon ERR_BLOCKED_BY_CLIENT, demonstrating first-party subresource block without blocking main-frame navigation.",
+    "future_document": "Version2 with otherwise active-looking subresource/domain fields was rejected:9 baseline request labels; after normal Quit the exact future document remained, no reset/migration/partial installation.",
+    "popup_fallback": "Two earlier cold address submissions aborted in unchanged upstream ValidatePopupState/IsPopupOpen.119 selects upstream Views popup onMac; assertions/controllers/providers retained. Rapid cold submissions, fresh normal window, native suggestion acceptance, private navigation and HTTPS Example Domain passed bounded checks. Underlying optional WebUI race not repaired or fully diagnosed.",
+    "original_profile": "Guarded original candidate launch retained focused Port1568-tab group, horizontal mode, HTTPS document and all6 snapshot entries (including singular1tab). Panel closed without writes; normal Quit. Old loopback fixture tabs show network errors because their old fixture servers are no longer running, not a protection verdict."
+  },
+  "diagnostics": "Optional launch-only --capture-test-stderr requires separately marked synthetic profile; unique owner-only file outsideGit via LaunchServices. Unsafe label/directory/symlink/mode and file-preservation checks; no remote viewer/upload. Raw captures, crashes, logs, media and all profiles excluded.",
+  "limitations": [
+    "No production lists/claim, cosmetic filtering, site-center UI, decision counters, authenticated updates or rollback. Maintained-list exact license/provenance remains a separate gate.",
+    "Live policy-change/coalescing/reload/unload races, all profile/policy/guest cases, high volume, actual matcher overhead and full private support are unqualified.",
+    "Main-frame blocking intentionally absent. Worker-generated/CacheStorage responses are not blocked by this hook. Domain exceptions span subdomains/ports according to native matching; no account isolation.",
+    "Native popup fallback changes presentation only; wider IME, keyboard layouts, accessibility, fullscreen, theme/extension and OS matrix remains open. No assertion/security disabled.",
+    "Active155 pin, release security gates, proprietary contribution license and repository visibility unchanged. Full26 sections remain partial."
+  ]
+}

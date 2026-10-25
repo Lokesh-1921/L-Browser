@@ -881,5 +881,33 @@
     "tree": "af2a46aec611a3e1e82c52c914fbc7a4d1782e9b",
     "sha256": "24b72e786d011d955e6d7232de4be497f1c631dc25f331d47d1197ab6e0fb79f",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0116-bounded-domain-protection-policy.patch",
+    "commit": "7c26ead617968726e11678cd98be21f15eba9b1b",
+    "tree": "4de2f00caad538557623134e3e3602a417b5f38a",
+    "sha256": "ecf27fcaa93a595950ffec975306801ffa0d902514c8ad5e96bfe44a6ff35a68",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0117-native-network-session-policy-adapter.patch",
+    "commit": "c38d4db57af79e9d7e90a8ea43c743d9bd699775",
+    "tree": "b276351aea734a96ba31fd6799bd1c8cc6c3bf05",
+    "sha256": "295adcd5cb6cd551e165dcfc5e3ca1246efc55891e7684ed497c81ebce859f43",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0118-native-views-omnibox-presentation.patch",
+    "commit": "92534f7056ff6e8b6cb1e78614256cb2e121b037",
+    "tree": "b6d15ecdadeebcc12dc78736c9143a2091b58d10",
+    "sha256": "0f28da4caece9e827145ffb7fd50c2e2069d8f0e47ed1eebe5d3e2ac9a43b354",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0119-compile-selected-popup-policy.patch",
+    "commit": "0a70a597e11d087e75942af16e9d2d7f89ec2407",
+    "tree": "4374caf501ac2cd0e0caa42369e26e04cc55090a",
+    "sha256": "f41a1cf9ad3e0321a6ab860c6d47f9a6f804d330d330615d4d4298e37036495e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

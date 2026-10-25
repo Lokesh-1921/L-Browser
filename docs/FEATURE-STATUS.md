@@ -1,11 +1,11 @@
-# Native feature audit — updated24 October 2026
+# Native feature audit — updated25 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
-## All26 master sections — acceptance snapshot,24 October
+## All26 master sections — acceptance snapshot,25 October
 
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
@@ -15,11 +15,11 @@ The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 114-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 119-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
-| 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
-| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
+| 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics, decision counters and authenticated update/rollback remain missing. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Candidate115 opt-in suggestion/preload defaults and preserved explicit choices verified separately. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Wrong-type/future preference GUI refusal and11 storage-admission cases now pass bounded checks. Organization/split restoration, broad crash/corruption/interrupted writes and archive remain unfinished. |
@@ -247,3 +247,14 @@ explicit positive control. No general network-absence or payload claim. Manual
 Google search hit a provider challenge; HTTPS Example Domain rendered. Native
 size-limited NetLog export failed twice; ordinary manually stopped export worked.
 Broader policy/private/provider/preloading and outbound attribution remain open.
+
+[Native policy adapter evidence](../reports/verified/2026-10-25-native-network-policy.json):
+original local-domain policy installed by the browser-owned DNR component, with
+actual controlled request/worker differences, top-site exception, normal restart,
+private exclusion and future-document preservation. Ten native model cases pass;
+no production list, privacy center, cosmetic filter, blocked-ad counter or safe
+remote updater is claimed. Native119 uses the upstream Views omnibox onMac after
+two cold WebUI-popup validation aborts; bounded rapid/new-window/private/HTTPS
+checks pass, underlying optional WebUI race remains unqualified.174 tooling tests
+are distinct from those observed browser checks. Original8-tab space and6 snapshot
+entries retained; all26 whole-section completion states remain partial/maintained.

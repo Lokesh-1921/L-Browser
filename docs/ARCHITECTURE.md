@@ -651,3 +651,43 @@ starter-pack IDs, never display names or URL substrings. It does not delete stor
 entries or affect a user engine with the same name/keyword. Original templates,
 local scopes, default search and ordinary website navigation retain their models.
 The modern settings experiment and wider optional-service audit remain unqualified.
+
+### Native local domain-policy seam —25 October 2026
+
+Candidate116–117 adds `project_l/network_protection_policy.{h,cc}` and a small
+ComponentLoader-owned `LBrowserNetworkPolicy`. The profile-local, unsynced
+`l_browser.protection.network_policy` default is an empty dictionary (off).
+Explicit version1 documents contain only mode (`off`, `third-party`, `subresources`),
+blocked_domains and site_exceptions. Lists are bounded4096/128; canonical ASCII
+host validation, labels/lengths, duplicate rejection and Chromium public/private
+suffix checks prevent accidental registry-wide entries. Explicit local hosts and
+canonical IPv4 are supported for local services. No source list/provider is bundled.
+
+The adapter constructs one fixed block rule; it cannot install redirects, header
+modification, regex, scriptlets, arbitrary DNR operations or main-frame blocking.
+Request-domain matching includes subdomains. Third-party classification belongs to
+Chromium's native matcher. Site exceptions use156's top-domain condition, not just
+the immediate initiator. A complete policy is validated before calling the existing
+RulesMonitorService's atomic session-rule update. Changes coalesce while an update
+is active; callbacks are weak, observers removed on loader Shutdown, and state
+reset before own-component reload/unload. Factory dependencies declare the matcher
+lifetime. Native parser/update errors never echo domains or imported diagnostic text.
+
+Malformed, wrong-type or future documents are preserved and not partially applied.
+A rejected replacement leaves the current session rules; session rules do not
+survive restart and there is no last-known-good journal yet. Invalid startup policy
+therefore installs nothing. No protected-state UI claim can be made from a saved
+mode alone. No dynamic-rule persistence, remote download, update key, third-party
+source, background worker or extra extension permission is added. The existing
+incognito-not-allowed boundary remains: private traffic is deliberately unfiltered
+at this stage, not silently claimed protected. Site-center UI, actual decision
+counters, production lists/cosmetics, update validation/rollback and wider private,
+profile/policy/performance qualification remain required.
+
+Native116 model tests passed10 cases.117 product build and exact replay passed;
+actual local normal/private request and worker tests have bounded evidence in
+STATUS. Cold WebUI-omnibox navigation failed twice in unchanged upstream state
+validation;118 selects Chromium's existing Views popup for native macOS presentation
+rather than relaxing assertions or adding delays. This is a presentation fallback,
+not a claim to have repaired the underlying optional WebUI race. Runtime repair
+checks now pass in bounded scope on119; no protection UI is exposed yet.

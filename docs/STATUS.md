@@ -5,38 +5,49 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — opt-in network defaults verified; checkpoint preparation
+## Live handoff — native network-policy foundation verified; checkpoint preparation
 
-- Objective: continue all26 sections on private codex/l-browser-native-redesign;
-  macOS arm64/2 jobs, existing data/security/licenses retained; active155 unchanged.
-  Root3d2c99c pushed. Native115 b9d524f758 captured/replayed exactly toaf2a46aec6;
-  source clean. Product4 actions/15.84s/full configured GN check. Validator and171
-  root tests PASS (11.163s), including10 aggregate-only NetLog helper checks.
-- Fresh isolated defaults: suggestions OFF and speculative page preload OFF in
-  native settings and after normal restart. Separate explicit opt-in fixture kept
-  ON/Standard and persisted it. Local HTTP and restarted HTTPS Example Domain
-  rendered. Explicit Google search reached a provider challenge; results unverified,
-  no bypass. Original profile unchanged;114 retention evidence remains prior-only.
-- Actual stripped native captures: default two harmless unsubmitted prefixes had0
-  events; positive opt-in sample had4309events/19request starts, including3 exact
-  reviewed Google completion endpoint starts and known fixture navigation. Remote
-  suggestion rows appeared only in positive sample. Not proof of general absence,
-  payload content, all providers or identical workloads. Aggregate evidence:
-  reports/verified/2026-10-25-opt-in-network-defaults.json.
-- Two size-limited exporter attempts failed0bytes; ordinary manually stopped export
-  worked. Bounded scratch-directory cause remains unqualified. No sandbox change.
-  Raw owner-only captures stay outsideGit under ~/project-l-work/logs/
-  network-audit-privacy-defaults-115/. No capture active. Earlier local ad-hoc summary
-  missed /complete/s; final reviewed helper counts supersede it. No raw values inGit.
-- Test browser35756 quit normally; exit verified. No build/download/test/replay/helper.
-  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before use.
-  Logs engine-156-private-defaults-{build,launch,optin-launch,restart,root-tests}.log
-  and engine-156-port-replay.json outsideGit. Local screenshot ignored.
-- Next: audit/stage/commit/push115 evidence, patch/manifest, helper/tests/docs. Then
-  continue native protection policy integration or independent remaining core work;
-  production blocker/site controls/lists/private semantics, GPC, Quick Peek, full
-  accessibility and release security gates remain incomplete. No duplicate setup.
-  Guarded normal launch when idle: python3 scripts/engine_port.py launch.
+- Objective all26 sections, private codex/l-browser-native-redesign, Mac arm64/2jobs,
+  existing checkout/data/Keychain/license/security preserved, active155 unchanged.
+  Root247ccee privacy-default push CONFIRMED. Native119 (0a70a597e1) captured/replayed
+  exactly to4374caf501ac; source clean. Product11727steps/49.80s, final1192/24.32s,
+  full configured GN check. Native model10PASS1ms; root174PASS10.816s; launch21/
+  fixture8focused cases PASS; validator PASS. No source setup/download/pin promotion.
+- Native default-off version1 domain policy now feeds existing own component/DNR
+  session matcher. Actual original fixture: baseline9request/2worker labels;
+  third-party localhost3/1, generated/cache responses kept; top-site exception9/2;
+  private9/2 (119 request9 repeated). Normal119 restart reinstalled3request policy.
+  Subresources mode kept main localhost document; native DevTools explicitly showed
+  first-party app.js/favicon ERR_BLOCKED_BY_CLIENT. Future version2 rejected/all9
+  baseline labels and exact raw synthetic document retained after normal Quit.
+  No production blocker/list/cosmetics/center/counters/update/rollback claim.
+- Two117cold navigation attempts aborted in unchanged upstream WebUI popup state
+  validation.118 presentation selection failed on unreachable-code warning;119
+  conditional compilation corrected it without suppression. Upstream Views popup
+  now used onMac with checks/controllers/providers intact. Rapid cold/restart/new-
+  window/private navigation, native suggestions and HTTPS passed bounded checks.
+  Underlying optional WebUI race unqualified; screenshots ignored reports/local/
+  engine-156-product/{native-views-omnibox,subresource-devtools,original-profile}-119.png.
+- Guarded original candidate119 restored horizontal Port1568-tab group, HTTPS and
+  all6 snapshot entries; panel closed without writes and browser quit normally.
+  Old53444/53441/53442 fixture servers are no longer running; their old tabs show
+  network errors (not blocked-policy verdicts). Only fixture5124:53443 retained;
+  recheck before use. No app/build/download/test/replay/helper expected active.
+- Root116–119 patches/manifest, evidence/docs, optional owner-only synthetic stderr
+  capture helper/tests and original fixture enhancements pending audit/commit/push.
+  Raw profiles/policy/logs/crashes/screenshots remain outsideGit/ignored. Test
+  network-policy-117 retains version2 fault deliberately; never auto-reset it.
+  Logs ~/project-l-work/logs/engine-156-native-network-policy-{build,off-launch,
+  on-launch,on-retry,on-diagnostic-launch,exception-launch,subresource-launch,
+  future-launch}.log; native-views-omnibox-{build(failed118),repair-build,launch};
+  network-policy-{model,fixture,diagnostics,root}-tests, port-replay.json. Own local
+  crash reports215011/215255 retained. Optional stderr capture only marked tests.
+- Exact next: audit staged source/data/artifacts/remotes/private state, commit/push
+  coherent119 checkpoint, then continue native protection-center preference/store
+  and UI work with safe unavailable/future state, original-data preservation and
+  truthful no-provider status. Lists/license/update, GPC, accessibility, Quick Peek,
+  archive, broader performance and release gates remain open. Normal idle launch:
+  python3 scripts/engine_port.py launch. Do not repeat baseline/setup/fixed animation.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
