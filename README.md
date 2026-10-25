@@ -90,6 +90,11 @@ merely to launch it. Keep component apps inside their complete output tree.
   cannot save snapshots; existing pages remain open. Forms, logins, page history,
   spaces/groups and split layouts are not captured. Crash/corruption and wider
   session qualification remain open.
+- Candidate156 custom hostname network rules, accessed through site information or
+  command search: draft Apply/Cancel, per-site exceptions and memory-only Pause/
+  Resume. Rules default off, exclude private windows and never block main-page
+  navigation. This is a tested local-rule foundation; maintained ad/tracker lists,
+  cosmetic filtering, counters and authenticated list updates remain unfinished.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.

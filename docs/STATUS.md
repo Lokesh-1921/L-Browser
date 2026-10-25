@@ -5,38 +5,42 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — temporary site pause verified, 26 October
+## Live handoff — native reading/print commands verified, 26 October
 
-- Root9240480 PageInfo andbb04f58 editor pushes CONFIRMED on private existing
- codex/l-browser-native-redesign.128–129 checkpoint pending root audit/commit/push.
- Full26 remains partial, active155 pin/old clean baseline/profiles/Keychain/license/
- security preserved, Macarm64/2jobs. No release, visibility or signing-key change.
-- Native1295d0381a4ef/tree8e4245ca003c captured129exact replay PASS. Product5steps/
- 16.73s/fullGN/2jobs; model14+store10 PASS (6steps5.08s); validator PASS. Existing
- root174 tests unchanged and previouslypassed. New evidence26October site-pause.
-- Actual nativePause→fixture9 from3; Cancel preserves immediate pause per UI;
- Resume→3; changed valid saved rules clearpause→3; second regular window shared
- pause→9. NormalQuit retained exact intended2hosts/0exceptions (no pause write);
- unchanged-binaryrestart showed Pause and fixture3. Private fixture9/noeditor.
- Screenshot inspected, actions/footer visible with independently scrolling form.
- Component reload race/managed/guest/future-pause/fullaccessibility not qualified.
-- All test windows quit normally, no app/build/download/test/helper expected active.
- Fixture5124:53443 retained. Logs ~/project-l-work/logs/engine-156-site-pause-
- {native-tests,build,launch,restart-launch}.log, port-replay.json; raw screenshots/
- stderr/profiles excluded. Recheck processes. Native source clean; root128–129/
- manifest/docs/evidence pending checkpoint. Original profile not modified.
-- Keychain prompts recur after relinks AND unchanged restart. User local approvals
- unblocked same pending requests; persistence NOT fixed. Existing read-only helper
- --inspect found2trustedpaths155+156; no password requested or ACL write. Current
- linker-ad-hoc main designated cdhasha4e46447ec5f32630e1d767e76237e7dae54ad95,
- unboundplist/no sealedresources. No public signing/bundle-security claim.
-- Next: audit/commit/push129, then inspect existing authorized identity-refresh
- workflow and compare current code identity/ACL safely to address repeated prompts;
- no new key/recipient, no passwords, no private OS APIs or weaker trust. If blocked,
- preserve browser and continue independent remaining master features. Broader
- production lists/license/cosmetics/counters/updates/QuickPeek/archive/accessibility/
- release gates remain open. Existing26-section inventory is authoritative.
-- Idle launch: python3 scripts/engine_port.py launch. No setup/animation repetition.
+- Root85e8f98 pause,9240480 PageInfo,bb04f58 editor pushes CONFIRMED on private
+ codex/l-browser-native-redesign.130 checkpoint pending audit/commit/push. All26
+ brief partial; active155/Macarm64/2jobs/profiles/Keychain/license/security preserved.
+ No release/visibility/key creation/pin promotion. Original profile untouched.
+- Native130307217a253/tree8d6457ebe2e9 captured130patch replay PASS;3steps16.49s/
+ fullGN/2jobs. Actual native zoom110/125/110/reset100; printpreview readable1page,
+ nativeSave PDF exported and reopened in browserPDFviewer with actualfixturetext.
+ Readinglistempty→commandSaveUnread→MarkRead→openfixture; normalrestart retained
+ entry/readstate. Private readinglist query no result. Evidence26October reading-
+ print-commands. Prior174root/24native cases unchanged, validator PASS.
+- Initial quickReturn zoom inconclusive; stablekeyboard/direct action worked.
+ Save initially looked pending/no file: exact-path CUA rebind found nativeSave
+ still open; actualfinalSave completed. No source workaround/reload/securityflag.
+ Actual localPDF fixture-print-130.pdf and screenshots ignored reports/local/
+ engine-156-product/. Never commit PDF/profile/listdata/logs. No physicalprinter job.
+- App30231 quit normally; no build/download/test/helper/replay expected active.
+ Fixture5124:53443 retained. Recheck. Logs outsideGit reading-print-{commands-build,
+ commands-launch,restart-launch}, print-save-sample, port-replay.json; stderr4y6ujo1s.
+- Read-only signing/security review report records unsealed linker-ad-hoc strict
+ resource validation FAIL, two trusted155/156paths, unchangedmainSHA, available
+ AppleDevelopmentclass counted only. No ACL write/identityuse/keyexport/newkey or
+ SIP/firewall changes. Keychainprompts recur including unchangedrestart; local list
+ store worked while network readiness needed authorization. Pinned upstreamsigning
+ README requires non-component; supported signing/accountdecision remains separate.
+ Official26Oct stable metadata exit2/reviewrequired; no newer candidate than156.48
+ in sampled nonzero versions; active155 critical-fix/backport gates still open.
+- Next audit/commit/push130; then next actionable native product requirement.
+ QuickPeek has no reusable desktop link-preview implementation in this156 tree;
+ inspect real browser-managed popup/tab ownership/navigation/context-menu APIs before
+ implementation (no iframe/hover fetch). Production provider-list license/update/
+ cosmetic/counter, archive/session/layout/accessibility and release gaps remain in
+ FEATURE-STATUS's26section registry. Do not repeat completed setup/scene fixes.
+- Idle launch: cd /Users/human/Downloads/HumanBP then python3 scripts/engine_port.py
+ launch. Use synthetic editor122 for testing; normalQuit before any2jobbuild.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

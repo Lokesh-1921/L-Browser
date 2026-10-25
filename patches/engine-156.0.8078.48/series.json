@@ -979,5 +979,12 @@
     "tree": "8e4245ca003ca5de33d4d90ed888bea16e1d09a4",
     "sha256": "4a284488038a4d510c5a44af92ba2738d206fb82d70ec16c386c7e5c1ca68d3e",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0130-native-print-zoom-reading-list-commands.patch",
+    "commit": "307217a2538d1473c172c6f3478315fd87dcbce9",
+    "tree": "8d6457ebe2e99ba322933453b91ec731de6fe290",
+    "sha256": "514f9bf8ae91a23fc9aa056d5e0c7e98aca9c126e3a8ef8a9271513bfef4cc77",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
