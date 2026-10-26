@@ -43,11 +43,18 @@ have compiled and received the bounded runtime checks below. No public release.
   context-menu route worked; no device-output/private/media compatibility claim.
   Audio regressiona6aebe8 PUSHED privately; this handoff captures its result.
   Root/native worktrees clean at process audit; no build/test/download/Keychain
-  agent running. Owned68647 remains on the denied local fixture; audio tab closed. Exact next: checkpoint bounded152, inspect fresh official
-  engine security review (small metadata check started under upstream-review-2026-
- 10-27.json; inspect actual result), preserve lock. Then continue qualification/
-  fixes for remaining privacy/tab/session requirements, not duplicate setup.
+  agent running. Owned68647 remains on the denied local fixture; audio tab closed.
+- Exact next: continue permission review/revocation and stale/moved/closed-document
+  qualification in existing owned app. Use native PageInfo/site settings and
+  fixture53445; do not grant location or reset other origins for the denial test.
+  If input remains unreliable, record skipped cases and work independently on
+  cookie/HTTPS/DNS qualification or maintained-filter integration licensing/trust.
+  Do not redo152/audio/security checkpoints or start another build/checkout.
   Stale/moved/closed-document races, actual revocation and fullVoiceOver remain open.
+  Other major gaps remain in FEATURE-STATUS: maintained filters/cosmetics/update
+  trust, scoped privacy reset, wider tab/session/split/preview behavior, command
+  chains and all release/service gates. Full26-section task remains incomplete.
+
 - Isolated launch ONLY if no app running:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
   Regular: python3 scripts/engine_port.py launch
