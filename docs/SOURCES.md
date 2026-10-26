@@ -212,3 +212,12 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   badge configuration is added. Allow actions are excluded by the existing tracker;
   navigation/tab/component lifetime remains upstream. Not an ad/tracker taxonomy
   or proof that every request path is filtered. Runtime acceptance recorded separately.
+
+## Browsing-data review —27 October 2026
+
+- [Chrome desktop data-removal help](https://support.google.com/chrome/answer/2392709?co=GENIE.Platform%3DDesktop&hl=en):
+  time/category selection and explicit final action; downloaded-file versus history
+  distinction. Scope: desktop reference only, not proof of L Browser behavior.
+  Candidate151 delegates to its pinned native command/dialog; actual review/Cancel
+  checked, removal semantics not newly qualified. Google account/sync behavior is
+  not configured or promised in L Browser.

@@ -31,7 +31,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Earlier155 Save-panel failure is preserved in historical evidence. Candidate130 rendered/exported a PDF and reopened one page with bounded evidence; broader save-panel/OS qualification remains. Tags/linked notes/capture/offline/site block/speech incomplete. |
 | 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
 | 16 | Compatibility/extensions | Partial | Native Chromium retained; permission-free popup/focus/fullscreen/split checks passed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
-| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
+| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained;151 command-search discovery/review/Cancel and private exclusion verified bounded. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
 | 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Candidate130 PDF export/reopen bounded verified; broader save-panel, signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
 | 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately; built-in Gemini shortcut settings/keyword eligibility also gated with custom engines preserved in bounded checks. No AI subsystem or provider selected; no claim of working AI. |
@@ -318,3 +318,8 @@ refused through native-menu reload. Off is unavailable rather than fabricated0.
 No feedback permission, request-history collection, counter persistence or polling.
 Added upstream lifecycle regression is not executed; broader worker/crash/profile/
 VoiceOver/extension races remain open. This does not deliver maintained filter lists.
+
+[Browsing-data review discovery](../reports/verified/2026-10-27-browsing-data-review.json):
+Candidate151 adds a regular-only command using the existing upstream deletion dialog.
+Actual query/Return/category inspection/Cancel/private omission checked. No deletion
+was performed. Full original site/time/category reset and retention tests remain.

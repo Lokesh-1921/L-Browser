@@ -1126,5 +1126,12 @@
     "tree": "e795d4d041f676efed8f675c7190ad07bd2043af",
     "sha256": "932b9d49b7b12823250915cc47b171503747cb3818a2536412ca7697e48b53ee",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0151-command-browsing-data-review.patch",
+    "commit": "13d0039f60b28314a5f52e80016f653aceb3f1d1",
+    "tree": "292b491447416df89c2e252ac4affdbd171fa162",
+    "sha256": "1d35e7223e1dbcaa0fdf5e6818ff21ff480f14363124dc2703adcd7a8946bfd6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

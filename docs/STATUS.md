@@ -1,49 +1,41 @@
 # Current progress — L Browser
 
-Updated **2026-10-26**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-27**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — per-page custom-rule counts verified,26 October
+## Live handoff — browsing-data review verified,27 October
 
-- Continue all26 sections on private codex/l-browser-native-redesign; root7425ba6
-  prior handoff and ed4b8c8 audit PUSHED. Shortcut149/e55678d complete; do not redo.
-  Preserve data/license/Keychain/security, active155 pin;156 remains candidate.
-- Native1500511f86c2e/treee795d4d041f676efed8f675c7190ad07bd2043af captured;
-  source clean, exact150 replay PASS. Guarded2job build14steps29.35s/full GN and
-  provenance PASS.12 focused protection fixture/identity tests PASS; validator PASS.
-  New upstream ActionTracker regression added but NOT executed; no unit_tests binary.
-- After user local Keychain completion, existing60862 resumed. Actual fixture9→3
-  received matched6 custom-rule blocks. RepeatRefresh unchanged6+draft text kept;
-  reload0/two batches12; Pause+reload9received/count0. Resume worked. NativeView
-  Reload while review open→Refresh refused changed-document. Bubble CmdR had no
-  observed effect; not counted as reload. New normal tab0; private9/no entry.
-  Keyboard ShiftTab→Refresh/Space checked. Actual panel screenshot inspected; footer
-  intact. Test policy reset to originalOff/empty, countunavailable; private closed.
-  [Evidence](../reports/verified/2026-10-26-custom-rule-counts.json).
-- Root pending150patch+manifest/evidence/README and architecture/testing/source/
-  registry docs. Review/audit/check/commit/push this verified bounded milestone next.
-  No profiles/raw media/logs/screenshots in Git. Local screenshot
-  reports/local/engine-156-product/rule-count-150.png. No maintained lists/cosmetics/
-  ad taxonomy or full protection claim. Broad worker/crash/VoiceOver remain open.
-- No build/test/download/replay running. Owned app60862 quick-peek-134 test profile
-  remains with two normal fixture tabs and Off policy panel. Fixtures5124:53443,
- 33538:53445 remain; recheck before using. Logs ~/project-l-work/logs/
-  engine-156-rule-count-{build,launch}.log, rule-count-replay.json, wait.sample.txt;
-  stderr engine-port-test-quick-peek-134-9wa8p2g0.stderr.log. Raw sample stays local.
-- Exact next after push: continue independent protection/permission qualification
-  using existing upstream settings instead of another filtering engine; inspect
-  existing secure-DNS/HTTPS-first/cookie/permission entries and choose a bounded
-  native privacy review improvement or deterministic fixture, no new providers.
-  Production-list licensing/authenticated updates remain separate gates.
-- Isolated launch ONLY after current app normally quit:
+- Rootce012cc custom-rule counts PUSHED privately; shortcut149/count150 bounded
+  checks complete, do not redo. Continue all26 sections on existing feature branch,
+  preserve active155/candidate156/data/license/Keychain/security and2jobs.
+- Native15113d0039f60/tree292b491447416df89c2e252ac4affdbd171fa162 captured;
+  source clean, exact151 replay PASS, guarded3step17.68s build/fullGN/provenance PASS.
+  Existing63614 quick-peek-134 test instance resumed without duplicate launch.
+- Actual regular queryclear→Return opened upstream deletion review; time ranges,
+  standard and expanded categories and Cancel inspected. No checkbox changed or
+  deletion activated. Cancel closed it. Actual private queryclear→noresults.
+  [Evidence](../reports/verified/2026-10-27-browsing-data-review.json). Full custom
+  privacy reset not complete. Screenshot browsing-data-review-151.png ignored/local.
+- No build/download/test running. Owned63614 remains with regular settings tab
+  and private command-search window. Fixtures5124:53443/33538:53445 remain (recheck).
+  Logs ~/project-l-work/logs/engine-156-browsing-data-review-{build,launch}.log and
+  review-replay.json; prior150 rule-count logs/evidence preserved. No ACL/key edits.
+- Root151patch/manifest/evidence/docs pending review/commit/push verified checkpoint.
+  Exact next: push151, then add current-site permissions/data review to existing
+  command interface via upstream ShowSiteSettings, regularHTTP/S only. Capture and
+  revalidate exact tab/document/origin so a stale result cannot target another site.
+  Preserve private boundaries; no automatic clearing or permission changes.
+- Normal quit before later builds. Isolated launch ONLY when candidate absent:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
   Regular: python3 scripts/engine_port.py launch
-  Check PID before UI after Quit; UI can reopen default profile. No duplicated work.
-  Repeated Keychain authorization remains development limitation, no ACL/key edits.
-- Recovery Quit Cancel actual interaction unverified; keep failed/skipped evidence.
-  Other capability-registry gaps remain; no release/pin promotion/signing changes.
+  Check PIDs before UI after Quit; binding can reopen regular profile. Native153+
+  work not started; broad source/behavior/release gates remain in capability registry.
+- Count150 runtime9→3/6, repeated reads/draft preservation, two batches12, reload0,
+  pause9/0, stale-document refusal/private/noentry/newtab0 verified. Default test
+  rules restoredOff/empty. ActionTracker regression added but not run; no unit_tests
+  claim. Recovery-Quit actualCancel still unverified. Do not erase skipped evidence.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
