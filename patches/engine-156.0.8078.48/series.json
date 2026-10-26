@@ -1028,5 +1028,19 @@
     "tree": "3e7aa1eff82a55c77ce287488f54fea25fadb1b4",
     "sha256": "ca4dd5210a3a8343fe4ab0d57d5775a6b2c76a95d023e931eab13166494a1188",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0137-compact-preview-address-shortcut.patch",
+    "commit": "0426c32bf32dda3732b5eeb69585f46d776d513c",
+    "tree": "763189830096a214a03582ff8546e21b0b5f9fb3",
+    "sha256": "ad04bd048b9911df645d16f1061e695fcb86ef9d703144f098218fe207013f20",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0138-guard-preview-shortcut-result.patch",
+    "commit": "6e23f28ff546e4030a18e4674975b2918621e8e4",
+    "tree": "c6b4b4ee85f94639892788e4ba82717b6ba5e9bb",
+    "sha256": "f45974a29e3605dd60b019ee8fe2f3a7ed560c79163bf13d9b3254e7f0e47d50",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

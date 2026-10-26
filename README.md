@@ -24,6 +24,12 @@ qualification remains open.
 bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink required an authorized same-app identity refresh; two normal cookie restarts then passed. Broader identity coverage remains open; see STATUS. Broader runtime and security gates remain open.
 Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
 this is not a promoted engine pin or public release.
+The 156 candidate also has an explicit **Quick Peek link** context action: a real
+same-profile preview with native site identity, guarded close and promotion into a
+new tabbed window. Core normal/private interactions have bounded runtime evidence;
+modifier-click, split promotion and broader accessibility qualification remain open.
+The preview uses Chromium’s read-only popup address display; promote it to a normal
+tabbed window to edit the address. Cmd+L selects the real preview URL.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
