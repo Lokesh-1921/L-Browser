@@ -41,7 +41,9 @@ have compiled and received the bounded runtime checks below. No public release.
   context Mute Site→muted, Unmute/Stop→stopped; CmdShiftT restored silent fixture.
   Only new fixture tab closed; original test tabs retained. Glyph was disabled,
   context-menu route worked; no device-output/private/media compatibility claim.
-  Audio evidence/registry/status pending documentary checkpoint. Exact next: checkpoint bounded152, inspect fresh official
+  Audio regressiona6aebe8 PUSHED privately; this handoff captures its result.
+  Root/native worktrees clean at process audit; no build/test/download/Keychain
+  agent running. Owned68647 remains on the denied local fixture; audio tab closed. Exact next: checkpoint bounded152, inspect fresh official
   engine security review (small metadata check started under upstream-review-2026-
  10-27.json; inspect actual result), preserve lock. Then continue qualification/
   fixes for remaining privacy/tab/session requirements, not duplicate setup.
