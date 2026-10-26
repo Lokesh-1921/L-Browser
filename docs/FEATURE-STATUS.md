@@ -331,3 +331,10 @@ Actual HTTPS and HTTP+port destinations, internal/private omission and retained
 page checked. No permission or data change performed. Stale/moved-tab races and
 permission revocation remain unverified; later automated input dismissed the
 bubble on the denial fixture, so no additional pass or failure diagnosis inferred.
+
+[Candidate tab-audio regression](../reports/verified/2026-10-27-tab-audio-regression.json):
+Unchanged152 local-file fixture showed real Audio playing, context-menu Mute Site
+→Audio muted, Unmute/Stop→stopped and closed-tab restore without autoplay. Only
+new fixture tab was closed; existing pages retained. Disabled indicator glyph is
+not claimed clickable. Private/stream/capture/PiP/device-output/resource qualification
+remains; this is a bounded156 regression, not complete media support.

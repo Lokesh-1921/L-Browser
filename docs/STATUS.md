@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — exact-site review152 bounded verified,27 October
+## Live handoff —152 pushed; bounded audio regression verified,27 October
 
 - Root4c0e004151 and ce012cc150 PUSHED privately on existing feature branch.
   Continue all26 sections; do not repeat completed bounded milestones. Preserve
@@ -36,7 +36,12 @@ have compiled and received the bounded runtime checks below. No public release.
   Fresh27October official metadata checker exit2: active155 tag matches, newer
   nonzero156.48/.47 and155.86. Candidate156.48 official tag verified; selected
   critical engine prefixes unchanged. No pin promotion/per-fix/release pass.
-  Security refresh report/UPDATES/status pending documentary checkpoint. Exact next: checkpoint bounded152, inspect fresh official
+  Security refresh5e218f8 PUSHED privately; immutable tag matched, no pin change.
+  Unchanged152 then passed bounded real local-file tab audio: playing indicator,
+  context Mute Site→muted, Unmute/Stop→stopped; CmdShiftT restored silent fixture.
+  Only new fixture tab closed; original test tabs retained. Glyph was disabled,
+  context-menu route worked; no device-output/private/media compatibility claim.
+  Audio evidence/registry/status pending documentary checkpoint. Exact next: checkpoint bounded152, inspect fresh official
   engine security review (small metadata check started under upstream-review-2026-
  10-27.json; inspect actual result), preserve lock. Then continue qualification/
   fixes for remaining privacy/tab/session requirements, not duplicate setup.
