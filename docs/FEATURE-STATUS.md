@@ -18,7 +18,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 130-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
-| 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics, decision counters and authenticated update/rollback remain missing. |
+| 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics and authenticated update/rollback remain missing. Candidate150 custom-rule aggregate snapshots have bounded normal/private/request-fixture evidence; no ad/tracker classification. |
 | 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Candidate115 opt-in suggestion/preload defaults and preserved explicit choices verified separately. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
@@ -308,3 +308,13 @@ inspection caught compressed actions and keyboard traversal caught skipped butto
 both repaired and checked in149. File picker, broad rebinding and VoiceOver remain
 open. Updated stale alias/PDF inventory wording to reflect existing dated evidence;
 those completed features were not rebuilt or reimplemented.
+
+[Custom-rule count evidence](../reports/verified/2026-10-26-custom-rule-counts.json):
+Candidate150 exposes only the existing own-component per-tab aggregate through an
+exact regular-profile bridge and reviewed-document snapshot. Real9→3 requests
+matched6 blocks; two batches12; reload0; pause/allowed9→0; private no rule entry.
+Explicit Refresh retained draft text, keyboard activation checked, stale document
+refused through native-menu reload. Off is unavailable rather than fabricated0.
+No feedback permission, request-history collection, counter persistence or polling.
+Added upstream lifecycle regression is not executed; broader worker/crash/profile/
+VoiceOver/extension races remain open. This does not deliver maintained filter lists.

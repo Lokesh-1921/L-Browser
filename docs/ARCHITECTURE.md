@@ -801,3 +801,17 @@ exports or network service. Scroll the reference viewport before shrinking actio
 rows; new actions/disclosure share existing ALWAYS keyboard focus behavior. Native
 clipboard transfer follows macOS system configuration, including any user-chosen
 system clipboard integration; no L Browser upload/sync service is introduced.
+
+## Read-only custom-rule snapshots —26 October
+
+Candidate150 reuses ActionTracker's existing in-memory per-tab action aggregate,
+which excludes allow actions before optional badge handling. A const getter adds
+no request collection. The native own-component bridge requires active confirmed
+rules, component location and exact regular-profile WebContents, retaining upstream
+navigation/tab/unload cleanup. Off/unavailable has no numeric answer. The existing
+editor captures a weak WebContents plus WeakDocumentPtr; explicit Refresh refuses
+a changed/nonprimary/deleted document and never reloads preferences or drafts.
+There is no timer, feedback permission, URL history export or new persistence.
+Current own rules produce only block/allow actions, so the aggregate is presented
+as custom-rule blocks, never advertisement categories or whole-site protection.
+Changing policy need not reset prior blocks; UI explains the memory/page scope.

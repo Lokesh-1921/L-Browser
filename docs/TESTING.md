@@ -668,3 +668,22 @@ Test clipboard round trips only after copying synthetic text in the test field;
 do not accidentally paste an unrelated personal clipboard into test evidence.
 Native model checks do not establish a clipboard/UI/VoiceOver pass. File-picker
 transfer and rebinding all browser commands remain separate work.
+
+## Candidate custom-rule count snapshot (150, bounded runtime checked)
+
+Use only the marked disposable156 test profile and existing protection fixture
+on127.0.0.1:53443. Do not start another server or browser if one is running.
+The existing custom-network editor shows a read-only snapshot for its reviewed
+web document. Refresh count must not reset draft fields or persist counters.
+With Third-party mode and localhost blocked, explicit ordinary cases should
+produce3 received labels rather than baseline9 and a corresponding6 count.
+Repeated reads must stay6; a second run in the same document should add6. Reload
+must start a new document/count, and an old open editor must refuse to attribute
+that new document to its original review. Reopen it to review the current page.
+Pause/exception and explicit reload should restore9 received and0 counted; Off
+must show unavailable rather than0. Check another tab/window and private controls.
+Inspect narrow-layout text/footer and keyboard Refresh. Restore the owned test
+policy to Off afterward. Dated actual bounded results are in reports/verified/2026-10-26-custom-rule-counts.json; broader cases remain acceptance instructions.
+The added ActionTrackerTest.ReadOnlyActionCountLifecycle covers no-feedback
+counting, allow exclusion, repeated reads, tab separation and cleanup; it is in
+upstream's unit_tests target and has not been executed in this checkpoint.

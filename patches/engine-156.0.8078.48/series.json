@@ -1119,5 +1119,12 @@
     "tree": "91fdddb9e7a9644f9780315d766d3e198d46adb6",
     "sha256": "ef0e36824232ff45a3b6f0bbcf0a00ea79b4ad68ef78ef3f6ca52030fb6d0f88",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0150-custom-rule-count-snapshots.patch",
+    "commit": "0511f86c2e9302e733e3d2ab3fa6bb51c9698c64",
+    "tree": "e795d4d041f676efed8f675c7190ad07bd2043af",
+    "sha256": "932b9d49b7b12823250915cc47b171503747cb3818a2536412ca7697e48b53ee",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

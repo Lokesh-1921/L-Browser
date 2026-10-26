@@ -201,3 +201,14 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   is still required; this observation neither relicenses Lokesh's contributions
   nor establishes all aggregation/component compatibility. Platform scope: filter
   data under investigation for native macOS, not an implemented protection claim.
+
+## Per-page custom-rule aggregates —26 October 2026
+
+- [Chromium DNR API](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest):
+  reviewed feedback permissions, matched-rule API and action-count badge behavior.
+  Scope: Chromium desktop API; pinned156 native ActionTracker is authoritative.
+  Our adapter reads its existing aggregate only for our enabled component and an
+  exact regular-profile page. No feedback permission, URL/history retrieval or
+  badge configuration is added. Allow actions are excluded by the existing tracker;
+  navigation/tab/component lifetime remains upstream. Not an ad/tracker taxonomy
+  or proof that every request path is filtered. Runtime acceptance recorded separately.

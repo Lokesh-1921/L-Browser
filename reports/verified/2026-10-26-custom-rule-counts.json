@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_custom_rule_count_snapshot",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "0511f86c2e9302e733e3d2ab3fa6bb51c9698c64",
+  "native_tree": "e795d4d041f676efed8f675c7190ad07bd2043af",
+  "patch_count": 150,
+  "series_sha256": "953c14e4716da4fd70d6a8414e644d5e2598e0b7ecddadef94ba8a408ca81263",
+  "implementation": "Read-only existing ActionTracker aggregate; own enabled component and exact regular Profile/WebContents bridge. Reviewed WeakDocumentPtr plus WebContents lifetime; explicit refresh only. No feedback permission, request history retrieval, preference counter, background polling or remote service.",
+  "build": {
+    "jobs": 2,
+    "result": "PASS14 steps29.35s; full configured GN/provenance checks",
+    "strict_replay": "PASS150 exact tree"
+  },
+  "automated": {
+    "project_validator": "PASS",
+    "protection_fixture_and_identity": "12 focused tests PASS",
+    "added_upstream_regression": "ReadOnlyActionCountLifecycle added to existing ActionTrackerTest; not executed, no unit_tests binary built"
+  },
+  "observed": {
+    "baseline": "Actual local fixture9 server labels with policyOff. Native panel correctly reports count unavailable while Off.",
+    "blocking": "Third-party localhost rule: actual server labels9\u21923 with client failures for third-party fetch/redirect/script/image/frame/socket; native count6.",
+    "read_only": "Two Refresh clicks stayed6 and preserved typed draft.example text.",
+    "accumulation": "Reload and reopened review0; two explicit request batches in same document yielded12.",
+    "allow_exclusion": "Memory-only Pause plus explicit reload restored9 received labels and native count0. Resume worked.",
+    "document_guard": "CmdR in bubble had no observed effect; native View\u2192ReloadThisPage reloaded actual underlying page. Refresh refused with Reviewed page changed and disabled action.",
+    "keyboard": "Tab from Refresh focused hostname; ShiftTab returned Refresh;Space executed with focus retained. VoiceOver not run.",
+    "private": "Actual private fixture9 received labels; native PageInfo had no custom-network entry. No private aggregate UI exposed.",
+    "separate_tab": "Another newly opened normal fixture tab showed0 while matching engine active.",
+    "cleanup": "ResetDraft\u2192Apply restored originalOff/empty policy; native count became unavailable. Private test window closed.",
+    "visual": "Actual panel screenshot inspected: count, explanation, scrolled form and primary footer visible; raw screenshot remains ignored locally."
+  },
+  "limitations": [
+    "Custom hostname rules only; not production ad/tracker lists, taxonomy, cosmetics or complete protection.",
+    "Snapshot refresh explicit; changing rules need not erase earlier blocks.",
+    "Broader profile/worker/crash/extension-race/large-count and full accessibility matrix unverified.",
+    "No claim added upstream lifecycle regression executed; actual fixture checks are separate evidence.",
+    "Repeated development Keychain authorization remains unresolved; user local approval resumed this instance. No ACL/signing/security workaround."
+  ]
+}
