@@ -5,50 +5,50 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — shortcut transfer/layout/keyboard verified, 26 October
+## Live handoff — custom-rule count build awaiting runtime,26 October
 
-- Continue remaining26-section brief on private codex/l-browser-native-redesign,
-  Macarm64/2jobs. Preserve source/data/license/Keychain/security. Active155 lock
-  unchanged;156 candidate only, no release/download/signing-key/account change.
-  Root222c46e recovery-Quit,34a8827 shortcut safety,981a8d2/e87a5f5 preview pushes
-  CONFIRMED; do not repeat those complete bounded milestones.
-- Native149a9a0ae501c/tree91fdddb9e7 captured149patches/exact replay PASS/source
-  clean. Transfer model4native cases PASS.146build3steps15.44s;1483steps15.43s;
- 1493steps15.72s PASS/full GN+provenance.147failed missing View sizing method;
- 148uses actualBoxLayout minimum. No assertions/analysis/security bypass.
-- Actual bounded transfer checks: saved-only clipboard4fields; PreviewJ→Cancel
-  retainedK; futurev2/5000-byte/native conflict refused unchanged; Preview→ApplyJ
-  persisted acrosslaunches. Private transfer disabled.146compressed footer caught,
- 148full-height/error-message screenshots checked.148Tab skipped controls;149
-  fixes ALWAYS focus. Actual Tab→Copy/Space,Tab→Preview/Space,ShiftTab→input paste
-  showed savedJ only,ShiftTab→disclosure/Space collapsed. ImportA baselineJ vs
-  windowBsaveK→AApply refused,RefreshK. Actual final panel+HTTPS screenshot inspected.
-  Source report/TESTING distinguish native tests from observed UI.
-- No build/test/download/replay running. Owned app58576 quick-peek-134 profile
-  running on ExampleDomain+editor; another normal test window/editor remains.
-  Fixture33538:53445 and5124:53443 remain; recheck. Current saved test keyK after
-  concurrent-import check. Regular profile not used for transfer. All screenshots,
-  profiles/preferences/clipboard fixture/engine logs stay outside Git.
-- Logs ~/project-l-work/logs/engine-156-shortcut-transfer-{tests,build,layout-build,
-  box-build,focus-build,box-launch,focus-launch}.log and port-replay.json.
-  Local screenshots reports/local/engine-156-product/shortcut-transfer-{146,148,
- 149}.png /shortcut-transfer-error-148.png.146image is the repaired defect history,
-  not final quality proof. Root pending145–149patches/manifest, four docs and sanitized
-  transfer report. Audit/stage/normal commit+push feature branch next.
-- Exact isolated launch ONLY after current candidate is normally quit:
+- Root e55678d shortcut transfer/layout/keyboard and ed4b8c8 capability-audit
+  corrections PUSHED on private
+  codex/l-browser-native-redesign. Do not repeat it. Preserve all26-section brief,
+  data/license/Keychain/security; active155 unchanged,156 candidate only.
+- Native150 0511f86c2e/tree e795d4d041f676efed8f675c7190ad07bd2043af:
+  existing DNR aggregate read-only getter, own-component/exact-profile bridge,
+  reviewed-document snapshot and explicit Refresh count in existing network editor.
+  No feedback permission, request-history collection, category or provider claims.
+  Off/unavailable/changed-document never presented as confirmed zero. Count reads
+  do not write rules/drafts. Native lifecycle regression added to upstream suite;
+  not yet run (no existing unit_tests binary). Never call this a test pass.
+-150 guarded build PASS14steps29.35s/twojobs/full GN/provenance. Exact150 replay
+  PASS/tree matched.12 focused protection fixture/identity tests PASS; validator
+  PASS. Native source clean. Product runtime/count acceptance NOT YET VERIFIED.
+- Owned60862 quick-peek-134 candidate launched; SecurityAgent60875 authorization
+  wait; initial UI bind timed out. Later exact-path bind succeeded, but explicit
+  local fixture navigation stayed pending on the old start page. Read-only1s
+  sample confirmed SecItemCopyMatching/SessionRestore wait. User asked to complete
+  prompt locally; pending. No browser interaction pass inferred from visible UI.
+  Do not restart/duplicate, inspect password dialog, change ACL/signing or infer
+  authorization. Previous58576 normal Quit completed before build. Recheck PIDs.
+- No build/test/download/replay running; fixtures5124:53443 and33538:53445 remain
+  (recheck). Logs ~/project-l-work/logs/engine-156-rule-count-{build,launch}.log,
+  rule-count-replay.json; stderr engine-port-test-quick-peek-134-9wa8p2g0.stderr.log.
+  Raw sample engine-156-rule-count-wait.sample.txt stays local. Root pending150
+  patch+manifest, SOURCES/TESTING instructions; native change not pushed as verified.
+  This handoff records actual built/unverified state; no source milestone pass.
+- Exact next: after local authorization, bind exact candidate app path via CUA;
+  open http://127.0.0.1:53443/. Existing native custom rule editor, Third-party
+  localhost policy: explicit cases9→3 received, expect6 blocks; repeat count reads
+  unchanged; reload/document mismatch guard; reopen count reset; pause/allow→9/0
+  after reload; private no editor/component leakage; draft unaffected by Refresh.
+  Inspect layout screenshot; restore synthetic test policy Off when finished.
+  Run/check documentation, staged privacy/artifact audit; commit/push only verified
+  checkpoint. Broader counts/worker/crash/VoiceOver remain bounded/unverified.
+- Isolated launch ONLY if candidate absent:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
-  Regular candidate: python3 scripts/engine_port.py launch
-  Do not call UI reads after queued Quit unless owned process still lives: tool can
-  reopen a default-profile instance. Do not duplicate running app/build/server.
-- Recovery-Quit Cancel remains actually unverified: subsequent launches completed
-  before test; guarded attempts skipped without sending Quit. No fake wait/extra
-  relink/crypto bypass. Earlier queued exit/restart/tab preservation retained.
-- Next independent master item: inspect upstream DNR ActionTracker for truthful
-  per-tab custom-rule counters before choosing hooks; retain default-off/custom-only
-  protection scope, memory-only profile/private boundaries, no raw URL tracking or
-  maintained-list/cosmetic/ad-category claims. No counter implementation yet.
-  Broad rebinding/file-picker transfer/chains/VoiceOver and all other existing
-  capability-registry gaps remain; cached fast recovery is not Cancel proof.
+  Regular: python3 scripts/engine_port.py launch
+  Check process before UI after Quit; binding can reopen a regular instance.
+- Recovery Quit Cancel actual interaction still unverified; cached fast startup
+  is not evidence. Other registry gaps remain. Continue independent work rather
+  than recreating completed motion/media/space/shortcut/Quick Peek features.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
