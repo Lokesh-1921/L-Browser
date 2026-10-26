@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_print_zoom_reading_list_commands",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "307217a2538d1473c172c6f3478315fd87dcbce9",
+  "native_tree": "8d6457ebe2e99ba322933453b91ec731de6fe290",
+  "patch_count": 130,
+  "series_sha256": "5a8754ffd54ce637a00d01009a86f317203d25bb8309a37839b58db4166fec24",
+  "implementation": "Six entries in the existing native command registry; real Chromium command IDs/enablement/accelerators and existing printing, zoom and ReadingListModel/SidePanelUI handlers. Reading-list add/open regular-only. No duplicate data store, service, custom renderer or cloud account.",
+  "build": {
+    "steps": 3,
+    "seconds": 16.49,
+    "jobs": 2,
+    "configured_gn_check": true,
+    "strict_replay": "130patches PASS exact tree"
+  },
+  "observed": {
+    "zoom": "Direct native result110%, stable Return125%, Zoom out110%, Reset100% with Reset then disabled in native state. First immediate Return had no observed change; rapid activation/automation not generally qualified.",
+    "print_preview": "Native command opened chrome://print. Actual PDF plugin later finished loading1page with readable original fixture text. No physical printer job sent.",
+    "pdf_export": "Explicit Save as PDF through native Save panel into ignored local folder. One-page PDF1.4, 77304bytes; reopened in actual L Browser PDF viewer, finished loading with readable Protection request fixture text. File retained locally/excluded from Git.",
+    "save_panel_investigation": "Initial Saving display/no file was an incomplete native Save panel. Rebinding exact candidate revealed still-open Save dialog and finalbutton completed export. No browser-save defect or code workaround inferred.",
+    "reading_list": "Initial local panel empty; command saved current real fixture asUnread, upstream Mark current tab as read moved it into read section. Expanded and clicked actual entry; fixture rendered and normal tab retained.",
+    "restart": "NormalQuit/guarded same-binary restart; local reading-list panel retained saved fixture in Pages you have read. Local persistence qualified without claiming post-restart network readiness.",
+    "private": "Private command query reading list had no result; regular list actions were not exposed. No reading-list data written in private test.",
+    "visual": "Actual reader panel +real webpage screenshot inspected; native scene/palette preserved. First empty read section was correctly collapsed, not lost data."
+  },
+  "automated": "Project validator PASS,130 exact replay PASS; prior174 root/24 native policy/store tests are unchanged independent checks, not printing/reading runtime proof.",
+  "limitations": [
+    "Full VoiceOver, OS/IME, private print/zoom persistence, large lists, actual physical printers and additional PDF/page types unqualified.",
+    "Reading list saves a link/read state; no guarantee of offline page/form/login restoration or cross-device sync. Reader extraction/read-aloud not added by these actions.",
+    "Keychain prompt recurred on unchanged restart; reading-list local store rendered but post-restart network readiness not claimed. Signature/security review remains separately blocked/unqualified.",
+    "No pin promotion, release, visibility/license changes; all26 product sections remain partial/ongoing."
+  ]
+}

@@ -1,42 +1,65 @@
 # Current progress — L Browser
 
-Updated **2026-10-25**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-27**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — opt-in network defaults verified; checkpoint preparation
+## Live handoff —152 pushed; bounded audio regression verified,27 October
 
-- Objective: continue all26 sections on private codex/l-browser-native-redesign;
-  macOS arm64/2 jobs, existing data/security/licenses retained; active155 unchanged.
-  Root3d2c99c pushed. Native115 b9d524f758 captured/replayed exactly toaf2a46aec6;
-  source clean. Product4 actions/15.84s/full configured GN check. Validator and171
-  root tests PASS (11.163s), including10 aggregate-only NetLog helper checks.
-- Fresh isolated defaults: suggestions OFF and speculative page preload OFF in
-  native settings and after normal restart. Separate explicit opt-in fixture kept
-  ON/Standard and persisted it. Local HTTP and restarted HTTPS Example Domain
-  rendered. Explicit Google search reached a provider challenge; results unverified,
-  no bypass. Original profile unchanged;114 retention evidence remains prior-only.
-- Actual stripped native captures: default two harmless unsubmitted prefixes had0
-  events; positive opt-in sample had4309events/19request starts, including3 exact
-  reviewed Google completion endpoint starts and known fixture navigation. Remote
-  suggestion rows appeared only in positive sample. Not proof of general absence,
-  payload content, all providers or identical workloads. Aggregate evidence:
-  reports/verified/2026-10-25-opt-in-network-defaults.json.
-- Two size-limited exporter attempts failed0bytes; ordinary manually stopped export
-  worked. Bounded scratch-directory cause remains unqualified. No sandbox change.
-  Raw owner-only captures stay outsideGit under ~/project-l-work/logs/
-  network-audit-privacy-defaults-115/. No capture active. Earlier local ad-hoc summary
-  missed /complete/s; final reviewed helper counts supersede it. No raw values inGit.
-- Test browser35756 quit normally; exit verified. No build/download/test/replay/helper.
-  Fixture15922:53444 and split72886:53441/72887:53442 retained; recheck before use.
-  Logs engine-156-private-defaults-{build,launch,optin-launch,restart,root-tests}.log
-  and engine-156-port-replay.json outsideGit. Local screenshot ignored.
-- Next: audit/stage/commit/push115 evidence, patch/manifest, helper/tests/docs. Then
-  continue native protection policy integration or independent remaining core work;
-  production blocker/site controls/lists/private semantics, GPC, Quick Peek, full
-  accessibility and release security gates remain incomplete. No duplicate setup.
-  Guarded normal launch when idle: python3 scripts/engine_port.py launch.
+- Root4c0e004151 and ce012cc150 PUSHED privately on existing feature branch.
+  Continue all26 sections; do not repeat completed bounded milestones. Preserve
+  active155/candidate156/data/Keychain/license/security and2jobs, no release.
+- Native152f090770c73/tree99b9125f8632209e2234f952dff03e5346865753 captured;
+  clean source, exact152replay PASS. Guarded3steps24.39s/fullGN/provenance PASS;
+ 178 root tests10.814s PASS and validator PASS (not browser/runtime inference).
+- Actual realHTTPS and loopbackHTTP+port command→correct siteDetails origin/native
+  permissions; original pages retained, private/internal action omitted. No data
+  or permissions changed. Native screenshot site-review-settings-152.png inspected,
+  ignored/local. [Evidence](../reports/verified/2026-10-27-site-settings-review.json).
+- Initial152 UI binding before launcher completed auto-opened regular68250;
+  launcher refused duplicate. No regular interactions. User quit it normally;
+  subsequent isolated launcher exit0 + actual --user-data-dir verified before UI.
+  User completed local Keychain request; owned68647 renders pages normally.
+  Always wait for launcher exit0 and inspect process args BEFORE CUA binding.
+- Extra existing-denial fixture returned denied/native blocked-location indicator.
+  Later command typing/activation intermittently dismissed bubble; revocation and
+  this extra interaction unverified. No location grant/settings change. Earlier
+  exactHTTP/HTTPS checks retained; no browser-bug diagnosis from input failures.
+- No build/download/test/replay active. Owned68647 quick-peek-134 candidate remains;
+  private closed. Two original fixture servers had exited; absence checked before
+  starting own68766 protection:53443 and68904 QuickPeek:53445 (recheck actualPID).
+  Logs ~/project-l-work/logs/engine-156-site-review-{build,replay,root-tests,launch,
+  isolated-launch}.log/json; stderr engine-port-test-quick-peek-134-i_8qso0b.stderr.log.
+  Local fixture logs site-review-{protection,permission}-fixture.log. Raw stays local.
+- Root4ab7e76 bounded152 checkpoint PUSHED privately.
+  Fresh27October official metadata checker exit2: active155 tag matches, newer
+  nonzero156.48/.47 and155.86. Candidate156.48 official tag verified; selected
+  critical engine prefixes unchanged. No pin promotion/per-fix/release pass.
+  Security refresh5e218f8 PUSHED privately; immutable tag matched, no pin change.
+  Unchanged152 then passed bounded real local-file tab audio: playing indicator,
+  context Mute Site→muted, Unmute/Stop→stopped; CmdShiftT restored silent fixture.
+  Only new fixture tab closed; original test tabs retained. Glyph was disabled,
+  context-menu route worked; no device-output/private/media compatibility claim.
+  Audio regressiona6aebe8 PUSHED privately; this handoff captures its result.
+  Root/native worktrees clean at process audit; no build/test/download/Keychain
+  agent running. Owned68647 remains on the denied local fixture; audio tab closed.
+- Exact next: continue permission review/revocation and stale/moved/closed-document
+  qualification in existing owned app. Use native PageInfo/site settings and
+  fixture53445; do not grant location or reset other origins for the denial test.
+  If input remains unreliable, record skipped cases and work independently on
+  cookie/HTTPS/DNS qualification or maintained-filter integration licensing/trust.
+  Do not redo152/audio/security checkpoints or start another build/checkout.
+  Stale/moved/closed-document races, actual revocation and fullVoiceOver remain open.
+  Other major gaps remain in FEATURE-STATUS: maintained filters/cosmetics/update
+  trust, scoped privacy reset, wider tab/session/split/preview behavior, command
+  chains and all release/service gates. Full26-section task remains incomplete.
+
+- Isolated launch ONLY if no app running:
+  python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
+  Regular: python3 scripts/engine_port.py launch
+  Quit normally before build; check PID before UI after Quit. Repeated devKeychain
+  prompts/signing/security/release gates remain, no ACL/key edits. Full26 incomplete.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

@@ -147,3 +147,25 @@ and [STATUS.md](STATUS.md). Google service entry points are still upstream devel
 UI; remove/integrate them truthfully before any public release. The copied baseline's
 post-relocation GUI check was blocked by UI-selector ambiguity; its original build
 record/executable hashes are preserved and its isolated CLI launch process was seen.
+
+
+## Development signature check —26 October
+
+The candidate component app remains linker-signed ad-hoc: its plist is not bound
+and it has no sealed resources. Strict resource verification failed; this is not
+a release signature or a qualified trusted bundle. Its main executable hash is
+unchanged from the earlier scoped refresh, and the existing read-only ACL helper
+found the155 and156 trusted paths. Neither fact establishes complete bundle trust
+or successful authorization persistence. Actual Keychain prompts recurred after
+a relink and an unchanged restart. Local user approval unblocked requests; the
+full cause remains unresolved. No password bytes, ACL writes or fallback crypto
+were used in this investigation.
+
+The exact156 upstream `chrome/installer/mac/signing/README.md` requires a
+non-component build for its signing pipeline. The available Apple Development
+identity was counted/classified only; it was not used, printed or exported. A
+supported non-component signing candidate, identity/account choice, entitlements,
+Keychain upgrade checks and later Developer ID/notarization remain separate gates.
+Keep the current component output in its tree. Do not replace this limitation with
+blind bundle signing, weaker Keychain trust or Gatekeeper/SIP/firewall changes.
+See the26October development-signature evidence report for exact bounded results.

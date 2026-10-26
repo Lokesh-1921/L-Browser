@@ -881,5 +881,264 @@
     "tree": "af2a46aec611a3e1e82c52c914fbc7a4d1782e9b",
     "sha256": "24b72e786d011d955e6d7232de4be497f1c631dc25f331d47d1197ab6e0fb79f",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0116-bounded-domain-protection-policy.patch",
+    "commit": "7c26ead617968726e11678cd98be21f15eba9b1b",
+    "tree": "4de2f00caad538557623134e3e3602a417b5f38a",
+    "sha256": "ecf27fcaa93a595950ffec975306801ffa0d902514c8ad5e96bfe44a6ff35a68",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0117-native-network-session-policy-adapter.patch",
+    "commit": "c38d4db57af79e9d7e90a8ea43c743d9bd699775",
+    "tree": "b276351aea734a96ba31fd6799bd1c8cc6c3bf05",
+    "sha256": "295adcd5cb6cd551e165dcfc5e3ca1246efc55891e7684ed497c81ebce859f43",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0118-native-views-omnibox-presentation.patch",
+    "commit": "92534f7056ff6e8b6cb1e78614256cb2e121b037",
+    "tree": "b6d15ecdadeebcc12dc78736c9143a2091b58d10",
+    "sha256": "0f28da4caece9e827145ffb7fd50c2e2069d8f0e47ed1eebe5d3e2ac9a43b354",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0119-compile-selected-popup-policy.patch",
+    "commit": "0a70a597e11d087e75942af16e9d2d7f89ec2407",
+    "tree": "4374caf501ac2cd0e0caa42369e26e04cc55090a",
+    "sha256": "f41a1cf9ad3e0321a6ab860c6d47f9a6f804d330d330615d4d4298e37036495e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0120-guard-network-policy-preference-edits.patch",
+    "commit": "70bd83294a16a633846302a35758135ed7b08aeb",
+    "tree": "d4456f9b0e5e08efcd5ce0f53177030d91e50599",
+    "sha256": "b45f977684d7d91e84e0ae3705a8f22d5f44434300bdf6957e71caaf29a54313",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0121-acknowledged-network-policy-state.patch",
+    "commit": "66d9aae9b69d6c503b2b1a53a3fa8b327900a3ac",
+    "tree": "340a487f31daf95c85ea255c4dd0006b9a91569c",
+    "sha256": "13ffdb3b8eb593a1c5c89ccdffd0fcd56d3a76da9f504b9f39f3800d9b84182f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0122-native-custom-network-rule-editor.patch",
+    "commit": "a735c33d6daa5df8844e2c897a71e013a2cfb83f",
+    "tree": "545599620d07aa52ea3dbce4e8d49b68ea180a88",
+    "sha256": "9c3be1b18b0d93119dc7ae761f3acfda0c19a170a14a6784923ce823af9bb33e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0123-native-rule-editor-api-repairs.patch",
+    "commit": "5919851d9b325bc1c3597af8f95220a23b14b854",
+    "tree": "cb4cf376abffd2173926f94fb27dd13a645667b7",
+    "sha256": "141d64d6ca856c197556e8922e0c83033d03c5d1a2f31df8ab03c95630c1edd3",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0124-network-editor-accessibility-roles.patch",
+    "commit": "746c5cb578a28a54dc0ec4f95033ef55e38030e3",
+    "tree": "d6640241bf80643dd2cb934907f3391362ad4e60",
+    "sha256": "7a10ba7bab4742ac96bca91b7e3f4916822e8526cbc835b6b8c03995c1afa5c7",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0125-editor-keyboard-and-viewport.patch",
+    "commit": "4516e5b0a6037b2a068cb3ead39cbe4afdde287a",
+    "tree": "d2ba2b1a7d03eaa5161da1c84bb8c55e4e2e8571",
+    "sha256": "2b1df57e50fa1cfef21aaa5fe3e5ca80cf34c035d1ec0b0181b377ea14dbef56",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0126-rule-editor-flexible-form.patch",
+    "commit": "70db60f9f4511a6d3abcd494bcdfca8e548d9761",
+    "tree": "db4f4b43b1b473211aab50bf20222701f87de92d",
+    "sha256": "6eb8d25e910d2a30c29e7bc798ad38915d66523e9c20a6233617987612edab4c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0127-site-information-network-rules-entry.patch",
+    "commit": "32e7689dca3cd6d6cb4d42171ad15d97e7502220",
+    "tree": "aa14bdf3899cb10e73234bb81c3a1710e0ae7d4e",
+    "sha256": "ea9595dba2a796a9779662244f3db6d26b52293264a16c4681b76b8695dd8082",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0128-bounded-memory-only-site-pauses.patch",
+    "commit": "2a8b8939482003281d3f32537d0a998ffa6c6c61",
+    "tree": "55cea36e18185dd4309f878c58f854d9f457b99b",
+    "sha256": "3f7e0f13543d0eb1105a97bdc1b4e352a1d4f6f2ccd4769cf2871767a9dfb9bf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0129-native-site-pause-controls.patch",
+    "commit": "5d0381a4eff3402e480e322bb30c0d475883c018",
+    "tree": "8e4245ca003ca5de33d4d90ed888bea16e1d09a4",
+    "sha256": "4a284488038a4d510c5a44af92ba2738d206fb82d70ec16c386c7e5c1ca68d3e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0130-native-print-zoom-reading-list-commands.patch",
+    "commit": "307217a2538d1473c172c6f3478315fd87dcbce9",
+    "tree": "8d6457ebe2e99ba322933453b91ec731de6fe290",
+    "sha256": "514f9bf8ae91a23fc9aa056d5e0c7e98aca9c126e3a8ef8a9271513bfef4cc77",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0131-explicit-preview-destination-policy.patch",
+    "commit": "bba3e8fe55932ca457b577b15f0203058119071d",
+    "tree": "191532674081093e9d30f1b57c16678db55eef5a",
+    "sha256": "de1ecbb77e717f555edc3720008b2b5687c6b444487470dc6737bf571270ab3c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0132-browser-managed-quick-peek.patch",
+    "commit": "25b61ee625c59117082cd2911e3addc2827844ba",
+    "tree": "cb6925cd84e88a2edc2388918085e617bf2895e0",
+    "sha256": "7d2bee589fce63f4d1402cd3a7ce99aaf554705f3f6377c9687e70e05efb86cf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0133-local-preview-context-command.patch",
+    "commit": "086609a4587c6b577356a098fb37c7755bc80631",
+    "tree": "50037b2492af8b1594059e75fdee4ad4c19949de",
+    "sha256": "0fcdc30c7fb9dec1076ba660c0a90a6c5c69c3435a072f74a842c07733c989c1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0134-preview-navigation-header-and-close-guard.patch",
+    "commit": "161ec1a011198bfbaf2b0161b4db4abdad5b3e48",
+    "tree": "cf30af1bddf2a8a4c80a5141299edec8db6746b9",
+    "sha256": "f4f0fb5b685b5e504bd4067bc933d13cf8453036fa8167ec0fb046eaefb21201",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0135-preview-controls-escape.patch",
+    "commit": "d3b410ba6c8a7e87d2c7ac5b4219339d6b5d4bb3",
+    "tree": "e7bd8c70233cb7f475d7ffd8867920dc4fcfa0fe",
+    "sha256": "959a03c9eb9a3ec851fccc0facfc9d91e2a74180f42b9a9fedb810d5941ed1fc",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0136-explicit-private-preview-state.patch",
+    "commit": "168761c49135f3c35a2d859a1b52baa26b8b3074",
+    "tree": "3e7aa1eff82a55c77ce287488f54fea25fadb1b4",
+    "sha256": "ca4dd5210a3a8343fe4ab0d57d5775a6b2c76a95d023e931eab13166494a1188",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0137-compact-preview-address-shortcut.patch",
+    "commit": "0426c32bf32dda3732b5eeb69585f46d776d513c",
+    "tree": "763189830096a214a03582ff8546e21b0b5f9fb3",
+    "sha256": "ad04bd048b9911df645d16f1061e695fcb86ef9d703144f098218fe207013f20",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0138-guard-preview-shortcut-result.patch",
+    "commit": "6e23f28ff546e4030a18e4674975b2918621e8e4",
+    "tree": "c6b4b4ee85f94639892788e4ba82717b6ba5e9bb",
+    "sha256": "f45974a29e3605dd60b019ee8fe2f3a7ed560c79163bf13d9b3254e7f0e47d50",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0139-guarded-shortcut-preference-store.patch",
+    "commit": "03a358506f74b2300dc8cb6de4b4f9a4a4684fb8",
+    "tree": "64e8651055db11cae362933a6af1a4bf910b3c05",
+    "sha256": "6177500430713844914cbc7f8e067364eec9c09cc64c6022e431b4a70a10b192",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0140-transactional-shortcut-editor.patch",
+    "commit": "2dd24786db4a302f05d8859e204627a9be00b06b",
+    "tree": "8b80a29274cb16ab4957608336908c162d5fb2e8",
+    "sha256": "4a3e3c352fc2d61ab86cdb081b0c016a5375bc7625695985c60da876c19043f3",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0141-native-menu-shift-equivalence.patch",
+    "commit": "70f95474ab2b8936b65e248097e5b3231c081a46",
+    "tree": "d45a4d88ec297e52705024f83ede189c2c1a8ce8",
+    "sha256": "508488147ed6bab5587628e07cb81f56e7fea703831986d2c86a1c5fca940476",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0142-restoration-quit-coordination.patch",
+    "commit": "fabd90febfa1c2c3206e190f5ff5b8b04585f1d2",
+    "tree": "d0dc6756827a06abe3e90d27eaeea7d3580041fc",
+    "sha256": "c321751183357afa21416e614963d8aff8fc01577ed4c5c6759373595d3f3444",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0143-cancellable-native-recovery-quit.patch",
+    "commit": "d34339570a3286671877213dbdbc0359876a8001",
+    "tree": "5569e3974215a5dfa85d0a67a045f0933bd7c3b8",
+    "sha256": "12074cd9986b7a6531b26566233de950fcf591f5d1ef1f942309756b505136c9",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0144-restoration-test-suite-initialization.patch",
+    "commit": "a17c4f497d30903d0dbda536ccd3a945c73ca3ed",
+    "tree": "d6a34761058459167718e84688bd95e80fd4b4f8",
+    "sha256": "16774c76062c9378fa9970cf869b4c92c60a2544fcbf4df9e55c5b0c73dc61f8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0145-bounded-shortcut-transfer-format.patch",
+    "commit": "3458faf87c7018588257e732b30fd6505ac09664",
+    "tree": "ffc66f052de03f019fd4f064d53c8dd13584ea53",
+    "sha256": "9a238ff3bebc38fedbb5e04724ad38d8b10bd9a8cdb94eaa32d6256f8d98883b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0146-native-shortcut-transfer-preview.patch",
+    "commit": "d22aa336fa9fb511fbb4755635d29bcce35fe619",
+    "tree": "1a602df30a995b7d366c43abee4f3ea66a68c78b",
+    "sha256": "11a2230dc2d824a9f548095736b5b20c9c021426627a5cdcae20ab47311cef76",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0147-shortcut-transfer-panel-layout.patch",
+    "commit": "32ed942d4ef1b1c63dc9be9e17c028825e6c433c",
+    "tree": "b24f5219037e53395c76ce7dd769784684124069",
+    "sha256": "227754ed57df4f18cdacc241ba3ade36fb25e4d03982fd158b8f932ac24ee5f2",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0148-shortcut-transfer-box-layout-minimum.patch",
+    "commit": "ee5432d3748b0855641659741cd6d01ed605c443",
+    "tree": "7a9d4760d149c3349646ecf6f434f18a0f59e190",
+    "sha256": "94afa798b65480290bd716683b330607df1ed54b658724dcef767ec010c4be7e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0149-shortcut-transfer-keyboard-focus.patch",
+    "commit": "a9a0ae501c0629190ae6dab4ce1dbc0f546c3727",
+    "tree": "91fdddb9e7a9644f9780315d766d3e198d46adb6",
+    "sha256": "ef0e36824232ff45a3b6f0bbcf0a00ea79b4ad68ef78ef3f6ca52030fb6d0f88",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0150-custom-rule-count-snapshots.patch",
+    "commit": "0511f86c2e9302e733e3d2ab3fa6bb51c9698c64",
+    "tree": "e795d4d041f676efed8f675c7190ad07bd2043af",
+    "sha256": "932b9d49b7b12823250915cc47b171503747cb3818a2536412ca7697e48b53ee",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0151-command-browsing-data-review.patch",
+    "commit": "13d0039f60b28314a5f52e80016f653aceb3f1d1",
+    "tree": "292b491447416df89c2e252ac4affdbd171fa162",
+    "sha256": "1d35e7223e1dbcaa0fdf5e6818ff21ff480f14363124dc2703adcd7a8946bfd6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0152-command-reviewed-site-settings.patch",
+    "commit": "f090770c7329330cb61b0f5a36d1e336df70c8e6",
+    "tree": "99b9125f8632209e2234f952dff03e5346865753",
+    "sha256": "751f0ed4169abf0eca02065d7e1147c6b239f71d6c029942e344ed9bb7238d85",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

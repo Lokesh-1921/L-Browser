@@ -1,0 +1,52 @@
+From 168761c49135f3c35a2d859a1b52baa26b8b3074 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:51:03 +0530
+Subject: [PATCH] Make private preview state explicit in native controls
+
+---
+ chrome/browser/ui/views/frame/l_browser_peek.cc | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index cd077d39d6..7005cfcedb 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -161,7 +161,8 @@ class PeekController : public ui::AcceleratorTarget,
+     delegate_ = std::make_unique<views::BubbleDialogDelegate>(
+         anchor, views::BubbleBorder::TOP_RIGHT);
+     delegate_->set_close_on_deactivate(false);
+-    delegate_->SetTitle(u"Quick Peek");
++    const bool is_private = browser_->GetProfile()->IsOffTheRecord();
++    delegate_->SetTitle(is_private ? u"Private Quick Peek" : u"Quick Peek");
+     delegate_->SetShowCloseButton(false);
+     // The controls have no standard Cancel button. Route their Escape through
+     // the same guarded browser close as page-focused Escape, rather than
+@@ -180,8 +181,12 @@ class PeekController : public ui::AcceleratorTarget,
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(12), 8));
+     auto* scope = body->AddChildView(
+-        std::make_unique<views::Label>(u"Temporary window · same profile. Site "
+-                                       u"identity stays in the address bar."));
++        std::make_unique<views::Label>(
++            is_private
++                ? u"Private preview · same private profile. Site identity stays "
++                  u"in the address bar."
++                : u"Temporary window · same profile. Site identity stays in "
++                  u"the address bar."));
+     scope->SetMultiLine(true);
+     scope->SizeToFit(280);
+     body->AddChildView(std::make_unique<views::MdTextButton>(
+@@ -255,7 +260,9 @@ void OpenLBrowserPeek(BrowserWindowInterface* owner,
+   create.omit_from_session_restore = true;
+   create.should_trigger_session_restore = false;
+   create.is_trusted_source = false;
+-  create.user_title = "Quick Peek";
++  create.user_title = owner->GetProfile()->IsOffTheRecord()
++                          ? "Private Quick Peek"
++                          : "Quick Peek";
+   create.initial_bounds = bounds;
+   auto* popup = CreateBrowserWindow(std::move(create));
+   if (!popup) {
+-- 
+2.54.0 (Apple Git-157)
+

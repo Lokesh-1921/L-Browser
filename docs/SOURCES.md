@@ -173,3 +173,51 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   speculative preloading is configurable; disabled-default settings alone do not
   prove every preconnect/prefetch path is absent. Pinned profile/preloading registry
   source determines defaults; no saved choices or policies are rewritten.
+
+## Native network-policy integration —25 October 2026
+
+- [Chromium DNR reference](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest):
+  session/static/dynamic lifecycle, atomic rule validation, resource/domain/top-domain
+  conditions and precedence. Browser source at156.0.8078.48 is authoritative for
+  RulesMonitorService/ApiCallQueue/verified matcher install, component/private policy
+  and loader lifetime. Request-start absence alone is not a block verdict.
+- [Peter Lowe list overview](https://pgl.yoyo.org/as/) permits combination/reposting;
+  [inclusion policy](https://pgl.yoyo.org/as/policy.php) explains dedicated domains
+  and validation. No explicit definitive commercial redistribution grant was
+  established for the exact prospective artifact; the site's separate
+  [McRae terms](https://pgl.yoyo.org/license/) apply only to works marked that way
+  and contain a commercial restriction. Applicability unresolved: no list was
+  incorporated, stored as a build input or relabeled public domain. Proceed with original
+  local fixture data while a separately licensed, reproducible production pack is
+  evaluated. No original L Browser contribution license was changed.
+
+
+## Additional filter-data candidate —26 October 2026
+
+- [HaGeZi DNS blocklists repository license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE):
+  current primary repository file identifies GPLv3. Not treated as MIT/permissive
+  data and not incorporated into L Browser. No list bytes, conversion or updater
+  dependency were added. A separate data-pack provenance/redistribution assessment
+  is still required; this observation neither relicenses Lokesh's contributions
+  nor establishes all aggregation/component compatibility. Platform scope: filter
+  data under investigation for native macOS, not an implemented protection claim.
+
+## Per-page custom-rule aggregates —26 October 2026
+
+- [Chromium DNR API](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest):
+  reviewed feedback permissions, matched-rule API and action-count badge behavior.
+  Scope: Chromium desktop API; pinned156 native ActionTracker is authoritative.
+  Our adapter reads its existing aggregate only for our enabled component and an
+  exact regular-profile page. No feedback permission, URL/history retrieval or
+  badge configuration is added. Allow actions are excluded by the existing tracker;
+  navigation/tab/component lifetime remains upstream. Not an ad/tracker taxonomy
+  or proof that every request path is filtered. Runtime acceptance recorded separately.
+
+## Browsing-data review —27 October 2026
+
+- [Chrome desktop data-removal help](https://support.google.com/chrome/answer/2392709?co=GENIE.Platform%3DDesktop&hl=en):
+  time/category selection and explicit final action; downloaded-file versus history
+  distinction. Scope: desktop reference only, not proof of L Browser behavior.
+  Candidate151 delegates to its pinned native command/dialog; actual review/Cancel
+  checked, removal semantics not newly qualified. Google account/sync behavior is
+  not configured or promised in L Browser.

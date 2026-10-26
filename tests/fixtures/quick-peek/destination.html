@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Peek fixture destination</title>
+<script src="/fixture.js" defer></script>
+<h1>Real preview destination</h1>
+<p>The browser owns this ordinary page. Draft text stays in this document.</p>
+<label id="draft">Preview draft <input id="draft-input" autocomplete="off"></label>
+<p><a href="/second">Navigate to second page</a></p>
+<p><a href="/download" download="l-browser-peek-fixture.txt">Download fixture text</a></p>
+<button id="location">Request location for denial test</button>
+<button id="popup">Open user-triggered popup</button>
+<button id="fullscreen">Enter page fullscreen</button>
+<div id="surface"><p>Fullscreen fixture surface</p></div>
+<p><label><input type="checkbox" id="protect"> Protect draft with native beforeunload</label></p>
+<button id="set-marker">Set synthetic local marker</button>
+<button id="read-marker">Read synthetic local marker</button>
+<output id="result" aria-live="polite"></output>

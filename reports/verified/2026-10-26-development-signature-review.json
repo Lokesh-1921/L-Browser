@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "development_signature_and_security_review_limits",
+  "scope": "Read-only checks on existing macOS arm64 component development build. No signing, ACL change, key creation/export, pin promotion or release.",
+  "native_head": "307217a2538d1473c172c6f3478315fd87dcbce9",
+  "signature": {
+    "kind": "Linker-signed ad-hoc",
+    "designated_cdhash": "a4e46447ec5f32630e1d767e76237e7dae54ad95",
+    "main_executable_sha256": "78098a29db7273312a73106adfbe980934cca4866b3ca0f19c7f0a91d5cd8fce",
+    "info_plist_bound": false,
+    "sealed_resources": false,
+    "strict_verification": "FAILED: code has no resources but signature indicates they must be present. Not presented as a valid signed bundle.",
+    "same_main_hash_since_prior_refresh": true
+  },
+  "keychain": {
+    "read_only_metadata_helper": "Existing inspected local helper --inspect; item reference/ACL only, password data not requested.",
+    "decrypt_trusted_count": 2,
+    "preserved155_path_present": true,
+    "candidate156_path_present": true,
+    "actual_runtime": "Local user approvals resume pending pages. Prompt recurred even at unchanged129 restart. Trusted-path presence is not valid authorization/persistence proof.",
+    "cause": "Unresolved; no assertion that ad-hoc signature alone explains every prompt."
+  },
+  "available_signing": {
+    "valid_identity_count": 1,
+    "class": "Apple Development",
+    "names_fingerprints_private_keys_printed": false,
+    "identity_used": false,
+    "new_signing_key_created": false
+  },
+  "supported_pipeline": {
+    "source": "https://chromium.googlesource.com/chromium/src/+/d0c02bfad08ec92a6ffcf989e53cd995e6381a4c/chrome/installer/mac/signing/README.md",
+    "inspection": "Exact pinned local upstream README and signing source. Requires is_component_build=false and supplied identity; local candidate is component=true.",
+    "decision": "Keep existing working component build. Non-component signing/account-identity choice and complete entitlement validation are separate gates. No blind deep-signing or security-bypass commands."
+  },
+  "security_refresh": {
+    "official_source": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20",
+    "script": "python3 scripts/check_upstream.py --online",
+    "exit_code": 2,
+    "active155_tag_matches": true,
+    "newer_nonzero_versions": [
+      "156.0.8078.48",
+      "156.0.8078.47",
+      "155.0.8059.86"
+    ],
+    "candidate156_seen_nonzero": true,
+    "decision": "Review required; active155 not promoted. Prior critical-fix applicability and broader candidate security/release qualification remain blockers. No download/rebuild/pin edit from metadata check."
+  },
+  "next_action": "Qualify a supported separately signed non-component candidate after the explicit identity/build-resource decision; test normal/locked/denied Keychain and upgrades without weakening trust. Continue independent local product work meanwhile."
+}

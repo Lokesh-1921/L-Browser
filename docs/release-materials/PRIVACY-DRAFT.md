@@ -33,3 +33,24 @@ crash recovery. Clearing browser storage/profile data can remove notes and recov
 versions. Removing current text does not immediately erase prior retained versions.
 The notebook is unavailable in private windows; release-wide privacy/network auditing
 remains unfinished. No forensic erasure or remote backup is promised.
+
+
+Candidate156 custom network rules: domain lists, exceptions and mode are unsynced
+preferences in the regular profile. These can reveal a user's site interests;
+they belong with private profile data, not source control or appearance exports.
+They are not encrypted by a separate L Browser vault. The current implementation
+loads no provider list, contacts no filter-update service and reports no invented
+blocked-request statistics. Applying rules changes matching for new requests and
+does not reload existing pages. Main-page navigation and generated/cached worker
+responses remain outside this hook. Private windows deliberately receive no such
+protection and cannot edit the normal profile's policy. Private browsing is not
+anonymity. Corrupt/future data is retained with editing disabled rather than erased.
+The broader Chromium network/privacy audit and maintained-list integration remain
+release gates; these development observations are not a published policy.
+
+Temporary site pauses are profile-wide for regular windows, memory-only and
+limited to32hosts. They do not change the saved exception list. Explicit Pause
+and Resume affect new requests immediately; Cancel does not undo those actions.
+A valid saved-rule change, restart or component reload clears them. Rejected
+invalid policies may retain prior session rules; the UI reports unavailable. No
+pause state or domain lists belong in appearance exports, telemetry or source Git.

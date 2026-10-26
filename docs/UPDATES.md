@@ -26,6 +26,21 @@ verification failed or the pinned tag does not match. A matching immutable tag
 alone is not a freshness pass. The small release sample is not a vulnerability
 applicability assessment or proof of security. The command never changes the lock.
 
+### Latest review —27 October 2026
+
+[Fresh official metadata/tag check](../reports/verified/2026-10-27-upstream-security-refresh.json)
+returned review-required(exit2) for retained155.0.8059.85; its immutable tag matches.
+Nonzero Macarm64 versions include156.0.8078.48/.47 and155.0.8059.86. Candidate156.48
+still matches the official immutable tag d0c02bfad08ec92a6ffcf989e53cd995e6381a4c.
+Its clean baseline and152-patch product have compiled/launched with bounded evidence;
+SDK27 use is actual bounded build evidence, not upstream official SDK certification.
+Selected Skia/CSS/Paint/WebRTC/accessibility engine prefixes remain unmodified by
+our candidate patch set. That narrow diff check does not establish per-fix safety.
+Retained155 critical applicability/backport proof and broader candidate regression,
+Keychain/signing/update/license/network gates remain open. No lock promotion,
+source/dependency download or public release occurred. The older drill below is
+historical context; STATUS and dated evidence describe current port progress.
+
 ### Open engine review — 22 October 2026
 
 Official Mac arm64 metadata now includes active **156.0.8078.48**. The

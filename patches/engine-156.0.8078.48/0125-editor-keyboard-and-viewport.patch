@@ -1,0 +1,103 @@
+From 4516e5b0a6037b2a068cb3ead39cbe4afdde287a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 02:53:14 +0530
+Subject: [PATCH] Handle hostname submission once and keep editor actions
+ visible
+
+---
+ .../frame/l_browser_network_rules_view.cc     | 46 +++++++++++--------
+ 1 file changed, 26 insertions(+), 20 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+index 8fa05ca6e8..2216eaa39e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -111,7 +111,8 @@ class DomainEditor : public views::View, public views::TextfieldController {
+     Refresh();
+   }
+   bool HandleKeyEvent(views::Textfield*, const ui::KeyEvent& event) override {
+-    if (event.key_code() == ui::VKEY_RETURN && !event.IsControlDown() &&
++    if (event.type() == ui::EventType::kKeyPressed &&
++        event.key_code() == ui::VKEY_RETURN && !event.IsControlDown() &&
+         !event.IsCommandDown() && !event.IsAltDown()) {
+       Add();
+       return true;
+@@ -199,34 +200,39 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+     set_margins(gfx::Insets(16));
+-    auto* viewport = SetContentsView(std::make_unique<views::ScrollView>());
+-    const auto area =
+-        display::Screen::Get()
+-            ->GetDisplayNearestWindow(browser_->GetWidget()->GetNativeWindow())
+-            .work_area();
+-    viewport->SetUseContentsPreferredSize(true);
+-    viewport->ClipHeightTo(0, std::clamp(area.height() - 160, 240, 660));
+-    viewport->SetHorizontalScrollBarMode(
+-        views::ScrollView::ScrollBarMode::kDisabled);
+-    auto* body = viewport->SetContents(std::make_unique<views::View>());
+-    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical,
+-        gfx::Insets::TLBR(0, 0, 0, 12), 8));
+-    Label(body,
++    auto* root = SetContentsView(std::make_unique<views::View>());
++    root->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    Label(root,
+           u"Block domains you choose. No third-party filter list is bundled. "
+           u"Private "
+           u"windows, main-page navigation and generated/cached worker "
+           u"responses are outside these rules.");
+-    engine_status_ = Label(body, u"Checking network matcher…");
++    engine_status_ = Label(root, u"Checking network matcher…");
+     if (auto* page = browser_->GetActiveWebContents()) {
+       const auto& url = page->GetLastCommittedURL();
+       if (url.SchemeIsHTTPOrHTTPS()) {
+         reviewed_host_ = url.host();
+-        Label(body,
++        Label(root,
+               u"Reviewed page: " +
+                   base::UTF8ToUTF16(url::Origin::Create(url).Serialize()));
+       }
+     }
++    // Only the form scrolls. Keep status, Apply/Cancel and scope information
++    // visible even on smaller displays and with long hostname lists.
++    auto* viewport = root->AddChildView(std::make_unique<views::ScrollView>());
++    const auto area =
++        display::Screen::Get()
++            ->GetDisplayNearestWindow(browser_->GetWidget()->GetNativeWindow())
++            .work_area();
++    viewport->SetUseContentsPreferredSize(true);
++    viewport->ClipHeightTo(0, std::clamp(area.height() - 440, 120, 440));
++    viewport->SetHorizontalScrollBarMode(
++        views::ScrollView::ScrollBarMode::kDisabled);
++    auto* body = viewport->SetContents(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical,
++        gfx::Insets::TLBR(0, 0, 0, 12), 8));
+     editable_ = body->AddChildView(std::make_unique<views::View>());
+     editable_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
+@@ -258,8 +264,8 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+                               weak_factory_.GetWeakPtr()),
+           u"Add reviewed host to exceptions"));
+     }
+-    message_ = Label(body, u"");
+-    auto* actions = Row(body);
++    message_ = Label(root, u"");
++    auto* actions = Row(root);
+     apply_ = actions->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&NetworkRulesBubble::Apply,
+                             weak_factory_.GetWeakPtr()),
+@@ -276,7 +282,7 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+         base::BindRepeating(&NetworkRulesBubble::Dismiss,
+                             weak_factory_.GetWeakPtr()),
+         u"Cancel"));
+-    Label(body,
++    Label(root,
+           u"Apply saves rules for new requests across this regular profile. It "
+           u"does not reload pages. Cancel or Escape discards only unapplied "
+           u"edits. These controls do not report blocked-ad statistics.");
+-- 
+2.54.0 (Apple Git-157)
+

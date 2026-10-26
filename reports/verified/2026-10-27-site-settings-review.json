@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_reviewed_site_settings_command",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "f090770c7329330cb61b0f5a36d1e336df70c8e6",
+  "native_tree": "99b9125f8632209e2234f952dff03e5346865753",
+  "patch_count": 152,
+  "series_sha256": "1730493837f66516cc57149ec2d1df231105cccf22e492bac289793304ec769a",
+  "implementation": "Existing command interface, regular HTTP/S only. Label exposes reviewed origin; weak WebContents/document and exact profile/origin/live ownership revalidated before upstream ShowSiteSettings. No new settings store, permission change, remover or automatic clearing.",
+  "build": {
+    "jobs": 2,
+    "result": "PASS3 steps24.39s/full configured GN/provenance",
+    "replay": "PASS152 exact tree",
+    "root_tests": "178 PASS10.814s; tooling only",
+    "validator": "PASS"
+  },
+  "observed": {
+    "https": "Actual real HTTPS ExampleDomain command query permissions showed https origin; Return opened siteDetails?site=https%3A%2F%2Fexample.com with correct heading and native permission controls. Original page retained.",
+    "http": "Actual local127.0.0.1:53443 fixture command showed fullHTTP origin/port. Confirmed-focus Return opened exact encoded origin in native siteDetails page. No site data/permission/reset/clear changed.",
+    "internal": "Same query from chrome settings had no matching action.",
+    "private": "Same query in private fixture window had no matching action; private window then closed.",
+    "visual": "Actual native site settings screenshot inspected; scrollable permissions/native crimson frame retained. Local ignored capture site-review-settings-152.png.",
+    "extra_denial_check": "Existing QuickPeek fixture returned denied/unavailable with native blocked-location indicator. Subsequent automation inconsistently dismissed command bubble/failed input; permission-review/revocation extension NOT passed. No permission changed or location granted.",
+    "launch_recovery": "Initial UI binding before guarded launcher completion auto-opened regular instance; launcher refused. No regular interaction; user quit normally. Waited for subsequent isolated launch exit0 and verified owned test-profile process arguments before UI. Local Keychain approval completed by user."
+  },
+  "limitations": [
+    "Stale document/tab deletion/move and navigation race guards implemented but not runtime qualified here.",
+    "Current-site action deliberately omitted in private/guest/internal contexts rather than editing parent profile.",
+    "Full custom privacy reset, destructive clearing/preservation, revocation, VoiceOver and keyboard automation matrix remain unfinished.",
+    "Explicit shortcut search worked in bounded checks; later automation dismissal remains unqualified, not a browser failure diagnosis.",
+    "Development Keychain/signing and release/security-engine gates unchanged."
+  ]
+}

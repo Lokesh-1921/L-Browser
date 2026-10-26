@@ -1,0 +1,273 @@
+From 03a358506f74b2300dc8cb6de4b4f9a4a4684fb8 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 15:14:14 +0530
+Subject: [PATCH] Guard shortcut preferences against stale and unsupported
+ state
+
+---
+ project_l/BUILD.gn                            |  23 ++++
+ project_l/shortcut_settings_store.cc          |  57 +++++++++
+ project_l/shortcut_settings_store.h           |  27 ++++
+ project_l/shortcut_settings_store_unittest.cc | 121 ++++++++++++++++++
+ 4 files changed, 228 insertions(+)
+ create mode 100644 project_l/shortcut_settings_store.cc
+ create mode 100644 project_l/shortcut_settings_store.h
+ create mode 100644 project_l/shortcut_settings_store_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index ff956b0348..d206355409 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -176,3 +176,26 @@ executable("peek_policy_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("shortcut_settings_store") {
++  sources = [
++    "shortcut_settings_store.cc",
++    "shortcut_settings_store.h",
++  ]
++  public_deps = [
++    ":identity",
++    "//base",
++    "//components/prefs",
++  ]
++}
++
++executable("shortcut_settings_store_tests") {
++  testonly = true
++  sources = [ "shortcut_settings_store_unittest.cc" ]
++  deps = [
++    ":shortcut_settings_store",
++    "//components/prefs:test_support",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/shortcut_settings_store.cc b/project_l/shortcut_settings_store.cc
+new file mode 100644
+index 0000000000..9bfb9bc40f
+--- /dev/null
++++ b/project_l/shortcut_settings_store.cc
+@@ -0,0 +1,57 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/shortcut_settings_store.h"
++#include "components/prefs/pref_service.h"
++#include "project_l/preference_names.h"
++namespace l_browser {
++ShortcutBindings DefaultShortcutBindings() {
++  return {*ParseShortcut(kCommandsShortcut), *ParseShortcut(kFocusShortcut)};
++}
++std::optional<ShortcutPreferenceSnapshot> ReadShortcutPreference(
++    const PrefService& prefs) {
++  const auto state = prefs.GetInitializationStatus();
++  if (state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++      state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) {
++    return std::nullopt;
++  }
++  const auto* pref = prefs.FindPreference(prefs::kKeyboardShortcuts);
++  if (!pref || pref->GetType() != base::Value::Type::DICT) return std::nullopt;
++  const auto* value = pref->GetValue();
++  if (!value || !value->is_dict() ||
++      (pref->HasUserSetting() &&
++       value == prefs.GetDefaultPrefValue(prefs::kKeyboardShortcuts))) {
++    return std::nullopt;
++  }
++  const auto& doc = value->GetDict();
++  auto bindings = DefaultShortcutBindings();
++  if (!doc.empty()) {
++    if (doc.size() != 3 || doc.FindInt("version") != 1) return std::nullopt;
++    const auto* commands = doc.FindString("commands");
++    const auto* focus = doc.FindString("focus");
++    if (!commands || !focus) return std::nullopt;
++    auto a = ParseShortcut(*commands), b = ParseShortcut(*focus);
++    if (!a || !b || *a == *b) return std::nullopt;
++    bindings = {*a, *b};
++  }
++  return ShortcutPreferenceSnapshot{
++      doc.Clone(), bindings,
++      !prefs.ReadOnly() && pref->IsUserModifiable() &&
++          (pref->IsDefaultValue() || pref->IsUserControlled())};
++}
++bool WriteShortcutPreference(PrefService& prefs,
++                             const base::DictValue& expected,
++                             const ShortcutBindings& next) {
++  auto current = ReadShortcutPreference(prefs);
++  if (!current || !current->user_editable || current->document != expected ||
++      next[0] == next[1]) return false;
++  for (const auto& key : next) {
++    auto parsed = ParseShortcut(FormatShortcut(key));
++    if (!parsed || *parsed != key) return false;
++  }
++  base::DictValue doc;
++  doc.Set("version", 1);
++  doc.Set("commands", FormatShortcut(next[0]));
++  doc.Set("focus", FormatShortcut(next[1]));
++  prefs.SetDict(prefs::kKeyboardShortcuts, std::move(doc));
++  return true;
++}
++}  // namespace l_browser
+diff --git a/project_l/shortcut_settings_store.h b/project_l/shortcut_settings_store.h
+new file mode 100644
+index 0000000000..26c3dd4ea0
+--- /dev/null
++++ b/project_l/shortcut_settings_store.h
+@@ -0,0 +1,27 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SHORTCUT_SETTINGS_STORE_H_
++#define PROJECT_L_SHORTCUT_SETTINGS_STORE_H_
++#include <array>
++#include <optional>
++#include "base/values.h"
++#include "project_l/keyboard_shortcuts.h"
++class PrefService;
++namespace l_browser {
++using ShortcutBindings = std::array<KeyboardShortcut, 2>;
++ShortcutBindings DefaultShortcutBindings();
++struct ShortcutPreferenceSnapshot {
++  base::DictValue document;
++  ShortcutBindings bindings;
++  bool user_editable;
++};
++// Unknown/future/damaged data stays intact. Native/system conflicts are checked
++// separately by the Mac UI adapter, not guessed by this storage module.
++std::optional<ShortcutPreferenceSnapshot> ReadShortcutPreference(
++    const PrefService& prefs);
++// Compare the full reviewed version1 document before one complete write. A true
++// return is acceptance by PrefService, not a durable-flush claim.
++bool WriteShortcutPreference(PrefService& prefs,
++                             const base::DictValue& expected,
++                             const ShortcutBindings& next);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/shortcut_settings_store_unittest.cc b/project_l/shortcut_settings_store_unittest.cc
+new file mode 100644
+index 0000000000..e4c619aa49
+--- /dev/null
++++ b/project_l/shortcut_settings_store_unittest.cc
+@@ -0,0 +1,121 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/shortcut_settings_store.h"
++#include "components/prefs/pref_registry_simple.h"
++#include "components/prefs/pref_service_factory.h"
++#include "components/prefs/testing_pref_service.h"
++#include "project_l/preference_names.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++class ShortcutStore : public testing::Test {
++ protected:
++  ShortcutStore() { prefs.registry()->RegisterDictionaryPref(prefs::kKeyboardShortcuts); }
++  void RefusesAndPreserves(base::Value value) {
++    prefs.SetUserPref(prefs::kKeyboardShortcuts, value.Clone());
++    EXPECT_FALSE(ReadShortcutPreference(prefs));
++    EXPECT_FALSE(WriteShortcutPreference(prefs, base::DictValue(), DefaultShortcutBindings()));
++    ASSERT_TRUE(prefs.GetUserPref(prefs::kKeyboardShortcuts));
++    EXPECT_EQ(*prefs.GetUserPref(prefs::kKeyboardShortcuts), value);
++  }
++  TestingPrefServiceSimple prefs;
++};
++TEST_F(ShortcutStore, NewDefaultAndExistingVersionOneRemainCompatible) {
++  auto before = ReadShortcutPreference(prefs);
++  ASSERT_TRUE(before);
++  EXPECT_TRUE(before->document.empty());
++  EXPECT_TRUE(before->user_editable);
++  EXPECT_EQ(before->bindings, DefaultShortcutBindings());
++  auto next = before->bindings;
++  next[0] = *ParseShortcut("cmd+option+shift+j");
++  ASSERT_TRUE(WriteShortcutPreference(prefs, before->document, next));
++  auto current = ReadShortcutPreference(prefs);
++  ASSERT_TRUE(current);
++  EXPECT_EQ(current->document.size(), 3u);
++  EXPECT_EQ(*current->document.FindString("commands"), "Cmd+Option+Shift+J");
++  EXPECT_EQ(current->bindings, next);
++}
++TEST_F(ShortcutStore, StaleEditorAndStaleResetCannotOverwriteNewerBindings) {
++  auto first = ReadShortcutPreference(prefs);
++  auto next = DefaultShortcutBindings();
++  next[0] = *ParseShortcut("Cmd+Option+J");
++  ASSERT_TRUE(WriteShortcutPreference(prefs, first->document, next));
++  auto saved = ReadShortcutPreference(prefs);
++  ASSERT_TRUE(saved);
++  EXPECT_FALSE(WriteShortcutPreference(prefs, first->document, DefaultShortcutBindings()));
++  EXPECT_EQ(ReadShortcutPreference(prefs)->document, saved->document);
++  EXPECT_TRUE(WriteShortcutPreference(prefs, saved->document, DefaultShortcutBindings()));
++}
++TEST_F(ShortcutStore, InvalidReplacementDoesNotPartiallyWrite) {
++  auto first = ReadShortcutPreference(prefs);
++  auto next = DefaultShortcutBindings();
++  next[1] = next[0];
++  EXPECT_FALSE(WriteShortcutPreference(prefs, first->document, next));
++  next = DefaultShortcutBindings(); next[0].key = '\n';
++  EXPECT_FALSE(WriteShortcutPreference(prefs, first->document, next));
++  next = DefaultShortcutBindings(); next[0].shift = next[0].option = false;
++  EXPECT_FALSE(WriteShortcutPreference(prefs, first->document, next));
++  EXPECT_FALSE(prefs.GetUserPref(prefs::kKeyboardShortcuts));
++}
++TEST_F(ShortcutStore, FutureUnknownMalformedAndWrongTypedDataRemainIntact) {
++  ASSERT_TRUE(WriteShortcutPreference(prefs, base::DictValue(), DefaultShortcutBindings()));
++  const auto valid = prefs.GetDict(prefs::kKeyboardShortcuts).Clone();
++  auto doc = valid.Clone(); doc.Set("version", 2);
++  RefusesAndPreserves(base::Value(std::move(doc)));
++  doc = valid.Clone(); doc.Set("new_action", "retained");
++  RefusesAndPreserves(base::Value(std::move(doc)));
++  doc = valid.Clone(); doc.Set("commands", "Cmd+L");
++  RefusesAndPreserves(base::Value(std::move(doc)));
++  doc = valid.Clone(); doc.Set("focus", *doc.FindString("commands"));
++  RefusesAndPreserves(base::Value(std::move(doc)));
++  RefusesAndPreserves(base::Value("retained"));
++  RefusesAndPreserves(base::Value(base::ListValue()));
++  RefusesAndPreserves(base::Value(true));
++}
++TEST_F(ShortcutStore, ManagedExtensionAndReadOnlyPreserveUserSettings) {
++  ASSERT_TRUE(WriteShortcutPreference(prefs, base::DictValue(), DefaultShortcutBindings()));
++  const auto saved = prefs.GetUserPref(prefs::kKeyboardShortcuts)->Clone();
++  for (bool managed : {true, false}) {
++    if (managed) prefs.SetManagedPref(prefs::kKeyboardShortcuts, base::DictValue());
++    else prefs.SetExtensionPref(prefs::kKeyboardShortcuts, base::DictValue());
++    auto current = ReadShortcutPreference(prefs);
++    ASSERT_TRUE(current); EXPECT_FALSE(current->user_editable);
++    EXPECT_FALSE(WriteShortcutPreference(prefs, current->document, DefaultShortcutBindings()));
++    EXPECT_EQ(*prefs.GetUserPref(prefs::kKeyboardShortcuts), saved);
++    if (managed) prefs.RemoveManagedPref(prefs::kKeyboardShortcuts);
++    else prefs.RemoveExtensionPref(prefs::kKeyboardShortcuts);
++  }
++  prefs.user_prefs_store()->set_read_only(true);
++  auto current = ReadShortcutPreference(prefs);
++  ASSERT_TRUE(current); EXPECT_FALSE(current->user_editable);
++  EXPECT_FALSE(WriteShortcutPreference(prefs, current->document, DefaultShortcutBindings()));
++  EXPECT_EQ(*prefs.GetUserPref(prefs::kKeyboardShortcuts), saved);
++}
++TEST(ShortcutStoreAdmission, MissingAndWrongRegistrationRefuse) {
++  TestingPrefServiceSimple prefs;
++  EXPECT_FALSE(ReadShortcutPreference(prefs));
++  prefs.registry()->RegisterStringPref(prefs::kKeyboardShortcuts, "");
++  EXPECT_FALSE(ReadShortcutPreference(prefs));
++  EXPECT_FALSE(WriteShortcutPreference(prefs, base::DictValue(), DefaultShortcutBindings()));
++}
++TEST(ShortcutStoreAdmission, PendingAndReadErrorNeverWriteOverData) {
++  for (bool pending : {false, true}) {
++    auto store = base::MakeRefCounted<TestingPrefStore>();
++    base::DictValue doc;
++    doc.Set("version", 1); doc.Set("commands", kCommandsShortcut); doc.Set("focus", kFocusShortcut);
++    store->SetValue(prefs::kKeyboardShortcuts, base::Value(doc.Clone()), 0);
++    auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++    registry->RegisterDictionaryPref(prefs::kKeyboardShortcuts);
++    PrefServiceFactory factory; factory.set_user_prefs(store);
++    if (pending) { store->SetBlockAsyncRead(true); factory.set_async(true); }
++    else store->set_read_error(PersistentPrefStore::PREF_READ_ERROR_JSON_PARSE);
++    auto prefs = factory.Create(registry);
++    EXPECT_FALSE(ReadShortcutPreference(*prefs));
++    EXPECT_FALSE(WriteShortcutPreference(*prefs, doc, DefaultShortcutBindings()));
++    const base::Value* retained = nullptr;
++    ASSERT_TRUE(store->GetValue(prefs::kKeyboardShortcuts, &retained));
++    EXPECT_EQ(retained->GetDict(), doc);
++    if (pending) { store->SetBlockAsyncRead(false); EXPECT_TRUE(ReadShortcutPreference(*prefs)); }
++  }
++}
++}  // namespace
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

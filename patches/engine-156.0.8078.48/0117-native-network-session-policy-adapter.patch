@@ -1,0 +1,348 @@
+From c38d4db57af79e9d7e90a8ea43c743d9bd699775 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 21:43:47 +0530
+Subject: [PATCH] Apply validated profile policy through browser-owned network
+ session rules
+
+---
+ chrome/browser/extensions/BUILD.gn            |  3 +
+ chrome/browser/extensions/component_loader.cc | 14 ++-
+ chrome/browser/extensions/component_loader.h  |  4 +
+ .../extensions/component_loader_factory.cc    |  2 +
+ .../extensions/l_browser_network_policy.cc    | 98 +++++++++++++++++++
+ .../extensions/l_browser_network_policy.h     | 33 +++++++
+ .../l_browser_protection_component.cc         |  2 +-
+ .../l_browser_protection_component.h          |  2 +-
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |  2 +
+ project_l/preference_names.h                  |  1 +
+ 10 files changed, 158 insertions(+), 3 deletions(-)
+ create mode 100644 chrome/browser/extensions/l_browser_network_policy.cc
+ create mode 100644 chrome/browser/extensions/l_browser_network_policy.h
+
+diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
+index a7a4456b67..14e125b5e9 100644
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -376,6 +376,8 @@ source_set("extensions") {
+     "install_verifier_factory.h",
+     "installed_loader.cc",
+     "installed_loader.h",
++    "l_browser_network_policy.cc",
++    "l_browser_network_policy.h",
+     "l_browser_protection_component.cc",
+     "l_browser_protection_component.h",
+     "launch_util.cc",
+@@ -640,6 +642,7 @@ source_set("extensions") {
+     "//net",
+     "//net:extras",
+     "//project_l:identity",
++    "//project_l:network_protection_policy",
+     "//services/metrics/public/cpp:ukm_builders",
+     "//storage/browser",
+     "//third_party/zlib/google:zip",
+diff --git a/chrome/browser/extensions/component_loader.cc b/chrome/browser/extensions/component_loader.cc
+index b8ea0b39c3..9a4dca898d 100644
+--- a/chrome/browser/extensions/component_loader.cc
++++ b/chrome/browser/extensions/component_loader.cc
+@@ -31,6 +31,7 @@
+ #include "chrome/browser/extensions/component_loader_prefs.h"
+ #include "chrome/browser/extensions/data_deleter.h"
+ #include "chrome/browser/extensions/glic_util.h"
++#include "chrome/browser/extensions/l_browser_network_policy.h"
+ #include "chrome/browser/extensions/l_browser_protection_component.h"
+ #include "chrome/browser/extensions/profile_util.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -57,6 +58,7 @@
+ #include "extensions/browser/extension_registrar.h"
+ #include "extensions/browser/extension_system.h"
+ #include "extensions/browser/pref_names.h"
++#include "project_l/protection_component_identity.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "extensions/common/constants.h"
+ #include "extensions/common/extension.h"
+@@ -297,6 +299,7 @@ ComponentLoader::ComponentLoader(Profile* profile)
+ ComponentLoader::~ComponentLoader() = default;
+ 
+ void ComponentLoader::Shutdown() {
++  l_browser_network_policy_.reset();
+   profile_ = nullptr;
+   extension_system_ = nullptr;
+ }
+@@ -424,6 +427,12 @@ void ComponentLoader::Load(const ComponentExtensionInfo& info) {
+   CHECK_EQ(info.extension_id, extension->id()) << extension->name();
+   auto* registrar = ExtensionRegistrar::Get(profile_);
+   registrar->AddComponentExtension(extension.get());
++#if BUILDFLAG(IS_MAC)
++  if (extension->id() == project_l::kProtectionComponentId &&
++      profile_->IsRegularProfile() && !profile_->IsOffTheRecord()) {
++    l_browser_network_policy_ = std::make_unique<LBrowserNetworkPolicy>(profile_);
++  }
++#endif
+ }
+ 
+ bool ComponentLoader::MaybeLoadStagedExtension(PrefService& local_state,
+@@ -693,7 +702,7 @@ void ComponentLoader::AddDefaultComponentExtensions(
+     AddWebStoreApp();
+ #if BUILDFLAG(IS_MAC)
+     // Own allowlisted identity, not a vendor extension or allowlist bypass.
+-    // No rules/background work/UI until the native policy adapter is qualified.
++    // Default policy is empty/off; production lists and site UI remain unqualified.
+     if (profile_->IsRegularProfile() && !profile_->IsOffTheRecord()) {
+       Add(CreateLBrowserProtectionManifest(),
+           base::FilePath(FILE_PATH_LITERAL("l_browser_protection")));
+@@ -827,6 +836,9 @@ void ComponentLoader::
+ }
+ 
+ void ComponentLoader::UnloadComponent(ComponentExtensionInfo* component) {
++  if (component->extension_id == project_l::kProtectionComponentId) {
++    l_browser_network_policy_.reset();
++  }
+   if (extension_system_->is_ready()) {
+     auto* registrar = ExtensionRegistrar::Get(profile_);
+     registrar->RemoveComponentExtension(component->extension_id);
+diff --git a/chrome/browser/extensions/component_loader.h b/chrome/browser/extensions/component_loader.h
+index 0a47e6ac8a..bf6c82be8a 100644
+--- a/chrome/browser/extensions/component_loader.h
++++ b/chrome/browser/extensions/component_loader.h
+@@ -7,6 +7,7 @@
+ 
+ #include <stddef.h>
+ 
++#include <memory>
+ #include <optional>
+ #include <string>
+ #include <string_view>
+@@ -41,6 +42,7 @@ namespace extensions {
+ 
+ class Extension;
+ class ExtensionSystem;
++class LBrowserNetworkPolicy;
+ 
+ // For registering, loading, and unloading component extensions.
+ class ComponentLoader : public KeyedService {
+@@ -276,6 +278,8 @@ class ComponentLoader : public KeyedService {
+   // Unloads `component` from the memory.
+   void UnloadComponent(ComponentExtensionInfo* component);
+ 
++  std::unique_ptr<LBrowserNetworkPolicy> l_browser_network_policy_;
++
+   raw_ptr<Profile> profile_;
+ 
+   raw_ptr<ExtensionSystem, AcrossTasksDanglingUntriaged> extension_system_;
+diff --git a/chrome/browser/extensions/component_loader_factory.cc b/chrome/browser/extensions/component_loader_factory.cc
+index 2d2c332880..5c98cbc784 100644
+--- a/chrome/browser/extensions/component_loader_factory.cc
++++ b/chrome/browser/extensions/component_loader_factory.cc
+@@ -9,6 +9,7 @@
+ #include "chrome/browser/extensions/component_loader.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "components/keyed_service/content/browser_context_dependency_manager.h"
++#include "extensions/browser/api/declarative_net_request/rules_monitor_service.h"
+ #include "extensions/browser/extension_registrar_factory.h"
+ #include "extensions/browser/extension_system_provider.h"
+ #include "extensions/browser/extensions_browser_client.h"
+@@ -46,6 +47,7 @@ ComponentLoaderFactory::ComponentLoaderFactory()
+               .WithAshInternals(ProfileSelection::kRedirectedToOriginal)
+               .Build()) {
+   DependsOn(ExtensionRegistrarFactory::GetInstance());
++  DependsOn(declarative_net_request::RulesMonitorService::GetFactoryInstance());
+   DependsOn(ExtensionsBrowserClient::Get()->GetExtensionSystemFactory());
+ }
+ 
+diff --git a/chrome/browser/extensions/l_browser_network_policy.cc b/chrome/browser/extensions/l_browser_network_policy.cc
+new file mode 100644
+index 0000000000..39a6e07b93
+--- /dev/null
++++ b/chrome/browser/extensions/l_browser_network_policy.cc
+@@ -0,0 +1,98 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/extensions/l_browser_network_policy.h"
++
++#include <vector>
++
++#include "base/check.h"
++#include "base/functional/bind.h"
++#include "base/logging.h"
++#include "chrome/browser/profiles/profile.h"
++#include "components/prefs/pref_service.h"
++#include "extensions/browser/api/declarative_net_request/rules_monitor_service.h"
++#include "extensions/browser/extension_registry.h"
++#include "extensions/common/api/declarative_net_request.h"
++#include "extensions/common/extension.h"
++#include "project_l/network_protection_policy.h"
++#include "project_l/preference_names.h"
++#include "project_l/protection_component_identity.h"
++
++namespace extensions {
++LBrowserNetworkPolicy::LBrowserNetworkPolicy(Profile* profile)
++    : profile_(profile) {
++  CHECK(profile_->IsRegularProfile() && !profile_->IsOffTheRecord());
++  registrar_.Init(profile_->GetPrefs());
++  registrar_.Add(l_browser::prefs::kNetworkProtectionPolicy,
++                 base::BindRepeating(&LBrowserNetworkPolicy::ApplyLatest,
++                                     weak_factory_.GetWeakPtr()));
++  ApplyLatest();
++}
++LBrowserNetworkPolicy::~LBrowserNetworkPolicy() = default;
++void LBrowserNetworkPolicy::ApplyLatest() {
++  if (applying_) {
++    pending_ = true;
++    return;
++  }
++  const auto* prefs = profile_->GetPrefs();
++  const auto state = prefs->GetInitializationStatus();
++  if (state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++      state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) {
++    return;
++  }
++  const auto* pref =
++      prefs->FindPreference(l_browser::prefs::kNetworkProtectionPolicy);
++  const auto* value = pref ? pref->GetValue() : nullptr;
++  // Reject wrong-type fallback without reading or replacing malformed user
++  // data.
++  if (!value || !value->is_dict() ||
++      (pref->HasUserSetting() &&
++       value == prefs->GetDefaultPrefValue(
++                    l_browser::prefs::kNetworkProtectionPolicy))) {
++    LOG(WARNING)
++        << "L Browser network policy unavailable; prior session rules retained";
++    return;
++  }
++  const auto policy = l_browser::ReadNetworkProtectionPolicy(*value);
++  if (!policy) {
++    LOG(WARNING)
++        << "L Browser network policy rejected; prior session rules retained";
++    return;
++  }
++  const auto* extension =
++      ExtensionRegistry::Get(profile_)->enabled_extensions().GetByID(
++          project_l::kProtectionComponentId);
++  auto* monitor = declarative_net_request::RulesMonitorService::Get(profile_);
++  if (!extension || !monitor) {
++    return;
++  }
++  std::vector<api::declarative_net_request::Rule> next;
++  for (const auto& item : l_browser::NetworkProtectionRules(*policy)) {
++    api::declarative_net_request::Rule rule;
++    std::u16string error;
++    if (!api::declarative_net_request::Rule::Populate(item, rule, error)) {
++      // Never echo imported domain values or native parser diagnostics.
++      LOG(WARNING) << "L Browser network policy conversion rejected";
++      return;
++    }
++    next.push_back(std::move(rule));
++  }
++  std::vector<int> previous;
++  for (const auto& rule : monitor->GetSessionRules(extension->id())) {
++    previous.push_back(rule.id);
++  }
++  applying_ = true;
++  monitor->UpdateSessionRules(*extension, std::move(previous), std::move(next),
++                              base::BindOnce(&LBrowserNetworkPolicy::OnApplied,
++                                             weak_factory_.GetWeakPtr()));
++}
++void LBrowserNetworkPolicy::OnApplied(std::optional<std::string> error) {
++  applying_ = false;
++  if (error) {
++    LOG(WARNING)
++        << "L Browser network policy installation failed; prior rules retained";
++  }
++  if (pending_) {
++    pending_ = false;
++    ApplyLatest();
++  }
++}
++}  // namespace extensions
+diff --git a/chrome/browser/extensions/l_browser_network_policy.h b/chrome/browser/extensions/l_browser_network_policy.h
+new file mode 100644
+index 0000000000..5639d83781
+--- /dev/null
++++ b/chrome/browser/extensions/l_browser_network_policy.h
+@@ -0,0 +1,33 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_EXTENSIONS_L_BROWSER_NETWORK_POLICY_H_
++#define CHROME_BROWSER_EXTENSIONS_L_BROWSER_NETWORK_POLICY_H_
++
++#include <optional>
++#include <string>
++
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "components/prefs/pref_change_registrar.h"
++
++class Profile;
++namespace extensions {
++// Owned by ComponentLoader; reset at its Shutdown and before own-component
++// unload/reload. No observer or rule update survives that owner.
++class LBrowserNetworkPolicy {
++ public:
++  explicit LBrowserNetworkPolicy(Profile* profile);
++  ~LBrowserNetworkPolicy();
++  LBrowserNetworkPolicy(const LBrowserNetworkPolicy&) = delete;
++  LBrowserNetworkPolicy& operator=(const LBrowserNetworkPolicy&) = delete;
++
++ private:
++  void ApplyLatest();
++  void OnApplied(std::optional<std::string> error);
++  raw_ptr<Profile> profile_;
++  PrefChangeRegistrar registrar_;
++  bool applying_ = false;
++  bool pending_ = false;
++  base::WeakPtrFactory<LBrowserNetworkPolicy> weak_factory_{this};
++};
++}  // namespace extensions
++#endif  // CHROME_BROWSER_EXTENSIONS_L_BROWSER_NETWORK_POLICY_H_
+diff --git a/chrome/browser/extensions/l_browser_protection_component.cc b/chrome/browser/extensions/l_browser_protection_component.cc
+index 538c9420b4..b806db88fe 100644
+--- a/chrome/browser/extensions/l_browser_protection_component.cc
++++ b/chrome/browser/extensions/l_browser_protection_component.cc
+@@ -11,7 +11,7 @@ base::DictValue CreateLBrowserProtectionManifest() {
+       .Set("name", "L Browser protection engine")
+       .Set("version", "0.1.0")
+       .Set("description",
+-           "Native protection integration; no filtering rules installed.")
++           "Browser-owned network matcher; local policy is off by default.")
+       .Set("key", project_l::kProtectionComponentPublicKey)
+       .Set("incognito", "not_allowed")
+       .Set("permissions", base::ListValue().Append("declarativeNetRequest"));
+diff --git a/chrome/browser/extensions/l_browser_protection_component.h b/chrome/browser/extensions/l_browser_protection_component.h
+index 6eedadd80f..0e6c4a62e6 100644
+--- a/chrome/browser/extensions/l_browser_protection_component.h
++++ b/chrome/browser/extensions/l_browser_protection_component.h
+@@ -5,7 +5,7 @@
+ #include "base/values.h"
+ 
+ namespace extensions {
+-// Browser-owned matcher identity. No scripts, update URL, or bundled rules yet.
++// Browser-owned matcher identity. No scripts, update URL or bundled provider list.
+ // Private requests remain excluded until their adapter lifecycle is qualified.
+ base::DictValue CreateLBrowserProtectionManifest();
+ }  // namespace extensions
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index d6817a9909..7fa75cc3a4 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -43,6 +43,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSessionSnapshots);
++  // Profile-local, unsynced; empty means no network policy.
++  registry->RegisterDictionaryPref(l_browser::prefs::kNetworkProtectionPolicy);
+   registry->RegisterStringPref(l_browser::prefs::kSelectedSpace, "");
+   registry->RegisterBooleanPref(l_browser::prefs::kStartShowClock, false);
+   registry->RegisterIntegerPref(l_browser::prefs::kLayoutVersion, 2);
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+index 7b29d76eca..29df6d38f4 100644
+--- a/project_l/preference_names.h
++++ b/project_l/preference_names.h
+@@ -3,6 +3,7 @@
+ #define PROJECT_L_PREFERENCE_NAMES_H_
+ namespace l_browser::prefs {
+ inline constexpr char kKeyboardShortcuts[] = "l_browser.keyboard.shortcuts";
++inline constexpr char kNetworkProtectionPolicy[] = "l_browser.protection.network_policy";
+ inline constexpr char kSessionSnapshots[] = "l_browser.sessions.snapshots";
+ inline constexpr char kSpaces[] = "l_browser.spaces.registry";
+ inline constexpr char kSelectedSpace[] = "l_browser.spaces.selected";
+-- 
+2.54.0 (Apple Git-157)
+

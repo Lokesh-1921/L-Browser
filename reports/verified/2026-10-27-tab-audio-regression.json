@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "candidate_tab_audio_and_closed_tab_regression",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "f090770c7329330cb61b0f5a36d1e336df70c8e6",
+  "scope": "Existing unchanged candidate152; local file fixture and regular disposable profile only",
+  "fixture": "tests/fixtures/browser-smoke.html",
+  "observed": {
+    "load": "Opened existing original template directly as a local file. Literal TITLE placeholder is expected for this unrendered template, not product branding. Used audio controls only; no marker writes or relative navigation.",
+    "audio": "Focused Play quiet test tone then Space: actual native window/tab Audio playing and indicator appeared. Existing low-gain WebAudio fixture bounded by15second timer. No device sound-level or waveform measurement.",
+    "mute": "Actual tab context menu Mute Site, then restarted fixture tone: native window/tab Audio muted and Sound was muted on this page indicator.",
+    "glyph": "Audio glyph exposed disabled Mute tab; not claimed as a clickable control. Context-menu action is the verified route.",
+    "cleanup": "Context menu Unmute Site restored original state; explicit Stop then Audio stopped/no audio title. Closed only newly created fixture tab.",
+    "closed_tab": "CmdShiftT reopened exact file fixture; after load Audio stopped/no audio title, no unsolicited autoplay. Closed it again. Existing tabs retained."
+  },
+  "build": "No new source/build; reused guarded152candidate and prior178 tooling checks. Browser observations are separate.",
+  "limitations": [
+    "No private/background/media-stream/capture/PiP/fullscreen/DRM/device-output/media crash qualification.",
+    "No claim of exact15second timing measurement or audio performance.",
+    "Permission review/revocation automation issue remains independently unqualified."
+  ]
+}

@@ -1,0 +1,30 @@
+From 307217a2538d1473c172c6f3478315fd87dcbce9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 03:28:58 +0530
+Subject: [PATCH] Expose native print zoom and reading list actions in command
+ search
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index daa5827be3..cf7b5b2686 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -73,6 +73,12 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"History", IDC_SHOW_HISTORY},
+     {u"Downloads", IDC_SHOW_DOWNLOADS},
+     {u"Find in page", IDC_FIND},
++    {u"Print or save as PDF", IDC_PRINT},
++    {u"Zoom in", IDC_ZOOM_PLUS},
++    {u"Zoom out", IDC_ZOOM_MINUS},
++    {u"Reset page zoom", IDC_ZOOM_NORMAL},
++    {u"Open reading list", IDC_READING_LIST_MENU_SHOW_UI, true},
++    {u"Save page to reading list", IDC_READING_LIST_MENU_ADD_TAB, true},
+     {u"Browser settings", IDC_OPTIONS},
+     {u"Memory saver and performance settings", IDC_PERFORMANCE, true},
+     {u"Search engines and site search aliases", IDC_EDIT_SEARCH_ENGINES, true},
+-- 
+2.54.0 (Apple Git-157)
+

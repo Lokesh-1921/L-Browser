@@ -1,0 +1,236 @@
+From fabd90febfa1c2c3206e190f5ff5b8b04585f1d2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:19:52 +0530
+Subject: [PATCH] Coordinate cancellable quit retries after synchronous
+ restoration
+
+---
+ project_l/BUILD.gn                          |  19 ++++
+ project_l/restore_quit_deferral.cc          |  44 +++++++++
+ project_l/restore_quit_deferral.h           |  27 ++++++
+ project_l/restore_quit_deferral_unittest.cc | 101 ++++++++++++++++++++
+ 4 files changed, 191 insertions(+)
+ create mode 100644 project_l/restore_quit_deferral.cc
+ create mode 100644 project_l/restore_quit_deferral.h
+ create mode 100644 project_l/restore_quit_deferral_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index e6465a97c8..b6a5de1f23 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -218,3 +218,22 @@ executable("shortcut_menu_equivalence_mac_tests") {
+   ]
+   frameworks = [ "AppKit.framework" ]
+ }
++
++source_set("restore_quit_deferral") {
++  sources = [
++    "restore_quit_deferral.cc",
++    "restore_quit_deferral.h",
++  ]
++  public_deps = [ "//base" ]
++}
++
++executable("restore_quit_deferral_tests") {
++  testonly = true
++  sources = [ "restore_quit_deferral_unittest.cc" ]
++  deps = [
++    ":restore_quit_deferral",
++    "//base/test:test_support",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/restore_quit_deferral.cc b/project_l/restore_quit_deferral.cc
+new file mode 100644
+index 0000000000..1502e1f4ae
+--- /dev/null
++++ b/project_l/restore_quit_deferral.cc
+@@ -0,0 +1,44 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/restore_quit_deferral.h"
++
++#include "base/functional/bind.h"
++#include "base/task/single_thread_task_runner.h"
++namespace l_browser {
++RestoreQuitDeferral::RestoreQuitDeferral(
++    base::RepeatingCallback<bool()> is_restoring)
++    : is_restoring_(std::move(is_restoring)) {}
++RestoreQuitDeferral::~RestoreQuitDeferral() = default;
++bool RestoreQuitDeferral::Request(base::OnceClosure retry_quit) {
++  if (pending()) {
++    return true;
++  }
++  if (!is_restoring_.Run()) {
++    return false;
++  }
++  retry_quit_ = std::move(retry_quit);
++  return true;
++}
++void RestoreQuitDeferral::RestorationFinished() {
++  if (!pending() || posted_) {
++    return;
++  }
++  posted_ = true;
++  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++      FROM_HERE, base::BindOnce(&RestoreQuitDeferral::RetryIfReady,
++                                weak_factory_.GetWeakPtr()));
++}
++void RestoreQuitDeferral::RetryIfReady() {
++  posted_ = false;
++  if (!pending() || is_restoring_.Run()) {
++    return;
++  }
++  auto retry = std::move(retry_quit_);
++  weak_factory_.InvalidateWeakPtrs();
++  std::move(retry).Run();
++}
++void RestoreQuitDeferral::Cancel() {
++  retry_quit_.Reset();
++  posted_ = false;
++  weak_factory_.InvalidateWeakPtrs();
++}
++}  // namespace l_browser
+diff --git a/project_l/restore_quit_deferral.h b/project_l/restore_quit_deferral.h
+new file mode 100644
+index 0000000000..42d153c3d2
+--- /dev/null
++++ b/project_l/restore_quit_deferral.h
+@@ -0,0 +1,27 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_RESTORE_QUIT_DEFERRAL_H_
++#define PROJECT_L_RESTORE_QUIT_DEFERRAL_H_
++#include "base/functional/callback.h"
++#include "base/memory/weak_ptr.h"
++namespace l_browser {
++// Coalesces an explicit quit while synchronous tab/window reconstruction runs.
++// Completion is signalled by the upstream restore observer, never by a timer.
++// Retrying on the next UI task lets the synchronous restore stack unwind first.
++class RestoreQuitDeferral {
++ public:
++  explicit RestoreQuitDeferral(base::RepeatingCallback<bool()> is_restoring);
++  ~RestoreQuitDeferral();
++  bool Request(base::OnceClosure retry_quit);
++  void RestorationFinished();
++  void Cancel();
++  bool pending() const { return !retry_quit_.is_null(); }
++
++ private:
++  void RetryIfReady();
++  base::RepeatingCallback<bool()> is_restoring_;
++  base::OnceClosure retry_quit_;
++  bool posted_ = false;
++  base::WeakPtrFactory<RestoreQuitDeferral> weak_factory_{this};
++};
++}  // namespace l_browser
++#endif
+diff --git a/project_l/restore_quit_deferral_unittest.cc b/project_l/restore_quit_deferral_unittest.cc
+new file mode 100644
+index 0000000000..3c81769083
+--- /dev/null
++++ b/project_l/restore_quit_deferral_unittest.cc
+@@ -0,0 +1,101 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/restore_quit_deferral.h"
++
++#include <memory>
++
++#include "base/functional/bind.h"
++#include "base/test/task_environment.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++class RestoreQuit : public testing::Test {
++ protected:
++  RestoreQuitDeferral MakeGate() {
++    return RestoreQuitDeferral(base::BindRepeating(
++        [](bool* restoring) { return *restoring; }, &restoring));
++  }
++  base::OnceClosure Quit(int* count) {
++    return base::BindOnce([](int* count) { ++*count; }, count);
++  }
++  base::test::TaskEnvironment tasks;
++  bool restoring = true;
++  int quits = 0;
++};
++TEST_F(RestoreQuit, OrdinaryQuitIsNotIntercepted) {
++  auto gate = MakeGate();
++  restoring = false;
++  EXPECT_FALSE(gate.Request(Quit(&quits)));
++  gate.RestorationFinished();
++  tasks.RunUntilIdle();
++  EXPECT_FALSE(gate.pending());
++  EXPECT_EQ(quits, 0);
++}
++TEST_F(RestoreQuit, WaitsForUnwindAndCoalescesRepeatedRequestsAndSignals) {
++  auto gate = MakeGate();
++  int other = 0;
++  EXPECT_TRUE(gate.Request(Quit(&quits)));
++  EXPECT_TRUE(gate.Request(Quit(&other)));
++  restoring = false;
++  gate.RestorationFinished();
++  gate.RestorationFinished();
++  EXPECT_EQ(quits, 0);
++  EXPECT_TRUE(gate.pending());
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 1);
++  EXPECT_EQ(other, 0);
++  EXPECT_FALSE(gate.pending());
++  gate.RestorationFinished();
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 1);
++}
++TEST_F(RestoreQuit, OtherRestoreCompletionDoesNotPrematurelyQuit) {
++  auto gate = MakeGate();
++  gate.Request(Quit(&quits));
++  gate.RestorationFinished();
++  tasks.RunUntilIdle();
++  EXPECT_TRUE(gate.pending());
++  EXPECT_EQ(quits, 0);
++  restoring = false;
++  gate.RestorationFinished();
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 1);
++}
++TEST_F(RestoreQuit, CancelAfterSignalPreventsQueuedQuit) {
++  auto gate = MakeGate();
++  gate.Request(Quit(&quits));
++  restoring = false;
++  gate.RestorationFinished();
++  gate.Cancel();
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 0);
++  EXPECT_FALSE(gate.pending());
++}
++TEST_F(RestoreQuit, OldCallbackCannotQuitANewRequest) {
++  auto gate = MakeGate();
++  int other = 0;
++  gate.Request(Quit(&quits));
++  gate.RestorationFinished();
++  gate.Cancel();
++  gate.Request(Quit(&other));
++  restoring = false;
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 0);
++  EXPECT_EQ(other, 0);
++  EXPECT_TRUE(gate.pending());
++  gate.RestorationFinished();
++  tasks.RunUntilIdle();
++  EXPECT_EQ(other, 1);
++}
++TEST_F(RestoreQuit, DestructionCancelsQueuedRetry) {
++  // Admit while restoration exists, then let it finish before destruction.
++  auto admitted = std::make_unique<RestoreQuitDeferral>(
++      base::BindRepeating([](bool* value) { return *value; }, &restoring));
++  admitted->Request(Quit(&quits));
++  restoring = false;
++  admitted->RestorationFinished();
++  admitted.reset();
++  tasks.RunUntilIdle();
++  EXPECT_EQ(quits, 0);
++}
++}  // namespace
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

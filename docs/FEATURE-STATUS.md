@@ -1,11 +1,11 @@
-# Native feature audit — updated24 October 2026
+# Native feature audit — updated26 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
-## All26 master sections — acceptance snapshot,24 October
+## All26 master sections — acceptance snapshot,25 October
 
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
@@ -15,24 +15,24 @@ The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 114-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 130-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
-| 4 | Protection center | Not shipped; foundation in progress | Original compiler/DNR fixture/inert component identity tested. Production network/cosmetic policies, modes, site exceptions, counters, licensed lists and safe updates missing. |
-| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
+| 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics and authenticated update/rollback remain missing. Candidate150 custom-rule aggregate snapshots have bounded normal/private/request-fixture evidence; no ad/tracker classification. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Candidate115 opt-in suggestion/preload defaults and preserved explicit choices verified separately. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. Multi-select/detach/merge/capture/large collections need tests. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Wrong-type/future preference GUI refusal and11 storage-admission cases now pass bounded checks. Organization/split restoration, broad crash/corruption/interrupted writes and archive remain unfinished. |
-| 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Quick Peek and grid absent. |
-| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. Native search-engine/site-alias editor and local alias execution/restart now checked on156. General registry, alias command-result provider, broad shortcut export/gestures and declarative chains missing. Copy URL/explicit clean-link review now in156 candidate. |
+| 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Explicit real Quick Peek has bounded normal/private, promotion, origin, focus, download and restart-omission evidence (26October); modifier-click, split promotion, broader accessibility and grid remain absent. |
+| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. Native search-engine/site-alias editor and local alias execution/restart now checked on156. Two-action JSON transfer is now verified bounded; general registry, alias command-result provider, broader rebinding/gestures and declarative chains remain missing. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Native tonal/focus profile-accent consistency across spaces now bounded verified on156. Named library now bounded verified on156; placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory-saver mode/keep-active editor and persistence now checked via commands on156. Effective deactivation/protected activity, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
-| 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Print preview rendered3 pages; Save panel stayed disabled in both product and preserved unmodified155, no PDF exported; cause unqualified. Tags/linked notes/capture/offline/site block/speech incomplete. |
+| 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Earlier155 Save-panel failure is preserved in historical evidence. Candidate130 rendered/exported a PDF and reopened one page with bounded evidence; broader save-panel/OS qualification remains. Tags/linked notes/capture/offline/site block/speech incomplete. |
 | 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
 | 16 | Compatibility/extensions | Partial | Native Chromium retained; permission-free popup/focus/fullscreen/split checks passed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
-| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
-| 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Save-panel failure open; signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
+| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained;151 command-search discovery/review/Cancel and private exclusion verified bounded. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
+| 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Candidate130 PDF export/reopen bounded verified; broader save-panel, signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
 | 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately; built-in Gemini shortcut settings/keyword eligibility also gated with custom engines preserved in bounded checks. No AI subsystem or provider selected; no claim of working AI. |
 | 21 | Maintenance/release | Incomplete | Pins/replay/build/update tooling and security review active.156 port/security triage, license/network inventory, Developer ID/notarization/DMG and authenticated updater remain release gates. |
@@ -91,7 +91,7 @@ official terms/entitlements before choosing a provider or implementing access.
 | Persistent named spaces | Implemented and verified within a bounded scope | Real saved groups, membership, ordering, safe unregister and clean restart were observed. The crash-startup race is repaired and a disposable two-tab Restore/dismiss regression passed; broader recovery remains unqualified. No cookie/account isolation. |
 | Searchable settings | Implemented and verified within Customize | Local index jumps to existing control groups including new scene options; native browser-settings search remains upstream. Query, keyboard jump, no results, Escape and Apply/Cancel/restart received bounded checks. |
 | Commands across tabs/bookmarks/history/actions | Implemented and verified | Final category controls, private-provider exclusion, keyboard execution and focus restoration have bounded command evidence. |
-| Editable shortcuts and conflict detection | Implemented and verified for two actions | Search/focus only; native/macOS-menu conflicts, Apply/Cancel/Reset and restart checked. General rebinding, international layouts and OS symbolic shortcuts remain unverified/unimplemented. |
+| Editable shortcuts and conflict detection | Implemented and verified for two actions | Search/focus only; native conflicts, guarded Apply/Cancel/draft Reset/Refresh, persistence and bounded JSON transfer checked. General rebinding, international layouts and OS symbolic shortcuts remain unverified/unimplemented. |
 | Focus mode | Implemented and verified | Per-window, temporary; preserves sidebar preferences, rail and site identity. Normal/private/fullscreen/narrow checks recorded. |
 | Extensions | Implemented but incompletely verified | One local no-permission MV3 popup observed in normal layout. The same no-permission fixture passed stacked split input/dismissal; broader APIs, private popups and permission anchoring remain unverified. |
 | Accessibility | Implemented but unverified as a complete experience | Native labels/roles/focus and selected keyboard flows observed. Full VoiceOver, contrast, reduced transparency and assistive-technology regression remain open. |
@@ -102,7 +102,7 @@ official terms/entitlements before choosing a provider or implementing access.
 | Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
 | Named session snapshots | Custom window/selected/focused-group capture verified in bounded156 checks | Sensitive local URLs/pins restore non-destructively to a new window; organization metadata, corruption/crash and broad accessibility remain open. |
 | Duplicate discovery, archive and multi-select workflow | Read-only duplicate discovery bounded verified on156; cleanup/archive/multi-select product workflow unfinished | Exact committed web URLs within profile, keyboard activation/cross-window/private checks in dated report. No automatic closing. Archive remains off/unimplemented. |
-| Search aliases and gesture editor | Not implemented as product features | Inspect upstream engine shortcuts first; never silently modify navigation URLs. Native per-site zoom retained. Explicit reviewed clean-link copying now bounded verified in156 candidate; see dated report. |
+| Search aliases and gesture editor | Native alias editor/execution verified bounded; gestures planned | Existing upstream settings and loopback alias navigation/restart checked on156; no duplicate search engine. Configurable gestures remain unimplemented. Native zoom and explicit reviewed clean-link copying retained. |
 | Release, secure updates and security-update drill | Incomplete | Source pin/update procedure exists; no signed/notarized public release or updater is claimed. |
 
 Priority order: preserve the completed scene lifecycle/performance regressions, finish
@@ -124,11 +124,13 @@ Reference sources/platform limits for local media are in ARCHITECTURE (checked
 | MEDIA-01 | Explicit local video scene | HTML media/IndexedDB; custom **Verified**, bounded | Normal profile/internal origin; 32 MiB WebM, 180 s/1080p-equivalent; no new codec/license | VP8/VP9 actual playback, poster/Cancel/restart/hidden trace, rejection/removal in dated media report. Cross-profile, quota/eviction and OS matrix remain qualification work. |
 | CUSTOM-01 | One usable customization system | Custom **In progress** | Existing native preferences and v5 export allowlist; media/private contents separate | Current theme/density/actions/preview evidence retained; clock/timer/notebook resize/undo verified in bounded scope; notebook widget verified in bounded scope; preset library and OS matrix next. |
 | PRIVACY-01 | Understandable network/cosmetic protections | **In progress**; no built-in blocker shipped | Inspect network hooks, engine/list formats and proprietary-license compatibility before incorporation; signed/validated list-update design | Deterministic allow/block/exception/redirect/frame fixtures, measured counters and overhead required. No misleading protection controls. |
+| PRIVACY-CUSTOM-01 | User-selected domain rules and temporary site recovery | Chromium DNR/component + original model/native UI; **Verified, bounded** on156129 | Default off; regular profile only; canonical domain rules,128exceptions/32memory-only pauses. No maintained provider/cosmetics/update/counter claim | Actual3→9→3, site exceptions, stale drafts, private exclusion, rule-change/restart pause expiry;24native cases. [Editor](../reports/verified/2026-10-26-native-network-rule-editor.json), [site entry](../reports/verified/2026-10-26-site-information-rules.json), [pause](../reports/verified/2026-10-26-site-pause.json). License/provider/update, performance/accessibility next. |
 | SESSION-01 | Named recoverable tab collections | Custom window/selected/focused-group snapshots **Verified, bounded** on156 | Real tab model; private exclusion; sensitive local schema, interruption-safe writes | Restore to new window/space without overwriting forms; corruption/deletion/recovery fixtures. |
 | SPLIT-01 | Two real pages in one window | Native integration **Implemented, partly unverified** | Existing MultiContentsView/tab model; earlier inactive-pane observation monitored | Prior evidence retained; current link/focus retest and permission-free popup pass in bounded scope. Full VoiceOver/extensions/recovery remain gates before expansion. |
-| PEEK-01 | Explicit link preview | **Planned** | Browser-owned WebContents lifecycle/origin/permission handling | Escape/focus, promote, downloads/popups tests; no hover fetch or iframe substitute. |
+| PEEK-01 | Explicit link preview | **Verified, bounded** on156131–136 | Actual same-profile popup Browser/WebContents, native origin/permissions; normal session omission | Context action/request boundary, redirect, Escape/parent, draft promotion, denial/beforeunload/fullscreen/download/popup/private/normal-restore evidence. Modifier-click, split promotion, stress and VoiceOver remain open. |
 | TAB-DUP-01 | Find repeated open pages without losing work | Existing profile TabStripModel; custom **Verified, bounded** on156 |1000-tab scan/8KiB URLs, full committed address; no persistence or automatic closing |6 native tests + actual normal variants/cross-window activation/private scope/final empty-state checks; broad stress/race/VoiceOver next. [Evidence](../reports/verified/2026-10-24-duplicate-tabs.json). |
 | LOOKS-01 | Save and recover personal appearance/layout presets | Existing v5 appearance/native preview; custom **Verified, bounded** on156 |16 looks/four previous libraries; local internal IDB; media/private data excluded; no cross-store crash atomicity |47 model checks plus actual create/preview/Cancel/Undo/validation/delete/recovery/restart/private-denial/search/keyboard; quota/crash/VoiceOver next. [Evidence](../reports/verified/2026-10-24-saved-looks.json). |
+| RESEARCH-01 | Keep reading links, inspect page size and export paper/PDF | Upstream ReadingListModel/print/zoom; command integration **Verified, bounded** on156130 | Regular-only list commands; native PDF/save dialog and zoom; no new service/data store | Actual empty→save/read/open/restart list; private command exclusion;110/125/110/100zoom; one-page native PDF export/reopen. [Evidence](../reports/verified/2026-10-26-reading-print-commands.json). Reader extraction/offline/speech/large-list/accessibility next. |
 | SERVICES-01 | Optional account/provider tools | **External dependency / Deferred** | Provider, data flow, license, credentials, cost and user decision | Existing service table remains authoritative; no paid infrastructure, AI/VPN/sync or unavailable working-looking button added. |
 
 
@@ -148,7 +150,7 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 | Requirement IDs / scope | Actual implementation status | Source/evidence and remaining acceptance |
 |---|---|---|
 | CORE-01 (§1–3,22–26): native engine, maintainable patches, pins, architecture, build/Git/security boundaries | Verified tooling + bounded native runtime; maintained constraints | `config/upstream.lock.json`, `scripts/product.py`, `patches/series.json`, baseline/identity reports. No extra checkout/engine, no public release. Every new change still needs replay/build/runtime audit. |
-| PROTECT-01 (§4): network + cosmetic blocker, modes, exceptions, temporary disable, categories/counters, safe list updates | In progress foundation; no shipped blocker or invented controls | `chrome/browser/subresource_filter/`, `extensions/browser/api/declarative_net_request/`, `components/subresource_filter/` are upstream candidates, not an integration. Original bounded compiler and deterministic native DNR fixture now verified in bounded scope; architecture/license assessment recorded. Own native component identity/loading is verified with no rules or scripts. Policy adapter/site controls, private exception isolation, actual counters, maintained licensed lists, authenticated updates/rollback, cosmetic filtering and overhead remain required before adoption. |
+| PROTECT-01 (§4): network + cosmetic blocker, modes, exceptions, temporary disable, categories/counters, safe list updates | In progress foundation; no shipped blocker or invented controls | `chrome/browser/subresource_filter/`, `extensions/browser/api/declarative_net_request/`, `components/subresource_filter/` are upstream candidates, not an integration. Original bounded compiler and deterministic native DNR fixture now verified in bounded scope; architecture/license assessment recorded. Own native component identity/loading is verified with no rules or scripts. Regular-profile guarded policy/editor, PageInfo entry and in-memory site pause now have bounded request-level evidence (120–129); private traffic is excluded. Actual counters, maintained licensed lists, authenticated updates/rollback, cosmetic filtering and overhead remain required before adoption. |
 | PRIVACY-02 (§5): HTTPS-first, third-party cookies, partitioning, permissions/review, site data, secure DNS | Upstream capability, complete product qualification unverified | Existing native settings/page-info/content-settings paths retained. Verify effective normal/private behavior and provider/network disclosure. No product claim from labels. |
 | PRIVACY-03 (§5): GPC, per-site clear-on-exit, annoyance filters, fingerprint defenses | Planned | Pinned upstream GPC has experimental/UniversalOptOut gates, not a verified product setting. Need effective network/JS/worker tests, crash/quit limits, maintained licensed data and a coherent fingerprinting threat model. No consent auto-click, arbitrary spoofing, anonymity or Tor equivalence. |
 | IDENTITY-01 (§6): profile switching/separation and spaces names/icons/colors/order/membership/deletion | Spaces and profile storage verified in bounded scope | Saved-group adapter and upstream profiles; identity/spaces/recovery reports. The 23October owned-profile fixture verified cookie/local/IndexedDB/cache/worker separation, private disposal, popup inheritance and two-profile restart persistence on155. Separate same-origin Basic-auth challenges, private disposal and full-process restart disposal also passed on155. Broader real authentication, permission, extension and network-state leakage tests remain required. Spaces do not isolate accounts. |
@@ -156,13 +158,13 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 | TABS-01 (§7): vertical/horizontal, title/favicon/loading/audio/capture, pin/groups/multiselect/reorder/window movement/search/recently closed | Vertical/native model + bounded lifecycle observed; wider interactions unverified | `TabStripModel`, native collection controllers and sidebar; physical reorder confirmed by Lokesh. Optional horizontal native mode now has bounded156 command/panel/restart checks; utility rail/focus remain vertical-only. Nested folders/opener grouping unimplemented. Multi-select/move/capture and large-list matrix open. |
 | TABS-02 (§7–8): duplicates/archive/retention/restore; named snapshots selected/space/window, dedupe/layout/corruption/backups | Duplicate discovery and scoped snapshots verified bounded; archive planned | Native tab model remains source of truth. 25 native model/review/navigation tests plus actual scope capture/save/rename/delete/recover/new-window restore/pins/private exclusion/restart and stale-editor checks; crash/corruption and organization restore gates remain.  No automatic archival or silent rearrangement. Need protected-activity eligibility, private exclusion, non-destructive new-window/space restore and corruption/interrupted-write fixtures. Snapshot data is private. |
 | SPLIT-02 (§9): real pair/layout/divider/focus/navigation/open existing/new/swap/separate/session | Implemented, partly verified | Real `MultiContentsView`/split model. Prior split report + current retest; no fake iframe/screenshot. Permission-free extension popup/focus now checked in both panes and stacked layout on155; requesting-origin location denial checked. Swap, cross-window, media/capture, renderer-crash and broader session/ratio/extension qualification remain. Bounded grid deferred. |
-| PEEK-02 (§9): explicit context action/modifier, origin, Escape/focus, promote tab/split, managed lifecycle | Planned | No preview feature yet. Needs browser-owned WebContents and correct permissions/popups/download ownership. No hover fetch. |
-| COMMAND-01 (§10): unified registry, search actions/settings/tabs/spaces/bookmarks/history/aliases, shortcuts/gestures/chains | Partly implemented and bounded verified | `l_browser_commands_view.cc`, shortcut editor and native actions. Tabs/bookmarks/history/actions, settings search and two shortcut edits work. Native search-alias settings/editor and loopback keyword navigation/restart checked on156; alias result provider, unified general registry, broad rebinding/export/gestures and bounded declarative chains remain. No arbitrary scripts/shell execution. |
+| PEEK-02 (§9): explicit context action/modifier, origin, Escape/focus, promote tab/split, managed lifecycle | Verified bounded explicit context preview; modifier/split promotion planned | Native popup Browser, actual origin and guarded close; same-WebContents promotion into new same-profile normal window. [Evidence](../reports/verified/2026-10-26-native-quick-peek.json). Permission denial, beforeunload Cancel, fullscreen, child popup, download, private marker exclusion and normal-restore omission observed. No pointer-hover fetch path; pure-hover/VoiceOver/extension/stress/crash checks still open. |
+| COMMAND-01 (§10): unified registry, search actions/settings/tabs/spaces/bookmarks/history/aliases, shortcuts/gestures/chains | Partly implemented and bounded verified | `l_browser_commands_view.cc`, shortcut editor and native actions. Tabs/bookmarks/history/actions, settings search and two shortcut edits work. Native search-alias settings/editor and loopback keyword navigation/restart checked on156; alias result provider, unified general registry, broader rebinding/gestures and bounded declarative chains remain. Two-action versioned clipboard transfer now has bounded native/UI/keyboard/privacy/stale-editor evidence. No arbitrary scripts/shell execution. |
 | APPEAR-01 (§11): native tokens, light/dark/system/contrast, accent, density/sidebar/actions/tab mode/focus, modules/media/motion/presets/preview/transfer | Partly verified; full foundation in progress | Native token headers, native appearance/Mojo prefs, `assets/start/`. Version 5/33-field validation and legacy migration; clock/timer layout bounded verified. Named library bounded verified on156; supported placement choices and full contrast/OS matrix open. Origin/private/security surfaces preserved. |
 | MEDIA-02 (§12): local imports, formats/poster/playback/crop/focal/brightness/storage/recovery/removal | Verified bounded, extended failure matrix unverified | `local_video.ts` and media report: explicit 32 MiB WebM slot, VP8/VP9 decoder probes, poster, controls, Apply/Cancel/restart/hidden lifecycle. Quota/eviction, corrupt stored data, crash-atomic media/prefs, sustained energy and full OS matrix remain. No unsolicited remote feed. |
 | WIDGET-03 (§12): move/resize/snap/keys/lock/undo/responsive/persistent; clock/timer/notes/tasks/shortcuts/reading/downloads | Clock/timer layout verified bounded; notebook panel verified bounded; spatial integration verified bounded | `widget_layout.ts`, `widget_editor.ts`, notebook panel modules verified bounded; shared widget layout verified in bounded scope. Extra widgets not assumed. Existing destination component is upstream; reading-list/download widgets not implemented; saved looks include existing canvas geometry but not private contents. Optional work must stop when hidden. |
 | RESOURCE-01 (§13): memory saving/keep-active/manual sleep/discard, real resource views and battery reduction | Native settings/keep-active persistence bounded verified on156; lifecycle qualification incomplete | `performance_controls/` and performance-manager policies retained. Real exception/unsaved-form/audio/capture tests required. Short scene CPU samples exist; no startup/p95/battery suite, enforced RAM/CPU/network sliders or browser-wide limit claims. |
-| RESEARCH-01 (§14): reader typography/theme/width, reading list/offline, bookmark folders/tags/search, linked notes, timer/site block, captures/PDF/speech | Upstream reader/list/bookmarks/print retained, product acceptance incomplete | 23October native155 fixture checks cover reader extraction, Serif/light/dark/spacing, restart persistence, native shortcut, private indicator, find and reading-list save/read/reopen. Print preview rendered3 pages but native Save stayed disabled in product and unmodified155; no PDF file or export pass, downstream regression not established. Wider reader/offline/print compatibility remains open. Timer works; local notebook panel verified bounded. Tags/source-linked notes, safe reader/offline/capture workflow, optional site blocking and macOS read-aloud not implemented. |
+| RESEARCH-01 (§14): reader typography/theme/width, reading list/offline, bookmark folders/tags/search, linked notes, timer/site block, captures/PDF/speech | Upstream reader/list/bookmarks/print retained, product acceptance incomplete | 23October native155 fixture checks cover reader extraction, Serif/light/dark/spacing, restart persistence, native shortcut, private indicator, find and reading-list save/read/reopen. Historical155 preview rendered3 pages with disabled Save in both product and unmodified155. Candidate156130 now has actual native one-page PDF export/reopen and ReadingList/zoom command evidence (26October); no historical155 fix or broad printing claim. Wider reader/offline/print compatibility remains open. Timer works; local notebook panel verified bounded. Tags/source-linked notes, safe reader/offline/capture workflow, optional site blocking and macOS read-aloud not implemented. |
 | MEDIA-03 (§15): media/PiP/mute/download history/progress/cancel/resume/reveal/safe open | Upstream, smoke-tested subset only | Native155 download retry, pause/resume/cancel, history search, Finder reveal, exact file hashes, normal-history restart and private-entry disposal checked23October. Injected truncation retried from zero; Range continuation, transport/restart/disk/dangerous-file and broad media qualification remain open. Quarantine attribute presence alone is not a security pass. No universal downloader/DRM/paywall bypass. |
 | PANEL-01 (§15): explicit web panels/profile/origin/permissions/promote/pause; RSS/Atom | Planned / RSS deferred | Managed-page lifecycle required; no bypass of embedding boundaries. RSS requires safe bounded parsing/polling/conditional fetch and no tracking. No email/calendar service added. |
 | COMPAT-01 (§16): DevTools/extensions/PWA/upload/TCC/WebRTC/autofill/passkeys/print/media | Upstream preserved, partial smoke coverage only | Baseline/identity and23October permission-free popup matrix: narrow overflow, focus/fullscreen and split input restoration on155; private opt-in remains off. Marketplace/update/site-access/private commands, authn/password lifecycle, PWA, uploads/TCC/screen share/WebRTC/printing codecs need explicit runtime evidence. Restricted APIs/credentials not supplied. |
@@ -247,3 +249,92 @@ explicit positive control. No general network-absence or payload claim. Manual
 Google search hit a provider challenge; HTTPS Example Domain rendered. Native
 size-limited NetLog export failed twice; ordinary manually stopped export worked.
 Broader policy/private/provider/preloading and outbound attribution remain open.
+
+[Native policy adapter evidence](../reports/verified/2026-10-25-native-network-policy.json):
+original local-domain policy installed by the browser-owned DNR component, with
+actual controlled request/worker differences, top-site exception, normal restart,
+private exclusion and future-document preservation. Ten native model cases pass;
+no production list, privacy center, cosmetic filter, blocked-ad counter or safe
+remote updater is claimed. Native119 uses the upstream Views omnibox onMac after
+two cold WebUI-popup validation aborts; bounded rapid/new-window/private/HTTPS
+checks pass, underlying optional WebUI race remains unqualified.174 tooling tests
+are distinct from those observed browser checks. Original8-tab space and6 snapshot
+entries retained; all26 whole-section completion states remain partial/maintained.
+
+
+[Native rule-editor evidence](../reports/verified/2026-10-26-native-network-rule-editor.json):
+candidate120–126 adds guarded regular-profile custom hostname rules through native
+command search. Add/remove/filter, draft Cancel, reset, stale-window refusal, matcher
+acknowledgment, actual local allow/block/exception requests and private exclusion
+have bounded runtime checks.20 native model/store tests and174 root tests are
+separate evidence. Full26 completion states above remain partial/maintained.
+No maintained third-party list/cosmetics/decision statistics/update pipeline or
+PageInfo protection center is claimed; full accessibility and policy/guest UI matrix remain open.
+
+[Site-information entry evidence](../reports/verified/2026-10-26-site-information-rules.json):
+127 reuses the same editor from regular HTTP/HTTPS PageInfo. Native security,
+cookie and site-settings controls remain above it. HTTP/HTTPS origin review,
+three repeated transitions/focus restoration and private-entry exclusion received
+actual checks. Full protection-center and broad accessibility gates remain open.
+
+
+[Shortcut preference safety evidence](../reports/verified/2026-10-26-shortcut-transactions.json):
+139–141 keeps the existing two-action/version1 system, adds draft Reset/Cancel,
+full-document stale write refusal and explicit Refresh, preserves future/managed/
+read-only data, and fixes implicit AppKit Shift comparison.7store+3menu native
+cases and actual default/custom/conflict/Cancel/two-window/private/future-data
+checks passed in bounded scope. Full command rebinding/export remains unfinished.
+An early Quit during startup restoration hung the disposable test process after
+Keychain waiting; exact future preference was retained through diagnostic SIGTERM
+and restored. Recovery reopened synthetic tabs. This is an OPEN reliability gate,
+not a graceful-quit or comprehensive crash-recovery pass.
+
+
+[Recovery Quit evidence](../reports/verified/2026-10-26-restoration-quit.json):
+142–144 adds a native cancellable wait/retry for explicit Quit during synchronous
+recovery with a parent window.6 lifecycle tests and actual pending-sheet display,
+queued exit, restart/tab/shortcut preservation and ordinary post-recovery Quit
+passed in bounded scope. Actual Cancel button, no-window/power-off and wider
+failure/accessibility paths remain unqualified. Earlier hang stays in the evidence
+history; this is not a full crash/session/release pass. No session/crypto changes.
+
+
+[Shortcut transfer evidence](../reports/verified/2026-10-26-shortcut-transfer.json):
+145–149 adds bounded version1 clipboard JSON for the existing two bindings, with
+explicit preview/Apply/Cancel, saved-only export and stale-editor protection.
+4native format tests and actual roundtrip/refusal/Cancel/Apply/persistence/private/
+keyboard/two-window import checks passed in bounded scope. Actual screenshot
+inspection caught compressed actions and keyboard traversal caught skipped buttons;
+both repaired and checked in149. File picker, broad rebinding and VoiceOver remain
+open. Updated stale alias/PDF inventory wording to reflect existing dated evidence;
+those completed features were not rebuilt or reimplemented.
+
+[Custom-rule count evidence](../reports/verified/2026-10-26-custom-rule-counts.json):
+Candidate150 exposes only the existing own-component per-tab aggregate through an
+exact regular-profile bridge and reviewed-document snapshot. Real9→3 requests
+matched6 blocks; two batches12; reload0; pause/allowed9→0; private no rule entry.
+Explicit Refresh retained draft text, keyboard activation checked, stale document
+refused through native-menu reload. Off is unavailable rather than fabricated0.
+No feedback permission, request-history collection, counter persistence or polling.
+Added upstream lifecycle regression is not executed; broader worker/crash/profile/
+VoiceOver/extension races remain open. This does not deliver maintained filter lists.
+
+[Browsing-data review discovery](../reports/verified/2026-10-27-browsing-data-review.json):
+Candidate151 adds a regular-only command using the existing upstream deletion dialog.
+Actual query/Return/category inspection/Cancel/private omission checked. No deletion
+was performed. Full original site/time/category reset and retention tests remain.
+
+[Exact-site settings review](../reports/verified/2026-10-27-site-settings-review.json):
+Candidate152 command search shows the reviewed regular HTTP/S origin and opens its
+existing native data/permission settings after weak-document/profile/origin checks.
+Actual HTTPS and HTTP+port destinations, internal/private omission and retained
+page checked. No permission or data change performed. Stale/moved-tab races and
+permission revocation remain unverified; later automated input dismissed the
+bubble on the denial fixture, so no additional pass or failure diagnosis inferred.
+
+[Candidate tab-audio regression](../reports/verified/2026-10-27-tab-audio-regression.json):
+Unchanged152 local-file fixture showed real Audio playing, context-menu Mute Site
+→Audio muted, Unmute/Stop→stopped and closed-tab restore without autoplay. Only
+new fixture tab was closed; existing pages retained. Disabled indicator glyph is
+not claimed clickable. Private/stream/capture/PiP/device-output/resource qualification
+remains; this is a bounded156 regression, not complete media support.

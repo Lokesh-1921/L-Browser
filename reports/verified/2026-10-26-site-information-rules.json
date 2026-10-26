@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_site_information_entry",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "32e7689dca3cd6d6cb4d42171ad15d97e7502220",
+  "native_tree": "aa14bdf3899cb10e73234bb81c3a1710e0ae7d4e",
+  "patch_count": 127,
+  "series_sha256": "db2f3a97851796e4cd3094ba6840fa57ecd0306a02cf294f9bc7218e1eef47cf",
+  "implementation": "Existing PageInfo gets a regular HTTP/HTTPS-only entry to the same rail-owned editor. A weak native action is owned by BrowserView; actual PageInfo WindowClosing callback posts the opener, with no closing-view/contents pointer captured. No second editor/store.",
+  "build": {
+    "steps": 5,
+    "seconds": 22.85,
+    "jobs": 2,
+    "configured_gn_check": true,
+    "strict_replay": "PASS exact tree"
+  },
+  "observed": {
+    "http": "Actual loopback document rendered after user local Keychain prompt. PageInfo retained HTTP warning, cookies and site settings; new entry opened the existing editor with reviewed http://127.0.0.1:53443.",
+    "https": "Example Domain actually rendered over HTTPS; PageInfo retained Connection is secure and cookies/site settings. New entry reviewed https://example.com accurately.",
+    "private": "Actual private loopback document PageInfo retained security/cookies/settings and did not expose custom normal-profile rules. Private closed normally.",
+    "focus": "Three repeated native PageInfo\u2192editor\u2192Escape transitions retained reviewed HTTPS origin and returned focus to Example Domain WebContents.",
+    "visual": "Actual secure-site PageInfo screenshot inspected; native title/subtitle wraps without clipping or obscuring security rows."
+  },
+  "automated": "Project validator PASS;127 strict replay PASS. Existing174 root tests and20 native model/store results unchanged, not substitute for PageInfo runtime evidence.",
+  "limits": [
+    "Horizontal-mode entry, full VoiceOver, IME/OS accessibility, popup/window destruction races and broader profile matrix not qualified. A command query for horizontal returned no result; no command/layout pass inferred.",
+    "No maintained third-party lists, cosmetics, statistics, temporary pause or authenticated list updater yet. This is a user-domain-rule entry, not a completed protection center.",
+    "Mac Keychain prompt completed locally after development relink; broader identity stability and release signing remain separate. Active155 pin unchanged; no release."
+  ]
+}

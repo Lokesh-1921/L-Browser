@@ -636,3 +636,69 @@ synthetic keyword; verify exact destination, Edit/Cancel mapping and normal rest
 Private @gemini must not enter the unavailable service. Keep ordinary URL/search
 behavior: do not block website navigation or delete user-created engines by name.
 The categorized settings experiment needs separate runtime acceptance.
+
+## Shortcut JSON transfer (156 candidate, bounded two-action scope)
+
+Open **Keyboard shortcuts → Import or export shortcuts** in an owned disposable
+regular profile. The ordinary editor starts collapsed. **Copy saved JSON** copies
+only saved command-search/focus bindings plus the kind/version fields, even when a
+new draft is visible. Copy uses the macOS clipboard and its system settings;
+L Browser does not upload this export. There is no automatic clipboard read.
+
+Example import (synthetic, no browsing data):
+
+```json
+{"kind":"l-browser-shortcuts","version":1,"commands":"Cmd+Option+Shift+J","focus":"Cmd+Option+Shift+X"}
+```
+
+Paste into **Shortcut JSON to preview**, then click **Preview JSON**. It changes
+only the draft. Verify Cancel/reopen keeps saved keys, and Preview/Apply changes the
+existing native shortcut and rail label. Reset remains a draft operation. Refresh
+explicitly reloads saved settings. A concurrent editor must still refuse a stale
+Apply after import; transfer is not an alternate persistence path.
+
+Check version 2, unknown fields (including history/media/script fields), duplicate
+bindings, malformed/oversized/deep JSON and native reserved combinations. Inputs
+are limited to 4 KiB and the known version 1 object. Refusal must not partially
+change either binding or save data. Private, unsupported and controlled/read-only
+editors must not offer an enabled transfer route. Notes, URLs, sessions, account
+state, media paths and credentials are never export fields.
+
+Test clipboard round trips only after copying synthetic text in the test field;
+do not accidentally paste an unrelated personal clipboard into test evidence.
+Native model checks do not establish a clipboard/UI/VoiceOver pass. File-picker
+transfer and rebinding all browser commands remain separate work.
+
+## Candidate custom-rule count snapshot (150, bounded runtime checked)
+
+Use only the marked disposable156 test profile and existing protection fixture
+on127.0.0.1:53443. Do not start another server or browser if one is running.
+The existing custom-network editor shows a read-only snapshot for its reviewed
+web document. Refresh count must not reset draft fields or persist counters.
+With Third-party mode and localhost blocked, explicit ordinary cases should
+produce3 received labels rather than baseline9 and a corresponding6 count.
+Repeated reads must stay6; a second run in the same document should add6. Reload
+must start a new document/count, and an old open editor must refuse to attribute
+that new document to its original review. Reopen it to review the current page.
+Pause/exception and explicit reload should restore9 received and0 counted; Off
+must show unavailable rather than0. Check another tab/window and private controls.
+Inspect narrow-layout text/footer and keyboard Refresh. Restore the owned test
+policy to Off afterward. Dated actual bounded results are in reports/verified/2026-10-26-custom-rule-counts.json; broader cases remain acceptance instructions.
+The added ActionTrackerTest.ReadOnlyActionCountLifecycle covers no-feedback
+counting, allow exclusion, repeated reads, tab separation and cleanup; it is in
+upstream's unit_tests target and has not been executed in this checkpoint.
+
+## Native privacy review commands (151–152)
+
+In the owned regular fixture profile, query clear and execute Review and clear
+browsing data. Inspect actual time/categories, then Cancel; do not delete user
+information to test discovery. Query permissions on a web page: the result must
+show the real origin, then open exact siteDetails with native controls. TestHTTP
+with explicit port and HTTPS; original page must survive. Internal and private
+contexts must omit the site-targeted action. Do not change permissions/grant
+location merely to inspect this route. Stale-document, moved/closed-tab and full
+revocation tests are separate acceptance cases, not inferred from code guards.
+Before UI binding after launch, wait for launcher exit0 and verify exact owned
+--user-data-dir process arguments; selecting a not-yet-running app can open its
+regular profile. After screenshot capture, reread current focus before keyboard
+execution. Never reinterpret an input-dismissed popup as a completed action.

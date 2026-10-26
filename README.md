@@ -24,6 +24,12 @@ qualification remains open.
 bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink required an authorized same-app identity refresh; two normal cookie restarts then passed. Broader identity coverage remains open; see STATUS. Broader runtime and security gates remain open.
 Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
 this is not a promoted engine pin or public release.
+The 156 candidate also has an explicit **Quick Peek link** context action: a real
+same-profile preview with native site identity, guarded close and promotion into a
+new tabbed window. Core normal/private interactions have bounded runtime evidence;
+modifier-click, split promotion and broader accessibility qualification remain open.
+The preview uses Chromium’s read-only popup address display; promote it to a normal
+tabbed window to edit the address. Cmd+L selects the real preview URL.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
 
 **Development stage:** no signed/notarized public app, installer, automatic updater
@@ -90,6 +96,11 @@ merely to launch it. Keep component apps inside their complete output tree.
   cannot save snapshots; existing pages remain open. Forms, logins, page history,
   spaces/groups and split layouts are not captured. Crash/corruption and wider
   session qualification remain open.
+- Candidate156 custom hostname network rules, accessed through site information or
+  command search: draft Apply/Cancel, per-site exceptions and memory-only Pause/
+  Resume. Rules default off, exclude private windows and never block main-page
+  navigation. This is a tested local-rule foundation; maintained ad/tracker lists,
+  cosmetic filtering and authenticated list updates remain unfinished. Candidate150 adds an explicit per-page custom-rule count snapshot with bounded fixture checks; it is not an ad/tracker rating.
 - Guarded source/tool pins, preflight, baseline/product builds and isolated launch.
 - Smoke checks for HTTPS navigation, tabs, bookmarks, history, a small download,
   normal/private storage separation, certificate warnings and clean restart.

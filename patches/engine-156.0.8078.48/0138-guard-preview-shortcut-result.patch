@@ -1,0 +1,29 @@
+From 6e23f28ff546e4030a18e4674975b2918621e8e4 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 15:01:37 +0530
+Subject: [PATCH] Guard preview shortcut result against expired controller
+
+---
+ chrome/browser/ui/views/frame/l_browser_peek.cc | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index 5119eef6bd..2cf95e3e06 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -205,8 +205,10 @@ class PeekController : public ui::AcceleratorTarget,
+         }, weak_factory_.GetWeakPtr()));
+     delegate_->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     auto* body = delegate_->SetContentsView(std::make_unique<PeekControlsView>(
+-        base::BindRepeating(&PeekController::FocusNavigation,
+-                            weak_factory_.GetWeakPtr())));
++        base::BindRepeating(
++            [](base::WeakPtr<PeekController> self) {
++              return self && self->FocusNavigation();
++            }, weak_factory_.GetWeakPtr())));
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(8), 6));
+     auto* scope = body->AddChildView(
+-- 
+2.54.0 (Apple Git-157)
+

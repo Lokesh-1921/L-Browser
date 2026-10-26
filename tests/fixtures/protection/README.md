@@ -94,3 +94,23 @@ explains why these lines affect list contents;
 define the supported URL-pattern constraints. No third-party code or list was
 incorporated. These checks validate this developer compiler; they do not implement
 the production protection center or authenticated list updates.
+
+###156 browser-owned policy fixture —25 October
+
+The worker fixture now separates same-host and alternate-host network fetches;
+generated/cache responses still never hit the server. The displayed summary counts
+actual received fixed labels by controlled host, followed by the original trace.
+This allows native AX verification without mistaking a frame load event for success.
+
+Candidate116–119 has a default-off native domain-policy adapter (no general blocker
+UI/list yet). In a separately marked synthetic profile, a third-party localhost
+policy yielded3 first-party request labels instead of baseline9; worker network
+labels changed2→1 while generated/cache responses stayed usable. An explicit127
+site exception restored9/2; private stayed9/2. Subresource mode preserved localhost
+main navigation but DevTools showed its first-party app.js/favicon blocked by
+client. A future-version document installed nothing and survived normal Quit
+unchanged. See the dated native-network-policy report for exact limitations.
+Do not seed these preferences into an existing user profile or call fixture
+counts real-world blocked-ad statistics. Production data/license/update, native
+center/counters, live replacement races and broader profiles/private qualification
+remain open. No third-party list or source was incorporated.

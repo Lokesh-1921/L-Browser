@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_shortcut_json_transfer",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "a9a0ae501c0629190ae6dab4ce1dbc0f546c3727",
+  "native_tree": "91fdddb9e7a9644f9780315d766d3e198d46adb6",
+  "patch_count": 149,
+  "series_sha256": "10f065107ff2bc5980e2422659abf2c64ce693e5e7782415ac12145f461d927c",
+  "implementation": "Collapsed transfer section inside existing two-action shortcut editor. Copy saved JSON uses current guarded preference snapshot, only kind/version/commands/focus. Explicit pasted text preview bounded4096UTF8 bytes and depth4, exact known schema, distinct supported bindings and native conflict validation. Preview changes draft only; existing full-snapshot Apply/Cancel/Refresh remains sole persistence route. No automatic clipboard read, file path, media, account or browsing-data export.",
+  "build": {
+    "jobs": 2,
+    "candidate146": "3steps15.44s PASS; functional UI checks",
+    "candidate147": "FAILED nonexistent View::SetMinimumSize; no bypass",
+    "candidate148": "3steps15.43s PASS supported BoxLayout cross-axis minimum, reduced/flexible reference viewport",
+    "candidate149": "3steps15.72s PASS; transfer controls ALWAYS focus matching existing primary controls",
+    "strict_replay": "149 exact tree PASS"
+  },
+  "automated": {
+    "format": "4 native tests PASS: roundtrip exact fields, future/kind/extra fields, malformed/oversized/deep/encoding, duplicate/invalid bindings",
+    "project_validator": "PASS",
+    "tooling": "Existing178 root tests unchanged Python tooling; no browser/runtime inference"
+  },
+  "observed": {
+    "clipboard146": "Preseeded native clipboard with synthetic J JSON before export. CopySaved\u2192actual native paste returned saved K JSON with exactly four known fields. No unrelated personal clipboard inspected.",
+    "preview_cancel146": "Import J preview changed fields but Cancel\u2192reopen retained saved K.",
+    "refusal146": "Future version2,5000ASCII-byte input and native Downloads combo refused without changing saved-field K.",
+    "apply_persistence": "146valid J preview\u2192Apply saved, native rail updated; later148/149launches showed persisted J.",
+    "private146": "Actual private editor Apply/Reset/transfer route disabled with regular-window explanation.",
+    "layout148": "Actual expanded panel and long error screenshots show full-height transfer buttons, readable labels, scrollable reference area and all primary actions. Prior146compressed actions caught visually and repaired.",
+    "keyboard149": "Before fix Tab skipped new actions. After149 from import field Tab focused CopySavedJSON;Space executed; nextTab focused PreviewJSON;Space staged K only. ShiftTab returned input; actual clipboard paste showed saved J JSON. ShiftTab focused disclosure;Space collapsed it. No OS accessibility setting changed.",
+    "stale_import149": "In ExampleDomain windowA imported J draft at baselineJ. New windowB saved K. A Apply refused changed-elsewhere; native rail retained K. Refresh loaded K. Import did not bypass document comparison or silently overwrite.",
+    "visual149": "Actual final panel over HTTPS page inspected; new controls fully visible with native Crimson palette. Local screenshot retained outside Git."
+  },
+  "limitations": [
+    "Only command-search/focus bindings transfer; broad command rebinding/chains/gestures remain open.",
+    "Clipboard JSON transfer implemented; no file-picker import/export claim. macOS clipboard follows system configuration; no application upload.",
+    "Full VoiceOver/IME/system shortcut/contrast/minimum-display matrix not qualified.",
+    "Recovery completed before further CancelQuit attempts; native cancellation button remains unverified, no Quit was sent in skipped attempts. Existing bounded recovery-Quit evidence retained.",
+    "No active engine pin promotion, public release, license/visibility/security change."
+  ],
+  "local_only": "Screenshots, synthetic profiles/preferences and logs excluded from Git."
+}

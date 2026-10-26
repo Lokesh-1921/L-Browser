@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_browsing_data_review_command",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "13d0039f60b28314a5f52e80016f653aceb3f1d1",
+  "native_tree": "292b491447416df89c2e252ac4affdbd171fa162",
+  "patch_count": 151,
+  "series_sha256": "6e281ff28c27197d3506106983d04bd08c5c7c9b29ee9d27361ca52c2380ce6d",
+  "implementation": "One regular-only entry in the existing native command registry delegates to upstream IDC_CLEAR_BROWSING_DATA and its guarded browser command controller. No new remover, scope, category default or deletion action.",
+  "build": {
+    "jobs": 2,
+    "result": "PASS3 steps17.68s/full configured GN/provenance",
+    "replay": "PASS151 exact tree292b491447416df89c2e252ac4affdbd171fa162"
+  },
+  "observed": {
+    "normal": "Actual Go anywhere query clear returned Review and clear browsing data plus native ShiftCmdBackspace shortcut. Return opened chrome://settings/clearBrowserData.",
+    "review": "Actual dialog had time ranges, history/cookies/cache/download-history category choices and ShowMore autofill/site-settings/hosted-app controls. Cancel initially focused. No category checkbox changed or final deletion activated.",
+    "cancel": "Explicit Cancel closed review. No data-removal claim or test; existing browser data preserved.",
+    "private": "Actual private query clear had No matching results; regular-profile action omitted.",
+    "visual": "Actual expanded dialog screenshot inspected; native Crimson style retained, categories scroll, Cancel and final action visible. Raw capture ignored outside Git."
+  },
+  "limitations": [
+    "Only discoverability and review/cancel verified. This does not implement the full custom privacy-reset scope/explanation/preservation workflow.",
+    "No destructive removal or secure-erasure claim; private upstream menu behavior unchanged.",
+    "Full keyboard/VoiceOver/policy/category-preservation and crash cases unverified."
+  ]
+}

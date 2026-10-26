@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_shortcut_preference_transactions",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "70f95474ab2b8936b65e248097e5b3231c081a46",
+  "native_tree": "d45a4d88ec297e52705024f83ede189c2c1a8ce8",
+  "patch_count": 141,
+  "series_sha256": "a2c430798150467ba32c265a8525592e2bcc7fbe595a5652dbaa98635e6a0093",
+  "implementation": "One existing version1 keyboard preference and two editable actions retained. Original guarded store reads effective typed/initialized preferences, preserves unknown/future/controlled/read-only documents, and compares full reviewed snapshot before complete replacement. Reset stages defaults; Apply validates native conflicts and writes; Cancel drops draft; explicit Refresh reads current state. No new browsing-data store/export/service.",
+  "build": {
+    "jobs": 2,
+    "candidate140": "3 steps15.71s PASS; UI exposed existing false-positive native conflict",
+    "candidate141": "3 steps13.48s PASS",
+    "strict_replay": "141 exact tree PASS"
+  },
+  "automated": {
+    "store": "7 native tests PASS: compatible/new/stale/invalid/future/wrong-type/managed/extension/read-only/missing/pending/read-error cases",
+    "menu_equivalence": "3 native tests PASS; implicit/explicit Shift equivalence and unshifted/other-modifier distinctions",
+    "validator": "PASS",
+    "root": "Existing178 PASS unchanged root tool code; separate from runtime observations"
+  },
+  "observed": {
+    "default_admission": "Stable editor applied default CmdShiftP/Focus keys successfully after141; false Print conflict on140 was reproduced and fixed by preserving effective Shift before case folding. Initial pre-restore UI attempt disappeared with startup window replacement; not counted as save evidence.",
+    "custom_apply": "Saved CmdOptionShiftJ; Refresh kept it and native rail label updated.",
+    "reset_cancel": "Reset draft displayed defaults and explicit staged status. Cancel then reopening retained saved J; no immediate reset write.",
+    "duplicates": "Setting both actions to same key refused with explicit different-shortcuts message; no save.",
+    "reserved": "CmdOptionL rejected as established browser shortcut. No reserved command replaced.",
+    "concurrent_windows": "A retained staged reset based on J. B saved K. A Apply refused changed-elsewhere without overwrite; Refresh showed K and native rail stayed K.",
+    "shortcut_execution": "CmdOptionShiftK actually opened native Go anywhere command search; closed normally.",
+    "private": "Actual private editor showed regular-window explanation and disabled Apply/Reset; no private writes.",
+    "future_schema": "Only owned disposable profile, app confirmed stopped before atomic fixture edit. Injected version2+one synthetic unknown field with original version1 subtree backed up0600 outside Git. Actual editor used defaults, explained unsupported data, disabled Apply/Reset. Later exact dictionary comparison passed; original version1 K subtree restored atomically with unrelated file data retained.",
+    "persistence_recovery": "Saved K present on disk after normal Quit before fixture; restored K observed in actual editor after diagnostic session recovery. No full graceful-restart/network qualification claim.",
+    "visual": "Actual editor/current HTTPS page screenshot inspected; Apply/Reset draft/Cancel/Refresh footer visible and native palette retained."
+  },
+  "failure": {
+    "early_quit_during_restore": "Future-fixture startup had pending recovery/Keychain. Normal Quit attempt left process inside synchronous SessionRestoreImpl nested RunLoop even after local authorization completed. Native UI timed out; sample retained outside Git. Root cause not proven, not attributed to shortcut model alone.",
+    "safe_guards": "Profile edit refused while app running. Guarded launch refused already-running app; no duplicate process started. No live preference edit occurred.",
+    "diagnostic_termination": "Only exact executable/PID47259 with exact owned quick-peek-134 test-profile argument received SIGTERM; no SIGKILL, profile/session file deletion or regular-profile access. Exact future document preserved, then previous subtree restored with app stopped.",
+    "recovery": "Actual Restore pages prompt on restart; explicit Restore repopulated parent/startup-settings/HTTPS tab metadata, rail recovery gate cleared. Loading/auth/form/full-crash coverage unqualified.",
+    "status": "OPEN reliability regression/qualification blocker; reproduce and fix before broad release claims."
+  },
+  "limitations": [
+    "Only command search and focus mode are rebindable; broad command registry/export/system/IME/VoiceOver coverage remains open.",
+    "Managed/read-only/initialization guards verified natively; no actual enterprise-management deployment tested.",
+    "No future-data overwrite/reset escape hatch; unknown data preserved and supported defaults used until recovery/migration.",
+    "Recurring development Keychain authorization and startup-restore early-Quit hang remain unresolved; no signing/ACL/cryptography bypass.",
+    "All26 master sections still partial; no active pin/release/license/visibility change."
+  ],
+  "local_only": "Preference backup, profile/session files, stack sample and screenshot remain outside tracked source."
+}

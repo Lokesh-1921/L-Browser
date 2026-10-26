@@ -651,3 +651,178 @@ starter-pack IDs, never display names or URL substrings. It does not delete stor
 entries or affect a user engine with the same name/keyword. Original templates,
 local scopes, default search and ordinary website navigation retain their models.
 The modern settings experiment and wider optional-service audit remain unqualified.
+
+### Native local domain-policy seam —25 October 2026
+
+Candidate116–117 adds `project_l/network_protection_policy.{h,cc}` and a small
+ComponentLoader-owned `LBrowserNetworkPolicy`. The profile-local, unsynced
+`l_browser.protection.network_policy` default is an empty dictionary (off).
+Explicit version1 documents contain only mode (`off`, `third-party`, `subresources`),
+blocked_domains and site_exceptions. Lists are bounded4096/128; canonical ASCII
+host validation, labels/lengths, duplicate rejection and Chromium public/private
+suffix checks prevent accidental registry-wide entries. Explicit local hosts and
+canonical IPv4 are supported for local services. No source list/provider is bundled.
+
+The adapter constructs one fixed block rule; it cannot install redirects, header
+modification, regex, scriptlets, arbitrary DNR operations or main-frame blocking.
+Request-domain matching includes subdomains. Third-party classification belongs to
+Chromium's native matcher. Site exceptions use156's top-domain condition, not just
+the immediate initiator. A complete policy is validated before calling the existing
+RulesMonitorService's atomic session-rule update. Changes coalesce while an update
+is active; callbacks are weak, observers removed on loader Shutdown, and state
+reset before own-component reload/unload. Factory dependencies declare the matcher
+lifetime. Native parser/update errors never echo domains or imported diagnostic text.
+
+Malformed, wrong-type or future documents are preserved and not partially applied.
+A rejected replacement leaves the current session rules; session rules do not
+survive restart and there is no last-known-good journal yet. Invalid startup policy
+therefore installs nothing. No protected-state UI claim can be made from a saved
+mode alone. No dynamic-rule persistence, remote download, update key, third-party
+source, background worker or extra extension permission is added. The existing
+incognito-not-allowed boundary remains: private traffic is deliberately unfiltered
+at this stage, not silently claimed protected. Site-center UI, actual decision
+counters, production lists/cosmetics, update validation/rollback and wider private,
+profile/policy/performance qualification remain required.
+
+Native116 model tests passed10 cases.117 product build and exact replay passed;
+actual local normal/private request and worker tests have bounded evidence in
+STATUS. Cold WebUI-omnibox navigation failed twice in unchanged upstream state
+validation;118 selects Chromium's existing Views popup for native macOS presentation
+rather than relaxing assertions or adding delays. This is a presentation fallback,
+not a claim to have repaired the underlying optional WebUI race. Runtime repair
+checks now pass in bounded scope on119; no protection UI is exposed yet.
+
+
+## Guarded native custom network editor —26 October
+
+Candidate120–126 adds a real PrefService adapter and native Views editor over the
+same bounded domain policy and DNR component. The editor is in command search;
+it is not yet integrated in PageInfo. Exact reviewed-document comparison prevents
+a stale window overwriting newer settings. Controlled/read-only, uninitialized,
+malformed and future preferences are refused and retained. Reset is only a draft
+until Apply. Private/guest windows cannot open this editor.
+
+A successful preference write is distinct from matcher acknowledgment. Observed
+backend state becomes active/off only after native callback and expected session
+rule count; failed/unavailable states do not claim protection. Native row rebuilds
+are deferred until the event returns. Hostname Return submission handles key press
+only because TextfieldController also receives release events. Only the form
+scrolls/flexes; status, actions and scope remain visible after row population.
+
+Twenty native model/store cases and bounded actual UI/request checks are recorded
+in the26October editor report. Lists/cosmetics/updates/counters, PageInfo controls,
+full private protection and broad accessibility remain independent acceptance gates.
+
+Candidate127 adds a regular HTTP/HTTPS PageInfo entry into that same editor.
+BrowserView owns a weakly bound rail action; PageInfo's actual WindowClosing
+callback posts it without retaining the closing view or WebContents. Private and
+guest windows get no opener. Security/cookies/site settings remain upstream and
+above the optional entry. The editor reviews the current committed origin when
+opened; opening PageInfo does not change a policy or fetch another site.
+
+Candidate128–129 adds bounded in-memory site pauses to the same native policy
+owner.32temporary hosts merge within the128combined-exception bound only after
+full model validation. No pause enters PrefService or appearance exports. A valid
+changed saved document clears them; malformed/future documents retain previous
+installed rules and report unavailable. Restart/component-owner replacement clears
+the in-memory state. UI Pause/Resume is explicitly immediate for new requests;
+Cancel only cancels draft rule edits. Same-profile regular windows share the pause;
+private traffic stays deliberately excluded.24native cases and actual3→9→3,
+valid-rule-change clearing, cross-window and restart checks are in the pause report.
+
+
+## Quick Peek integration decision —26 October, implementation in progress
+
+Use a real untrusted-source Chromium popup Browser with its own real tab model,
+profile, normal WebContents delegate/helpers and address/security controls. Create
+it only on explicit safe HTTP/HTTPS context-menu action, retaining upstream DLP
+admission, referrer sanitization and initiator metadata; no hover fetch/iframe.
+The popup is omitted from session restoration and does not trigger startup restore.
+A native control bubble offers Close and upstream ShowAsTab promotion into a new
+normal window, transferring the same WebContents. Escape defers to active modal/
+permission/fullscreen UI; standard browser close keeps beforeunload/download checks.
+Normal history/profile rules apply; private uses the actual private profile, not
+the original profile. Owned Views controller uses weak window references and widget
+observation. No cloud service or API permissions are introduced. Modifier-click and
+broader lifecycle/accessibility qualification remain separate.134 built and exposed
+a controls-focused two-Escape defect;135 routes native dialog cancellation through
+the same guarded close path and passed one-Escape/parent restoration. Actual same-
+document promotion, permission denial, beforeunload cancellation, fullscreen exit,
+download, explicit child popup, navigation/back and bounded private isolation passed
+on135.136 adds explicit private title/control wording, observed in the running private
+window. Normal exit with Continue where you left off restored ordinary tabs but
+omitted an unpromoted preview. Crash/stress/extension/VoiceOver qualification remains
+open. Evidence: reports/verified/2026-10-26-native-quick-peek.json.
+
+
+## Shortcut preference transactions —26 October
+
+The existing version1 command-search/focus preference has one native store adapter.
+An empty registered dictionary means supported defaults; valid existing documents
+remain compatible. Unknown/future/wrong-type/uninitialized data is retained and
+cannot be overwritten through Apply or Reset. Controlled/read-only effective values
+remain readable. A full reviewed-document comparison prevents stale editor writes.
+Reset edits the local draft only; Apply validates model and native conflicts,
+Cancel drops it, and Refresh explicitly reloads. No data-store duplication/export.
+AppKit uppercase key equivalents encode Shift even without its mask bit; normalize
+effective Shift before folding case, retaining real reserved-menu protection.
+The startup-restore/early-Quit hang observed during a future-document fixture remains
+an independent open reliability investigation; no broad session implementation
+change or signing/security bypass is justified from that single observation.
+
+
+## Explicit native Quit during recovery —26 October
+
+The normal Mac command dispatcher already rejects nested synchronous restoration,
+but native termination bypassed it.142–144 delays explicit Quit only while that
+creation phase is active and an existing window can host a cancellable native sheet.
+An upstream restoration-complete observer signals tab/window creation, not page
+loads; a coalesced weak retry runs on the next UI task after unwind. Cancel drops
+subscription/intent/queued work. Original quit/download/beforeunload checks still
+run afterward. Power-off and no-window paths stay upstream; no session-file or
+crypto changes/timeouts.6 native task tests and actual queued-exit→restart/tab/key
+preservation have bounded evidence. Actual sheet Cancel interaction remains open
+because recovery completed before the attempted click. Never infer it from tests.
+After scheduling Quit, check process state before UI reads: the native tool may
+reopen a default-profile instance when its target exits. Do not interact with a
+regular profile as if it were the disposable candidate.
+
+
+## Non-sensitive shortcut transfer —26 October
+
+The existing native editor owns the only settings transaction. A collapsed section
+exports current saved bindings to version1 clipboard JSON and previews explicitly
+pasted text. The format has only kind/version/two binding strings,4KiB/depth4 bounds,
+known schema/native conflict checks, no executable content or raw preference dump.
+Import stages fields without updating the reviewed persistence snapshot; Apply must
+still reject a concurrently changed document. Private/unsupported/read-only editors
+cannot enable transfer. No file reads, automatic clipboard reads, browsing-data
+exports or network service. Scroll the reference viewport before shrinking action
+rows; new actions/disclosure share existing ALWAYS keyboard focus behavior. Native
+clipboard transfer follows macOS system configuration, including any user-chosen
+system clipboard integration; no L Browser upload/sync service is introduced.
+
+## Read-only custom-rule snapshots —26 October
+
+Candidate150 reuses ActionTracker's existing in-memory per-tab action aggregate,
+which excludes allow actions before optional badge handling. A const getter adds
+no request collection. The native own-component bridge requires active confirmed
+rules, component location and exact regular-profile WebContents, retaining upstream
+navigation/tab/unload cleanup. Off/unavailable has no numeric answer. The existing
+editor captures a weak WebContents plus WeakDocumentPtr; explicit Refresh refuses
+a changed/nonprimary/deleted document and never reloads preferences or drafts.
+There is no timer, feedback permission, URL history export or new persistence.
+Current own rules produce only block/allow actions, so the aggregate is presented
+as custom-rule blocks, never advertisement categories or whole-site protection.
+Changing policy need not reset prior blocks; UI explains the memory/page scope.
+
+## Scoped privacy review navigation —27 October
+
+151 delegates review to upstream IDC_CLEAR_BROWSING_DATA, regular-only, preserving
+the actual category/time/final-confirmation flow.152 uses the same command search
+for current-site permissions/data. It captures a display origin plus weak tab and
+WeakDocumentPtr; execution rechecks exact profile, document, origin and live tab
+ownership before ShowSiteSettings. Only regularHTTP/S credential-free committed
+URLs qualify. No URL path/query/fragment is passed as a permission origin; no new
+permission store, data remover or silent reset is introduced. These routes improve
+review discoverability; they do not complete the custom privacy-reset requirement.

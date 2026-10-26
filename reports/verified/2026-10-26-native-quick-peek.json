@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_quick_peek",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "168761c49135f3c35a2d859a1b52baa26b8b3074",
+  "native_tree": "3e7aa1eff82a55c77ce287488f54fea25fadb1b4",
+  "patch_count": 136,
+  "series_sha256": "c1a1ff797cf9b54662fb94012299fa8da98a69fe6346ef4496f073592f807d3c",
+  "implementation": "Explicit HTTP/HTTPS link context action; actual same-profile untrusted Chromium popup Browser/TabStripModel/WebContents. Native security/location UI; normal close checks. Upstream ShowAsTab moves same WebContents to new normal window. No iframe, hover fetch or renderer injection. Temporary popup omitted from session restoration.",
+  "build": {
+    "jobs": 2,
+    "candidate134": "PASS after correcting invalid include; earlier133 failed honestly",
+    "candidate135": "3 steps,16.06s PASS",
+    "candidate136": "3 steps,15.89s PASS; actual explicit private wording and normal-exit restoration checks passed",
+    "strict_replay": "136 exact tree PASS"
+  },
+  "observed": {
+    "menu_request_boundary": "Fixture counts before and after opening link context menu both {root:1}; no destination request until explicit preview action. Pure pointer-hover not exercised by UI tool.",
+    "redirect134": "Fixed 127.0.0.1 redirect rendered localhost destination; native address showed actual new host.",
+    "escape135": "One Escape from controls closed popup and returned parent;134 had required two presses, fixed in135. Page-focused Escape also returned parent.",
+    "promotion135": "Actual draft retained after native promotion, plus native Forward enabled after navigation/back. New regular window owns original document; no URL-only recreation.",
+    "permission135": "Origin-specific native location request explicitly denied; blocked indicator and page denial text visible. No coordinates acquired.",
+    "beforeunload135": "Close produced native Leave site warning; Cancel retained popup and draft; test protection subsequently unchecked.",
+    "fullscreen135": "Real requestFullscreen hid controls/security fullscreen origin appeared; Escape exited fullscreen with preview and draft retained.",
+    "download135": "Explicit loopback text attachment completed51B Done through normal Chromium download UI; first immediate post-fullscreen action was inconclusive and repeated after transition. No dangerous-download override.",
+    "child_popup135": "Explicit window.open rendered real child popup with own accurate location; CmdW returned preview. No hover or automatic fetch.",
+    "private135": "Actual Incognito owner\u2192preview\u2192promoted window remained private. Synthetic regular cookie marker absent in private; draft preserved through promotion. No account used.",
+    "visual135": "Actual full popup screenshot inspected. Native origin remains visible; utility bubble overlays upper-right page area. Narrow layout and complete VoiceOver not qualified.",
+    "private_wording136": "Actual native window title Private Quick Peek (Incognito), controls heading Private Quick Peek and same-private-profile text; screenshot inspected. Escape returned private parent.",
+    "unsupported136": "Actual context menus for JavaScript and credential-bearing fixtures did not offer Quick Peek. Credential menu confirmed Copy Link Address, with no preview command.",
+    "restore136": "Enabled and observed Continue where you left off only in owned disposable profile. Normal Quit while unpromoted preview open. Guarded same-binary launch; after local Keychain prompt, ordinary parent+startup-settings tabs restored, no Quick Peek entry in native Window menu (only parent and extra command-line New Tab). Crash restoration not tested."
+  },
+  "automated": {
+    "root_tests": "178 PASS9.142s",
+    "native_admission": "3 PASS; safeURL queries/ports vs malformed/privileged/credential destinations",
+    "fixture": "4 PASS",
+    "javascript_syntax": "PASS",
+    "project_validator": "PASS",
+    "not_runtime_proof": true
+  },
+  "limitations": [
+    "Modifier-click and promote-to-split not implemented.",
+    "Full VoiceOver/extension/capture/multiple-display/stress/renderer-crash/close-race qualification outstanding.",
+    "Normal profile history rules apply; temporary preview is not anonymous/private unless actual private profile.",
+    "Repeated development Keychain prompts remain; no ACL/key/crypto/signing-protection workaround introduced.",
+    "No promoted engine pin, public release, production blocklist/provider/license change.",
+    "Crash restoration/temporary preview behavior remains unqualified; normal-exit restore was checked."
+  ],
+  "local_evidence": "Screenshot and synthetic download retained only outside tracked source; no profile/session/media/log data included."
+}
