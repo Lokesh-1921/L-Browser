@@ -5,41 +5,50 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — recovery Quit checkpoint, 26 October
+## Live handoff — shortcut transfer/layout/keyboard verified, 26 October
 
-- Continue all26, Macarm64/2jobs/private codex/l-browser-native-redesign. Preserve
-  original rights, profiles/Keychain/security. Active155 pin unchanged; no release.
-  Root34a8827 shortcut safety,981a8d2 compact preview,e87a5f5 QuickPeek pushes CONFIRMED.
-- Native144a17c4f497d/tree d6a347610584 captured144patches/exact replay PASS/source
-  clean.6lifecycle native tests PASS; original harness aborted TestTimeouts init,
- 144corrects standard base::TestSuite entry without suppressing assertion. Guarded
-  build3steps20.23s/configuredGNcheck/arm64/provenance PASS. Rootvalidator PASS.
-- Early Quit142–144 with real pending recovery showed native wait sheet. Queued
-  Quit exited owned51559 after creation completed, no fatal marker/forced signal.
-  Isolated restart51903 preserved fixture/settings/HTTPS tabs and customK key.
-  Ordinary Quit after recovery exited. Actual Cancel click NOT verified: recovery
-  finished before click; model tests are not a runtime pass. No-window/power-off,
-  deferred download/beforeunload and wider profile/accessibility paths still open.
-- Testing mistake: UI read after queued exit auto-opened regular51606. Stopped UI;
-  user normally quit it; actual process exit checked. No regular data edits/signals.
-  Invalid blank screenshot restore-quit-144.png is NOT proof. Future UI after Quit
-  must first confirm owned process alive; never let tool reopen regular profile.
-- No app/build/test/download/replay active at last check. Fixture33538:53445 and
- 5124:53443 remain; recheck. Logs ~/project-l-work/logs/engine-156-restore-quit-
-  {tests,tests-initialized,build,launch,cancel-launch}.log,port-replay.json. Earlier
-  future-quit-sample and test preference backup remain local/excluded; v1K restored.
-- Pending root142–144patches/manifest, architecture/feature/status/sanitized report.
-  Review/stage/secrets/artifacts audit, normal commit/push existing private branch.
-- Exact isolated launch ONLY when no candidate running:
+- Continue remaining26-section brief on private codex/l-browser-native-redesign,
+  Macarm64/2jobs. Preserve source/data/license/Keychain/security. Active155 lock
+  unchanged;156 candidate only, no release/download/signing-key/account change.
+  Root222c46e recovery-Quit,34a8827 shortcut safety,981a8d2/e87a5f5 preview pushes
+  CONFIRMED; do not repeat those complete bounded milestones.
+- Native149a9a0ae501c/tree91fdddb9e7 captured149patches/exact replay PASS/source
+  clean. Transfer model4native cases PASS.146build3steps15.44s;1483steps15.43s;
+ 1493steps15.72s PASS/full GN+provenance.147failed missing View sizing method;
+ 148uses actualBoxLayout minimum. No assertions/analysis/security bypass.
+- Actual bounded transfer checks: saved-only clipboard4fields; PreviewJ→Cancel
+  retainedK; futurev2/5000-byte/native conflict refused unchanged; Preview→ApplyJ
+  persisted acrosslaunches. Private transfer disabled.146compressed footer caught,
+ 148full-height/error-message screenshots checked.148Tab skipped controls;149
+  fixes ALWAYS focus. Actual Tab→Copy/Space,Tab→Preview/Space,ShiftTab→input paste
+  showed savedJ only,ShiftTab→disclosure/Space collapsed. ImportA baselineJ vs
+  windowBsaveK→AApply refused,RefreshK. Actual final panel+HTTPS screenshot inspected.
+  Source report/TESTING distinguish native tests from observed UI.
+- No build/test/download/replay running. Owned app58576 quick-peek-134 profile
+  running on ExampleDomain+editor; another normal test window/editor remains.
+  Fixture33538:53445 and5124:53443 remain; recheck. Current saved test keyK after
+  concurrent-import check. Regular profile not used for transfer. All screenshots,
+  profiles/preferences/clipboard fixture/engine logs stay outside Git.
+- Logs ~/project-l-work/logs/engine-156-shortcut-transfer-{tests,build,layout-build,
+  box-build,focus-build,box-launch,focus-launch}.log and port-replay.json.
+  Local screenshots reports/local/engine-156-product/shortcut-transfer-{146,148,
+ 149}.png /shortcut-transfer-error-148.png.146image is the repaired defect history,
+  not final quality proof. Root pending145–149patches/manifest, four docs and sanitized
+  transfer report. Audit/stage/normal commit+push feature branch next.
+- Exact isolated launch ONLY after current candidate is normally quit:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
-  Normal candidate: python3 scripts/engine_port.py launch
-  Existing loopbackfixture server already running; do not duplicate. No setup/sync.
-- Next independent requirement: versioned non-sensitive shortcut transfer within
-  existing editor (two-action scope), preserving draft Apply/Cancel and model guards.
-  Actual CancelQuit needs a genuine pending restore; cached fast recovery did not
-  permit retry. Do not force delays, crypto bypasses, extra rebuilds or profile loss
-  to manufacture evidence. Broader command/shortcut/widget/privacy/service/release
-  master gaps remain recorded; no full-completion claim.
+  Regular candidate: python3 scripts/engine_port.py launch
+  Do not call UI reads after queued Quit unless owned process still lives: tool can
+  reopen a default-profile instance. Do not duplicate running app/build/server.
+- Recovery-Quit Cancel remains actually unverified: subsequent launches completed
+  before test; guarded attempts skipped without sending Quit. No fake wait/extra
+  relink/crypto bypass. Earlier queued exit/restart/tab preservation retained.
+- Next independent master item: inspect upstream DNR ActionTracker for truthful
+  per-tab custom-rule counters before choosing hooks; retain default-off/custom-only
+  protection scope, memory-only profile/private boundaries, no raw URL tracking or
+  maintained-list/cosmetic/ad-category claims. No counter implementation yet.
+  Broad rebinding/file-picker transfer/chains/VoiceOver and all other existing
+  capability-registry gaps remain; cached fast recovery is not Cancel proof.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

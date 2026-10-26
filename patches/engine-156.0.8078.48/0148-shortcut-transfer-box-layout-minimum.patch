@@ -1,0 +1,30 @@
+From ee5432d3748b0855641659741cd6d01ed605c443 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:52:10 +0530
+Subject: [PATCH] Use the supported BoxLayout action row minimum
+
+---
+ chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index 894ca936d8..eee6d09138 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -175,9 +175,10 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+     transfer_input_->SetPreferredSize(gfx::Size(420, 34));
+     auto* transfer_actions =
+         transfer_area_->AddChildView(std::make_unique<views::View>());
+-    transfer_actions->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
+-    transfer_actions->SetMinimumSize(gfx::Size(0, 36));
++    auto* transfer_layout =
++        transfer_actions->SetLayoutManager(std::make_unique<views::BoxLayout>(
++            views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++    transfer_layout->set_minimum_cross_axis_size(36);
+     for (int i = 0; i < 2; ++i) {
+       transfer_buttons_[i] =
+           transfer_actions->AddChildView(std::make_unique<views::MdTextButton>(
+-- 
+2.54.0 (Apple Git-157)
+

@@ -636,3 +636,35 @@ synthetic keyword; verify exact destination, Edit/Cancel mapping and normal rest
 Private @gemini must not enter the unavailable service. Keep ordinary URL/search
 behavior: do not block website navigation or delete user-created engines by name.
 The categorized settings experiment needs separate runtime acceptance.
+
+## Shortcut JSON transfer (156 candidate, bounded two-action scope)
+
+Open **Keyboard shortcuts → Import or export shortcuts** in an owned disposable
+regular profile. The ordinary editor starts collapsed. **Copy saved JSON** copies
+only saved command-search/focus bindings plus the kind/version fields, even when a
+new draft is visible. Copy uses the macOS clipboard and its system settings;
+L Browser does not upload this export. There is no automatic clipboard read.
+
+Example import (synthetic, no browsing data):
+
+```json
+{"kind":"l-browser-shortcuts","version":1,"commands":"Cmd+Option+Shift+J","focus":"Cmd+Option+Shift+X"}
+```
+
+Paste into **Shortcut JSON to preview**, then click **Preview JSON**. It changes
+only the draft. Verify Cancel/reopen keeps saved keys, and Preview/Apply changes the
+existing native shortcut and rail label. Reset remains a draft operation. Refresh
+explicitly reloads saved settings. A concurrent editor must still refuse a stale
+Apply after import; transfer is not an alternate persistence path.
+
+Check version 2, unknown fields (including history/media/script fields), duplicate
+bindings, malformed/oversized/deep JSON and native reserved combinations. Inputs
+are limited to 4 KiB and the known version 1 object. Refusal must not partially
+change either binding or save data. Private, unsupported and controlled/read-only
+editors must not offer an enabled transfer route. Notes, URLs, sessions, account
+state, media paths and credentials are never export fields.
+
+Test clipboard round trips only after copying synthetic text in the test field;
+do not accidentally paste an unrelated personal clipboard into test evidence.
+Native model checks do not establish a clipboard/UI/VoiceOver pass. File-picker
+transfer and rebinding all browser commands remain separate work.

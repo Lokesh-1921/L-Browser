@@ -786,3 +786,18 @@ because recovery completed before the attempted click. Never infer it from tests
 After scheduling Quit, check process state before UI reads: the native tool may
 reopen a default-profile instance when its target exits. Do not interact with a
 regular profile as if it were the disposable candidate.
+
+
+## Non-sensitive shortcut transfer —26 October
+
+The existing native editor owns the only settings transaction. A collapsed section
+exports current saved bindings to version1 clipboard JSON and previews explicitly
+pasted text. The format has only kind/version/two binding strings,4KiB/depth4 bounds,
+known schema/native conflict checks, no executable content or raw preference dump.
+Import stages fields without updating the reviewed persistence snapshot; Apply must
+still reject a concurrently changed document. Private/unsupported/read-only editors
+cannot enable transfer. No file reads, automatic clipboard reads, browsing-data
+exports or network service. Scroll the reference viewport before shrinking action
+rows; new actions/disclosure share existing ALWAYS keyboard focus behavior. Native
+clipboard transfer follows macOS system configuration, including any user-chosen
+system clipboard integration; no L Browser upload/sync service is introduced.

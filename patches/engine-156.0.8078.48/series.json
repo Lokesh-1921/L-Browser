@@ -1084,5 +1084,40 @@
     "tree": "d6a34761058459167718e84688bd95e80fd4b4f8",
     "sha256": "16774c76062c9378fa9970cf869b4c92c60a2544fcbf4df9e55c5b0c73dc61f8",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0145-bounded-shortcut-transfer-format.patch",
+    "commit": "3458faf87c7018588257e732b30fd6505ac09664",
+    "tree": "ffc66f052de03f019fd4f064d53c8dd13584ea53",
+    "sha256": "9a238ff3bebc38fedbb5e04724ad38d8b10bd9a8cdb94eaa32d6256f8d98883b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0146-native-shortcut-transfer-preview.patch",
+    "commit": "d22aa336fa9fb511fbb4755635d29bcce35fe619",
+    "tree": "1a602df30a995b7d366c43abee4f3ea66a68c78b",
+    "sha256": "11a2230dc2d824a9f548095736b5b20c9c021426627a5cdcae20ab47311cef76",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0147-shortcut-transfer-panel-layout.patch",
+    "commit": "32ed942d4ef1b1c63dc9be9e17c028825e6c433c",
+    "tree": "b24f5219037e53395c76ce7dd769784684124069",
+    "sha256": "227754ed57df4f18cdacc241ba3ade36fb25e4d03982fd158b8f932ac24ee5f2",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0148-shortcut-transfer-box-layout-minimum.patch",
+    "commit": "ee5432d3748b0855641659741cd6d01ed605c443",
+    "tree": "7a9d4760d149c3349646ecf6f434f18a0f59e190",
+    "sha256": "94afa798b65480290bd716683b330607df1ed54b658724dcef767ec010c4be7e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0149-shortcut-transfer-keyboard-focus.patch",
+    "commit": "a9a0ae501c0629190ae6dab4ce1dbc0f546c3727",
+    "tree": "91fdddb9e7a9644f9780315d766d3e198d46adb6",
+    "sha256": "ef0e36824232ff45a3b6f0bbcf0a00ea79b4ad68ef78ef3f6ca52030fb6d0f88",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

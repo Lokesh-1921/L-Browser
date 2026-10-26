@@ -1,0 +1,74 @@
+From 32ed942d4ef1b1c63dc9be9e17c028825e6c433c Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:48:52 +0530
+Subject: [PATCH] Keep shortcut transfer actions usable in constrained native
+ panels
+
+---
+ .../ui/views/frame/l_browser_shortcuts_view.cc    | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index c2c953577d..894ca936d8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -69,8 +69,9 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     set_margins(gfx::Insets(16));
+     auto* body = SetContentsView(std::make_unique<views::View>());
+-    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    auto* body_layout =
++        body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++            views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
+     filter_ = body->AddChildView(std::make_unique<views::Textfield>());
+     filter_->SetPlaceholderText(u"Find a shortcut");
+     filter_->GetViewAccessibility().SetName(u"Find a shortcut");
+@@ -83,6 +84,8 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+     note->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+     note->SetMaximumWidth(420);
+     auto* scroll = body->AddChildView(std::make_unique<views::ScrollView>());
++    shortcut_scroll_ = scroll;
++    body_layout->SetFlexForView(scroll, 1);
+     scroll->ClipHeightTo(0, 300);
+     scroll->SetHorizontalScrollBarMode(
+         views::ScrollView::ScrollBarMode::kDisabled);
+@@ -174,6 +177,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+         transfer_area_->AddChildView(std::make_unique<views::View>());
+     transfer_actions->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++    transfer_actions->SetMinimumSize(gfx::Size(0, 36));
+     for (int i = 0; i < 2; ++i) {
+       transfer_buttons_[i] =
+           transfer_actions->AddChildView(std::make_unique<views::MdTextButton>(
+@@ -200,6 +204,10 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+  private:
+   void ToggleTransfer() {
+     transfer_area_->SetVisible(!transfer_area_->GetVisible());
++    // Scroll reference rows before compressing transfer buttons at the
++    // work-area edge. The ordinary collapsed editor keeps its existing
++    // reference height.
++    shortcut_scroll_->ClipHeightTo(0, transfer_area_->GetVisible() ? 180 : 300);
+     transfer_toggle_->SetText(transfer_area_->GetVisible()
+                                   ? u"Hide shortcut transfer"
+                                   : u"Import or export shortcuts");
+@@ -232,7 +240,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+     if (!keys) {
+       transfer_input_->SetInvalid(true);
+       status_->SetText(
+-          u"Use a supported version1 shortcut export, at most4KiB, with only "
++          u"Use a supported version 1 shortcut export (up to 4 KiB), with only "
+           u"the two distinct supported bindings. Nothing was saved.");
+       SizeToContents();
+       return;
+@@ -361,6 +369,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+   std::optional<l_browser::ShortcutPreferenceSnapshot> baseline_;
+   raw_ptr<views::MdTextButton> transfer_toggle_ = nullptr;
+   raw_ptr<views::View> transfer_area_ = nullptr;
++  raw_ptr<views::ScrollView> shortcut_scroll_ = nullptr;
+   raw_ptr<views::Textfield> transfer_input_ = nullptr;
+   std::array<raw_ptr<views::MdTextButton>, 2> transfer_buttons_{};
+   raw_ptr<views::Label> status_ = nullptr;
+-- 
+2.54.0 (Apple Git-157)
+
