@@ -28,12 +28,15 @@ have compiled and received the bounded runtime checks below. No public release.
   exactHTTP/HTTPS checks retained; no browser-bug diagnosis from input failures.
 - No build/download/test/replay active. Owned68647 quick-peek-134 candidate remains;
   private closed. Two original fixture servers had exited; absence checked before
-  starting own68766 protection:53443 and new QuickPeek:53445 (recheck actualPID).
+  starting own68766 protection:53443 and68904 QuickPeek:53445 (recheck actualPID).
   Logs ~/project-l-work/logs/engine-156-site-review-{build,replay,root-tests,launch,
   isolated-launch}.log/json; stderr engine-port-test-quick-peek-134-i_8qso0b.stderr.log.
   Local fixture logs site-review-{protection,permission}-fixture.log. Raw stays local.
-- Root152patch/manifest/report/architecture/testing/registry/status pending final
-  staged audit+commit/push. Exact next: checkpoint bounded152, inspect fresh official
+- Root4ab7e76 bounded152 checkpoint PUSHED privately.
+  Fresh27October official metadata checker exit2: active155 tag matches, newer
+  nonzero156.48/.47 and155.86. Candidate156.48 official tag verified; selected
+  critical engine prefixes unchanged. No pin promotion/per-fix/release pass.
+  Security refresh report/UPDATES/status pending documentary checkpoint. Exact next: checkpoint bounded152, inspect fresh official
   engine security review (small metadata check started under upstream-review-2026-
  10-27.json; inspect actual result), preserve lock. Then continue qualification/
   fixes for remaining privacy/tab/session requirements, not duplicate setup.
