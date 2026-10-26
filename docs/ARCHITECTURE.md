@@ -815,3 +815,14 @@ There is no timer, feedback permission, URL history export or new persistence.
 Current own rules produce only block/allow actions, so the aggregate is presented
 as custom-rule blocks, never advertisement categories or whole-site protection.
 Changing policy need not reset prior blocks; UI explains the memory/page scope.
+
+## Scoped privacy review navigation —27 October
+
+151 delegates review to upstream IDC_CLEAR_BROWSING_DATA, regular-only, preserving
+the actual category/time/final-confirmation flow.152 uses the same command search
+for current-site permissions/data. It captures a display origin plus weak tab and
+WeakDocumentPtr; execution rechecks exact profile, document, origin and live tab
+ownership before ShowSiteSettings. Only regularHTTP/S credential-free committed
+URLs qualify. No URL path/query/fragment is passed as a permission origin; no new
+permission store, data remover or silent reset is introduced. These routes improve
+review discoverability; they do not complete the custom privacy-reset requirement.

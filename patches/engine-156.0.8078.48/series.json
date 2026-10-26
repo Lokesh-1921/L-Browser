@@ -1133,5 +1133,12 @@
     "tree": "292b491447416df89c2e252ac4affdbd171fa162",
     "sha256": "1d35e7223e1dbcaa0fdf5e6818ff21ff480f14363124dc2703adcd7a8946bfd6",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0152-command-reviewed-site-settings.patch",
+    "commit": "f090770c7329330cb61b0f5a36d1e336df70c8e6",
+    "tree": "99b9125f8632209e2234f952dff03e5346865753",
+    "sha256": "751f0ed4169abf0eca02065d7e1147c6b239f71d6c029942e344ed9bb7238d85",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

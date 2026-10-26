@@ -5,37 +5,44 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — browsing-data review verified,27 October
+## Live handoff — exact-site review152 bounded verified,27 October
 
-- Rootce012cc custom-rule counts PUSHED privately; shortcut149/count150 bounded
-  checks complete, do not redo. Continue all26 sections on existing feature branch,
-  preserve active155/candidate156/data/license/Keychain/security and2jobs.
-- Native15113d0039f60/tree292b491447416df89c2e252ac4affdbd171fa162 captured;
-  source clean, exact151 replay PASS, guarded3step17.68s build/fullGN/provenance PASS.
-  Existing63614 quick-peek-134 test instance resumed without duplicate launch.
-- Actual regular queryclear→Return opened upstream deletion review; time ranges,
-  standard and expanded categories and Cancel inspected. No checkbox changed or
-  deletion activated. Cancel closed it. Actual private queryclear→noresults.
-  [Evidence](../reports/verified/2026-10-27-browsing-data-review.json). Full custom
-  privacy reset not complete. Screenshot browsing-data-review-151.png ignored/local.
-- No build/download/test running. Owned63614 remains with regular settings tab
-  and private command-search window. Fixtures5124:53443/33538:53445 remain (recheck).
-  Logs ~/project-l-work/logs/engine-156-browsing-data-review-{build,launch}.log and
-  review-replay.json; prior150 rule-count logs/evidence preserved. No ACL/key edits.
-- Root151patch/manifest/evidence/docs pending review/commit/push verified checkpoint.
-  Exact next: push151, then add current-site permissions/data review to existing
-  command interface via upstream ShowSiteSettings, regularHTTP/S only. Capture and
-  revalidate exact tab/document/origin so a stale result cannot target another site.
-  Preserve private boundaries; no automatic clearing or permission changes.
-- Normal quit before later builds. Isolated launch ONLY when candidate absent:
+- Root4c0e004151 and ce012cc150 PUSHED privately on existing feature branch.
+  Continue all26 sections; do not repeat completed bounded milestones. Preserve
+  active155/candidate156/data/Keychain/license/security and2jobs, no release.
+- Native152f090770c73/tree99b9125f8632209e2234f952dff03e5346865753 captured;
+  clean source, exact152replay PASS. Guarded3steps24.39s/fullGN/provenance PASS;
+ 178 root tests10.814s PASS and validator PASS (not browser/runtime inference).
+- Actual realHTTPS and loopbackHTTP+port command→correct siteDetails origin/native
+  permissions; original pages retained, private/internal action omitted. No data
+  or permissions changed. Native screenshot site-review-settings-152.png inspected,
+  ignored/local. [Evidence](../reports/verified/2026-10-27-site-settings-review.json).
+- Initial152 UI binding before launcher completed auto-opened regular68250;
+  launcher refused duplicate. No regular interactions. User quit it normally;
+  subsequent isolated launcher exit0 + actual --user-data-dir verified before UI.
+  User completed local Keychain request; owned68647 renders pages normally.
+  Always wait for launcher exit0 and inspect process args BEFORE CUA binding.
+- Extra existing-denial fixture returned denied/native blocked-location indicator.
+  Later command typing/activation intermittently dismissed bubble; revocation and
+  this extra interaction unverified. No location grant/settings change. Earlier
+  exactHTTP/HTTPS checks retained; no browser-bug diagnosis from input failures.
+- No build/download/test/replay active. Owned68647 quick-peek-134 candidate remains;
+  private closed. Two original fixture servers had exited; absence checked before
+  starting own68766 protection:53443 and new QuickPeek:53445 (recheck actualPID).
+  Logs ~/project-l-work/logs/engine-156-site-review-{build,replay,root-tests,launch,
+  isolated-launch}.log/json; stderr engine-port-test-quick-peek-134-i_8qso0b.stderr.log.
+  Local fixture logs site-review-{protection,permission}-fixture.log. Raw stays local.
+- Root152patch/manifest/report/architecture/testing/registry/status pending final
+  staged audit+commit/push. Exact next: checkpoint bounded152, inspect fresh official
+  engine security review (small metadata check started under upstream-review-2026-
+ 10-27.json; inspect actual result), preserve lock. Then continue qualification/
+  fixes for remaining privacy/tab/session requirements, not duplicate setup.
+  Stale/moved/closed-document races, actual revocation and fullVoiceOver remain open.
+- Isolated launch ONLY if no app running:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
   Regular: python3 scripts/engine_port.py launch
-  Check PIDs before UI after Quit; binding can reopen regular profile. Native153+
-  work not started; broad source/behavior/release gates remain in capability registry.
-- Count150 runtime9→3/6, repeated reads/draft preservation, two batches12, reload0,
-  pause9/0, stale-document refusal/private/noentry/newtab0 verified. Default test
-  rules restoredOff/empty. ActionTracker regression added but not run; no unit_tests
-  claim. Recovery-Quit actualCancel still unverified. Do not erase skipped evidence.
+  Quit normally before build; check PID before UI after Quit. Repeated devKeychain
+  prompts/signing/security/release gates remain, no ACL/key edits. Full26 incomplete.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

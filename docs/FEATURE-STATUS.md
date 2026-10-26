@@ -323,3 +323,11 @@ VoiceOver/extension races remain open. This does not deliver maintained filter l
 Candidate151 adds a regular-only command using the existing upstream deletion dialog.
 Actual query/Return/category inspection/Cancel/private omission checked. No deletion
 was performed. Full original site/time/category reset and retention tests remain.
+
+[Exact-site settings review](../reports/verified/2026-10-27-site-settings-review.json):
+Candidate152 command search shows the reviewed regular HTTP/S origin and opens its
+existing native data/permission settings after weak-document/profile/origin checks.
+Actual HTTPS and HTTP+port destinations, internal/private omission and retained
+page checked. No permission or data change performed. Stale/moved-tab races and
+permission revocation remain unverified; later automated input dismissed the
+bubble on the denial fixture, so no additional pass or failure diagnosis inferred.

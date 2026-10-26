@@ -687,3 +687,18 @@ policy to Off afterward. Dated actual bounded results are in reports/verified/20
 The added ActionTrackerTest.ReadOnlyActionCountLifecycle covers no-feedback
 counting, allow exclusion, repeated reads, tab separation and cleanup; it is in
 upstream's unit_tests target and has not been executed in this checkpoint.
+
+## Native privacy review commands (151–152)
+
+In the owned regular fixture profile, query clear and execute Review and clear
+browsing data. Inspect actual time/categories, then Cancel; do not delete user
+information to test discovery. Query permissions on a web page: the result must
+show the real origin, then open exact siteDetails with native controls. TestHTTP
+with explicit port and HTTPS; original page must survive. Internal and private
+contexts must omit the site-targeted action. Do not change permissions/grant
+location merely to inspect this route. Stale-document, moved/closed-tab and full
+revocation tests are separate acceptance cases, not inferred from code guards.
+Before UI binding after launch, wait for launcher exit0 and verify exact owned
+--user-data-dir process arguments; selecting a not-yet-running app can open its
+regular profile. After screenshot capture, reread current focus before keyboard
+execution. Never reinterpret an input-dismissed popup as a completed action.
