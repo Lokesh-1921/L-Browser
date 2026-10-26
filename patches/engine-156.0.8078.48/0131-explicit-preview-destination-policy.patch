@@ -1,0 +1,113 @@
+From bba3e8fe55932ca457b577b15f0203058119071d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:08:41 +0530
+Subject: [PATCH] Restrict explicit link previews to credential-free web
+ destinations
+
+---
+ project_l/BUILD.gn                | 18 ++++++++++++++++++
+ project_l/peek_policy.cc          | 10 ++++++++++
+ project_l/peek_policy.h           | 11 +++++++++++
+ project_l/peek_policy_unittest.cc | 29 +++++++++++++++++++++++++++++
+ 4 files changed, 68 insertions(+)
+ create mode 100644 project_l/peek_policy.cc
+ create mode 100644 project_l/peek_policy.h
+ create mode 100644 project_l/peek_policy_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index d86ee07243..ff956b0348 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -158,3 +158,21 @@ executable("network_protection_store_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("peek_policy") {
++  sources = [
++    "peek_policy.cc",
++    "peek_policy.h",
++  ]
++  public_deps = [ "//url" ]
++}
++
++executable("peek_policy_tests") {
++  testonly = true
++  sources = [ "peek_policy_unittest.cc" ]
++  deps = [
++    ":peek_policy",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/peek_policy.cc b/project_l/peek_policy.cc
+new file mode 100644
+index 0000000000..ebf0c85c9f
+--- /dev/null
++++ b/project_l/peek_policy.cc
+@@ -0,0 +1,10 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/peek_policy.h"
++
++#include "url/gurl.h"
++namespace l_browser {
++bool CanPeekAtURL(const GURL& url) {
++  return url.is_valid() && url.SchemeIsHTTPOrHTTPS() && !url.host().empty() &&
++         !url.has_username() && !url.has_password();
++}
++}  // namespace l_browser
+diff --git a/project_l/peek_policy.h b/project_l/peek_policy.h
+new file mode 100644
+index 0000000000..18b223a4a7
+--- /dev/null
++++ b/project_l/peek_policy.h
+@@ -0,0 +1,11 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_PEEK_POLICY_H_
++#define PROJECT_L_PEEK_POLICY_H_
++class GURL;
++namespace l_browser {
++// Preview only explicit ordinary web destinations. Never navigate credentials,
++// privileged/internal, executable, local-file or opaque URLs through this
++// action.
++bool CanPeekAtURL(const GURL& url);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/peek_policy_unittest.cc b/project_l/peek_policy_unittest.cc
+new file mode 100644
+index 0000000000..45a1e7b67b
+--- /dev/null
++++ b/project_l/peek_policy_unittest.cc
+@@ -0,0 +1,29 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/peek_policy.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++#include "url/gurl.h"
++namespace l_browser {
++TEST(PeekPolicy, OrdinaryWebLinksKeepQueryFragmentAndNonDefaultPort) {
++  for (const auto* url : {"https://example.test/path?q=1#part",
++                          "http://localhost:53445/", "https://[::1]/"}) {
++    EXPECT_TRUE(CanPeekAtURL(GURL(url)));
++  }
++}
++TEST(PeekPolicy, CredentialsAreNeverPassedToPreview) {
++  for (const auto* url :
++       {"https://user@example.test/", "https://user:secret@example.test/",
++        "https://:secret@example.test/"}) {
++    EXPECT_FALSE(CanPeekAtURL(GURL(url)));
++  }
++}
++TEST(PeekPolicy, PrivilegedExecutableAndOpaqueSchemesAreExcluded) {
++  for (const auto* url :
++       {"", "https://", "javascript:alert(1)", "data:text/html,test",
++        "file:///tmp/test", "chrome://settings/", "chrome-extension://test/",
++        "about:blank", "blob:https://example.test/id",
++        "mailto:test@example.test", "ftp://example.test/"}) {
++    EXPECT_FALSE(CanPeekAtURL(GURL(url)));
++  }
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

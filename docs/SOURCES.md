@@ -190,3 +190,14 @@ Checked again **19 October 2026** after actual dependency checkout errors:
   incorporated, stored as a build input or relabeled public domain. Proceed with original
   local fixture data while a separately licensed, reproducible production pack is
   evaluated. No original L Browser contribution license was changed.
+
+
+## Additional filter-data candidate —26 October 2026
+
+- [HaGeZi DNS blocklists repository license](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE):
+  current primary repository file identifies GPLv3. Not treated as MIT/permissive
+  data and not incorporated into L Browser. No list bytes, conversion or updater
+  dependency were added. A separate data-pack provenance/redistribution assessment
+  is still required; this observation neither relicenses Lokesh's contributions
+  nor establishes all aggregation/component compatibility. Platform scope: filter
+  data under investigation for native macOS, not an implemented protection claim.

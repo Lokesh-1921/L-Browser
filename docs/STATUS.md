@@ -5,42 +5,45 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native reading/print commands verified, 26 October
+## Live handoff — Quick Peek checkpoint verified, 26 October
 
-- Root85e8f98 pause,9240480 PageInfo,bb04f58 editor pushes CONFIRMED on private
- codex/l-browser-native-redesign.130 checkpoint pending audit/commit/push. All26
- brief partial; active155/Macarm64/2jobs/profiles/Keychain/license/security preserved.
- No release/visibility/key creation/pin promotion. Original profile untouched.
-- Native130307217a253/tree8d6457ebe2e9 captured130patch replay PASS;3steps16.49s/
- fullGN/2jobs. Actual native zoom110/125/110/reset100; printpreview readable1page,
- nativeSave PDF exported and reopened in browserPDFviewer with actualfixturetext.
- Readinglistempty→commandSaveUnread→MarkRead→openfixture; normalrestart retained
- entry/readstate. Private readinglist query no result. Evidence26October reading-
- print-commands. Prior174root/24native cases unchanged, validator PASS.
-- Initial quickReturn zoom inconclusive; stablekeyboard/direct action worked.
- Save initially looked pending/no file: exact-path CUA rebind found nativeSave
- still open; actualfinalSave completed. No source workaround/reload/securityflag.
- Actual localPDF fixture-print-130.pdf and screenshots ignored reports/local/
- engine-156-product/. Never commit PDF/profile/listdata/logs. No physicalprinter job.
-- App30231 quit normally; no build/download/test/helper/replay expected active.
- Fixture5124:53443 retained. Recheck. Logs outsideGit reading-print-{commands-build,
- commands-launch,restart-launch}, print-save-sample, port-replay.json; stderr4y6ujo1s.
-- Read-only signing/security review report records unsealed linker-ad-hoc strict
- resource validation FAIL, two trusted155/156paths, unchangedmainSHA, available
- AppleDevelopmentclass counted only. No ACL write/identityuse/keyexport/newkey or
- SIP/firewall changes. Keychainprompts recur including unchangedrestart; local list
- store worked while network readiness needed authorization. Pinned upstreamsigning
- README requires non-component; supported signing/accountdecision remains separate.
- Official26Oct stable metadata exit2/reviewrequired; no newer candidate than156.48
- in sampled nonzero versions; active155 critical-fix/backport gates still open.
-- Next audit/commit/push130; then next actionable native product requirement.
- QuickPeek has no reusable desktop link-preview implementation in this156 tree;
- inspect real browser-managed popup/tab ownership/navigation/context-menu APIs before
- implementation (no iframe/hover fetch). Production provider-list license/update/
- cosmetic/counter, archive/session/layout/accessibility and release gaps remain in
- FEATURE-STATUS's26section registry. Do not repeat completed setup/scene fixes.
-- Idle launch: cd /Users/human/Downloads/HumanBP then python3 scripts/engine_port.py
- launch. Use synthetic editor122 for testing; normalQuit before any2jobbuild.
+- Continue all26 requirements, Macarm64/2jobs, private feature branch, original
+  rights/license/data/Keychain/security preserved. Active155 pin unchanged;156
+  candidate not promoted/released. Root9ba54ef last pushed before this checkpoint.
+- Native136168761c491 captured in136patches, exact strict replay PASS; source clean.
+  Guarded build1353steps/16.06s,1363steps/15.89s PASS.134 caught controls-focused
+  two-Escape defect;135 fixes guarded native Cancel path. No suppression/bypass.
+- Actual bounded preview evidence: explicit menu request boundary; real redirect
+  origin; one-Escape→owner; draft/history-preserving promotion; native location
+  denial; beforeunload Cancel retaining draft; fullscreen Escape retaining preview;
+  explicit child popup;51B Done download; private marker exclusion/private promotion;
+ 136 explicit private wording and unsupported script/credential action exclusion.
+  Normal Quit with restore enabled restored ordinary tabs but omitted unpromoted
+  preview. Pure hover, crash/stress/extension/full VoiceOver not qualified; modifier
+  click and split promotion deferred. See dated native-quick-peek evidence report.
+-178root tests PASS9.142s; native admission3PASS; fixture4PASS; JSsyntax/validator
+  PASS. These are separate from actual UI observations. Screenshot local only:
+  reports/local/engine-156-product/{quick-peek-135,private-quick-peek-136}.png.
+- App41392 running owned disposable quick-peek-134 profile after restore test;
+  no build/download/test running. Fixture33538:53445,5124:53443 remain; recheck.
+  Logs ~/project-l-work/logs/engine-156-{quick-peek-escape-build,private-peek-build,
+  quick-peek-136-launch,quick-peek-restore-launch}.log; strict replay port-replay.json.
+- Root pending this checkpoint:131–136patches/manifest, loopbackfixture/4tests,
+  architecture/sources/feature/status and sanitized evidence. Review/stage then
+  normal commit/push codex/l-browser-native-redesign (remote checked PRIVATE/0ahead
+ 0behind before work). No raw profiles/media/downloads/logs/keys included.
+- Exact launch when no test candidate running:
+  python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
+  Fixture: python3 tests/fixtures/quick-peek/serve.py --port53445 (already running,
+  do not duplicate; actual CLI uses --port 53445). Existing regular launch remains
+  python3 scripts/engine_port.py launch. Use context menu Quick Peek link.
+- Rebuilt and unchanged-restart Keychain prompts completed locally; navigation and
+  restore then resumed. No key/ACL write/password read, no persistence fix inferred.
+  Supported non-component signing/account and broader release/security gates open.
+- Next after checkpoint: continue independent remaining master tasks. Highest local
+  gaps include compact preview controls/narrow/focus/extension/VoiceOver, command
+  registry/shortcut coverage, fuller session organization and privacy-center data/
+  counters/cosmetic/update gates; do not recreate already verified features.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 

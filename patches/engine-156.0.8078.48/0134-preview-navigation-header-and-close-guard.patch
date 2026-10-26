@@ -1,0 +1,36 @@
+From 161ec1a011198bfbaf2b0161b4db4abdad5b3e48 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:31:50 +0530
+Subject: [PATCH] Use the pinned navigation header and refuse closing preview
+ views
+
+---
+ chrome/browser/ui/views/frame/l_browser_peek.cc | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index ec6b254089..0343ded896 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -19,7 +19,7 @@
+ #include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
+ #include "components/permissions/permission_request_manager.h"
+ #include "components/web_modal/web_contents_modal_dialog_manager.h"
+-#include "content/public/browser/open_url_params.h"
++#include "content/public/browser/page_navigator.h"
+ #include "project_l/peek_policy.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/accelerators/accelerator_manager.h"
+@@ -267,7 +267,8 @@ void OpenLBrowserPeek(BrowserWindowInterface* owner,
+             auto* view =
+                 popup ? BrowserView::GetBrowserViewForBrowser(popup.get())
+                       : nullptr;
+-            if (view && view->GetWidget() && view->GetFocusManager() &&
++            if (view && view->GetWidget() && !view->GetWidget()->IsClosed() &&
++                view->GetFocusManager() &&
+                 !view->GetProperty(kPeekController)) {
+               view->SetProperty(
+                   kPeekController,
+-- 
+2.54.0 (Apple Git-157)
+

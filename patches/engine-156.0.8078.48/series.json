@@ -986,5 +986,47 @@
     "tree": "8d6457ebe2e99ba322933453b91ec731de6fe290",
     "sha256": "514f9bf8ae91a23fc9aa056d5e0c7e98aca9c126e3a8ef8a9271513bfef4cc77",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0131-explicit-preview-destination-policy.patch",
+    "commit": "bba3e8fe55932ca457b577b15f0203058119071d",
+    "tree": "191532674081093e9d30f1b57c16678db55eef5a",
+    "sha256": "de1ecbb77e717f555edc3720008b2b5687c6b444487470dc6737bf571270ab3c",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0132-browser-managed-quick-peek.patch",
+    "commit": "25b61ee625c59117082cd2911e3addc2827844ba",
+    "tree": "cb6925cd84e88a2edc2388918085e617bf2895e0",
+    "sha256": "7d2bee589fce63f4d1402cd3a7ce99aaf554705f3f6377c9687e70e05efb86cf",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0133-local-preview-context-command.patch",
+    "commit": "086609a4587c6b577356a098fb37c7755bc80631",
+    "tree": "50037b2492af8b1594059e75fdee4ad4c19949de",
+    "sha256": "0fcdc30c7fb9dec1076ba660c0a90a6c5c69c3435a072f74a842c07733c989c1",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0134-preview-navigation-header-and-close-guard.patch",
+    "commit": "161ec1a011198bfbaf2b0161b4db4abdad5b3e48",
+    "tree": "cf30af1bddf2a8a4c80a5141299edec8db6746b9",
+    "sha256": "f4f0fb5b685b5e504bd4067bc933d13cf8453036fa8167ec0fb046eaefb21201",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0135-preview-controls-escape.patch",
+    "commit": "d3b410ba6c8a7e87d2c7ac5b4219339d6b5d4bb3",
+    "tree": "e7bd8c70233cb7f475d7ffd8867920dc4fcfa0fe",
+    "sha256": "959a03c9eb9a3ec851fccc0facfc9d91e2a74180f42b9a9fedb810d5941ed1fc",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0136-explicit-private-preview-state.patch",
+    "commit": "168761c49135f3c35a2d859a1b52baa26b8b3074",
+    "tree": "3e7aa1eff82a55c77ce287488f54fea25fadb1b4",
+    "sha256": "ca4dd5210a3a8343fe4ab0d57d5775a6b2c76a95d023e931eab13166494a1188",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

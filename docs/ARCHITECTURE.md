@@ -729,3 +729,27 @@ the in-memory state. UI Pause/Resume is explicitly immediate for new requests;
 Cancel only cancels draft rule edits. Same-profile regular windows share the pause;
 private traffic stays deliberately excluded.24native cases and actual3→9→3,
 valid-rule-change clearing, cross-window and restart checks are in the pause report.
+
+
+## Quick Peek integration decision —26 October, implementation in progress
+
+Use a real untrusted-source Chromium popup Browser with its own real tab model,
+profile, normal WebContents delegate/helpers and address/security controls. Create
+it only on explicit safe HTTP/HTTPS context-menu action, retaining upstream DLP
+admission, referrer sanitization and initiator metadata; no hover fetch/iframe.
+The popup is omitted from session restoration and does not trigger startup restore.
+A native control bubble offers Close and upstream ShowAsTab promotion into a new
+normal window, transferring the same WebContents. Escape defers to active modal/
+permission/fullscreen UI; standard browser close keeps beforeunload/download checks.
+Normal history/profile rules apply; private uses the actual private profile, not
+the original profile. Owned Views controller uses weak window references and widget
+observation. No cloud service or API permissions are introduced. Modifier-click and
+broader lifecycle/accessibility qualification remain separate.134 built and exposed
+a controls-focused two-Escape defect;135 routes native dialog cancellation through
+the same guarded close path and passed one-Escape/parent restoration. Actual same-
+document promotion, permission denial, beforeunload cancellation, fullscreen exit,
+download, explicit child popup, navigation/back and bounded private isolation passed
+on135.136 adds explicit private title/control wording, observed in the running private
+window. Normal exit with Continue where you left off restored ordinary tabs but
+omitted an unpromoted preview. Crash/stress/extension/VoiceOver qualification remains
+open. Evidence: reports/verified/2026-10-26-native-quick-peek.json.
