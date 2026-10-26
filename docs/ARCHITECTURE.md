@@ -753,3 +753,19 @@ on135.136 adds explicit private title/control wording, observed in the running p
 window. Normal exit with Continue where you left off restored ordinary tabs but
 omitted an unpromoted preview. Crash/stress/extension/VoiceOver qualification remains
 open. Evidence: reports/verified/2026-10-26-native-quick-peek.json.
+
+
+## Shortcut preference transactions —26 October
+
+The existing version1 command-search/focus preference has one native store adapter.
+An empty registered dictionary means supported defaults; valid existing documents
+remain compatible. Unknown/future/wrong-type/uninitialized data is retained and
+cannot be overwritten through Apply or Reset. Controlled/read-only effective values
+remain readable. A full reviewed-document comparison prevents stale editor writes.
+Reset edits the local draft only; Apply validates model and native conflicts,
+Cancel drops it, and Refresh explicitly reloads. No data-store duplication/export.
+AppKit uppercase key equivalents encode Shift even without its mask bit; normalize
+effective Shift before folding case, retaining real reserved-menu protection.
+The startup-restore/early-Quit hang observed during a future-document fixture remains
+an independent open reliability investigation; no broad session implementation
+change or signing/security bypass is justified from that single observation.

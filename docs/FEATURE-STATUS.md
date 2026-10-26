@@ -276,3 +276,15 @@ PageInfo protection center is claimed; full accessibility and policy/guest UI ma
 cookie and site-settings controls remain above it. HTTP/HTTPS origin review,
 three repeated transitions/focus restoration and private-entry exclusion received
 actual checks. Full protection-center and broad accessibility gates remain open.
+
+
+[Shortcut preference safety evidence](../reports/verified/2026-10-26-shortcut-transactions.json):
+139–141 keeps the existing two-action/version1 system, adds draft Reset/Cancel,
+full-document stale write refusal and explicit Refresh, preserves future/managed/
+read-only data, and fixes implicit AppKit Shift comparison.7store+3menu native
+cases and actual default/custom/conflict/Cancel/two-window/private/future-data
+checks passed in bounded scope. Full command rebinding/export remains unfinished.
+An early Quit during startup restoration hung the disposable test process after
+Keychain waiting; exact future preference was retained through diagnostic SIGTERM
+and restored. Recovery reopened synthetic tabs. This is an OPEN reliability gate,
+not a graceful-quit or comprehensive crash-recovery pass.

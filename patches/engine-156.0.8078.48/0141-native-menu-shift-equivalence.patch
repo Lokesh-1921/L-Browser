@@ -1,0 +1,229 @@
+From 70f95474ab2b8936b65e248097e5b3231c081a46 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 15:21:24 +0530
+Subject: [PATCH] Preserve implicit Shift when comparing native menu shortcuts
+
+---
+ chrome/browser/ui/BUILD.gn                    |  1 +
+ .../frame/l_browser_shortcut_conflicts_mac.mm | 44 ++++++++++++-------
+ project_l/BUILD.gn                            | 19 ++++++++
+ project_l/shortcut_menu_equivalence_mac.h     | 14 ++++++
+ project_l/shortcut_menu_equivalence_mac.mm    | 23 ++++++++++
+ .../shortcut_menu_equivalence_mac_unittest.mm | 35 +++++++++++++++
+ 6 files changed, 120 insertions(+), 16 deletions(-)
+ create mode 100644 project_l/shortcut_menu_equivalence_mac.h
+ create mode 100644 project_l/shortcut_menu_equivalence_mac.mm
+ create mode 100644 project_l/shortcut_menu_equivalence_mac_unittest.mm
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index b56b26a53e..ff4e611e8c 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1825,6 +1825,7 @@ static_library("ui") {
+     "//project_l:identity",
+     "//project_l:network_protection_store",
+     "//project_l:peek_policy",
++    "//project_l:shortcut_menu_equivalence_mac",
+     "//project_l:shortcut_settings_store",
+     "//project_l:session_snapshot_store",
+     "//project_l:session_snapshots",
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
+index 3bfe9a9dab..525e470bb2 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
++++ b/chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.mm
+@@ -1,9 +1,12 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/ui/views/frame/l_browser_shortcut_conflicts_mac.h"
++
+ #import <AppKit/AppKit.h>
++
+ #include "base/strings/sys_string_conversions.h"
+ #include "chrome/browser/global_keyboard_shortcuts_mac.h"
+ #include "chrome/browser/ui/cocoa/accelerators_cocoa.h"
++#import "project_l/shortcut_menu_equivalence_mac.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #import "ui/base/accelerators/platform_accelerator_cocoa.h"
+ #import "ui/events/keycodes/keyboard_code_conversion_mac.h"
+@@ -11,37 +14,46 @@
+ // L Browser bindings cannot replace established application/menu shortcuts.
+ namespace {
+ NSMenuItem* FindLBrowserMenuConflict(NSMenu* menu,
+-                                   KeyEquivalentAndModifierMask* equivalent) {
+-  const NSUInteger mask = NSEventModifierFlagCommand | NSEventModifierFlagShift |
+-      NSEventModifierFlagOption | NSEventModifierFlagControl;
++                                     KeyEquivalentAndModifierMask* equivalent) {
+   for (NSMenuItem* item in menu.itemArray) {
+-    if (item.keyEquivalent.length &&
+-        [item.keyEquivalent.lowercaseString isEqualToString:equivalent.keyEquivalent.lowercaseString] &&
+-        (item.keyEquivalentModifierMask & mask) == (equivalent.modifierMask & mask))
++    if (l_browser::ShortcutMenuEquivalentMatches(
++            item.keyEquivalent, item.keyEquivalentModifierMask,
++            equivalent.keyEquivalent, equivalent.modifierMask)) {
+       return item;
++    }
+     if (item.submenu) {
+-      if (auto* found = FindLBrowserMenuConflict(item.submenu, equivalent)) return found;
++      if (auto* found = FindLBrowserMenuConflict(item.submenu, equivalent)) {
++        return found;
++      }
+     }
+   }
+   return nil;
+ }
+ }  // namespace
+ std::u16string GetLBrowserShortcutConflict(const ui::Accelerator& accelerator) {
+-  auto* equivalent = ui::GetKeyEquivalentAndModifierMaskFromAccelerator(accelerator);
+-  if (auto* item = FindLBrowserMenuConflict(NSApp.mainMenu, equivalent))
+-    return u"Reserved by the native menu: " + base::SysNSStringToUTF16(item.title);
++  auto* equivalent =
++      ui::GetKeyEquivalentAndModifierMaskFromAccelerator(accelerator);
++  if (auto* item = FindLBrowserMenuConflict(NSApp.mainMenu, equivalent)) {
++    return u"Reserved by the native menu: " +
++           base::SysNSStringToUTF16(item.title);
++  }
+   for (const auto& [command, reserved] : *AcceleratorsCocoa::GetInstance()) {
+-    if (reserved == accelerator) return u"Reserved by an established browser command.";
++    if (reserved == accelerator) {
++      return u"Reserved by an established browser command.";
++    }
+   }
+   for (const auto& shortcut : GetShortcutsNotPresentInMainMenu()) {
+     if (ui::Accelerator(ui::KeyboardCodeFromKeyCode(shortcut.vkey_code),
+-        (shortcut.command_key ? ui::EF_COMMAND_DOWN : 0) |
+-        (shortcut.shift_key ? ui::EF_SHIFT_DOWN : 0) |
+-        (shortcut.opt_key ? ui::EF_ALT_DOWN : 0) |
+-        (shortcut.cntrl_key ? ui::EF_CONTROL_DOWN : 0)) == accelerator)
++                        (shortcut.command_key ? ui::EF_COMMAND_DOWN : 0) |
++                            (shortcut.shift_key ? ui::EF_SHIFT_DOWN : 0) |
++                            (shortcut.opt_key ? ui::EF_ALT_DOWN : 0) |
++                            (shortcut.cntrl_key ? ui::EF_CONTROL_DOWN : 0)) ==
++        accelerator) {
+       return u"Reserved by an established browser shortcut.";
++    }
+   }
+-  if (accelerator.key_code() == ui::VKEY_Q)
++  if (accelerator.key_code() == ui::VKEY_Q) {
+     return u"Q combinations are reserved for macOS quit and session controls.";
++  }
+   return {};
+ }
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index d206355409..e6465a97c8 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -199,3 +199,22 @@ executable("shortcut_settings_store_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("shortcut_menu_equivalence_mac") {
++  sources = [
++    "shortcut_menu_equivalence_mac.h",
++    "shortcut_menu_equivalence_mac.mm",
++  ]
++  frameworks = [ "AppKit.framework" ]
++}
++
++executable("shortcut_menu_equivalence_mac_tests") {
++  testonly = true
++  sources = [ "shortcut_menu_equivalence_mac_unittest.mm" ]
++  deps = [
++    ":shortcut_menu_equivalence_mac",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++  frameworks = [ "AppKit.framework" ]
++}
+diff --git a/project_l/shortcut_menu_equivalence_mac.h b/project_l/shortcut_menu_equivalence_mac.h
+new file mode 100644
+index 0000000000..d08d7d427c
+--- /dev/null
++++ b/project_l/shortcut_menu_equivalence_mac.h
+@@ -0,0 +1,14 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SHORTCUT_MENU_EQUIVALENCE_MAC_H_
++#define PROJECT_L_SHORTCUT_MENU_EQUIVALENCE_MAC_H_
++#import <AppKit/AppKit.h>
++namespace l_browser {
++// AppKit may encode Shift in an uppercase key equivalent instead of its mask.
++// Compare effective modifiers before folding letter case; otherwise Cmd+Shift+P
++// incorrectly collides with Cmd+P. Does not reserve or execute any shortcut.
++bool ShortcutMenuEquivalentMatches(NSString* a_key,
++                                   NSUInteger a_modifiers,
++                                   NSString* b_key,
++                                   NSUInteger b_modifiers);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/shortcut_menu_equivalence_mac.mm b/project_l/shortcut_menu_equivalence_mac.mm
+new file mode 100644
+index 0000000000..f024fe5ac5
+--- /dev/null
++++ b/project_l/shortcut_menu_equivalence_mac.mm
+@@ -0,0 +1,23 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#import "project_l/shortcut_menu_equivalence_mac.h"
++namespace l_browser {
++namespace {
++NSUInteger EffectiveModifiers(NSString* key, NSUInteger modifiers) {
++  if ([key rangeOfCharacterFromSet:NSCharacterSet.uppercaseLetterCharacterSet]
++          .location != NSNotFound) {
++    modifiers |= NSEventModifierFlagShift;
++  }
++  return modifiers & (NSEventModifierFlagCommand | NSEventModifierFlagShift |
++                      NSEventModifierFlagOption | NSEventModifierFlagControl);
++}
++}  // namespace
++bool ShortcutMenuEquivalentMatches(NSString* a_key,
++                                   NSUInteger a_modifiers,
++                                   NSString* b_key,
++                                   NSUInteger b_modifiers) {
++  return a_key.length && b_key.length &&
++         [a_key.lowercaseString isEqualToString:b_key.lowercaseString] &&
++         EffectiveModifiers(a_key, a_modifiers) ==
++             EffectiveModifiers(b_key, b_modifiers);
++}
++}  // namespace l_browser
+diff --git a/project_l/shortcut_menu_equivalence_mac_unittest.mm b/project_l/shortcut_menu_equivalence_mac_unittest.mm
+new file mode 100644
+index 0000000000..a3ddd9ea44
+--- /dev/null
++++ b/project_l/shortcut_menu_equivalence_mac_unittest.mm
+@@ -0,0 +1,35 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#import "project_l/shortcut_menu_equivalence_mac.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++TEST(ShortcutMenuEquivalent, ShiftedLetterDoesNotCollideWithUnshiftedCommand) {
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(@"p", NSEventModifierFlagCommand,
++                                             @"P", NSEventModifierFlagCommand));
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(
++      @"p", NSEventModifierFlagCommand, @"p",
++      NSEventModifierFlagCommand | NSEventModifierFlagShift));
++}
++TEST(ShortcutMenuEquivalent, ImplicitAndExplicitShiftAreTheSameShortcut) {
++  EXPECT_TRUE(ShortcutMenuEquivalentMatches(
++      @"P", NSEventModifierFlagCommand, @"p",
++      NSEventModifierFlagCommand | NSEventModifierFlagShift));
++  EXPECT_TRUE(ShortcutMenuEquivalentMatches(
++      @"P", NSEventModifierFlagCommand, @"P",
++      NSEventModifierFlagCommand | NSEventModifierFlagShift));
++}
++TEST(ShortcutMenuEquivalent, OtherModifiersAndEmptyKeysRemainDistinct) {
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(
++      @"p", NSEventModifierFlagCommand, @"p",
++      NSEventModifierFlagCommand | NSEventModifierFlagOption));
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(
++      @"p", NSEventModifierFlagCommand, @"p",
++      NSEventModifierFlagCommand | NSEventModifierFlagControl));
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(@"", NSEventModifierFlagCommand,
++                                             @"", NSEventModifierFlagCommand));
++  EXPECT_FALSE(ShortcutMenuEquivalentMatches(nil, NSEventModifierFlagCommand,
++                                             @"p", NSEventModifierFlagCommand));
++  EXPECT_TRUE(ShortcutMenuEquivalentMatches(@"p", NSEventModifierFlagCommand,
++                                            @"p", NSEventModifierFlagCommand));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

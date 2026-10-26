@@ -1042,5 +1042,26 @@
     "tree": "c6b4b4ee85f94639892788e4ba82717b6ba5e9bb",
     "sha256": "f45974a29e3605dd60b019ee8fe2f3a7ed560c79163bf13d9b3254e7f0e47d50",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0139-guarded-shortcut-preference-store.patch",
+    "commit": "03a358506f74b2300dc8cb6de4b4f9a4a4684fb8",
+    "tree": "64e8651055db11cae362933a6af1a4bf910b3c05",
+    "sha256": "6177500430713844914cbc7f8e067364eec9c09cc64c6022e431b4a70a10b192",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0140-transactional-shortcut-editor.patch",
+    "commit": "2dd24786db4a302f05d8859e204627a9be00b06b",
+    "tree": "8b80a29274cb16ab4957608336908c162d5fb2e8",
+    "sha256": "4a3e3c352fc2d61ab86cdb081b0c016a5375bc7625695985c60da876c19043f3",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0141-native-menu-shift-equivalence.patch",
+    "commit": "70f95474ab2b8936b65e248097e5b3231c081a46",
+    "tree": "d45a4d88ec297e52705024f83ede189c2c1a8ce8",
+    "sha256": "508488147ed6bab5587628e07cb81f56e7fea703831986d2c86a1c5fca940476",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

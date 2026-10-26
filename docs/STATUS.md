@@ -5,47 +5,52 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — Quick Peek and keyboard refinement, 26 October
+## Live handoff — shortcut safety verified; early-Quit reliability gate, 26 October
 
-- Continue all26 requirements on private codex/l-browser-native-redesign. Macarm64/
- 2jobs, original-rights/data/profiles/Keychain/security preserved. Active155 pin
-  unchanged,156 candidate not promoted/public-ready. No download/setup repeated.
-- Roote87a5f5 Quick Peek136 milestone pushed CONFIRMED. Follow-up137–138 native
- 6e23f28ff5/treec6b4b4ee85 captured/replayed exactly, guarded build3steps/15.74s PASS.
-  Adds CmdL from controls→existing native real-address selection plus smaller UI.
-  Actual selected URL observed twice; upstream popup address is intentionally read-
-  only (constructor/Init checked), not a navigation editing feature. Promote gives
-  normal tabbed window. Ordinary CmdT/CmdL→HTTPS actual page rendered normally.
-- Core135–136 actual request boundary, redirect, Escape/parent, draft/history
-  promotion, permission denial, beforeunload Cancel, fullscreen, download/child
-  popup, private marker exclusion/private promotion/clear private labels, normal
-  restore omission all retained. See native-quick-peek evidence. Native half resize
- 900→875logical screenshot only; edge drag inconclusive, not minimum-width pass.
-  Controls still overlay upper-right page. VoiceOver/extension/crash/stress open.
--178root PASS9.142s/native admission3/fixture4/JSsyntax/validator/diff PASS; separate
-  from observed UI results. No assertion/security bypass. Screenshots local only:
-  reports/local/engine-156-product/quick-peek-{135,138}.png,private-quick-peek-136.png,
-  quick-peek-narrow-138.png (name does not establish narrow qualification).
-- App43243 running owned disposable quick-peek-134 profile, ordinary HTTPS tab.
-  No build/download/test active. QuickPeek fixture33538:53445 and protection5124:
- 53443 remain; recheck actual processes. Logs ~/project-l-work/logs/engine-156-
-  peek-keyboard-{build,launch}.log; port-replay.json. Source clean138 committed.
-- Root pending follow-up:137–138patches/manifest, README/status and sanitized keyboard
-  report. Review/stage/normal commit+push existing branch; no profiles/media/logs/
-  synthetic download/keys/binaries/checkouts in Git. Main milestone already pushed.
-- Exact launch (only when candidate is not already running):
+- Objective all26 requirements, Macarm64/2jobs/private feature branch. Original
+  license/profiles/Keychain/security preserved;155 active lock unchanged. No
+  download/setup/pin promotion/public release/signing key/ACL change.
+- Root981a8d2 compact preview and e87a5f5 native Quick Peek pushes CONFIRMED. Do not
+  recreate/retest those entire milestones. Native14170f95474ab captured141patches,
+  exact strict replay PASS/source clean. Store7native/menu3native tests PASS.
+  Guarded140build3steps15.71s;141build3steps13.48s PASS with full configuredGNcheck.
+-139–141 keeps two-action/version1 shortcuts, adds guarded PrefService snapshot/
+  stale-write refusal/Refresh and draft Reset→Apply/Cancel; preserves unsupported,
+  future/controlled/read-only values. Fixes real AppKit implicit-Shift false Print
+  conflict (CmdShiftP vs CmdP). Native admission/reserved checks remain active.
+- Actual bounded editor tests PASS: default/custom Apply, Refresh, Reset→Cancel
+  preserving J, duplicate/Downloads conflict refusal, windowBsaveK→windowAstale
+  refusal→RefreshK, K shortcut opening native commands, private Apply/Reset disabled.
+  Future v2+unknown-field actual UI refusal/default fallback and exact raw dictionary
+  preservation PASS; previous v1K subtree restored with app stopped, no unrelated
+  prefs touched. Snapshotbackup0600 outsideGit, regular profile never changed.
+- OPEN failure: early normal Quit while startup restore/Keychain pending left test
+  PID47259 in synchronous SessionRestoreImpl nestedRunLoop after local authorization.
+  UI timed out. No live prefs edit; guard refused running app/duplicate launch.
+  Exact owned synthetic process received SIGTERM only (noSIGKILL/files deleted).
+  Future document intact, v1 restored. Actual recovery Restore reopened synthetic
+  tab metadata and rail gate cleared; K visible. Not a graceful-exit/full crash pass.
+  Rootcause unproven; investigate before further feature expansion/release claims.
+- Current app48990 owned quick-peek-134 profile running editor after recovery;
+  no build/test/download/replay active. Fixture33538:53445 and5124:53443 remain.
+  Recheck actual processes. Local logs ~/project-l-work/logs/engine-156-shortcut-
+  {store-tests,menu-tests,transaction-build,shift-build,shift-launch,future-launch,
+  restored-launch}.log; future-quit-sample.txt; port-replay.json. Local only screenshot
+  reports/local/engine-156-product/shortcut-transaction-141.png and test-pref backup
+  ~/project-l-work/logs/shortcut-fixture-before-future-141.json. Do not commit these.
+- Root pending checkpoint:139–141patches/manifest, architecture/feature/status and
+  sanitized shortcut-transactions report. Audit/stage then normal commit/push
+  codex/l-browser-native-redesign. No user data/dependencies/output/secrets included.
+- Exact normal launch ONLY when current candidate stopped:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
-  Existing regular candidate: python3 scripts/engine_port.py launch
-  Fixture server python3 tests/fixtures/quick-peek/serve.py --port 53445 ALREADY
-  running. Open local root→link context menu→Quick Peek link; promote to edit URL.
-- Next independent priority: shortcut editor/versioned preference safety and full
-  command coverage; native source presently accepts only commands/focus overrides
-  and Reset writes immediately. Inspect/test managed/future/stale/Cancel behavior
-  before changing. Do not rebuild completed core features. Maintain full registry.
-- Keychain prompts recur after relink and unchanged restart; local authorization
-  resumed pages. No new ACL/key/password read or inferred persistence fix. Supported
-  non-component signing/account/security/release gates and all documented service,
-  licensed list/cosmetic/counter/update/archive/accessibility gaps remain open.
+  Existing regular profile: python3 scripts/engine_port.py launch
+  No builds running; do not start another until inspecting source/process state.
+- Next: checkpoint bounded shortcut fix, then investigate/reproduce early-Quit during
+  synchronous session restoration. Read sample and pinned session_restore.cc /
+  native termination path before editing. Preserve sessions; no blind timeout,
+  forced reload, restored-window deletion or security bypass. If blocked, continue
+  independent master requirements with honest gates. Full rebinding/export, wider
+  accessibility/extension/session/media/protection/service/release work still open.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
