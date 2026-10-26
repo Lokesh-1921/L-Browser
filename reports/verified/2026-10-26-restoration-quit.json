@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-26",
+  "kind": "native_quit_during_session_restoration",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "a17c4f497d30903d0dbda536ccd3a945c73ca3ed",
+  "native_tree": "d6a34761058459167718e84688bd95e80fd4b4f8",
+  "patch_count": 144,
+  "series_sha256": "f005db7df3cc1b727a7e0d1bd0e91f098e0befa23191cc41d057f2ef9446f90b",
+  "problem": "Owned test process remained in synchronous SessionRestoreImpl RunLoop after early native Quit during recovery/Keychain waiting. Code inspection found ordinary commandDispatch rejects nested restore commands while native tryToTerminateApplication bypassed that guard. Service-teardown cancellation is an inference from stack/source, not an instrumented callback trace.",
+  "implementation": "Native explicit Quit with a parent window defers through a cancellable NSAlert sheet while upstream IsRestoringSynchronously is true. Existing tab/window-created observer posts one weak guarded retry after stack unwind; no page-load wait or timer. Original AppController confirmation/download/beforeunload checks remain. Cancel clears request/subscription/queued retry. OS power-off and no-window path deliberately unchanged. No session-file/encryption/Keychain/sandbox behavior changed.",
+  "automated": {
+    "strict_replay": "144 exact tree PASS",
+    "lifecycle": "6 native tests PASS with real TaskEnvironment: ordinary quit, coalesced requests/signals/next-task timing, other restore still pending, cancel after queued callback, old callback after new request, destruction",
+    "initial_harness_failure": "Bare gtest entry aborted at TestTimeouts initialization assertion.144 uses standard base::TestSuite; assertion retained. No product build ran after failed test step.",
+    "guarded_build": "3steps20.23s PASS,jobs2,configuredGNcheck; project validation PASS"
+  },
+  "observed": {
+    "during_restore": "Actual owned launch showed Finish session recovery first. Native ProjectL\u2192Quit displayed sheet Finishing tab recovery before quitting with Cancel Quit. Native AX observed actual message/button.",
+    "queued_quit": "Owned launch diagnostic PID51559 later absent, no fatal markers in own stderr. No SIGTERM used for144. Recovery completed and pending Quit exited before follow-up interaction. Exit code not captured by LaunchServices.",
+    "test_tool_error": "Follow-up UI read after process exit auto-opened regular-profile instance51606. UI testing stopped; user asked to quit normally and confirmed; process exit verified before continuing. No regular-profile edits/deletion/signals. This invalidates that Cancel attempt and screenshot.",
+    "restart_preservation": "Guarded isolated restart51903. Window menu still contained restored ExampleDomain; selecting it showed fixture-parent/startup-settings/HTTPS tabs and saved K shortcut. No Restore pages warning in this observed normal restart. No full crash/auth/form guarantee.",
+    "normal_quit": "After recovery completed, native Quit exited51903; process check confirmed no L Browser or SecurityAgent process. No UI read was made after Quit.",
+    "cancel_ui": "NOT VERIFIED: recovery finished before attempted click. Six model tests cover cancel/race behavior, but actual sheet-button interaction remains a runtime gap.",
+    "visual": "Actual sheet AX readable; screenshot attempt was blank/wrong instance after exit and is not evidence."
+  },
+  "limitations": [
+    "No-window native Quit and OS power-off remain original upstream behavior and unqualified.",
+    "Actual Cancel Quit click, concurrent-profile restoration, download/beforeunload prompts on deferred retry, accessibility and repeated delayed-Keychain paths remain unqualified.",
+    "Development Keychain prompts remain; no signing/ACL/crypto bypass or persistence fix.",
+    "No active engine pin promotion, public release or full26 completion claim."
+  ],
+  "local_only": "Raw stack samples/stderr/profile/session data/invalid screenshot remain outside tracked source."
+}

@@ -288,3 +288,12 @@ An early Quit during startup restoration hung the disposable test process after
 Keychain waiting; exact future preference was retained through diagnostic SIGTERM
 and restored. Recovery reopened synthetic tabs. This is an OPEN reliability gate,
 not a graceful-quit or comprehensive crash-recovery pass.
+
+
+[Recovery Quit evidence](../reports/verified/2026-10-26-restoration-quit.json):
+142–144 adds a native cancellable wait/retry for explicit Quit during synchronous
+recovery with a parent window.6 lifecycle tests and actual pending-sheet display,
+queued exit, restart/tab/shortcut preservation and ordinary post-recovery Quit
+passed in bounded scope. Actual Cancel button, no-window/power-off and wider
+failure/accessibility paths remain unqualified. Earlier hang stays in the evidence
+history; this is not a full crash/session/release pass. No session/crypto changes.

@@ -769,3 +769,20 @@ effective Shift before folding case, retaining real reserved-menu protection.
 The startup-restore/early-Quit hang observed during a future-document fixture remains
 an independent open reliability investigation; no broad session implementation
 change or signing/security bypass is justified from that single observation.
+
+
+## Explicit native Quit during recovery —26 October
+
+The normal Mac command dispatcher already rejects nested synchronous restoration,
+but native termination bypassed it.142–144 delays explicit Quit only while that
+creation phase is active and an existing window can host a cancellable native sheet.
+An upstream restoration-complete observer signals tab/window creation, not page
+loads; a coalesced weak retry runs on the next UI task after unwind. Cancel drops
+subscription/intent/queued work. Original quit/download/beforeunload checks still
+run afterward. Power-off and no-window paths stay upstream; no session-file or
+crypto changes/timeouts.6 native task tests and actual queued-exit→restart/tab/key
+preservation have bounded evidence. Actual sheet Cancel interaction remains open
+because recovery completed before the attempted click. Never infer it from tests.
+After scheduling Quit, check process state before UI reads: the native tool may
+reopen a default-profile instance when its target exits. Do not interact with a
+regular profile as if it were the disposable candidate.

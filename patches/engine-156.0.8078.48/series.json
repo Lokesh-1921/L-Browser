@@ -1063,5 +1063,26 @@
     "tree": "d45a4d88ec297e52705024f83ede189c2c1a8ce8",
     "sha256": "508488147ed6bab5587628e07cb81f56e7fea703831986d2c86a1c5fca940476",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0142-restoration-quit-coordination.patch",
+    "commit": "fabd90febfa1c2c3206e190f5ff5b8b04585f1d2",
+    "tree": "d0dc6756827a06abe3e90d27eaeea7d3580041fc",
+    "sha256": "c321751183357afa21416e614963d8aff8fc01577ed4c5c6759373595d3f3444",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0143-cancellable-native-recovery-quit.patch",
+    "commit": "d34339570a3286671877213dbdbc0359876a8001",
+    "tree": "5569e3974215a5dfa85d0a67a045f0933bd7c3b8",
+    "sha256": "12074cd9986b7a6531b26566233de950fcf591f5d1ef1f942309756b505136c9",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0144-restoration-test-suite-initialization.patch",
+    "commit": "a17c4f497d30903d0dbda536ccd3a945c73ca3ed",
+    "tree": "d6a34761058459167718e84688bd95e80fd4b4f8",
+    "sha256": "16774c76062c9378fa9970cf869b4c92c60a2544fcbf4df9e55c5b0c73dc61f8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

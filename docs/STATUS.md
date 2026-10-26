@@ -5,52 +5,41 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — shortcut safety verified; early-Quit reliability gate, 26 October
+## Live handoff — recovery Quit checkpoint, 26 October
 
-- Objective all26 requirements, Macarm64/2jobs/private feature branch. Original
-  license/profiles/Keychain/security preserved;155 active lock unchanged. No
-  download/setup/pin promotion/public release/signing key/ACL change.
-- Root981a8d2 compact preview and e87a5f5 native Quick Peek pushes CONFIRMED. Do not
-  recreate/retest those entire milestones. Native14170f95474ab captured141patches,
-  exact strict replay PASS/source clean. Store7native/menu3native tests PASS.
-  Guarded140build3steps15.71s;141build3steps13.48s PASS with full configuredGNcheck.
--139–141 keeps two-action/version1 shortcuts, adds guarded PrefService snapshot/
-  stale-write refusal/Refresh and draft Reset→Apply/Cancel; preserves unsupported,
-  future/controlled/read-only values. Fixes real AppKit implicit-Shift false Print
-  conflict (CmdShiftP vs CmdP). Native admission/reserved checks remain active.
-- Actual bounded editor tests PASS: default/custom Apply, Refresh, Reset→Cancel
-  preserving J, duplicate/Downloads conflict refusal, windowBsaveK→windowAstale
-  refusal→RefreshK, K shortcut opening native commands, private Apply/Reset disabled.
-  Future v2+unknown-field actual UI refusal/default fallback and exact raw dictionary
-  preservation PASS; previous v1K subtree restored with app stopped, no unrelated
-  prefs touched. Snapshotbackup0600 outsideGit, regular profile never changed.
-- OPEN failure: early normal Quit while startup restore/Keychain pending left test
-  PID47259 in synchronous SessionRestoreImpl nestedRunLoop after local authorization.
-  UI timed out. No live prefs edit; guard refused running app/duplicate launch.
-  Exact owned synthetic process received SIGTERM only (noSIGKILL/files deleted).
-  Future document intact, v1 restored. Actual recovery Restore reopened synthetic
-  tab metadata and rail gate cleared; K visible. Not a graceful-exit/full crash pass.
-  Rootcause unproven; investigate before further feature expansion/release claims.
-- Current app48990 owned quick-peek-134 profile running editor after recovery;
-  no build/test/download/replay active. Fixture33538:53445 and5124:53443 remain.
-  Recheck actual processes. Local logs ~/project-l-work/logs/engine-156-shortcut-
-  {store-tests,menu-tests,transaction-build,shift-build,shift-launch,future-launch,
-  restored-launch}.log; future-quit-sample.txt; port-replay.json. Local only screenshot
-  reports/local/engine-156-product/shortcut-transaction-141.png and test-pref backup
-  ~/project-l-work/logs/shortcut-fixture-before-future-141.json. Do not commit these.
-- Root pending checkpoint:139–141patches/manifest, architecture/feature/status and
-  sanitized shortcut-transactions report. Audit/stage then normal commit/push
-  codex/l-browser-native-redesign. No user data/dependencies/output/secrets included.
-- Exact normal launch ONLY when current candidate stopped:
+- Continue all26, Macarm64/2jobs/private codex/l-browser-native-redesign. Preserve
+  original rights, profiles/Keychain/security. Active155 pin unchanged; no release.
+  Root34a8827 shortcut safety,981a8d2 compact preview,e87a5f5 QuickPeek pushes CONFIRMED.
+- Native144a17c4f497d/tree d6a347610584 captured144patches/exact replay PASS/source
+  clean.6lifecycle native tests PASS; original harness aborted TestTimeouts init,
+ 144corrects standard base::TestSuite entry without suppressing assertion. Guarded
+  build3steps20.23s/configuredGNcheck/arm64/provenance PASS. Rootvalidator PASS.
+- Early Quit142–144 with real pending recovery showed native wait sheet. Queued
+  Quit exited owned51559 after creation completed, no fatal marker/forced signal.
+  Isolated restart51903 preserved fixture/settings/HTTPS tabs and customK key.
+  Ordinary Quit after recovery exited. Actual Cancel click NOT verified: recovery
+  finished before click; model tests are not a runtime pass. No-window/power-off,
+  deferred download/beforeunload and wider profile/accessibility paths still open.
+- Testing mistake: UI read after queued exit auto-opened regular51606. Stopped UI;
+  user normally quit it; actual process exit checked. No regular data edits/signals.
+  Invalid blank screenshot restore-quit-144.png is NOT proof. Future UI after Quit
+  must first confirm owned process alive; never let tool reopen regular profile.
+- No app/build/test/download/replay active at last check. Fixture33538:53445 and
+ 5124:53443 remain; recheck. Logs ~/project-l-work/logs/engine-156-restore-quit-
+  {tests,tests-initialized,build,launch,cancel-launch}.log,port-replay.json. Earlier
+  future-quit-sample and test preference backup remain local/excluded; v1K restored.
+- Pending root142–144patches/manifest, architecture/feature/status/sanitized report.
+  Review/stage/secrets/artifacts audit, normal commit/push existing private branch.
+- Exact isolated launch ONLY when no candidate running:
   python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
-  Existing regular profile: python3 scripts/engine_port.py launch
-  No builds running; do not start another until inspecting source/process state.
-- Next: checkpoint bounded shortcut fix, then investigate/reproduce early-Quit during
-  synchronous session restoration. Read sample and pinned session_restore.cc /
-  native termination path before editing. Preserve sessions; no blind timeout,
-  forced reload, restored-window deletion or security bypass. If blocked, continue
-  independent master requirements with honest gates. Full rebinding/export, wider
-  accessibility/extension/session/media/protection/service/release work still open.
+  Normal candidate: python3 scripts/engine_port.py launch
+  Existing loopbackfixture server already running; do not duplicate. No setup/sync.
+- Next independent requirement: versioned non-sensitive shortcut transfer within
+  existing editor (two-action scope), preserving draft Apply/Cancel and model guards.
+  Actual CancelQuit needs a genuine pending restore; cached fast recovery did not
+  permit retry. Do not force delays, crypto bypasses, extra rebuilds or profile loss
+  to manufacture evidence. Broader command/shortcut/widget/privacy/service/release
+  master gaps remain recorded; no full-completion claim.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
