@@ -1175,5 +1175,12 @@
     "tree": "68aed1faf09fcffed28806007f851bc78b5cf77d",
     "sha256": "b58faed3e5a3d2a300251c708ead3c0ad0667737766e521e5387e7a2abbf4b6d",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0158-reader-mode-command.patch",
+    "commit": "981d2173c9c9d8d58b48278ee30c3acd01c87bd9",
+    "tree": "a97fd0327408df59fdee2366f4f80c43284f088b",
+    "sha256": "d4d406767d905a4e0c30137b0bfaa3584de4dc4b1528fdd8231cf1c50d0c49d8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

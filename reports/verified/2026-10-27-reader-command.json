@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_reader_command_search",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "981d2173c9c9d8d58b48278ee30c3acd01c87bd9",
+  "native_tree": "a97fd0327408df59fdee2366f4f80c43284f088b",
+  "patch_count": 158,
+  "series_sha256": "cad06ac8b134e65fe9526e0ac180578a838dcef512001887f1285bbea09254b6",
+  "implementation": "One entry in existing command registry delegates to IDC_SHOW_READING_MODE_SIDE_PANEL. Existing native reader and enablement remain authoritative; no duplicate extraction/content store.",
+  "automated": {
+    "guarded_build": "PASS3steps17.19s,two jobs",
+    "replay": "158 exact tree PASS",
+    "validator": "PASS"
+  },
+  "observed": {
+    "normal": "Search reader mode then Return opened actual chrome-untrusted Reading Mode and extracted destination heading/paragraph/link text. Original native address remained correct. Close restored original draft and input focus.",
+    "private": "Private command query exposed reader action; Return displayed parent fixture extracted text with Incognito and true address retained. Close retained private draft and restored input focus.",
+    "visual": "Actual private reader screenshot inspected, readable text/controls/origin/private indication. Screenshot excluded from Git.",
+    "authorization": "User completed new local Keychain prompt; fixture subsequently loaded. Repeated development-signing prompt remains unresolved."
+  },
+  "limitations": [
+    "No general extraction, read-aloud/voice availability, offline save, additional typography or VoiceOver qualification in this change.",
+    "No settings/persistence store added; previous reader typography evidence remains separate.",
+    "Full26 product remains partial; no engine pin promotion or public release."
+  ]
+}

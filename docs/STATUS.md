@@ -5,35 +5,31 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — Quick Peek source split157 verified, checkpoint preparation
+## Live handoff —158 reader command verified, checkpoint preparation
 
-- Objective remains all26 master sections, feature-first with required data/security
-  checks; full product unfinished. Preserve private feature branch/licensing/Macarm64,
-  two jobs, existing profiles/Keychain and security; no release or engine promotion.
-- Native157 `bb5705c0d5eb9adc314b2a53abf8ff611954502f`, tree
-  `68aed1faf09fcffed28806007f851bc78b5cf77d`, clean and captured in157patch/series.
-  Build PASS5steps24.30s; strict157 replay PASS; validator PASS; fixture5 and
-  existing URL-policy3 tests PASS. No dedicated transfer-lifecycle unit suite claim.
-- Actual owned app17942/quick-peek-134 after user local Keychain completion:
-  normal promotion retained both drafts and checked beforeunload protection;
-  destination counts unchanged1/1/1. Per-pane focus switched actual omnibox URL.
-  Private promotion retained both drafts/Incognito; native Separate Views retained
-  both pages. Already-split/pinned sources disabled split; standalone retained draft.
-  Closed source refused at click, retained orphan draft and standalone recovery.
-  Moved source resolved current owner and retained both drafts in new owner's split.
-  Standalone preview navigation to /second then Back retained prior history entry.
-- Minor stale button after source close refreshed on click with explanation; no
-  retargeting/data loss. Live split history beyond initial entry, full modal/media/
-  extension/VoiceOver/crash/stress matrix unqualified. Screenshot inspected; private
-  split has real origin/divider/Incognito and readable drafts. No polished UI claim.
-- Local app17942 and fixtures11930:53441/16463:53445 remain, no build/download/test
-  running. Raw logs ~/project-l-work/logs/engine-156-peek-split-157-{build,launch}.log,
-  replay.json and fixture/url-policy logs. Screenshots ignored under reports/local/
-  engine-156-product/peek-private-split-157.png. Earlier saved fixture group retained;
-  do not silently delete. New owned fixture windows/tabs remain, no history cleared.
-- Root157 changes being reviewed/committed; latest confirmed prior push5c57c3b.
-  Next: validate/audit/push157, then next independent unfinished master feature.
-  Launch only if absent, after checking exact process arguments:
+- Objective/constraints unchanged: all26 master sections unfinished, native Macarm64,
+  private redesign branch/licenses/profile/Keychain/security retained, two jobs,
+  no release/pin promotion.157 Quick Peek live source split pushed0578ff4.
+- Native158981d2173c9c9d8d58b48278ee30c3acd01c87bd9/tree
+  a97fd0327408df59fdee2366f4f80c43284f088b clean/captured158patch. Missing reader
+  action added to existing registry via upstream handler, not duplicate reader.
+  Build PASS3steps17.19s/two jobs;158 exact replay PASS; validator PASS.
+- After user local Keychain completion, actual20786 ownedquick-peek-134 loaded
+  fixture. Normal/private search `reader mode`+Return displayed native extracted
+  fixture headings/paragraphs/links with original address and Incognito retained.
+  Close returned original draft and input focus in both contexts. Actual private
+  reader screenshot inspected. No general extraction/read-aloud/VoiceOver claim.
+- Logs ~/project-l-work/logs/engine-156-reader-command-158-{build.log,replay.json,
+  launch.log}; raw stderr engine-port-test-quick-peek-134-o0cjneez.stderr.log and
+  bounded sample remain outsideGit. Screenshots ignored reports/local/engine-156-
+  product/reader-command-private-158.png. Recurrent development Keychain prompts
+  remain unresolved; no credential/export/bypass. App20786 +fixtures11930:53441/
+  16463:53445 running, no build/test/replay/download active. Preserve saved groups,
+  owned test windows and real user profiles; no history cleared.
+-158 root patch/series/report/status/testing/inventory audit pending commit/push;
+  prior157root0578ff4 confirmed pushed. Next: audit/stage/commit/push158, continue
+  independent unfinished capability (inspect existing source-linked notebook next).
+  Launch ONLY if absent after exact process check:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
 ## Previous checkpoint — repair156 preserved; feature priority accepted

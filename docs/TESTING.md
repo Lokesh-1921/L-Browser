@@ -781,3 +781,15 @@ Before changing code/builds inspect current processes; never launch a duplicate.
 This matrix tests a real browser-managed transfer; source files, a button, or a
 successful link do not establish runtime acceptance. Avoid permanent fixture-group
 removal; retain/cancel if the native UI warns of irreversible deletion.
+
+
+## Reader command acceptance (candidate158)
+
+Use the existing owned synthetic profile; inspect running process/build first.
+Search Commands for `reader mode`; Return must open Chromium's actual Reading
+Mode panel, not a duplicate document store. Verify a real fixture's extracted
+content, original URL/site identity, close and original page focus. Repeat in a
+private window with the native private indicator retained. Existing typography
+controls are upstream, with separate earlier evidence; do not infer speech/voice
+availability, universal extraction, offline saving or broad privacy qualification.
+A build or panel containing only a pending old page is not a loaded-fixture pass.

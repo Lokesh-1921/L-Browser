@@ -1,0 +1,24 @@
+From 981d2173c9c9d8d58b48278ee30c3acd01c87bd9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 18:07:59 +0530
+Subject: [PATCH] Expose native reader mode through command search
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 3a6ad5c45e..26f8e6b4e5 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -81,6 +81,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Zoom in", IDC_ZOOM_PLUS},
+     {u"Zoom out", IDC_ZOOM_MINUS},
+     {u"Reset page zoom", IDC_ZOOM_NORMAL},
++    {u"Open reader mode", IDC_SHOW_READING_MODE_SIDE_PANEL},
+     {u"Open reading list", IDC_READING_LIST_MENU_SHOW_UI, true},
+     {u"Save page to reading list", IDC_READING_LIST_MENU_ADD_TAB, true},
+     {u"Browser settings", IDC_OPTIONS},
+-- 
+2.54.0 (Apple Git-157)
+
