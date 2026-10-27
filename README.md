@@ -22,7 +22,9 @@ qualification remains open.
 **Engine update review open (23 October 2026):** the preserved product is
 155.0.8059.85. The 156.0.8078.48 clean baseline and native port compile/launch have
 bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink required an authorized same-app identity refresh; two normal cookie restarts then passed. Broader identity coverage remains open; see STATUS. Broader runtime and security gates remain open.
-Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
+Candidate commands include real space search, read-only duplicate-tab discovery,
+explicit URL/campaign-link copying with native review, and the existing native
+Task Manager labelled as covering all windows;
 this is not a promoted engine pin or public release.
 The 156 candidate also has an explicit **Quick Peek link** context action: a real
 same-profile preview with native site identity, guarded close and promotion into a

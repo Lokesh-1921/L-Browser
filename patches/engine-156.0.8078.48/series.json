@@ -1154,5 +1154,12 @@
     "tree": "2442bcd584f0cd2ba404c9c0bde479ecf33aee7e",
     "sha256": "5e6f147bda28f445fd2d5568138c4ca8de87491d0554280a9abc7ca705c45e52",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0155-native-task-manager-command.patch",
+    "commit": "01a993292630975f1cf06050ee6936957f7444fc",
+    "tree": "b1874500e1ecf34a872864a5c114d1ba65b1b097",
+    "sha256": "1095d82a3bc79482f5ccc94ab9acc7780bbca8f48daa5deb4d4d4d1176996a01",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

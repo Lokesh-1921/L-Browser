@@ -840,3 +840,16 @@ There is no observer/timer/persistence or new permission grant. Seven tests exer
 real WebContents/document lifecycle in Chromium's content harness; they do not
 constitute live renderer, window-drag, sensor or accessibility qualification.
 The current integrated-app acceptance state is in STATUS and the dated report.
+
+
+## Resource inspection command —27 October
+
+Candidate155 exposes upstream IDC_TASK_MANAGER through the same native command
+registry and command enablement/dispatch as other browsing actions. The label
+explicitly says all windows: this inspector is browser-wide, not profile-isolated.
+Private/guest command results omit it using the existing regular-only admission.
+No background sampler, custom resource meter, stored history or resource cap is
+introduced. Existing upstream action/lifecycle metrics hooks remain; effective
+network/telemetry behavior still needs the existing broader audit. Native process
+termination controls remain upstream; qualification used only reading and closing,
+never End Task. Instantaneous samples are not controlled performance comparisons.

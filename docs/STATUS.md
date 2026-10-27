@@ -5,7 +5,48 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — Xcode repaired;154 build and156 popup checks passed
+## Live handoff — native155 resource command verified,27 October
+
+- Continue full26 brief on private codex/l-browser-native-redesign; full product
+  remains partial. Preserve active155 pin/candidate156/source/data/Keychain/license/
+  security; Macarm64/two jobs, no release/signing/visibility/service decisions.
+- Root5ae7268 selected-tab checkpoint PUSH CONFIRMED,916d8b8 Xcode/extension156
+  pushed. Completed Xcode/180tests and popup/tab checks below; do not repeat them.
+- Native15501a993292630975f1cf06050ee6936957f7444fc/tree
+  b1874500e1ecf34a872864a5c114d1ba65b1b097 clean/captured155patch+manifest.
+  Product build3steps27.20s PASS, exact155 replay PASS, validator PASS.
+  One regular-only command route to existing IDC_TASK_MANAGER; all-windows label,
+  native enablement/dispatch, no duplicate meter/caps/sampler or new product-owned
+  telemetry. Existing upstream action/lifecycle hooks retained/audit open.
+- Launcher exit0 and exact quick-peek-134 profile confirmed BEFORE bindingPID11061.
+  Normal cpu query/Return opened actual Task Manager; native CPU/memory/network/
+  PID rows populated. Read only, never End Task. Existing CtrlW closed inspector.
+  Actual local capture task-manager-155.png inspected; not a controlled benchmark.
+  Four normal start windows existed; instantaneous numbers not battery/idle proof.
+- Private full All action list omitted browser-wide Task Manager and regular-only
+  editors. Filtered private cpu input dismissed/expired across tool interactions;
+  NOT passed or diagnosed as browser bug. Temporary private window closed.
+  Fresh normal HTTPS example.com rendered; new smoke tab closed. No Keychain
+  wait observed this relink/launch, not a universal authorization-persistence pass.
+- Current ownedapp11061 remains on existing test start window. No build/test/
+  download/replay/fixture server active. Original windows preserved; newly created
+  fixture/merge/manager/private/smoke tabs/windows cleaned up normally.
+- Root155 patch/evidence/architecture/inventory/README/status pending staged
+  audit/commit/push. Native source clean. Logs outsideGit under ~/project-l-work/
+  logs/engine-156-task-manager-155-{build,launch}.log,replay.json;
+  launch stderr engine-port-test-quick-peek-134-3gljaou8.stderr.log.
+- Next independent acceptance: native tab accessibility traversal/keyboard reading
+  order after selected pin/unpin (visual order retained, AX enumeration differed),
+  plus prior-Allow sensor revocation only with explicit sensor-grant decision.
+  Continue maintained filtering-data/license decision and protected lifecycle/
+  snapshot/appearance crash cases from FEATURE-STATUS; no need to recreate existing
+  media/widgets/Quick Peek. Broad VoiceOver/services/security/release gates open.
+- Launch only if absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+  Verify last command/process result before any duplicate build/launch.
+
+## Verified checkpoint — Xcode repaired;154 build and156 popup checks passed
+
 
 - Continue all26 sections/current private branch, Macarm64/two jobs, no release/
   promotion/license/Keychain/data/security changes. Root916d8b8 PUSH CONFIRMED.

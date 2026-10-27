@@ -30,7 +30,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. Native search-engine/site-alias editor and local alias execution/restart now checked on156. Two-action JSON transfer is now verified bounded; general registry, alias command-result provider, broader rebinding/gestures and declarative chains remain missing. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Native tonal/focus profile-accent consistency across spaces now bounded verified on156. Named library now bounded verified on156; placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
-| 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory-saver mode/keep-active editor and persistence now checked via commands on156. Effective deactivation/protected activity, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
+| 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory-saver mode/keep-active editor persistence checked via commands on156.155 adds regular-only command discovery of the real browser-wide Task Manager; live CPU/memory columns observed, not a benchmark or profile-isolated meter. Effective deactivation/protected activity, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
 | 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Earlier155 Save-panel failure is preserved in historical evidence. Candidate130 rendered/exported a PDF and reopened one page with bounded evidence; broader save-panel/OS qualification remains. Tags/linked notes/capture/offline/site block/speech incomplete. |
 | 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
 | 16 | Compatibility/extensions | Partial | Native Chromium retained.27October156 no-permission popup checks cover normal/collapsed/focus/narrow overflow/fullscreen, both split panes/stacked focus and private exclusion; fixture removed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
@@ -367,3 +367,10 @@ passed within the dated scope; no marketplace/private opt-in/host API/VoiceOver 
 Actual Shift-selection, plural context movement to new and existing owned windows,
 pin/unpin and input retention passed within scope. Pointer detach/merge and
 VoiceOver remain unverified; AX enumeration order is not proof of visual tab order.
+
+
+[Native resource-inspection command](../reports/verified/2026-10-27-native-task-manager-command.json):
+Candidate155 built/replayed and normal CPU query opened actual native Task Manager
+with changing real resource columns. Private full action-list omission observed;
+filtered private-query attempt inconclusive. Browser-wide scope is labelled; no
+new sampler, resource limits, process termination or benchmark claim introduced.
