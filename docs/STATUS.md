@@ -5,42 +5,42 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — bounded command chains164 verified; checkpoint preparation
+## Live handoff —166 focus-chain and selection repair verified; checkpoint prep
 
-- Native Macarm64/private branch/license/profile/Keychain/security/two jobs/no release
-  unchanged. All26 master brief unfinished; no setup/download/feature recreation.
-- Native16479a0a492b55f65419f99a18f6896904a158342c6/tree
-  dde24fa05ead662404f6bfe3b65e5d9d5421ce49 clean/captured162–164patches. Adds three
-  chain actions only: new_tab/open_url/focus_address. Eight chains/eight steps/32KiB,
-  original weak regular window/native commands, explicit review/Run; no auto-run
-  Save/import, website scripting, shell, close/clear or private persistence.
--13 focused native schema/store tests PASS8ms (build3steps4.39s). Initial test
-  include error repaired. Browser162 FAILED16.66s ownership API mismatch;163 fixed
-  retained widget/delegate controller, built12steps33.15s.164 readable numbered
-  canonical origin/URL review executes captured model, native colors/keyboard footer;
-  build PASS3steps17.46s/replay164 exact/validator PASS. No suppressed checks/rewrite.
-- Actual163 save caused no tabs/requests; explicit4-stepRun kept original+3 tabs,
-  bothURLs rendered/addressselected; controlled fixture counts exactly+1 each.
-  UnsavedClose/recovery, staleEditor/staleReview refusal, private exclusion and owner
-  editor teardown passed bounded checks. Details in dated report; no full crash/a11y.
-- Actual16435585 ownedquick-peek-134 savedchain persisted after normalQuit/restart;
-  review screenshot readable/Tab reachedRun. FinalRun was dispatched ONCE before
-  local Keychain prompt. User completed prompt; actual distinct final run window
-  (not restored named A) retained4tabs+dispatchreview, second URL rendered exact
-  query/fragment; othercreatedparentURL rendered exactquery. Finalprivate search
-  excluded chain+Manage with actualIncognito; owned private window closed normally.
-- Owned35585 and fixtures11930:53441/16463:53445 remain; no build/replay/test/download
-  active. Final chain run pages/synthetic saved library retained, not deleted/exported.
-  Raw logs ~/project-l-work/logs/engine-156-command-chains-{162,163,164}-*.log and
-  replay.json; counts engine-156-chains-counts-*.json. Screenshots ignored local
-  command-chain-{run-163,review-164}.png. Repeated developmentKeychain prompts remain
-  unresolved; no credential access/signing/security-policy changes.
-- Root162–164patches/manifest, architecture/usage/testing/status/inventory/evidence
-  awaiting final audit/commit/push; prior confirmed rootf572c2b on private redesign.
-  Exactnext: audit stageddiff/secrets/artifacts, normalcommit+push verifiedchain
-  milestone. Then next independent capability: extend declarative workflow only
-  with tested native actions (focus-mode/space/split) or registry's remaining privacy/
-  sessions/widgets/capture requirements. CurrentJSON editor not a full chain builder.
+- Rootboundedchains164 checkpoint35a7e85 PUSH CONFIRMED; private native redesign
+  branch/licenses/profile/Keychain/security/Macarm64/two jobs/no release unchanged.
+  All26 brief unfinished; no repeated setup/download/working-feature recreation.
+- Native1669158918dd215cc01e86487c812b551b5f3ec05c2/tree
+  aa694b037c0ccfb718ac764f0e2ff4f31cf217f9 clean/captured165+166patches.165 adds
+  idempotent enter_focus via existing weak rail action/recovery label and whole-chain
+  availability preflight. No global layout switch/new focus state store.
+-165 runtime FAILED non-first review: iterator invalidated during document filtering
+  before copying chosen chain. Review closed WITHOUT Run.166 independent Find chain
+  copy + production regression fixes second/third selection. Older164 first-chain
+  evidence kept and limitation updated; no hidden failure/history rewrite.
+-14 tests165 PASS6ms;15 native tests166 PASS5ms. Build165 PASS6steps27.85s;166
+  PASS4steps22.52s/two jobs,166exact replay/validator PASS. Actual16639992 confirmed
+  quick-peek-134: second review retained Enter focus; third retained2actions. Explicit
+  entry retained rendered source/draft/origin and Exit label; repeated entry stayed
+  focused; railExit restored original single tab. Horizontal thirdchain newtab+focus
+  refused before firststep, no addedtab/layoutchange; vertical restored/draft kept.
+  Saved3definitions survived normal165Quit/166launch. Private query no savedfocus
+  chain; actualIncognito closed. Site-info protection-panel opener still worked;
+  Cancel changed no rule. Screenshots focus/refusal inspected. Broader a11y/crash/
+  concurrent layout/window teardown and split focus remain unqualified.
+- App39992 on ownedquick-peek-134 and fixtures11930:53441/16463:53445 remain; no
+  build/test/replay/download running. WindowFocuschainfixture left vertical/unfocused
+  on realfixture with synthetic draft; all saveddefinitions/localdata retained.
+  Logs ~/project-l-work/logs/engine-156-command-chains-{165,166}-{tests,build,launch}.log
+  and replay.json; rawstderr engine-port-test-quick-peek-134-1gugiweq.stderr.log outside
+  Git. Screenshots reports/local/engine-156-product/command-chain-{focus,horizontal-
+  refusal}-166.png ignored. No credentials/signing/security changes.
+- Root165/166patches, manifest, status/docs/evidence pending audit/commit/push. Latest
+  confirmed rootpush35a7e85. Exactnext: audit/push166verifiedcheckpoint, then next
+  bounded workflow requirement: split only tabs created by the current chain, with
+  native ownership/weak lifecycle and no arbitrary active-tab retargeting. Inspect
+  existing split adapter before code; keep unsupported controls hidden. Broader
+  privacy lists/updates, sessions/widgets/research/a11y/release remain registry items.
   Launch ONLY absent after exact process check:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 

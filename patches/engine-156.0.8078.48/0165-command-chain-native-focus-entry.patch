@@ -1,0 +1,213 @@
+From ad8612dfdf060797016e97c81d6ea93417b870ec Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 23:04:22 +0530
+Subject: [PATCH] Support idempotent native focus entry in bounded command
+ chains
+
+---
+ .../ui/views/frame/l_browser_chains_view.cc   | 29 ++++++++++-
+ .../ui/views/frame/l_browser_rail_view.cc     | 49 ++++++++++++++++---
+ .../ui/views/frame/l_browser_rail_view.h      |  3 ++
+ project_l/command_chains.cc                   |  3 +-
+ project_l/command_chains_unittest.cc          |  5 ++
+ 5 files changed, 81 insertions(+), 8 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+index 0aca90052c..f34d7319c1 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chains_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -20,6 +20,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
+ #include "project_l/command_chains.h"
+ #include "ui/base/class_property.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -56,6 +57,8 @@ std::u16string ReviewText(const l_browser::CommandChain& chain) {
+       text += u"Open new tab · " +
+               base::UTF8ToUTF16(url::Origin::Create(destination).Serialize()) +
+               u"\n" + base::UTF8ToUTF16(destination.spec());
++    } else if (step.action == "enter_focus") {
++      text += u"Enter focus mode (vertical tabs)";
+     } else {
+       text += step.action == "new_tab" ? u"New tab" : u"Focus address bar";
+     }
+@@ -80,7 +83,8 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     auto* help = body->AddChildView(std::make_unique<views::Label>(
+         name_.empty()
+             ? u"Up to 8 named chains, 8 steps each. Actions: new_tab, open_url "
+-              u"(with url), focus_address. Save never runs a chain. URLs stay "
++              u"(with url), focus_address, enter_focus (vertical tabs). Save "
++              u"never runs a chain. URLs stay "
+               u"in this profile, outside theme exports. Run from Commands and "
+               u"review first."
+             : u"Review every action and full URL below. Run opens pages in new "
+@@ -216,6 +220,21 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+             l_browser::WriteChainDocument(l_browser::ChainDocument{{*saved}})) {
+       return;
+     }
++    // Check layout-sensitive entry before any step opens a page. Never switch
++    // the user's tab layout to make an unsupported focus action work.
++    for (const auto& step : doc->chains[0].steps) {
++      const int id =
++          step.action == "focus_address" ? IDC_FOCUS_LOCATION : IDC_NEW_TAB;
++      if (step.action == "enter_focus"
++              ? !CanEnterLBrowserFocusMode(
++                    BrowserView::GetBrowserViewForBrowser(owner_.get()))
++              : !chrome::IsCommandEnabled(owner_.get(), id)) {
++        status_->SetText(
++            u"An action is unavailable in this window. Focus mode requires "
++            u"vertical tabs. Nothing ran.");
++        return;
++      }
++    }
+     action_->SetEnabled(false);
+     auto self = weak_factory_.GetWeakPtr();
+     auto owner = owner_;
+@@ -226,6 +245,14 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+           owner->GetProfile() != profile || profile->IsOffTheRecord()) {
+         break;
+       }
++      if (step.action == "enter_focus") {
++        if (!EnterLBrowserFocusMode(
++                BrowserView::GetBrowserViewForBrowser(owner.get()))) {
++          break;
++        }
++        ++dispatched;
++        continue;
++      }
+       const int id =
+           step.action == "focus_address" ? IDC_FOCUS_LOCATION : IDC_NEW_TAB;
+       if (!chrome::IsCommandEnabled(owner.get(), id)) {
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index ad122cd58d..3453403da0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -57,13 +57,14 @@
+ #include "ui/views/widget/widget.h"
+ 
+ namespace {
+-struct NetworkRulesAction {
++struct RailWindowActions {
+   base::RepeatingClosure open;
++  base::RepeatingClosure enter_focus;
+ };
+ }  // namespace
+-DEFINE_UI_CLASS_PROPERTY_TYPE(NetworkRulesAction*)
++DEFINE_UI_CLASS_PROPERTY_TYPE(RailWindowActions*)
+ namespace {
+-DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(NetworkRulesAction, kNetworkRulesAction)
++DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(RailWindowActions, kRailWindowActions)
+ class LBrowserRail : public views::View {
+  public:
+   explicit LBrowserRail(BrowserView* browser) : browser_(browser) {
+@@ -98,10 +99,12 @@ class LBrowserRail : public views::View {
+     registrar_.Add(l_browser::prefs::kKeyboardShortcuts,
+         base::BindRepeating(&LBrowserRail::UpdateShortcuts, weak_factory_.GetWeakPtr()));
+     UpdateShortcuts();
+-    auto action = std::make_unique<NetworkRulesAction>();
++    auto action = std::make_unique<RailWindowActions>();
+     action->open = base::BindRepeating(&LBrowserRail::ShowNetworkRules,
+                                        weak_factory_.GetWeakPtr());
+-    browser_->SetProperty(kNetworkRulesAction, std::move(action));
++    action->enter_focus = base::BindRepeating(&LBrowserRail::EnterFocus,
++                                              weak_factory_.GetWeakPtr());
++    browser_->SetProperty(kRailWindowActions, std::move(action));
+   }
+   void OnThemeChanged() override {
+     views::View::OnThemeChanged();
+@@ -141,6 +144,13 @@ class LBrowserRail : public views::View {
+     focus_button_->SetTooltipText(name);
+     focus_button_->GetViewAccessibility().SetName(name);
+   }
++  void EnterFocus() {
++    if (auto* region = views::AsViewClass<VerticalTabStripRegionView>(
++            browser_->tab_strip_view())) {
++      region->SetLBrowserFocusMode(true);
++    }
++    UpdateFocusLabel();
++  }
+   void ToggleFocus() {
+     if (auto* region = views::AsViewClass<VerticalTabStripRegionView>(browser_->tab_strip_view()))
+       region->SetLBrowserFocusMode(!region->IsLBrowserFocusMode());
+@@ -393,6 +403,33 @@ base::RepeatingClosure GetLBrowserNetworkRulesOpener(BrowserView* browser) {
+       browser->GetProfile()->IsOffTheRecord()) {
+     return {};
+   }
+-  const auto* action = browser->GetProperty(kNetworkRulesAction);
++  const auto* action = browser->GetProperty(kRailWindowActions);
+   return action ? action->open : base::RepeatingClosure();
+ }
++
++bool CanEnterLBrowserFocusMode(BrowserView* browser) {
++  if (!browser || browser->GetProfile()->IsOffTheRecord() ||
++      browser->GetProfile()->IsGuestSession()) {
++    return false;
++  }
++  const auto* actions = browser->GetProperty(kRailWindowActions);
++  return views::AsViewClass<VerticalTabStripRegionView>(
++             browser->tab_strip_view()) &&
++         actions && !actions->enter_focus.is_null();
++}
++bool EnterLBrowserFocusMode(BrowserView* browser) {
++  if (!CanEnterLBrowserFocusMode(browser)) {
++    return false;
++  }
++  auto owner = browser->browser()->GetWeakPtr();
++  auto action = browser->GetProperty(kRailWindowActions)->enter_focus;
++  action.Run();
++  if (!owner || owner->IsDeleteScheduled()) {
++    return false;
++  }
++  auto* view = BrowserView::GetBrowserViewForBrowser(owner.get());
++  auto* region = view ? views::AsViewClass<VerticalTabStripRegionView>(
++                            view->tab_strip_view())
++                      : nullptr;
++  return region && region->IsLBrowserFocusMode();
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.h b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+index 39be22e5ce..2e7bf0f7fb 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+@@ -12,4 +12,7 @@ std::unique_ptr<views::View> CreateLBrowserRail(BrowserView* browser_view);
+ // Weakly bound to the window's existing editor owner; empty outside regular
+ // profiles.
+ base::RepeatingClosure GetLBrowserNetworkRulesOpener(BrowserView* browser_view);
++// Idempotent entry through the existing rail; unavailable in horizontal layout.
++bool CanEnterLBrowserFocusMode(BrowserView* browser_view);
++bool EnterLBrowserFocusMode(BrowserView* browser_view);
+ #endif
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+index 2b7114f636..3bd0ae0a03 100644
+--- a/project_l/command_chains.cc
++++ b/project_l/command_chains.cc
+@@ -114,7 +114,8 @@ std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
+           return std::nullopt;
+         }
+         members += 2;
+-      } else if ((*action == "new_tab" || *action == "focus_address") &&
++      } else if ((*action == "new_tab" || *action == "focus_address" ||
++                  *action == "enter_focus") &&
+                  step->size() == 1) {
+         ++members;
+       } else {
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+index 9c606d2561..00f66cea90 100644
+--- a/project_l/command_chains_unittest.cc
++++ b/project_l/command_chains_unittest.cc
+@@ -18,6 +18,11 @@ TEST(CommandChains, ValidRoundTripKeepsExplicitURL) {
+   ASSERT_TRUE(json);
+   EXPECT_TRUE(ParseChainDocument(*json));
+ }
++TEST(CommandChains, FocusEntryIsExplicitBoundedAndHasNoURL) {
++  EXPECT_TRUE(WriteChainDocument({{{"Focus", {{"enter_focus", ""}}}}}));
++  EXPECT_FALSE(WriteChainDocument(
++      {{{"Focus", {{"enter_focus", "https://example.test/"}}}}}));
++}
+ TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
+   for (auto action : {"shell", "javascript", "close_tab", "clear_data",
+                       "download", "reader_mode"}) {
+-- 
+2.54.0 (Apple Git-157)
+

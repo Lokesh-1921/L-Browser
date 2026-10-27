@@ -1224,5 +1224,19 @@
     "tree": "dde24fa05ead662404f6bfe3b65e5d9d5421ce49",
     "sha256": "c1fb5604f77dab0a5002532ca3957e310cc2121d695326e92feb1fb0d9480e42",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0165-command-chain-native-focus-entry.patch",
+    "commit": "ad8612dfdf060797016e97c81d6ea93417b870ec",
+    "tree": "0787aed667ea0d4fba299cd075c06f63181e9cd4",
+    "sha256": "48ebecbb2275c52caeca0ae0f7c5238708818ef69e61f7d64f007b2907fa194f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0166-command-chain-independent-selection.patch",
+    "commit": "9158918dd215cc01e86487c812b551b5f3ec05c2",
+    "tree": "aa694b037c0ccfb718ac764f0e2ff4f31cf217f9",
+    "sha256": "96a3eaedf4bed7ca61ec42e2e3eda836dad76bf6c69c55704b99c5a39e4f6ad0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

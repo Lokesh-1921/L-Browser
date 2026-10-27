@@ -391,7 +391,10 @@ The advanced editor accepts this versioned declarative format:
 }
 ```
 
-The three supported actions are `new_tab`, `open_url` and `focus_address`.
+The initial actions are `new_tab`, `open_url` and `focus_address`. Candidate166
+also supports `enter_focus`: idempotent focus entry through the existing rail,
+available only with vertical tabs. Run preflights layout before any earlier
+tab-opening step; it never changes the tab layout to enable focus.
 `open_url` always opens a new foreground tab in the original normal window; it
 never replaces an existing page. Up to eight chains with eight actions each are
 accepted within32KiB. Names must be distinct and visible. URL steps require full
@@ -412,6 +415,6 @@ no encryption or cloud backup. Private and guest windows do not expose them.
 Actions are dispatched without waiting for website loading; normal redirects,
 download handling and permission prompts remain Chromium's responsibility. If
 the original window becomes unavailable, dispatch stops and keeps existing work.
-Space creation, split layouts, focus-mode entry, arbitrary shortcuts and website
+Space creation, split layouts, arbitrary shortcuts and website
 interaction are not supported chain actions yet. Dated evidence distinguishes
 native tests, observed browser behavior and still-open qualification.

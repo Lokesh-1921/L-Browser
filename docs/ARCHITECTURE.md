@@ -917,3 +917,14 @@ version recovery, stale editor/review refusal, owner teardown and saved definiti
 restart checks have dated bounded evidence in
 `reports/verified/2026-10-27-bounded-command-chains.json`. Broader lifecycle,
 accessibility and expanded action sets remain open.
+
+
+Candidate166 adds `enter_focus` through the existing rail's weak window action.
+Entry sets the native mode true and updates its existing Exit label; it is not a
+toggle or second preference. Availability is checked for all steps before dispatch
+and again at execution. Horizontal layout is refused without starting earlier
+steps or switching the user's layout. Independent value selection fixes the
+non-first-chain iterator invalidation found in165; actual second/third reviews
+and idempotence/recovery/preflight have bounded evidence in the dated166 report.
+Older binaries refuse unsupported action documents and preserve them; no downgrade
+readability guarantee is made. Space/split actions remain unavailable.

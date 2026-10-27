@@ -841,3 +841,18 @@ Private search must expose neither names nor Manage entry. Do not inspect user
 accounts, grant permissions or delete earlier fixtures. Record exact runtime and
 UI limits separately from model/storage test passes. Chain URLs, previous versions
 and all runtime logs/profiles stay outside Git and appearance exports.
+
+
+## Focus chain and multi-chain selection (candidate166)
+
+Keep a first saved chain and add second focus-only and third newtab+enter_focus
+fixtures. Review second/third: all numbered actions must remain after selection.
+The prior iterator failure omitted later actions; never Run an incomplete review.
+Native independent-copy regression must pass before GUI checks.
+
+On a real page, run focus-only explicitly, confirm source/draft/origin and railExit
+label, run again to establish idempotence, then Exit to restore same tabs. Switch
+horizontal through upstream action; third chain must refuse before its first tab
+creation, retaining tab count and draft. Restore original vertical mode. Check
+private exclusion and existing protection-panel opener without changing rules.
+Keep these bounded checks separate from full VoiceOver/split/crash/race coverage.

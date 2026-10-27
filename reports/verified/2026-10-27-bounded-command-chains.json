@@ -39,7 +39,8 @@
     "Space creation, split layout and focus-mode entry are not supported chain actions yet; broader single command registry remains incomplete.",
     "Model tests qualify corrupt/future preference refusal; no raw-profile GUI mutation, full crash/durability/quota/extension/VoiceOver/OS matrix.",
     "No guarantee pages finish loading or a whole chain is atomic. Partial dispatch keeps opened tabs; normal Chromium redirect/download/permission behavior remains.",
-    "All26 product requirements remain partial; no engine pin promotion or public release."
+    "All26 product requirements remain partial; no engine pin promotion or public release.",
+    "Follow-up165 multi-chain check found non-first review selection invalidated its iterator after filtering. Earlier164 UI evidence covered first saved chain only. Repair166 and independent-selection regression plus actual second/third-chain checks are recorded in 2026-10-27-command-chain-focus-selection.json."
   ],
   "privacy": "Only synthetic local fixtures. Raw route counts/logs/screenshots/browser configuration/profiles/builds stay outside Git."
 }
