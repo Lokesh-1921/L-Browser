@@ -808,3 +808,14 @@ and keyboard labels. Private new tabs must not offer this regular notebook.
 Model tests cover v1→v2 current/history preservation, future rejection and malformed
 sources; do not equate those with actual quota/corrupt database/private leakage tests.
 Never commit test notebook contents, browser profiles, URLs or raw storage dumps.
+
+
+## Built-in preset acceptance (candidate161)
+
+Preview Midnight Glass, Cancel and verify the opening native style returns.
+Apply Porcelain and Midnight separately; reload and reopen Customize to verify
+the matching pressed state, native light/dark and accent. Inspect actual frame
+with a real page and site-information entry. Restore opening Crimson and check
+existing notebook/media remain; never imply hidden widgets were deleted. Shared
+model tests check unknown IDs, matching, clone isolation and resolved accent
+contrast; these are not VoiceOver/OS contrast or general wallpaper tests.

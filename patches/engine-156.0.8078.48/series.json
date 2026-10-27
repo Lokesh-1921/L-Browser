@@ -1196,5 +1196,12 @@
     "tree": "77cbaeeea25352207ea3a85aeb046e8caad394b6",
     "sha256": "a6f2cfc2fcb44076f7c8061114d6866add546ce9b73aa7c54360f2a234522183",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0161-shared-appearance-presets.patch",
+    "commit": "d69158319fd4e6cbdd2383e0d32fd1abde0ff418",
+    "tree": "32eab461c429d8e214cf4616275dfc1f7ea38b8e",
+    "sha256": "57732071c8cb2e989eda8164658c30bf787feeb2e5c9841c0a4286485c50ba4a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

@@ -5,41 +5,38 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — source-linked notebook160 verified, checkpoint preparation
+## Live handoff —161 built-in presets verified; checkpoint preparation
 
-- Objective remains full26 brief, native Macarm64/private branch/licenses/profile/
-  Keychain/security/two jobs/no public release.158readerroot4e22944 pushed; prior
- 157QuickPeekroot0578ff4 pushed. No engine pin promotion/full product completion.
-- Native1608be4ca4e74e9132133c72e75959aedd4fb1ebcb7/tree
-  77cbaeeea25352207ea3a85aeb046e8caad394b6 clean/captured159+160patches. One
-  optional explicit source link in existing local notebook, recordv2 with v1 current/
-  history read migration, credential-free bounded HTTP/S, no automatic page reading.
--159 build FAILED7.16s ESLint unnecessary assertion; caught unused start.html copy.
- 160 corrects consumed HTML/styles/lint, no suppressed checks/history rewrite.
- 160 build PASS15steps11.56s,160exactreplay PASS;73 notebook tests,5 refresh and
- 90 existing appearance/private-export tests PASS. Validator PASS.
-- Actual24330ownedquick-peek-134: JavaScript-source Save refused visibly; real source
-  Save+Open preserved exact query/fragment in actual ordinary fixture tab. Unsaved
-  source discard restored saved source/note; reload retained both. Private NTP has
-  no notebook entry. Synchronized dialog screenshot inspected/readable; earlier
-  wrong-window capture excluded from evidence. NormalQuit/guarded restart24628:
-  source/note retained in local notebook. Not a post-restart networking/Keychain pass.
-- Source is manual/one per notebook; auto source capture/per-page library/tags still
-  unfinished. Production model tests cover v1 migration/history; no actual corrupt
-  IndexedDB mutation or broad quota/concurrent migration/downgrade qualification.
-- Ownedapp24628 running on exactquick-peek-134; fixtures11930:53441/16463:53445
-  retained. No builds/tests/replay/download active. Logs ~/project-l-work/logs/
-  engine-156-notebook-source-{159,160}-{build.log,replay.json};160-{launch,restart}.log.
-  Raw stderr engine-port-test-quick-peek-134-_xqurgcp.stderr.log outsideGit. Actual
-  screenshot reports/local/engine-156-product/notebook-source-160-synchronized.png
-  ignored; synthetic notebook content retained locally, not Git/export. Profiles,
-  saved fixture groups/media/history preserved. No credential/signing changes.
-- Root159+160 authoring/test/patch/report/docs awaiting audit+commit/push; latest
-  confirmed rootpush4e22944. Next: audit/push verified notebook milestone, then
-  continue master requirements from existing capability registry (privacy protection
-  licensed production lists/updates, session organization, command chains, widget/
-  capture/accessibility/compatibility still open; do not recreate completed work).
-  Launch only absent after process check:
+- Native Macarm64/private branch/licensing/profiles/Keychain/security/two-job/no
+  release constraints retained. All26 brief unfinished.158readerroot4e22944 and
+ 160source-notebookroot9eeba1f PUSH CONFIRMED; previous157QuickPeek0578ff4 retained.
+- Native161d69158319fd4e6cbdd2383e0d32fd1abde0ff418/tree
+  32eab461c429d8e214cf4616275dfc1f7ea38b8e clean/captured161patch. Adds missing
+  built-in Midnight Glass/Porcelain via shared seven-preset module and existing
+  schema/native preview. Exact pressed state/unknown ID refusal/independent clones.
+  Both new looks use static solid surfaces; no new native glass material claim.
+- Build PASS15steps8.59s/two jobs/native TypeScript+lint;161exact replay PASS;
+ 38 preset/schema/isolation/contrast checks and validator PASS. Actual26513 owned
+  quick-peek-134: Midnight dark/cool preview, Cancel restored Crimson; Porcelain
+  light/iris Apply+reload retained; Midnight Apply+reload retained. Screenshots
+  inspected, native frame and start page readable. After user's NEW local Keychain
+  prompt completion, actual parent fixture rendered under Porcelain. Site info
+  retained true HTTP origin/notsecure statement. Synthetic notebook note/source
+  unchanged; final Crimson/dark selected and original notebook contents preserved.
+- New preset restart/private/OS contrast/VoiceOver matrix not qualified. Existing
+  wallpapers remain independent and can override scene background; no media deletion
+  or note export. Recurrent development Keychain prompting not solved.
+- Ownedapp26513 running exactquick-peek-134; fixtures11930:53441/16463:53445 remain.
+  No build/replay/test/download active. Logs ~/project-l-work/logs/engine-156-presets-
+ 161-{build.log,replay.json,launch.log}; raw stderr engine-port-test-quick-peek-134-
+  zx35f8gt.stderr.log excluded. Screenshots ignored reports/local/engine-156-product/
+  preset-{midnight,porcelain,porcelain-page}-161.png. Profiles/notebook/media/saved
+  fixture groups/history preserved, no signing/credential policy changes.
+- Root161 authoring/module/test/patch/report/status pending audited commit+push;
+  latest confirmed push9eeba1f. Next: finish161 checkpoint, then continue the existing
+  registry's unfinished privacy production-list/update work, sessions/organization,
+  declarative chains, widgets/capture and broader qualification; don't recreate done
+  work. Launch only absent after processprofile inspection:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
 ## Previous checkpoint — repair156 preserved; feature priority accepted

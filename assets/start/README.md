@@ -58,3 +58,8 @@ is separate from native compilation, decoder/storage/GUI and accessibility evide
 
 Original contributions are copyright 2026 Lokesh, all rights reserved. Retained
 Chromium portions and imported Chromium components keep their upstream licenses.
+
+Built-in scene/layout presets share `built_in_presets.ts` and the existing
+appearance schema/native adapter. Midnight Glass and Porcelain currently use
+solid static surfaces; named preset selection never creates a separate store,
+changes notebook contents or deletes local media.

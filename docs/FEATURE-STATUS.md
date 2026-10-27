@@ -402,3 +402,13 @@ unsafe URL rejection have production-model tests. See
 [the evidence](../reports/verified/2026-10-27-notebook-source-link.json). This is
 not automatic page capture or a per-page research library; notes remain outside
 appearance exports and source control.
+
+
+### Built-in appearance presets161 —27 October
+
+Midnight Glass and Porcelain join existing Crimson/Focus/layout presets in one
+shared appearance-definition module. Native frame/start-page preview, Cancel,
+Apply/reload, selected-state matching and notebook preservation have bounded checks.
+Real local webpage/site information under Porcelain was inspected. Both added
+presets use still scenes and solid supported surfaces; no native glass/material
+claim. See [evidence](../reports/verified/2026-10-27-built-in-presets.json).

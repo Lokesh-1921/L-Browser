@@ -8,6 +8,7 @@ import type {VideoAsset} from './local_video.js';
 import {WidgetEditor} from './widget_editor.js';
 import {NotebookView} from './notebook_view.js';
 import {PresetView} from './preset_view.js';
+import {builtInPreset,essentialLayout,matchesBuiltInPreset} from './built_in_presets.js';
 import {resolveAccent} from './appearance_color.js';
 import {FlowScene} from './flow_scene.js';
 import {FocusTimer} from './flow_widgets.js';
@@ -151,7 +152,7 @@ function render(state:Appearance) {
   notebook.setWidgetEnabled(state.showNotebook);
   element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
-    button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
+    button.setAttribute('aria-pressed',String(matchesBuiltInPreset(button.dataset['preset']||'',state)));
   }
   for(const [name,value] of [['scheme',state.colorScheme],['density',state.density],['radius',state.contentRadius]] as const) {
     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach(input=>{ input.checked=Number(input.value)===value; });
@@ -353,18 +354,10 @@ for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['s
 }
 for(const [id,key] of [['visual-style','visualStyle'],['scene-mode','sceneMode'],['scene-quality','sceneQuality']] as const) {element(id).addEventListener('change',()=>void preview({...current,[key]:Number(element<HTMLSelectElement>(id).value)}));}
 element('background-style').addEventListener('change',()=>void preview({...current,backgroundStyle:Number(element<HTMLSelectElement>('background-style').value)}));
-const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWidth:248,
-  sidebarCollapsed:true,showBookmarksBar:false,contentRadius:8,reduceMotion:false};
 element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
-  const name=button.dataset['preset'];
-  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showNotebook:true,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
-    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
-    name==='essential'?{...essentialLayout,showNotebook:false,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
-    name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
-      showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
-    {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
-      showBookmarksBar:false,contentRadius:12,showClock:true,showShortcuts:true,showGreeting:true,backgroundStyle:1};
+  const changes=builtInPreset(button.dataset['preset']||'');
+  if(!changes){return;}
   void preview({...current,...changes}); announce(`${button.querySelector('strong')!.textContent} is previewed. Apply to keep it, or Cancel.`);
 }));
 element('edit-layout').addEventListener('click',async()=>{
