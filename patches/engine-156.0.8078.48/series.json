@@ -1182,5 +1182,19 @@
     "tree": "a97fd0327408df59fdee2366f4f80c43284f088b",
     "sha256": "d4d406767d905a4e0c30137b0bfaa3584de4dc4b1528fdd8231cf1c50d0c49d8",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0159-source-linked-notebook.patch",
+    "commit": "4bf609a811bc624c3e7cf7c5c37d0872300216f5",
+    "tree": "6d840800a568a9cb5cfd3fcfe975c48e275c1a1d",
+    "sha256": "32ba57ff449704c1f59911f122dbced56f6db04ae5e577d2b9fb60a813215631",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0160-notebook-source-resource-integration.patch",
+    "commit": "8be4ca4e74e9132133c72e75959aedd4fb1ebcb7",
+    "tree": "77cbaeeea25352207ea3a85aeb046e8caad394b6",
+    "sha256": "a6f2cfc2fcb44076f7c8061114d6866add546ce9b73aa7c54360f2a234522183",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

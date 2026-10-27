@@ -793,3 +793,18 @@ private window with the native private indicator retained. Existing typography
 controls are upstream, with separate earlier evidence; do not infer speech/voice
 availability, universal extraction, offline saving or broad privacy qualification.
 A build or panel containing only a pending old page is not a loaded-fixture pass.
+
+
+## Notebook source link acceptance (candidate160)
+
+Use only an owned disposable regular profile. Preserve existing note/tasks and
+versions. Enable the existing Local notebook widget only if hidden. Reject a
+JavaScript/credential-bearing source without saving; enter an ordinary local
+fixture HTTP URL with query/fragment and synthetic note, Save, then explicitly
+Open saved source. Verify actual exact URL/content in a normal tab, no iframe.
+Change source without saving; Close must warn and Close without saving must restore
+the saved link/note. Reload and normal restart must retain them. Inspect the dialog
+and keyboard labels. Private new tabs must not offer this regular notebook.
+Model tests cover v1→v2 current/history preservation, future rejection and malformed
+sources; do not equate those with actual quota/corrupt database/private leakage tests.
+Never commit test notebook contents, browser profiles, URLs or raw storage dumps.

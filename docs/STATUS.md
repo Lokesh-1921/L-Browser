@@ -5,31 +5,41 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —158 reader command verified, checkpoint preparation
+## Live handoff — source-linked notebook160 verified, checkpoint preparation
 
-- Objective/constraints unchanged: all26 master sections unfinished, native Macarm64,
-  private redesign branch/licenses/profile/Keychain/security retained, two jobs,
-  no release/pin promotion.157 Quick Peek live source split pushed0578ff4.
-- Native158981d2173c9c9d8d58b48278ee30c3acd01c87bd9/tree
-  a97fd0327408df59fdee2366f4f80c43284f088b clean/captured158patch. Missing reader
-  action added to existing registry via upstream handler, not duplicate reader.
-  Build PASS3steps17.19s/two jobs;158 exact replay PASS; validator PASS.
-- After user local Keychain completion, actual20786 ownedquick-peek-134 loaded
-  fixture. Normal/private search `reader mode`+Return displayed native extracted
-  fixture headings/paragraphs/links with original address and Incognito retained.
-  Close returned original draft and input focus in both contexts. Actual private
-  reader screenshot inspected. No general extraction/read-aloud/VoiceOver claim.
-- Logs ~/project-l-work/logs/engine-156-reader-command-158-{build.log,replay.json,
-  launch.log}; raw stderr engine-port-test-quick-peek-134-o0cjneez.stderr.log and
-  bounded sample remain outsideGit. Screenshots ignored reports/local/engine-156-
-  product/reader-command-private-158.png. Recurrent development Keychain prompts
-  remain unresolved; no credential/export/bypass. App20786 +fixtures11930:53441/
-  16463:53445 running, no build/test/replay/download active. Preserve saved groups,
-  owned test windows and real user profiles; no history cleared.
--158 root patch/series/report/status/testing/inventory audit pending commit/push;
-  prior157root0578ff4 confirmed pushed. Next: audit/stage/commit/push158, continue
-  independent unfinished capability (inspect existing source-linked notebook next).
-  Launch ONLY if absent after exact process check:
+- Objective remains full26 brief, native Macarm64/private branch/licenses/profile/
+  Keychain/security/two jobs/no public release.158readerroot4e22944 pushed; prior
+ 157QuickPeekroot0578ff4 pushed. No engine pin promotion/full product completion.
+- Native1608be4ca4e74e9132133c72e75959aedd4fb1ebcb7/tree
+  77cbaeeea25352207ea3a85aeb046e8caad394b6 clean/captured159+160patches. One
+  optional explicit source link in existing local notebook, recordv2 with v1 current/
+  history read migration, credential-free bounded HTTP/S, no automatic page reading.
+-159 build FAILED7.16s ESLint unnecessary assertion; caught unused start.html copy.
+ 160 corrects consumed HTML/styles/lint, no suppressed checks/history rewrite.
+ 160 build PASS15steps11.56s,160exactreplay PASS;73 notebook tests,5 refresh and
+ 90 existing appearance/private-export tests PASS. Validator PASS.
+- Actual24330ownedquick-peek-134: JavaScript-source Save refused visibly; real source
+  Save+Open preserved exact query/fragment in actual ordinary fixture tab. Unsaved
+  source discard restored saved source/note; reload retained both. Private NTP has
+  no notebook entry. Synchronized dialog screenshot inspected/readable; earlier
+  wrong-window capture excluded from evidence. NormalQuit/guarded restart24628:
+  source/note retained in local notebook. Not a post-restart networking/Keychain pass.
+- Source is manual/one per notebook; auto source capture/per-page library/tags still
+  unfinished. Production model tests cover v1 migration/history; no actual corrupt
+  IndexedDB mutation or broad quota/concurrent migration/downgrade qualification.
+- Ownedapp24628 running on exactquick-peek-134; fixtures11930:53441/16463:53445
+  retained. No builds/tests/replay/download active. Logs ~/project-l-work/logs/
+  engine-156-notebook-source-{159,160}-{build.log,replay.json};160-{launch,restart}.log.
+  Raw stderr engine-port-test-quick-peek-134-_xqurgcp.stderr.log outsideGit. Actual
+  screenshot reports/local/engine-156-product/notebook-source-160-synchronized.png
+  ignored; synthetic notebook content retained locally, not Git/export. Profiles,
+  saved fixture groups/media/history preserved. No credential/signing changes.
+- Root159+160 authoring/test/patch/report/docs awaiting audit+commit/push; latest
+  confirmed rootpush4e22944. Next: audit/push verified notebook milestone, then
+  continue master requirements from existing capability registry (privacy protection
+  licensed production lists/updates, session organization, command chains, widget/
+  capture/accessibility/compatibility still open; do not recreate completed work).
+  Launch only absent after process check:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
 ## Previous checkpoint — repair156 preserved; feature priority accepted

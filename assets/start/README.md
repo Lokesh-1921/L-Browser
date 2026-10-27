@@ -35,7 +35,11 @@ VP8/VP9 coverage; no proprietary codec or arbitrary local-file-reading claim.
 
 The production scene, widget layout/editor, local-media and notebook modules are
 separate authoring files. Notebook contents use a versioned, transactional profile
-store with conflict detection and eight previous versions; they are never theme
+store with conflict detection and eight previous versions. Notebook record v2 adds
+one optional, validated HTTP/HTTPS source link; reading v1 migrates current and
+history in memory without writing until an explicit edit/save. Unknown versions
+are refused. Old binaries cannot read v2, so this is not a downgrade guarantee.
+Source links are private notebook data, opened only by an explicit click; they are never theme
 exports or Git inputs. Normal/private access and complete storage/OS qualification
 are described in the dated evidence, not established by a Node test.
 

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "local_notebook_source_link",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "8be4ca4e74e9132133c72e75959aedd4fb1ebcb7",
+  "native_tree": "77cbaeeea25352207ea3a85aeb046e8caad394b6",
+  "patch_count": 160,
+  "series_sha256": "1cebdba93b680cfb7ead498255dbd113c3c6ec2f67e7188b8549df639c6bdff9",
+  "implementation": "One optional user-entered HTTP/HTTPS source link in existing transactional notebook content. Record v2, read-only v1 normalization preserving history, explicit save/open, rel=noopener noreferrer, display actual saved origin. No new backend, auto page reading, source prefetch, appearance export or privileged file API.",
+  "automated": {
+    "notebook_model": "73 PASS total, including 23 added source/migration cases",
+    "refresh_lifecycle": "5 PASS unchanged production retirement/order regressions",
+    "appearance_export_schema": "90 PASS existing schema/private-export checks",
+    "failed_build159": "FAILED7.16s native ESLint unnecessary type assertion; caught unused HTML authoring filename. Fixed by160 without disabling checks.",
+    "build160": "PASS15steps11.56s,two jobs, native TypeScript/lint/GN checks",
+    "replay160": "160 exact tree PASS",
+    "validator": "PASS"
+  },
+  "observed": {
+    "initial": "Existing notebook hidden in disposable profile; enabled via existing Customize Widgets and Apply. Empty notebook opened without losing other data.",
+    "invalid_source": "javascript source refused Save with visible HTTP/HTTPS credential-free explanation; draft retained.",
+    "save_open": "Explicit Save persisted synthetic note and HTTP fixture source. Saved-source link showed actual origin; click created ordinary real tab with full expected query and fragment, fixture rendered.",
+    "cancel": "Unsaved different source triggered explicit unsaved warning; Close without saving and reopen restored prior saved source/note.",
+    "reload": "Internal page reload retained both saved source and note.",
+    "restart": "Normal Quit and guarded restart of same candidate/profile retained source and note in notebook. This local store pass does not establish post-restart networking/Keychain readiness.",
+    "private": "Private new tab retained upstream private page and no notebook entry. No private notebook content saved; broader private storage boundary is separately qualified.",
+    "visual": "Synchronized actual AX/screenshot inspected: full-width source field, saved origin link, note, Save and recovery controls readable within dialog. First unsynchronized capture selected different window and is NOT visual evidence."
+  },
+  "limitations": [
+    "Single source per existing notebook, manually pasted; no automatic current-page capture, page selection extraction, per-page note library, tags, captures, offline archive or cloud sync.",
+    "v1 migration/history tested with production model fixtures; no malformed actual IndexedDB mutation via UI. Storage corruption/quota/concurrent migration/older-binary downgrade matrix remains open.",
+    "No claim that all26 sections or accessibility/Keychain/release gates are complete."
+  ],
+  "privacy": "All runtime inputs synthetic local fixture data. Notes/source URLs/history/media/profiles/logs/screenshots/builds excluded from Git; record is not encrypted by this feature and remains subject to profile/site-data storage protections."
+}
