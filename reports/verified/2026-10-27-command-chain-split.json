@@ -1,0 +1,40 @@
+{
+  "feature": "command-chain split_opened_urls",
+  "candidate": "156.0.8078.48",
+  "native_head": "e6638ae2a55ae26df9af2315db203a155c3810de",
+  "build": {
+    "result": "passed",
+    "steps": 8,
+    "seconds": 33.25,
+    "jobs": 2
+  },
+  "automated": [
+    "16 focused native tests passed in 7ms",
+    "169 ordered patches replay exactly to b41df96331cedb18261d946cb2cb6973630be419",
+    "project validator passed"
+  ],
+  "observed": [
+    "Saved fourth synthetic chain without execution; prior three definitions retained",
+    "Fourth-chain numbered review contained both full URLs and split action",
+    "Explicit Run dispatched 3 of 3; both fixture pages rendered in native side-by-side split; original tab retained",
+    "Focusing left input updated address and native active-pane label",
+    "Native Separate Views retained both tabs and typed left draft",
+    "Original tab retained original URL independently",
+    "Actual Incognito command query excluded saved chain; private test window closed"
+  ],
+  "screenshots": [
+    "local ignored command-chain-split-169.png inspected: both real pages, native divider, original tab and focus field visible"
+  ],
+  "not_qualified": [
+    "full VoiceOver",
+    "extension and permission interactions for chain-created split",
+    "concurrent teardown/redirect/crash matrix",
+    "restart persistence of split organization",
+    "performance comparison"
+  ],
+  "failures_preserved": [
+    "167 WeakPtr comparison compile failure repaired168",
+    "168 exhaustive metrics switch failure repaired169"
+  ],
+  "privacy": "Synthetic fixture only; no profile data or imported user media included"
+}

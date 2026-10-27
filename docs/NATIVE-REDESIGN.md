@@ -418,3 +418,19 @@ the original window becomes unavailable, dispatch stops and keeps existing work.
 Space creation, split layouts, arbitrary shortcuts and website
 interaction are not supported chain actions yet. Dated evidence distinguishes
 native tests, observed browser behavior and still-open qualification.
+
+### Command-chain split integration (candidate169, bounded runtime verified)
+
+The pending `split_opened_urls` action pairs the last two pages opened by earlier
+`open_url` actions in the same run. It uses Chromium's tab/split model and native
+side-by-side layout, retaining existing tabs. The schema requires two earlier URL
+steps and allows at most one split action. New-tab placeholders do not qualify.
+
+The adapter refuses destroyed, moved, cross-profile, pinned, already-split or
+incompatibly grouped pages. It records actual navigation outputs rather than
+inferring page ownership from active selection. Partial work stays open on refusal.
+Compiler failures and repairs are recorded in STATUS. Sixteen native tests,
+169 exact replay and product build passed. Actual fourth-chain Run rendered both
+pages in native split, preserved the original tab, updated the focused address,
+and retained a typed draft through Separate Views. Private search excluded it.
+Broader split permissions, extensions, fullscreen and crash coverage is unchanged.

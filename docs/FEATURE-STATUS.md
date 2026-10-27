@@ -441,3 +441,18 @@ checks, with15 native tests including independent-copy regression.
 [Evidence](../reports/verified/2026-10-27-command-chain-focus-selection.json).
 **Next:** scoped native split action using only pages created by that chain; broad
 VoiceOver/crash/race and whole-product requirements remain unfinished.
+
+### COMMAND-CHAIN-03 — split pages opened by the current run169
+
+**Status:** verified in bounded scope. Benefits: open a chosen pair of URLs
+in native side-by-side split without replacing existing pages. Depends on native
+navigation outputs, exact regular-profile owner and Chromium split/tab model.
+Schema requires two earlier URL actions and at most one split; pinned, moved,
+destroyed, cross-profile and already-split pages are refused. No page scripting.
+Acceptance: review/save performs no navigation; explicit Run pairs only its own
+two pages, retains original tabs, supports native separation and correct focus.
+Evidence:16 focused tests,169 exact replay, validator and product build pass.
+Actual fourth-chain Run paired its own two pages, retained original tab, updated
+focused address and retained draft through separation; Incognito query excluded it.
+[Evidence](../reports/verified/2026-10-27-command-chain-split.json).
+**Next:** bounded space actions and broader lifecycle/permission qualification.

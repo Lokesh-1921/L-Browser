@@ -1,0 +1,25 @@
+From e6638ae2a55ae26df9af2315db203a155c3810de Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 23:33:16 +0530
+Subject: [PATCH] Handle command chain split source in native metrics mapping
+
+---
+ chrome/browser/ui/tabs/split_tab_metrics.cc | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/chrome/browser/ui/tabs/split_tab_metrics.cc b/chrome/browser/ui/tabs/split_tab_metrics.cc
+index d2d3a1db11..11efe63b32 100644
+--- a/chrome/browser/ui/tabs/split_tab_metrics.cc
++++ b/chrome/browser/ui/tabs/split_tab_metrics.cc
+@@ -54,6 +54,8 @@ std::string_view GetMetricsSuffixForSource(SplitTabCreatedSource source) {
+       return "LinkClick";
+     case SplitTabCreatedSource::kMacMenuBar:
+       return "MacMenuBar";
++    case SplitTabCreatedSource::kLBrowserCommandChain:
++      return "LBrowserCommandChain";
+   }
+ }
+ 
+-- 
+2.54.0 (Apple Git-157)
+

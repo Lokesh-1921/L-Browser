@@ -1,0 +1,310 @@
+From 005390d1088098f9fe5ebb474ba19b5345e68c65 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 23:28:41 +0530
+Subject: [PATCH] Split only URL pages opened by the current command chain
+
+---
+ chrome/browser/ui/BUILD.gn                    |  2 +
+ chrome/browser/ui/tabs/split_tab_metrics.h    |  3 +-
+ .../ui/views/frame/l_browser_chain_split.cc   | 71 +++++++++++++++++++
+ .../ui/views/frame/l_browser_chain_split.h    | 18 +++++
+ .../ui/views/frame/l_browser_chains_view.cc   | 37 ++++++++--
+ project_l/command_chains.cc                   |  7 ++
+ project_l/command_chains_unittest.cc          | 17 +++++
+ .../metrics/histograms/metadata/tab/enums.xml |  1 +
+ 8 files changed, 151 insertions(+), 5 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_chain_split.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_chain_split.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index a899f0b7a0..dfd084fc5b 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3551,6 +3551,8 @@ static_library("ui") {
+       "views/frame/l_browser_commands_view.cc",
+       "views/frame/l_browser_chains_view.cc",
+       "views/frame/l_browser_chains_view.h",
++      "views/frame/l_browser_chain_split.cc",
++      "views/frame/l_browser_chain_split.h",
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_link_review.cc",
+       "views/frame/l_browser_link_review.h",
+diff --git a/chrome/browser/ui/tabs/split_tab_metrics.h b/chrome/browser/ui/tabs/split_tab_metrics.h
+index 73121885de..43582ecaad 100644
+--- a/chrome/browser/ui/tabs/split_tab_metrics.h
++++ b/chrome/browser/ui/tabs/split_tab_metrics.h
+@@ -30,7 +30,8 @@ enum class SplitTabCreatedSource {
+   kNewTabButton = 10,
+   kLinkClick = 11,
+   kMacMenuBar = 12,
+-  kMaxValue = kMacMenuBar
++  kLBrowserCommandChain = 13,
++  kMaxValue = kLBrowserCommandChain
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/tab/enums.xml:SplitTabCreatedSource)
+ 
+diff --git a/chrome/browser/ui/views/frame/l_browser_chain_split.cc b/chrome/browser/ui/views/frame/l_browser_chain_split.cc
+new file mode 100644
+index 0000000000..1f05e2bca4
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_chain_split.cc
+@@ -0,0 +1,71 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_chain_split.h"
++
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/tabs/split_tab_metrics.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "components/split_tabs/split_tab_visual_data.h"
++#include "content/public/browser/web_contents.h"
++#include "ui/base/base_window.h"
++#include "url/gurl.h"
++bool SplitLBrowserChainOpenedPages(
++    BrowserWindowInterface* owner,
++    const std::vector<base::WeakPtr<content::WebContents>>& opened) {
++  if (!owner || owner->IsDeleteScheduled() ||
++      owner->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
++      owner->GetProfile()->IsOffTheRecord() ||
++      owner->GetProfile()->IsGuestSession() || opened.size() < 2 ||
++      opened.size() > 8 ||
++      !chrome::IsCommandEnabled(owner, IDC_NEW_SPLIT_TAB)) {
++    return false;
++  }
++  auto a = opened[opened.size() - 2], b = opened.back();
++  if (!a || !b || a == b || a->IsBeingDestroyed() || b->IsBeingDestroyed() ||
++      a->GetBrowserContext() != owner->GetProfile() ||
++      b->GetBrowserContext() != owner->GetProfile() ||
++      !a->GetVisibleURL().SchemeIsHTTPOrHTTPS() ||
++      !b->GetVisibleURL().SchemeIsHTTPOrHTTPS()) {
++    return false;
++  }
++  auto* model = owner->GetTabStripModel();
++  const int first = model->GetIndexOfWebContents(a.get()),
++            second = model->GetIndexOfWebContents(b.get());
++  if (!model->ContainsIndex(first) || !model->ContainsIndex(second) ||
++      first == second || model->IsTabPinned(first) ||
++      model->IsTabPinned(second) || model->GetSplitForTab(first) ||
++      model->GetSplitForTab(second) ||
++      model->GetTabGroupForTab(first) != model->GetTabGroupForTab(second)) {
++    return false;
++  }
++  auto target = owner->GetWeakPtr();
++  model->AddToNewSplit(
++      {first, second},
++      split_tabs::SplitTabVisualData(split_tabs::SplitTabLayout::kSideBySide),
++      split_tabs::SplitTabCreatedSource::kLBrowserCommandChain);
++  if (!target || target->IsDeleteScheduled() || !a || !b) {
++    return false;
++  }
++  auto* live = target->GetTabStripModel();
++  const int x = live->GetIndexOfWebContents(a.get()),
++            y = live->GetIndexOfWebContents(b.get());
++  if (!live->ContainsIndex(x) || !live->ContainsIndex(y) ||
++      !live->GetSplitForTab(x) ||
++      live->GetSplitForTab(x) != live->GetSplitForTab(y)) {
++    return false;
++  }
++  live->ActivateTabAt(y);
++  if (!target || target->IsDeleteScheduled() || !b) {
++    return false;
++  }
++  target->GetWindow()->Activate();
++  if (!target || target->IsDeleteScheduled() || !b ||
++      !target->GetTabStripModel()->ContainsIndex(
++          target->GetTabStripModel()->GetIndexOfWebContents(b.get()))) {
++    return false;
++  }
++  b->Focus();
++  return true;
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_chain_split.h b/chrome/browser/ui/views/frame/l_browser_chain_split.h
+new file mode 100644
+index 0000000000..6013db571d
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_chain_split.h
+@@ -0,0 +1,18 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_CHAIN_SPLIT_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_CHAIN_SPLIT_H_
++#include <vector>
++
++#include "base/memory/weak_ptr.h"
++class BrowserWindowInterface;
++namespace content {
++class WebContents;
++}
++// Input is the current run's navigator output, never active-tab guesses. Split
++// only the final two live, same-owner, unpinned, un-split, same-group web
++// pages. Failure keeps pages and layout; native reordering is used only on
++// success.
++bool SplitLBrowserChainOpenedPages(
++    BrowserWindowInterface* owner,
++    const std::vector<base::WeakPtr<content::WebContents>>& opened);
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+index 1299cca8e7..cce5b1578d 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chains_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -20,7 +20,9 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_chain_split.h"
+ #include "chrome/browser/ui/views/frame/l_browser_rail_view.h"
++#include "content/public/browser/web_contents.h"
+ #include "project_l/command_chains.h"
+ #include "ui/base/class_property.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -57,6 +59,8 @@ std::u16string ReviewText(const l_browser::CommandChain& chain) {
+       text += u"Open new tab · " +
+               base::UTF8ToUTF16(url::Origin::Create(destination).Serialize()) +
+               u"\n" + base::UTF8ToUTF16(destination.spec());
++    } else if (step.action == "split_opened_urls") {
++      text += u"Split the last two URL tabs opened by this chain";
+     } else if (step.action == "enter_focus") {
+       text += u"Enter focus mode (vertical tabs)";
+     } else {
+@@ -83,7 +87,8 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     auto* help = body->AddChildView(std::make_unique<views::Label>(
+         name_.empty()
+             ? u"Up to 8 named chains, 8 steps each. Actions: new_tab, open_url "
+-              u"(with url), focus_address, enter_focus (vertical tabs). Save "
++              u"(with url), focus_address, enter_focus (vertical tabs), "
++              u"split_opened_urls (after two URL steps). Save "
+               u"never runs a chain. URLs stay "
+               u"in this profile, outside theme exports. Run from Commands and "
+               u"review first."
+@@ -193,7 +198,8 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+           u"Invalid version1 chain JSON. Use distinct visible names, up to 8 "
+           u"chains/8 actions, and explicit HTTP/HTTPS URLs without "
+           u"credentials. Unknown fields, actions and duplicate keys are "
+-          u"refused.");
++          u"refused. split_opened_urls needs two earlier URL steps; at most "
++          u"one split per chain.");
+       return;
+     }
+     if (name_.empty()) {
+@@ -221,8 +227,9 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     // Check layout-sensitive entry before any step opens a page. Never switch
+     // the user's tab layout to make an unsupported focus action work.
+     for (const auto& step : doc->chains[0].steps) {
+-      const int id =
+-          step.action == "focus_address" ? IDC_FOCUS_LOCATION : IDC_NEW_TAB;
++      const int id = step.action == "focus_address"       ? IDC_FOCUS_LOCATION
++                     : step.action == "split_opened_urls" ? IDC_NEW_SPLIT_TAB
++                                                          : IDC_NEW_TAB;
+       if (step.action == "enter_focus"
+               ? !CanEnterLBrowserFocusMode(
+                     BrowserView::GetBrowserViewForBrowser(owner_.get()))
+@@ -238,11 +245,19 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     auto owner = owner_;
+     auto* profile = owner->GetProfile();
+     size_t dispatched = 0;
++    std::vector<base::WeakPtr<content::WebContents>> opened_urls;
+     for (const auto& step : doc->chains[0].steps) {
+       if (!owner || owner->IsDeleteScheduled() ||
+           owner->GetProfile() != profile || profile->IsOffTheRecord()) {
+         break;
+       }
++      if (step.action == "split_opened_urls") {
++        if (!SplitLBrowserChainOpenedPages(owner.get(), opened_urls)) {
++          break;
++        }
++        ++dispatched;
++        continue;
++      }
+       if (step.action == "enter_focus") {
+         if (!EnterLBrowserFocusMode(
+                 BrowserView::GetBrowserViewForBrowser(owner.get()))) {
+@@ -262,6 +277,20 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+         params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+         params.user_gesture = true;
+         Navigate(&params);
++        ++dispatched;
++        // Native output identifies the exact new page. Never infer it from
++        // active selection, which observers/extensions can change.
++        if (!owner || owner->IsDeleteScheduled() ||
++            params.browser != owner.get() ||
++            !params.navigated_or_inserted_contents) {
++          break;
++        }
++        auto page = params.navigated_or_inserted_contents->GetWeakPtr();
++        if (!page || page->GetBrowserContext() != profile) {
++          break;
++        }
++        opened_urls.push_back(std::move(page));
++        continue;
+       } else {
+         chrome::ExecuteCommand(owner.get(), id);
+       }
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+index c3f468aaa8..09b38b0783 100644
+--- a/project_l/command_chains.cc
++++ b/project_l/command_chains.cc
+@@ -100,6 +100,8 @@ std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
+     }
+     CommandChain result{*name, {}};
+     members += 2;
++    size_t opened_urls = 0;
++    bool used_split = false;
+     for (const auto& item : *steps) {
+       const auto* step = item.GetIfDict();
+       if (!step) {
+@@ -115,6 +117,11 @@ std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
+           return std::nullopt;
+         }
+         members += 2;
++        ++opened_urls;
++      } else if (*action == "split_opened_urls" && step->size() == 1 &&
++                 opened_urls >= 2 && !used_split) {
++        used_split = true;
++        ++members;
+       } else if ((*action == "new_tab" || *action == "focus_address" ||
+                   *action == "enter_focus") &&
+                  step->size() == 1) {
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+index c35f699edd..bd2b739eb2 100644
+--- a/project_l/command_chains_unittest.cc
++++ b/project_l/command_chains_unittest.cc
+@@ -42,6 +42,23 @@ TEST(CommandChains, LaterSelectionSurvivesFilteringAndSourceDestruction) {
+   }
+   EXPECT_FALSE(FindCommandChain(library, "Missing"));
+ }
++TEST(CommandChains, SplitRequiresTwoEarlierURLStepsAndOnlyOneSplit) {
++  CommandChain chain{"Pair",
++                     {{"open_url", "https://example.test/a"},
++                      {"open_url", "https://example.test/b"},
++                      {"split_opened_urls", ""},
++                      {"enter_focus", ""}}};
++  EXPECT_TRUE(WriteChainDocument({{chain}}));
++  chain.steps.push_back({"split_opened_urls", ""});
++  EXPECT_FALSE(WriteChainDocument({{chain}}));
++  EXPECT_FALSE(WriteChainDocument({{{"Bad", {{"split_opened_urls", ""}}}}}));
++  EXPECT_FALSE(WriteChainDocument(
++      {{{"Bad",
++         {{"new_tab", ""}, {"new_tab", ""}, {"split_opened_urls", ""}}}}}));
++  EXPECT_FALSE(WriteChainDocument({{{"Bad",
++                                     {{"open_url", "https://example.test/"},
++                                      {"split_opened_urls", ""}}}}}));
++}
+ TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
+   for (auto action : {"shell", "javascript", "close_tab", "clear_data",
+                       "download", "reader_mode"}) {
+diff --git a/tools/metrics/histograms/metadata/tab/enums.xml b/tools/metrics/histograms/metadata/tab/enums.xml
+index 9b55e51a3b..ec0dff7861 100644
+--- a/tools/metrics/histograms/metadata/tab/enums.xml
++++ b/tools/metrics/histograms/metadata/tab/enums.xml
+@@ -367,6 +367,7 @@ chromium-metrics-reviews@google.com.
+   <int value="10" label="New tab button"/>
+   <int value="11" label="Link click shortcut"/>
+   <int value="12" label="Mac menu bar"/>
++  <int value="13" label="L Browser command chain"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//chrome/browser/ui/tabs/split_tab_metrics.h:SplitTabCreatedSource) -->
+-- 
+2.54.0 (Apple Git-157)
+

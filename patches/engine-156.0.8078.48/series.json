@@ -1238,5 +1238,26 @@
     "tree": "aa694b037c0ccfb718ac764f0e2ff4f31cf217f9",
     "sha256": "96a3eaedf4bed7ca61ec42e2e3eda836dad76bf6c69c55704b99c5a39e4f6ad0",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0167-command-chain-created-url-split.patch",
+    "commit": "005390d1088098f9fe5ebb474ba19b5345e68c65",
+    "tree": "cd31b9bc877555536b5e761b1a2ace0b6cbc0e1f",
+    "sha256": "1ec6bf738a5e2983917e5666f803ee779c31837e14c940f1e65886f611977aab",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0168-command-chain-page-identity-build.patch",
+    "commit": "716cd6e26fea762f2492011b70b95fec4beca9f7",
+    "tree": "8854a302280dba4ccf0295a191f304edc809f0e4",
+    "sha256": "cf7fe400aba4d06a711de2e30052f74bc96b7d145faea3149b4412ed60d5d151",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0169-command-chain-split-source-mapping.patch",
+    "commit": "e6638ae2a55ae26df9af2315db203a155c3810de",
+    "tree": "b41df96331cedb18261d946cb2cb6973630be419",
+    "sha256": "b1e1956ce5ac6a1974fdb70a46c499ab15123a4c4529a6da97ab4158402bc415",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
