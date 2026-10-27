@@ -8,7 +8,7 @@ have compiled and received the bounded runtime checks below. No public release.
 ## Live handoff — Xcode repaired;154 build and156 popup checks passed
 
 - Continue all26 sections/current private branch, Macarm64/two jobs, no release/
-  promotion/license/Keychain/data/security changes. Root623a0fb prior push.
+  promotion/license/Keychain/data/security changes. Root916d8b8 PUSH CONFIRMED.
 - User reported Xcode setup complete; recheck still69. Actual Xcode dialog showed
   required system-wide components. Native Install→waiting→Welcome observed; no
   license accepted/password entered by agent. First-launch0/preflight PASS.
@@ -31,14 +31,19 @@ have compiled and received the bounded runtime checks below. No public release.
 - Real popup captures inspected (normal/narrow readable/focus/no clipping), stacked
   page shows actual retained documents/origin. Popup crop limits absolute anchoring
   proof. Screenshots stay ignored reports/local/engine-156-product/extension-156-*.
-- Root pending checkpoint: preflight diagnostic/test, dated extension156 report,
-  fixture official references, inventory/status. Review/commit/push next, then
-  continue real tab multiselection/window movement with only two new fixture tabs.
-  Other master gaps remain in FEATURE-STATUS; do not rebuild working code merely
-  for documentation/runtime qualification.
-- Running: ownedapp8838; loopback split fixtures8271:53441,8272:53442. No build/
-  tests/download active. New Orchard/Harbor notes synthetic; keep state for next
-  check. Original tabs retained; temporary private window closed.
+- Extension156/preflight milestone916d8b8 pushed privately;180 project tests and
+  validator passed. New tab qualification: Shift selected only two fixtures;
+  plural context move to new window and separate owned existing target retained
+  both actual inputs. Multi-pin/unpin retained data/visual order. AX enumeration
+  differed from visual order; actual VoiceOver order remains open, no blind rewrite.
+  All newly created fixture/target tabs closed normally; original windows retained.
+- Tab lifecycle report/inventory checkpoint pending review/commit/push. Next small
+  implementation: expose existing native browser-wide Task Manager in command
+  search, clearly scoped/all-windows and regular-only; inspect command enablement
+  and privacy boundary before editing. No duplicate resource meter/limit sliders.
+- Running: ownedapp8838 on retained test start window. Both loopback servers
+ 8271/8272 stopped by SIGINT after exact owned commands verified. No build/test/
+  download active. Extension removed/private window closed/new fixture tabs closed.
 - Logs ~/project-l-work/logs/: engine-156-xcode-setup-{recheck,ready}.json,
   engine-156-reviewed-target-154-product-retry.log,
   engine-156-xcode-preflight-{tests,root-tests}.log,
