@@ -826,3 +826,17 @@ ownership before ShowSiteSettings. Only regularHTTP/S credential-free committed
 URLs qualify. No URL path/query/fragment is passed as a permission origin; no new
 permission store, data remover or silent reset is introduced. These routes improve
 review discoverability; they do not complete the custom privacy-reset requirement.
+
+## Reviewed-site lifecycle regression boundary —27 October
+
+Patch153 moves the command adapter's passive snapshot into `ReviewedSiteTarget`.
+The only captured state is weak WebContents, WeakDocumentPtr and canonical origin.
+Capture/Resolve require the exact live non-OTR BrowserContext and credential-free
+HTTP/S; Resolve also requires the original document to remain primary. Window
+ownership stays in the native adapter and is looked up immediately before opening
+upstream settings. A closed tab never falls back to reopening a saved URL; a
+same-origin reload invalidates review while a same-document fragment may retain it.
+There is no observer/timer/persistence or new permission grant. Seven tests exercise
+real WebContents/document lifecycle in Chromium's content harness; they do not
+constitute live renderer, window-drag, sensor or accessibility qualification.
+The current integrated-app acceptance state is in STATUS and the dated report.

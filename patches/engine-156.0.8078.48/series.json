@@ -1140,5 +1140,12 @@
     "tree": "99b9125f8632209e2234f952dff03e5346865753",
     "sha256": "751f0ed4169abf0eca02065d7e1147c6b239f71d6c029942e344ed9bb7238d85",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0153-tested-reviewed-document-target.patch",
+    "commit": "9f8b249a753b19a3716b05b44722509424434f92",
+    "tree": "d247257406628ba83672e73a1aec1b424f444d63",
+    "sha256": "4076a3757ed80681e9a60fe2409fc39986bf6566e2ae74ba48b7bc7f604bf47a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

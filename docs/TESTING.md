@@ -702,3 +702,42 @@ Before UI binding after launch, wait for launcher exit0 and verify exact owned
 --user-data-dir process arguments; selecting a not-yet-running app can open its
 regular profile. After screenshot capture, reread current focus before keyboard
 execution. Never reinterpret an input-dismissed popup as a completed action.
+
+## Permission reset/private denial and reviewed-tab races
+
+Use the owned53445 fixture only; record initial Location value and restore it.
+Do not grant location. Block→Ask→reload→explicit request→NeverAllow should prompt
+with correct origin, deny and restoreBlock. Private may inherit restrictive normal
+settings. For private-only override testing, use normalAsk, deny privately, close
+that private session, verify normalAsk unaffected and a fresh private session asks
+again; finally restore original normalBlock and reopen settings to confirm it.
+This tests reset/re-prompt/denial isolation, not revocation of previously granted
+sensor access. Avoid ResetAll and preserve other origins.
+
+For closed-tab review, create a new disposable tab; open custom network rules,
+then nativeFileCloseTab and RefreshCount. It must refuse the now-dead reviewed
+document without referring to the newly selected tab. For movement, move only a
+new fixture tab to a new window, verify actual one-tab ownership/page, then review
+its exact origin. Native menus/popup AX indices can expire between calls; use a
+fresh snapshot, verify resulting state, and do not count input attempts as passes.
+The timed `/review-race` fixture is a control for actual document replacement;
+internal guard execution requires separate native lifecycle evidence.
+
+## Focused reviewed-site native tests
+
+In the pinned Chromium source tree with its documented pinned depot_tools
+build environment, the executed target commands are:
+
+```sh
+gn gen out/UpstreamArm64-156.0.8078.48 --fail-on-unused-args
+gn check out/UpstreamArm64-156.0.8078.48 //project_l:reviewed_site_target_tests
+autoninja -C out/UpstreamArm64-156.0.8078.48 -j2 reviewed_site_target_tests
+out/UpstreamArm64-156.0.8078.48/reviewed_site_target_tests --test-launcher-jobs=1
+```
+
+First build includes substantial content-test support; it is not another engine
+checkout. Preserve these incremental outputs. The first attempt caught required
+out-of-line lifecycle declarations; fixing them retained compiler analysis. Seven
+cases cover origin/context, new documents (including same-address reload), fragment
+navigation, destruction/replacement, unsupported URLs and OTR admission. These
+harness checks are separate from the dated live permission/window observations.

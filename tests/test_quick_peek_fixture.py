@@ -40,7 +40,7 @@ class QuickPeekFixtureTests(unittest.TestCase):
         counts = json.loads(body)
         self.assertGreaterEqual(counts['/destination'], 1)
         self.assertNotIn(b'private-draft', body)
-        self.assertTrue(set(counts).issubset({*fixture.FILES, '/second', '/popup', '/redirect', '/download'}))
+        self.assertTrue(set(counts).issubset({*fixture.FILES, '/second', '/popup', '/redirect', '/download', '/review-race'}))
     def test_unknown_paths_traversal_and_nonlocal_hosts_refused(self):
         for path in ['/unknown', '/../AGENTS.md', '/%2e%2e/AGENTS.md']:
             self.assertEqual(self.request(path)[0], 404)
@@ -49,6 +49,14 @@ class QuickPeekFixtureTests(unittest.TestCase):
         status, headers, _ = self.request('/redirect?target=https://unrelated.example')
         self.assertEqual(status, 302)
         self.assertEqual(headers['Location'], f'http://localhost:{self.server.server_port}/destination')
+    def test_review_race_has_fixed_bounded_local_navigation(self):
+        status, headers, body = self.request('/review-race?target=https://unrelated.example&delay=0')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['Refresh'],
+                         f'8; url=http://localhost:{self.server.server_port}/second')
+        self.assertNotIn(b'unrelated.example', body)
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        self.assertIn('Review race fixture', body.decode())
     def test_download_and_write_rejection(self):
         status, headers, body = self.request('/download')
         self.assertEqual(status, 200)

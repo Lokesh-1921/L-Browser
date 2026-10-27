@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_reviewed_site_lifecycle_guard",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "9f8b249a753b19a3716b05b44722509424434f92",
+  "native_tree": "d247257406628ba83672e73a1aec1b424f444d63",
+  "patch_count": 153,
+  "series_sha256": "c23fbabffda535cb9fde23f022a55a659c8f64ad0c11e4467eca873fddb8ecb6",
+  "implementation": "Production ReviewedSiteTarget extracted from existing command adapter. Weak WebContents/WeakDocumentPtr, exact BrowserContext, HTTP/S credential rejection and origin comparison; explicit OTR refusal. Window ownership resolved separately in live ProfileBrowserCollection before upstream settings navigation. No preferences, new collection, security bypass or permission grant.",
+  "automated": {
+    "first_build": "FAILED Chromium complex class lifecycle style;1034 actions12m53.94s. Explicit out-of-line methods fixed; dependencies reused, no analysis suppression.",
+    "native_build_retry": "PASS5 steps7.70s/two compilation jobs.",
+    "native_cases": [
+      "origin-only scope and wrong/null context",
+      "same-origin document replacement and exact-address reload invalidate old snapshot",
+      "cross-origin replacement invalidates",
+      "same-document fragment remains valid",
+      "destroyed WebContents and replacement cannot retarget old review",
+      "blank/file/credential URL and null page rejected",
+      "OTR context cannot capture"
+    ],
+    "native_tests": "All7 PASS,3seconds, test-launcher-jobs=1. Real WebContents/document harness with test renderer host; no website rendering or network/sensor claim.",
+    "product_build": "PASS3 steps23.11s/two jobs/full configured GN/provenance.",
+    "strict_replay": "153 exact tree PASS",
+    "root_tests": "179 PASS12.449s; includes fifth fixture safety case",
+    "project_validator": "PASS"
+  },
+  "integrated_runtime": {
+    "normal": "Actual helper-integrated HTTP fixture and HTTPS example.com review query/Return opened exact origin settings. No permissions changed.",
+    "private": "After interruption, no app/build/server remained. Guarded launch exit0 confirmed exact owned test-profile arguments before UI binding. New private HTTPS rendered; focused query permissions showed private-only placeholder and No matching results. Temporary private window closed.",
+    "visual": "Actual saved HTTPS settings screenshot inspected: native sidebar, origin, permission selectors and full content visible without observed overlap. Screenshot stays local/ignored.",
+    "limits": "First private query was interrupted by page load/popup deactivation; only settled focused query counted. Restart session restoration not qualified."
+  },
+  "remaining": [
+    "Previously granted sensor permission revocation/TCC, full renderer/BFCache/window-race/accessibility matrix unqualified.",
+    "The timed live UI navigation dismissed review and does not itself prove internal guard execution.",
+    "Development signing/Keychain authorization persistence and release gates remain."
+  ]
+}

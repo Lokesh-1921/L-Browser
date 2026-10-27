@@ -48,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
                 data = dict(self.server.counts)
             self.reply(200, json.dumps(data), 'application/json')
             return
-        if path not in {*FILES, '/second', '/popup', '/redirect', '/download'}:
+        if path not in {*FILES, '/second', '/popup', '/redirect', '/download', '/review-race'}:
             self.reply(404)
             return
         with self.server.lock:
@@ -56,6 +56,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in FILES:
             name, mime = FILES[path]
             self.reply(200, (ROOT / name).read_bytes(), mime)
+        elif path == '/review-race':
+            # Explicitly navigated test route only; never used by normal pages.
+            # Fixed destination and finite delay exercise document replacement
+            # while a native review is open, without scripted browser privileges.
+            self.reply(200, '<!doctype html><title>Review race fixture</title>'
+                       '<h1>Review race fixture</h1><p>This explicit test page '
+                       'navigates to the other loopback host after 8 seconds.</p>',
+                       'text/html', {'Refresh':
+                           f'8; url=http://localhost:{self.server.server_port}/second'})
         elif path == '/redirect':
             self.reply(302, extra={'Location': f'http://localhost:{self.server.server_port}/destination'})
         elif path == '/download':
