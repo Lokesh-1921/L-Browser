@@ -1,21 +1,24 @@
-# Native feature audit — updated26 October 2026
+# Native feature audit — updated27 October 2026
 
 This audit separates source presence, bounded runtime observations and release
 qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
-## All26 master sections — acceptance snapshot,25 October
+## All26 master sections — acceptance snapshot,27 October
 
 This table answers whether each **whole section** is finished. A partial row can
 contain valuable verified features; it does not mean every item in that section
 passed. Maintained rules are ongoing obligations, not features that can be checked
-off forever. The working product evidence is155; candidate156 baseline and ported product compile; bounded product smoke checks pass with scoped normal Keychain restarts passing after the authorized same-app identity refresh; broader regression/security gates stay open.
+off forever. Preserved155 and candidate156 have separate dated runtime evidence. Candidate156
+baseline and ported product compile; bounded product checks through153 passed.
+Scoped Keychain restart evidence does not qualify every relink or unchanged restart;
+recurring authorization and broader runtime/security gates stay open.
 The detailed feature IDs and dated evidence below remain authoritative.
 
 | § | Section | Current state | Completed evidence and remaining work |
 |---|---|---|---|
-| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain, clean source and78 patches preserved.156 sync and clean build/launch passed bounded checks; 130-patch port compiled; unconfigured Lens gated and search checked; first-run and broader runtime gates remain. |
+| 1 | Preserve project | Maintained; engine upgrade in progress | Existing checkout, outputs, profiles/Keychain and clean baseline preserved.156 baseline build/launch and153-patch product have bounded evidence;154 adds executed test-only coverage. Active155 pin is not promoted. First-run and broader runtime/security gates remain. |
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics and authenticated update/rollback remain missing. Candidate150 custom-rule aggregate snapshots have bounded normal/private/request-fixture evidence; no ad/tracker classification. |
@@ -30,7 +33,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory-saver mode/keep-active editor and persistence now checked via commands on156. Effective deactivation/protected activity, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
 | 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Earlier155 Save-panel failure is preserved in historical evidence. Candidate130 rendered/exported a PDF and reopened one page with bounded evidence; broader save-panel/OS qualification remains. Tags/linked notes/capture/offline/site block/speech incomplete. |
 | 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
-| 16 | Compatibility/extensions | Partial | Native Chromium retained; permission-free popup/focus/fullscreen/split checks passed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
+| 16 | Compatibility/extensions | Partial | Native Chromium retained. The recorded full permission-free popup/focus/fullscreen/split matrix was155, not156 acceptance. Store/update/host APIs/private opt-in,156 popup layout regression, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
 | 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained;151 command-search discovery/review/Cancel and private exclusion verified bounded. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
 | 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Candidate130 PDF export/reopen bounded verified; broader save-panel, signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
@@ -83,7 +86,7 @@ official terms/entitlements before choosing a provider or implementing access.
 | Requirement | Classification | Evidence and remaining work |
 |---|---|---|
 | Independent native app, profile and Keychain | Implemented and verified | Dated identity report; namespaces unchanged by redesign. Public signing and upgrades remain open. |
-| Native rail/frame/real vertical tabs | Implemented and verified | HTTPS, normal/private windows, collapse, resize and fullscreen received bounded checks. Drag reorder is Lokesh’s physical mouse/trackpad confirmation; detach/merge remains unverified. |
+| Native rail/frame/real vertical tabs | Implemented and verified within dated scopes | HTTPS, normal/private windows, collapse, resize and fullscreen bounded checks. Physical reorder confirmed by Lokesh.156 native-menu move of a new tab to a new window passed27October; pointer detach/merge remains unverified. |
 | Native tab lifecycle and indicators | Implemented but partly unverified | Create, close, reopen, pin and local audio were observed; large collections and broader drag/lifecycle regression remain open. |
 | Density, optional toolbar actions/order/labels and layout editing | Implemented and verified | Refinement evidence covers constrained action zone, keyboard movement and persisted preferences. Essential navigation/security controls are retained. |
 | Presets, palette, local wallpaper and start modules | Implemented and verified | Bounded refinement observations; malformed wallpaper, complete reset and OS-appearance matrix remain unverified. |
@@ -97,9 +100,9 @@ official terms/entitlements before choosing a provider or implementing access.
 | Accessibility | Implemented but unverified as a complete experience | Native labels/roles/focus and selected keyboard flows observed. Full VoiceOver, contrast, reduced transparency and assistive-technology regression remain open. |
 | Crimson Flow first scene | Implemented; bounded runtime checks | Unified native frame and NTP tokens, top-band removal, single capped canvas, local clock/timer, pointer/keyboard arrangement, Apply/Cancel, light preview and private-window distinction observed. Full OS accessibility/performance qualification remains open. |
 | Local WebM wallpaper | Verified in bounded scope | Generated VP8/VP9 playback, corrupt/oversized rejection, Cancel/Apply/removal, Cmd+T, restart, actual hidden/visible and Still traces. 47 validation/lifecycle checks are separate. No proprietary codecs or arbitrary file-reading API. |
-| Full widget canvas | Planned | Clock/timer resize, lock and undo/redo now have bounded checks; extra widgets, native utility panel, battery adaptation and extended appearance/accessibility cases remain open. |
+| Full widget canvas | Partly implemented and bounded verified | Clock/timer/notebook arrangement, resize, lock, undo/redo and private local data have bounded evidence. Reading-list/download widgets, native utility panel, battery adaptation and full accessibility/crash qualification remain open. |
 | Native split view | Native integration implemented; product qualification incomplete | Commands reuse real tab/split model and MultiContentsView. Two pages, focus action, layouts, separation/input retention, picker, deny-origin prompt, download, page fullscreen, private window and full-session restart received bounded checks. Earlier inactive-page activation showed stale UI; the 2026-10-22 retest did not reproduce it in either layout. A permission-free popup fixture passed stacked input/dismissal. Full VoiceOver, broader extensions, cross-window/media and recovery remain unqualified. |
-| Quick Peek | Not implemented | Needs a managed-page lifecycle, explicit origin and safe promotion/dismissal. |
+| Quick Peek | Implemented and bounded verified on156 | Actual browser-managed popup/WebContents, explicit context action, native origin, Escape/focus, promotion retaining document, private owner, downloads and session omission checked26October. See native-quick-peek and quick-peek-keyboard reports. Modifier-click, split promotion and broader accessibility remain open. |
 | Named session snapshots | Custom window/selected/focused-group capture verified in bounded156 checks | Sensitive local URLs/pins restore non-destructively to a new window; organization metadata, corruption/crash and broad accessibility remain open. |
 | Duplicate discovery, archive and multi-select workflow | Read-only duplicate discovery bounded verified on156; cleanup/archive/multi-select product workflow unfinished | Exact committed web URLs within profile, keyboard activation/cross-window/private checks in dated report. No automatic closing. Archive remains off/unimplemented. |
 | Search aliases and gesture editor | Native alias editor/execution verified bounded; gestures planned | Existing upstream settings and loopback alias navigation/restart checked on156; no duplicate search engine. Configurable gestures remain unimplemented. Native zoom and explicit reviewed clean-link copying retained. |

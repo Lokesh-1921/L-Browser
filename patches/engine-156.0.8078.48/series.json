@@ -1147,5 +1147,12 @@
     "tree": "d247257406628ba83672e73a1aec1b424f444d63",
     "sha256": "4076a3757ed80681e9a60fe2409fc39986bf6566e2ae74ba48b7bc7f604bf47a",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0154-pending-navigation-review-regressions.patch",
+    "commit": "131a9fde1a7f8f941714b59fa7cf5247e46bc1c5",
+    "tree": "2442bcd584f0cd2ba404c9c0bde479ecf33aee7e",
+    "sha256": "5e6f147bda28f445fd2d5568138c4ca8de87491d0554280a9abc7ca705c45e52",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

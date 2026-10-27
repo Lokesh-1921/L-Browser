@@ -5,7 +5,45 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — permission/tab races and native153 verified,27 October
+## Live handoff — native154 tests passed; Xcode setup blocks guarded build
+
+- Objective/constraints unchanged: all26 sections, nativeMacarm64/two jobs,
+  preserve155 pin/156 candidate/source/data/Keychain/licenses/security/privateGit.
+- Root `64bd56c` permission/tab lifecycle milestone PUSH CONFIRMED to private
+  codex/l-browser-native-redesign. Native153 runtime and seven tests completed;
+  do not repeat them. Details in dated reports and checkpoint below.
+- Native154 `131a9fde1a7f8f941714b59fa7cf5247e46bc1c5`, tree
+  `2442bcd584f0cd2ba404c9c0bde479ecf33aee7e`, clean and captured/replayed exactly.
+  Test-only follow-up adds pending redirected navigation and renderer cancellation
+  cases. Incremental test build2steps7.47s, all9 PASS3seconds; validator PASS.
+  No shipped browser behavior changed, no new app runtime claim needed for tests.
+- Guarded product build REFUSED before compilation: selected Xcode27.1/27A9275
+  has first-launch check exit69. SDK27.0/Metal run, but readiness gate remains.
+  Asked user to open Xcode/complete required setup, review any license/password
+  locally. No acceptance/bypass or reinstall/download performed. Product record
+  still153; do not infer154 build/provenance from native test compilation.
+- Owned isolated app3947 quit normally through native application menu (first
+  CmdQ only opened menu/no exit, not counted). No browser/build/test/fixture server
+  now running. Check actual processes before next operation. No profile discarded.
+- Logs ~/project-l-work/logs/engine-156-reviewed-target-pending-navigation.log,
+  engine-156-reviewed-target-154-product.log (preflight refusal),
+  engine-156-reviewed-target-154-replay.json. No logs/screenshots/user data inGit.
+- Pending root checkpoint:154 test patch/manifest, dated report and corrected
+  inventory (Quick Peek/widget partial status;155 extension evidence not156).
+  Audit/commit/push test-only checkpoint next, then continue independent work.
+- Exact dependent next: after user completes Xcode setup, run
+  `python3 scripts/preflight.py --mode build` then
+  `python3 scripts/engine_port.py build` (two jobs, expected no product source
+  changes), then only when absent
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+  Verify actual owned-profile arguments before UI binding. Next live qualification:
+  repeat existing no-permission extension popup layout fixture on156 (prior full
+  matrix was155); do not grant host/private/sensor permissions for convenience.
+- Remaining sensor prior-Allow revocation/TCC, pointer detach/merge, VoiceOver,
+  broader sessions/privacy/filter lists/services/security/release gates stay open.
+  Never describe all26 sections or full browser as complete.
+
+## Verified permission/tab checkpoint —27 October
 
 - Continue all26 sections on private `codex/l-browser-native-redesign`; full product
   remains partial. Preserve active155/candidate156/data/Keychain/license/security;

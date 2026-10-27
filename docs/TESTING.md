@@ -741,3 +741,13 @@ out-of-line lifecycle declarations; fixing them retained compiler analysis. Seve
 cases cover origin/context, new documents (including same-address reload), fragment
 navigation, destruction/replacement, unsupported URLs and OTR admission. These
 harness checks are separate from the dated live permission/window observations.
+
+
+The27October follow-up extends this target to nine cases: an in-flight redirected
+navigation still reviews the currently committed document/origin until commit;
+commit invalidates both old snapshots and a fresh capture identifies the final
+origin. Renderer cancellation before commit retains the original live review.
+These use NavigationSimulator, not real HTTP redirects or arbitrary timing sleeps.
+The follow-up changes test source only; product output must not be described as
+rebuilt if preflight refuses it. Xcode27.1 first-launch status returned69 during
+this follow-up; complete its local setup before the next guarded build.
