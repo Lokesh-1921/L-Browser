@@ -751,3 +751,33 @@ These use NavigationSimulator, not real HTTP redirects or arbitrary timing sleep
 The follow-up changes test source only; product output must not be described as
 rebuilt if preflight refuses it. Xcode27.1 first-launch status returned69 during
 this follow-up; complete its local setup before the next guarded build.
+
+
+## Quick Peek → source split acceptance (candidate157)
+
+Use only the marked test profile and existing bounded Quick Peek fixture53445.
+Before changing code/builds inspect current processes; never launch a duplicate.
+
+1. Open a fresh fixture parent, type a synthetic parent draft, explicitly Quick
+   Peek its destination, and type a different preview draft. Record `/counts`
+   before promotion. The split button must become available after the ordinary
+   page commits, without reload/reopening Customize.
+2. Choose Open beside source tab. Verify the popup disappears, actual original
+   and preview WebContents appear in a native two-pane split, both drafts remain,
+   each pane has its true origin/navigation focus, and destination request count
+   did not increase merely from promotion. Navigate/back retains preview history.
+3. Separate the split normally; both documents and drafts must remain. Check the
+   existing new-window promotion and Escape remain available in a separate peek.
+4. Repeat privately, checking private native labels and same private profile.
+   Never grant location/camera/microphone or access sensitive accounts.
+5. Pin source or put it in an existing split before preview: source-split action
+   must be unavailable and standalone promotion preserved. Close source while
+   preview remains: action must refuse it without reopening its URL or targeting
+   another tab. Move source to another owned normal window: promotion must resolve
+   the current owner, preserve state and create split there, or safely refuse.
+6. Permission/modal/fullscreen transitions must retain normal upstream handling.
+   Do not bypass a prompt to force a pass. Record all untested cases separately.
+
+This matrix tests a real browser-managed transfer; source files, a button, or a
+successful link do not establish runtime acceptance. Avoid permanent fixture-group
+removal; retain/cancel if the native UI warns of irreversible deletion.

@@ -853,3 +853,32 @@ introduced. Existing upstream action/lifecycle metrics hooks remain; effective
 network/telemetry behavior still needs the existing broader audit. Native process
 termination controls remain upstream; qualification used only reading and closing,
 never End Task. Instantaneous samples are not controlled performance comparisons.
+
+
+## Quick Peek promotion into source split — candidate157, bounded verification
+
+The explicit context menu passes its actual source WebContents; the controller
+retains a weak reference rather than whichever tab happens to be active later.
+`l_browser_peek_split` resolves the current source owner through the exact profile's
+browser collection. Admission requires a normal tabbed owner, matching actual
+BrowserContext/Profile, ordinary credential-free web pages, and an open unpinned
+source that is not already split. Private contexts retain their exact private
+profile; no parent-profile substitution or URL-based source lookup is allowed.
+
+Promotion uses upstream detach/insert to transfer the live preview tab, then forms
+a two-page native split with the source as pivot. No second navigation, iframe or
+saved URL recreation occurs. Weak owners/pages are checked after transfer and
+split/activation callbacks. If the split cannot be formed after transfer, the
+preview remains a normal tab; neither page is intentionally closed. The existing
+standalone new-window promotion remains available. Pending preview permissions,
+modal dialogs and fullscreen prevent this action until resolved normally.
+
+The preview observes committed primary navigation and widget activation to update
+button admission; initial loading must not leave the button permanently disabled.
+Execution repeats admission. Closing/moving/pinning the source cannot retarget a
+newly active tab. Original Chromium sandbox, origin UI, permission anchoring,
+profile/session and split ownership remain authoritative. Normal/private live transfer,
+closed/moved/pinned/already-split source guards and native separation have bounded
+runtime evidence in reports/verified/2026-10-27-quick-peek-source-split.json.
+Source-close enablement can remain stale until activation; execution rechecks and
+explains refusal without transferring the page. Broader lifecycle checks remain open.
