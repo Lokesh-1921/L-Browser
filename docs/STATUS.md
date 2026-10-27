@@ -5,9 +5,9 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —169 command-chain split verified; checkpoint preparation
+## Live handoff —169 command-chain split verified and pushed
 
-- Root4e167eb prior push; private redesign branch and all license/profile/Keychain/
+- Root7425842 split checkpoint PUSH CONFIRMED; private redesign branch and all license/profile/Keychain/
   security/Macarm64/two-job boundaries retained. Full26 brief remains unfinished.
 - Native169e6638ae2a55ae26df9af2315db203a155c3810de clean, ordered167–169 captured.
  167 WeakPtr comparison and168 exhaustive metrics switch compile failures repaired
@@ -20,12 +20,18 @@ have compiled and received the bounded runtime checks below. No public release.
   left draft. OriginalURL independently retained. ActualIncognito search excluded
   chain; privatewindow closed. Screenshot command-chain-split-169.png inspected,
   ignored locally. Broader permissions/extensions/VoiceOver/crash/race unqualified.
-- App44911 stays on test profile, normal Focus chain fixture with3tabs; synthetic
+- App44911 stays on test profile, normal Focus chain fixture with5tabs and active combined split; synthetic
   draft retained in secondtab. Fixtures11930:53441/16463:53445 retained. No changes
   to regular profile/signing/secrets. Logs ~/project-l-work/logs/
   engine-156-command-chains-169-{build,launch}.log and -169-replay.json;
   stderr engine-port-test-quick-peek-134-t51up1i0.stderr.log outsideGit.
-- Exact next: audit/commit/push169checkpoint, then inspect existing space controller
+- Additional composed workflow PASS: fifthchain2URLs+split+focus dispatched4/4,
+  both realpages rendered with tablist hidden; Exit restored all5tabs and split.
+  No fresh Keychain prompt observed in169 checks. Source unchanged since build.
+- Space adapter inspected: existing Perform(create) validates registry/name/style,
+  creates/selects persisted native group; command-facing API currently only exposes
+  search/select/manage. Reuse that adapter; do not introduce another registry.
+- Exact next: extend existing space controller
   and command registry for bounded create-space chain action; avoid duplicate tab
   or space state. Keep unsupported actions hidden; broader registry items remain.
   Launch only absent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.

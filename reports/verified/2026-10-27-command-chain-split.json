@@ -20,7 +20,9 @@
     "Focusing left input updated address and native active-pane label",
     "Native Separate Views retained both tabs and typed left draft",
     "Original tab retained original URL independently",
-    "Actual Incognito command query excluded saved chain; private test window closed"
+    "Actual Incognito command query excluded saved chain; private test window closed",
+    "Fifth saved chain composed two URL actions, split and enter_focus: explicit Run dispatched 4 of 4",
+    "Both composed-workflow pages rendered while tab list hidden; Exit focus restored all five original/new tabs without dismantling split"
   ],
   "screenshots": [
     "local ignored command-chain-split-169.png inspected: both real pages, native divider, original tab and focus field visible"
