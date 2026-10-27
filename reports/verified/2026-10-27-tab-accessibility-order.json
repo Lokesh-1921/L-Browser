@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_tab_accessibility_child_order",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "aee70de622ce9ab38cc9314c75172edffad3a33e",
+  "native_tree": "8a445261a63d076baa4c048e237da921799e3b29",
+  "patch_count": 156,
+  "series_sha256": "5bff092d68e7f3b7698827f86cdf388ccd889ac9d8122d330a5f9cf576946dd0",
+  "reproduced": "Selected pin/unpin left visual Orchard then Harbor while native AX children read Harbor then Orchard. Actual before screenshot inspected.",
+  "cause": "Collection model/focus order changed without physical View child reordering; native accessibility traverses physical children.",
+  "fix": "Place inserted/moved child relative to model neighbor, excluding root scroll wrappers. Preserve decoration/header peers, invalidate separate paint cache before reorder and notify native children changed. Existing keyboard focus logic retained.",
+  "automated": {
+    "native_tests": "17 PASS,1second:14 existing paint/cache cases plus3 new placement/accessibility/paint-priority/refusal cases. Focused build6steps7.33s; GNgen/checkPASS.",
+    "product_build": "PASS21steps49.85s,two jobs/full provenance.",
+    "replay": "156 patches exact tree PASS",
+    "project_validator": "PASS",
+    "tool_tests": "Focused test_engine_port.py passed; log outside Git."
+  },
+  "observed": {
+    "fixed_case": "After rebuilt app and user local Keychain approval, exact selected pin/unpin yielded Orchard then Harbor in both same-capture AX and visible strip.",
+    "insertion": "Native New Tab Below inserted local directory page between existing fixtures; AX order Orchard, Directory, Harbor observed.",
+    "keyboard": "Native Cmd+Option Left/Right switched original, inserted, and next tab in expected model order. F6 automation produced no qualified pane traversal; Mac pane shortcut moved toolbar/content focus, not a full tab-focus traversal pass.",
+    "group": "Two fixture tabs grouped through native context menu; header and children Orchard then Harbor observed. Ungroup confirmation warned permanent deletion, so Cancel preserved the group/tabs.",
+    "drag": "Automated drag did not reorder. User reported physical Harbor-above-Orchard success, but later inspected current window still showed old order. No synchronized post-drag AX/visual proof; leave direct drag accessibility qualification open.",
+    "interruption": "User explicitly reprioritized remaining product features over non-blocking bug polish before full split/private/VoiceOver matrix. Existing repair preserved rather than reset."
+  },
+  "remaining": [
+    "Full VoiceOver auditory/keyboard/pane traversal, direct live same-parent drag AX proof, split/private/group stress and complete horizontal matrix.",
+    "Broader master brief remains partial; no engine promotion or release claim."
+  ],
+  "local_state": "Owned test app/profile and fixture server retained. Temporary unnamed saved group with two fixture tabs preserved; permanent deletion not authorized/performed. Screenshots/logs/profiles excluded from Git."
+}

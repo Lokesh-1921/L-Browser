@@ -374,3 +374,11 @@ Candidate155 built/replayed and normal CPU query opened actual native Task Manag
 with changing real resource columns. Private full action-list omission observed;
 filtered private-query attempt inconclusive. Browser-wide scope is labelled; no
 new sampler, resource limits, process termination or benchmark claim introduced.
+
+
+[Tab accessibility child-order repair](../reports/verified/2026-10-27-tab-accessibility-order.json):
+Candidate156 patch156 fixes reproduced selected-unpin AX/visual ordering and middle
+insertion using model-relative physical child order.17 native tests/product build/
+exact replay and bounded normal GUI checks passed. Direct drag, full VoiceOver,
+split/private stress remain open. User reprioritized unfinished product features;
+non-blocking polish is deferred, data/security-blocking failures are not bypassed.

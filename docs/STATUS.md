@@ -5,7 +5,44 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native155 resource command verified,27 October
+## Live handoff — user reprioritized unfinished features; repair156 preserved
+
+- Latest direction: prioritize remaining master features; defer non-blocking bugs/
+  polish, retain necessary data/security/feature acceptance checks. Do not restart
+  or recreate implemented functionality. Private codex/l-browser-native-redesign,
+  rootb3e97ea prior push; all prior license/profile/Keychain/security boundaries.
+- Native156aee70de622ce9ab38cc9314c75172edffad3a33e/tree
+  8a445261a63d076baa4c048e237da921799e3b29 clean/captured156patch.17 native tests
+  PASS1s, focused build6steps7.33s, product21steps49.85s, exact replay PASS,
+  validator/focused engine-port tests PASS. No repeats needed.
+- Reproduced AX order defect fixed in actual normal pin/unpin and middle insertion;
+  same-capture screenshot/AX now match. Native CmdOption Left/Right tab switch
+  order passed bounded. Group header/two children order observed. Direct drag
+  actual AX/visual proof, full VoiceOver/split/private matrix unfinished/deferred.
+  User physical-drag report not matched by later same-window screenshot; no false
+  pass. F6 automation did not qualify pane traversal. See dated evidence.
+- Ownedapp14277 exact quick-peek-134 args confirmed; user completed local Keychain
+  prompt after relink. Fixture11930:53441 running. No builds/tests/replay/download
+  active. New two-tab unnamed saved fixture group and directory tab remain in
+  test window; Ungroup warned permanent deletion, so Cancel preserved it.
+- Root156 patch/manifest, dated report, feature inventory/status ready for audit/
+  commit/push. Native clean; originals/copyright intact, no user data staged.
+- Next substantial feature selected from unfinished master §9: Quick Peek promotion
+  into split beside original source tab, preserving live WebContents. Inspect
+  source ownership and transfer APIs first; capture exact context-menu source,
+  weak lifecycle/profile boundaries, refuse closed/pinned/already-split targets.
+  No external service/license/cost decision needed; retain standalone promotion.
+- Native maps: views/frame/l_browser_peek.{h,cc}, renderer_context_menu/
+  render_view_context_menu.cc, browser_commands::MoveTabsToExistingWindow and
+  TabStripModel::AddToNewSplit. Do not fabricate split via iframe/URL clone.
+- Logs ~/project-l-work/logs/engine-156-tab-accessibility-{tests-build,tests-run,
+  product-build,launch,tool-tests}.log,replay.json. Screenshots ignored local
+  tab-ax-{before,after,user-reorder}-156.png. Newest launch stderr quick-peek-134-
+  0kx3hksj.stderr.log. Recheck processes before build/launch. Launch when absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Verified checkpoint — native155 resource command,27 October
+
 
 - Continue full26 brief on private codex/l-browser-native-redesign; full product
   remains partial. Preserve active155 pin/candidate156/source/data/Keychain/license/
