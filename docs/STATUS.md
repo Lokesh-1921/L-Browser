@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —161 built-in presets verified; checkpoint preparation
+## Live handoff —161 built-in presets verified and pushed
 
 - Native Macarm64/private branch/licensing/profiles/Keychain/security/two-job/no
   release constraints retained. All26 brief unfinished.158readerroot4e22944 and
@@ -32,11 +32,15 @@ have compiled and received the bounded runtime checks below. No public release.
   zx35f8gt.stderr.log excluded. Screenshots ignored reports/local/engine-156-product/
   preset-{midnight,porcelain,porcelain-page}-161.png. Profiles/notebook/media/saved
   fixture groups/history preserved, no signing/credential policy changes.
-- Root161 authoring/module/test/patch/report/status pending audited commit+push;
-  latest confirmed push9eeba1f. Next: finish161 checkpoint, then continue the existing
-  registry's unfinished privacy production-list/update work, sessions/organization,
-  declarative chains, widgets/capture and broader qualification; don't recreate done
-  work. Launch only absent after processprofile inspection:
+- Root161 feature checkpoint1a4f3c8 PUSH CONFIRMED to existing private redesign
+  branch; no uncommitted product/native changes. Next actionable implementation:
+  bounded declarative command chains (§10): inspect current command registry and
+  shortcuts adapters before defining a small non-destructive allowlist/executor.
+  Reuse native command enablement and exact profile; no shell/privileged JavaScript,
+  imported auto-execution or private persistence. Keep UI hidden until tested.
+  Production filtering data/cosmetics/authenticated updates, sessions/organization,
+  widgets/capture and broad qualification remain separate unfinished registry items.
+  Launch only absent after processprofile inspection:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
 ## Previous checkpoint — repair156 preserved; feature priority accepted
