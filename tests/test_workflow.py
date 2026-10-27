@@ -17,9 +17,9 @@ from check_project import ROOT, validate, gn_values
 
 
 class HostTests(unittest.TestCase):
-    def evaluate(self, system="Darwin", machine="arm64", ram=16, free=250, fs="apfs", xcode=True, sdk="26.5", mode="bootstrap", metal=True):
+    def evaluate(self, system="Darwin", machine="arm64", ram=16, free=250, fs="apfs", xcode=True, sdk="26.5", mode="bootstrap", metal=True, first_launch_exit=None):
         return preflight.evaluate(system, machine, ram * preflight.GIB, free * preflight.GIB,
-                                  mode, fs, xcode, sdk, "26.5", metal_ready=metal)
+                                  mode, fs, xcode, sdk, "26.5", metal_ready=metal, first_launch_exit=first_launch_exit)
 
     def test_native_16_gib_mac_is_supported(self):
         errors, warnings = self.evaluate()
@@ -34,6 +34,15 @@ class HostTests(unittest.TestCase):
 
     def test_command_line_tools_only_is_blocked(self):
         self.assertTrue(any("Full Xcode" in e for e in self.evaluate(xcode=False)[0]))
+
+    def test_incomplete_selected_xcode_setup_remains_blocked_with_precise_action(self):
+        errors, _ = self.evaluate(xcode=False, first_launch_exit=69)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("first-launch setup is incomplete (check exit 69)", errors[0])
+        self.assertIn("system-component installation", errors[0])
+        self.assertIn("review any license", errors[0])
+        self.assertNotIn("-runFirstLaunch", errors[0])
+        self.assertEqual(self.evaluate(first_launch_exit=0)[0], [])
 
     def test_missing_metal_component_is_blocked_with_actionable_command(self):
         self.assertTrue(any("xcodebuild -downloadComponent MetalToolchain" in e

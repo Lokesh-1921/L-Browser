@@ -50,3 +50,12 @@ Capture/inspect actual images, recording capture limitations and failed attempts
 Remove only this fixture, restore Developer mode, quit normally and preserve the
 owned data directory. Repeat this matrix after an engine port; results from155
 are not156 acceptance. No broad extension or VoiceOver claim follows.
+
+
+Official references checked27October2026 for the macOS Chromium156 port:
+[unpacked loading, pinning and popup workflow](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+and [incognito manifest semantics](https://developer.chrome.com/docs/extensions/reference/manifest/incognito).
+These describe upstream behavior, not evidence that L Browser passed a test.
+This fixture has no host/API permissions and private access stays off during
+its default-boundary checks; storage-sharing behavior of other extensions is
+not qualified by a permission-free popup test.

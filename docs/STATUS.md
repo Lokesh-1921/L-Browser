@@ -5,7 +5,50 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — native154 tests passed; Xcode setup blocks guarded build
+## Live handoff — Xcode repaired;154 build and156 popup checks passed
+
+- Continue all26 sections/current private branch, Macarm64/two jobs, no release/
+  promotion/license/Keychain/data/security changes. Root623a0fb prior push.
+- User reported Xcode setup complete; recheck still69. Actual Xcode dialog showed
+  required system-wide components. Native Install→waiting→Welcome observed; no
+  license accepted/password entered by agent. First-launch0/preflight PASS.
+  Improved preflight diagnostic distinguishes selected-but-incomplete setup from
+  missing Xcode, retaining refusal. Focused workflow tests and180 root tests PASS
+  (12.862s), project validator PASS. No component/source download workaround.
+- Guarded154 product build PASS0 compile actions/4.47s, full provenance. Native
+  head131a9fde1a/tree2442bcd584f0cd2ba404c9c0bde479ecf33aee7e unchanged/clean.
+  Nine native race tests and154 replay already passed; do not repeat them.
+- Launcher exit0/exact ownedquick-peek-134 profile confirmed before app binding;
+  currentPID8838. Actual normal local pages render; no Keychain wait observed this
+  launch (not a broad persistence fix). Existing test windows/profiles preserved.
+- Original no-permission MV3 popup: normal/collapsed/focus/narrow menu overflow/
+  native fullscreen/left+right split/stacked bottom keyboard interaction and Escape
+  focus return PASS; both fixture inputs retained. Private page rendered with no
+  fixture. Manager no special permissions/site access; private off, default file
+  toggle restricted to off. Fixture removed, manager empty/Developer mode off,
+  manager tab closed, fullscreen/focus exited and window Fill restored.
+  No general extension/marketplace/API/private opt-in/VoiceOver qualification.
+- Real popup captures inspected (normal/narrow readable/focus/no clipping), stacked
+  page shows actual retained documents/origin. Popup crop limits absolute anchoring
+  proof. Screenshots stay ignored reports/local/engine-156-product/extension-156-*.
+- Root pending checkpoint: preflight diagnostic/test, dated extension156 report,
+  fixture official references, inventory/status. Review/commit/push next, then
+  continue real tab multiselection/window movement with only two new fixture tabs.
+  Other master gaps remain in FEATURE-STATUS; do not rebuild working code merely
+  for documentation/runtime qualification.
+- Running: ownedapp8838; loopback split fixtures8271:53441,8272:53442. No build/
+  tests/download active. New Orchard/Harbor notes synthetic; keep state for next
+  check. Original tabs retained; temporary private window closed.
+- Logs ~/project-l-work/logs/: engine-156-xcode-setup-{recheck,ready}.json,
+  engine-156-reviewed-target-154-product-retry.log,
+  engine-156-xcode-preflight-{tests,root-tests}.log,
+  engine-156-extension-154-launch.log; stderr quick-peek-134-83raejqx.stderr.log;
+  engine-156-extension-split-{left,right}.log. No raw logs/profiles/media inGit.
+- Launch only when absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff — native154 tests passed; Xcode setup initially blocked build
+
 
 - Objective/constraints unchanged: all26 sections, nativeMacarm64/two jobs,
   preserve155 pin/156 candidate/source/data/Keychain/licenses/security/privateGit.
