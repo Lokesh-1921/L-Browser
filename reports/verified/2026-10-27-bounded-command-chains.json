@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "bounded_native_command_chains",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "79a0a492b55f65419f99a18f6896904a158342c6",
+  "native_tree": "dde24fa05ead662404f6bfe3b65e5d9d5421ce49",
+  "patch_count": 164,
+  "series_sha256": "f64bb65ce4d79a6a3bb30fcd7c0519f090586dce3216018a5bef5184c7df0f50",
+  "scope": "Profile-local named chains; only new_tab, open_url, focus_address. Up to8 chains/8 actions/32KiB. Existing native command updater/navigator; original weak normal-window owner; explicit separate read-only review/Run. No scripts, shell, closing/clearing, website automation, page-ready waiting, cloud service or automatic execution of imports/saves.",
+  "storage": "Strict version1 dictionary with full opening-document compare and one previous version in one PrefService write. Unsupported/wrong/managed data retained. No-op saves preserve recovery. URLs are private configuration, outside appearance/shortcut exports and Git; no new encryption claim.",
+  "automated": {
+    "native_tests": "13 PASS8ms:8 schema/URL/bounds cases and5 storage/recovery/stale/future/wrong/managed/no-op cases. Final focused build3steps4.39s.",
+    "build_failures": "Initial test missing PrefRegistrySimple include fixed. Browser162 FAILED16.66s widget ownership mismatch, fixed163 with existing retained delegate/widget controller pattern; no suppressions.",
+    "product163": "PASS12steps33.15s,two jobs/full provenance",
+    "product164": "PASS3steps17.46s,two jobs/full provenance",
+    "replay164": "164 exact tree PASS",
+    "project_validator": "PASS"
+  },
+  "observed163": {
+    "save_is_not_run": "Invalid JavaScript URL refused visibly. Valid Save retained one original tab and fixture counts parent20/destination18/js18/second1 unchanged. Query opened separate review without execution.",
+    "run": "ExplicitRun dispatched4/4: newtab,twoURLtabs,address focus. Named original window retained original plus3 new tabs; real pages rendered with exact query/fragment and final address selected. Counts parent21/destination18/js18/second2: one request for each target.",
+    "editing_recovery": "Closing unsaved draft retained original chain. Previous saved version loaded as draft and explicitSave restored it, without running.",
+    "stale": "Two owned windows: after B saved a different document, A editor Save and separate stale Runreview both refused with unchanged four tabs and unchanged fixture counts.",
+    "private": "Actual Incognito query exposed neither saved name nor Manage entry. Private window closed normally.",
+    "lifecycle": "Closing B owner with live editor left app and A window intact. Readonly review resisted paste.",
+    "visual": "Initial readonly text too dim; refined164 instead of claiming final visual quality."
+  },
+  "observed164": {
+    "restart": "After normalQuit of163 and guarded164 launch, saved chain name and all four actions persisted in actual query/review. No repeated setup.",
+    "review": "Numbered actions with canonical actual origins/full URLs inspected in screenshot. Execution uses captured validated model, not display text, and equality with saved model is checked again.",
+    "keyboard": "Click read-only review then Tab reached Run button with visible focus ring. Full VoiceOver/activation traversal not claimed.",
+    "final_navigation": "Run dispatched once before local Keychain completion. After user completed the new local prompt, selected the distinct final run window through native Window menu; retained dispatch review and4 tabs verified, final second-page fixture rendered exact query/fragment, then other created parent tab rendered exact owner query. Did not repeat Run or rebuild after prompt.",
+    "private": "Final164 actual Incognito window queried saved name and Manage: No matching results for both; closed only owned private window.",
+    "authorization": "Repeated development Keychain prompting remains unresolved; no credential inspection, export or bypass."
+  },
+  "limitations": [
+    "Initial advanced JSON editor; no visual chain builder, file import/export button, custom shortcuts or service-backed automation.",
+    "Space creation, split layout and focus-mode entry are not supported chain actions yet; broader single command registry remains incomplete.",
+    "Model tests qualify corrupt/future preference refusal; no raw-profile GUI mutation, full crash/durability/quota/extension/VoiceOver/OS matrix.",
+    "No guarantee pages finish loading or a whole chain is atomic. Partial dispatch keeps opened tabs; normal Chromium redirect/download/permission behavior remains.",
+    "All26 product requirements remain partial; no engine pin promotion or public release."
+  ],
+  "privacy": "Only synthetic local fixtures. Raw route counts/logs/screenshots/browser configuration/profiles/builds stay outside Git."
+}

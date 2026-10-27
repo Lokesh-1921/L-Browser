@@ -1203,5 +1203,26 @@
     "tree": "32eab461c429d8e214cf4616275dfc1f7ea38b8e",
     "sha256": "57732071c8cb2e989eda8164658c30bf787feeb2e5c9841c0a4286485c50ba4a",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0162-bounded-command-chains.patch",
+    "commit": "9cf15bbe42082e36fb3525241e9fb3905f4b3d02",
+    "tree": "bccf549bbae615efc40ef4e622f9131f7ab94069",
+    "sha256": "c4161b144a016f1fce166f6e699d7ed1fd5ea8040494f12904854fee059b9c60",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0163-command-chain-panel-ownership.patch",
+    "commit": "3852fea53fa8db0053d00c8e631a527c93f17eb3",
+    "tree": "ee97874d6a15999a32ec474e2fbda0afcbef677c",
+    "sha256": "79deadd073b5ca730d694661d6c2f0f9b570462909ac1810351026edfd0af4c0",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0164-command-chain-readable-bound-review.patch",
+    "commit": "79a0a492b55f65419f99a18f6896904a158342c6",
+    "tree": "dde24fa05ead662404f6bfe3b65e5d9d5421ce49",
+    "sha256": "c1fb5604f77dab0a5002532ca3957e310cc2121d695326e92feb1fb0d9480e42",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

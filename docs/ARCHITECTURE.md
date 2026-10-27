@@ -882,3 +882,38 @@ closed/moved/pinned/already-split source guards and native separation have bound
 runtime evidence in reports/verified/2026-10-27-quick-peek-source-split.json.
 Source-close enablement can remain stale until activation; execution rechecks and
 explains refusal without transferring the page. Broader lifecycle checks remain open.
+
+
+## Bounded command chains — candidate164, bounded verification
+
+The first native chain adapter supports only `new_tab`, `open_url` and
+`focus_address`. The existing native command updater/dispatcher and navigator
+remain authoritative. This deliberately excludes website scripting, shell access,
+permissions, closing/clearing, background execution and service-backed automation.
+Actions dispatch synchronously; URLs load normally afterward, without invented
+page-ready delays. Partial dispatch keeps pages already opened and reports its count.
+
+One profile preference stores a strict version1 document and one prior document
+in a single write. The editor compares the full opening value before saving,
+retains unsupported or managed state, and can load the prior version as a draft.
+Eight chains/eight actions each and32KiB JSON bound work; URLs require explicit
+HTTP/HTTPS without credentials, controls or backslashes. Structural-member counting
+rejects duplicate JSON keys after normal parser validation. Saving/importing text
+never executes it. An unsaved starter draft only demonstrates native actions.
+
+Command search exposes saved names and opens a separate read-only numbered review of canonical origins/full URLs.
+The review text is display-only; execution uses an immutable captured validated
+chain and repeats equality with the current saved model. Run revalidates the saved document and exact regular-profile owner,
+then checks a weak original window and command availability between steps. Private
+and guest entry points are omitted and refused by the adapter; no private-parent
+substitution. Chain URLs are private configuration, outside appearance/shortcut
+exports, source control and logs. No new remote provider or privileges are added.
+
+This is not the full command-registry/space/split/focus automation milestone. Native
+model tests are separate from UI, navigation, restart, private and race evidence.
+
+Normal/private admission, explicit Save/review/Run, true local navigation, prior
+version recovery, stale editor/review refusal, owner teardown and saved definition
+restart checks have dated bounded evidence in
+`reports/verified/2026-10-27-bounded-command-chains.json`. Broader lifecycle,
+accessibility and expanded action sets remain open.

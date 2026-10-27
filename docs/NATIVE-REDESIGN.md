@@ -366,3 +366,52 @@ opened in stacked view, handled keyboard input/activation and dismissed to the
 active document. This does not qualify other extension APIs or lifecycle paths.
 The fixture was removed and Developer mode restored afterward. See the dated
 retest evidence; previous failure records remain intact.
+
+### Command chains: first bounded native workflow (candidate164)
+
+Open **Commands → Manage command chains**. The initial Writing tab entry is an
+unsaved starter draft. Save explicitly, close the editor, search for the saved
+name in Commands, inspect the numbered action review, then choose **Run reviewed
+chain**. Saving or pasting a definition never runs it.
+
+The advanced editor accepts this versioned declarative format:
+
+```json
+{
+  "version": 1,
+  "chains": [
+    {
+      "name": "Reading start",
+      "steps": [
+        {"action": "open_url", "url": "https://example.com/"},
+        {"action": "focus_address"}
+      ]
+    }
+  ]
+}
+```
+
+The three supported actions are `new_tab`, `open_url` and `focus_address`.
+`open_url` always opens a new foreground tab in the original normal window; it
+never replaces an existing page. Up to eight chains with eight actions each are
+accepted within32KiB. Names must be distinct and visible. URL steps require full
+HTTP/HTTPS URLs without credentials. Unknown actions, fields, versions and duplicate
+JSON keys are refused. These definitions cannot run shell commands, scripts,
+permission changes, tab closing or browsing-data removal.
+
+**Load previous as draft** restores one prior saved configuration for review;
+Save keeps the draft. Closing without saving leaves the saved version intact.
+A stale editor or run review must be reopened after another window changes the
+saved configuration. One previous version is kept; this is not unlimited history.
+There is no file-import/export button in this first stage. Pasting JSON is an
+explicit editor operation; manually copying it includes any URLs it contains.
+
+Definitions and their prior version are profile-local sensitive configuration.
+They are excluded from appearance/shortcut exports and Git, and this feature adds
+no encryption or cloud backup. Private and guest windows do not expose them.
+Actions are dispatched without waiting for website loading; normal redirects,
+download handling and permission prompts remain Chromium's responsibility. If
+the original window becomes unavailable, dispatch stops and keeps existing work.
+Space creation, split layouts, focus-mode entry, arbitrary shortcuts and website
+interaction are not supported chain actions yet. Dated evidence distinguishes
+native tests, observed browser behavior and still-open qualification.

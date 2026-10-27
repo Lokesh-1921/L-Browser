@@ -819,3 +819,25 @@ with a real page and site-information entry. Restore opening Crimson and check
 existing notebook/media remain; never imply hidden widgets were deleted. Shared
 model tests check unknown IDs, matching, clone isolation and resolved accent
 contrast; these are not VoiceOver/OS contrast or general wallpaper tests.
+
+
+## Bounded command chain acceptance (candidate162/163)
+
+Use only the guarded disposable regular profile and existing local fixture.
+Open Manage command chains through Commands. Initial starter text is an unsaved
+draft. Save invalid actions, duplicate keys and credential/non-web URLs: refuse
+without replacing stored chains. Save a valid named chain of new_tab, two local
+open_url actions and focus_address: verify saving does not change tabs or fetch
+the targets. Search its name: review must show full actions/URLs, with no execution
+until a separate explicit Run. Verify original window/pages retained, new tabs
+render actual expected URLs, final native address focus and truthful dispatched
+count. No shell, script, clear, close or website-ready waiting is supported.
+
+Reopen editor and close an unsaved draft; saved chain remains. Save a later version,
+load previous as draft and confirm nothing runs before Save/Run. Open an editor in
+another owned window; saving the newer version must make the older editor/review
+refuse. Restart normally and inspect saved names/actions; no automatic execution.
+Private search must expose neither names nor Manage entry. Do not inspect user
+accounts, grant permissions or delete earlier fixtures. Record exact runtime and
+UI limits separately from model/storage test passes. Chain URLs, previous versions
+and all runtime logs/profiles stay outside Git and appearance exports.

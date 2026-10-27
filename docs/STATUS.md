@@ -5,42 +5,43 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —161 built-in presets verified and pushed
+## Live handoff — bounded command chains164 verified; checkpoint preparation
 
-- Native Macarm64/private branch/licensing/profiles/Keychain/security/two-job/no
-  release constraints retained. All26 brief unfinished.158readerroot4e22944 and
- 160source-notebookroot9eeba1f PUSH CONFIRMED; previous157QuickPeek0578ff4 retained.
-- Native161d69158319fd4e6cbdd2383e0d32fd1abde0ff418/tree
-  32eab461c429d8e214cf4616275dfc1f7ea38b8e clean/captured161patch. Adds missing
-  built-in Midnight Glass/Porcelain via shared seven-preset module and existing
-  schema/native preview. Exact pressed state/unknown ID refusal/independent clones.
-  Both new looks use static solid surfaces; no new native glass material claim.
-- Build PASS15steps8.59s/two jobs/native TypeScript+lint;161exact replay PASS;
- 38 preset/schema/isolation/contrast checks and validator PASS. Actual26513 owned
-  quick-peek-134: Midnight dark/cool preview, Cancel restored Crimson; Porcelain
-  light/iris Apply+reload retained; Midnight Apply+reload retained. Screenshots
-  inspected, native frame and start page readable. After user's NEW local Keychain
-  prompt completion, actual parent fixture rendered under Porcelain. Site info
-  retained true HTTP origin/notsecure statement. Synthetic notebook note/source
-  unchanged; final Crimson/dark selected and original notebook contents preserved.
-- New preset restart/private/OS contrast/VoiceOver matrix not qualified. Existing
-  wallpapers remain independent and can override scene background; no media deletion
-  or note export. Recurrent development Keychain prompting not solved.
-- Ownedapp26513 running exactquick-peek-134; fixtures11930:53441/16463:53445 remain.
-  No build/replay/test/download active. Logs ~/project-l-work/logs/engine-156-presets-
- 161-{build.log,replay.json,launch.log}; raw stderr engine-port-test-quick-peek-134-
-  zx35f8gt.stderr.log excluded. Screenshots ignored reports/local/engine-156-product/
-  preset-{midnight,porcelain,porcelain-page}-161.png. Profiles/notebook/media/saved
-  fixture groups/history preserved, no signing/credential policy changes.
-- Root161 feature checkpoint1a4f3c8 PUSH CONFIRMED to existing private redesign
-  branch; no uncommitted product/native changes. Next actionable implementation:
-  bounded declarative command chains (§10): inspect current command registry and
-  shortcuts adapters before defining a small non-destructive allowlist/executor.
-  Reuse native command enablement and exact profile; no shell/privileged JavaScript,
-  imported auto-execution or private persistence. Keep UI hidden until tested.
-  Production filtering data/cosmetics/authenticated updates, sessions/organization,
-  widgets/capture and broad qualification remain separate unfinished registry items.
-  Launch only absent after processprofile inspection:
+- Native Macarm64/private branch/license/profile/Keychain/security/two jobs/no release
+  unchanged. All26 master brief unfinished; no setup/download/feature recreation.
+- Native16479a0a492b55f65419f99a18f6896904a158342c6/tree
+  dde24fa05ead662404f6bfe3b65e5d9d5421ce49 clean/captured162–164patches. Adds three
+  chain actions only: new_tab/open_url/focus_address. Eight chains/eight steps/32KiB,
+  original weak regular window/native commands, explicit review/Run; no auto-run
+  Save/import, website scripting, shell, close/clear or private persistence.
+-13 focused native schema/store tests PASS8ms (build3steps4.39s). Initial test
+  include error repaired. Browser162 FAILED16.66s ownership API mismatch;163 fixed
+  retained widget/delegate controller, built12steps33.15s.164 readable numbered
+  canonical origin/URL review executes captured model, native colors/keyboard footer;
+  build PASS3steps17.46s/replay164 exact/validator PASS. No suppressed checks/rewrite.
+- Actual163 save caused no tabs/requests; explicit4-stepRun kept original+3 tabs,
+  bothURLs rendered/addressselected; controlled fixture counts exactly+1 each.
+  UnsavedClose/recovery, staleEditor/staleReview refusal, private exclusion and owner
+  editor teardown passed bounded checks. Details in dated report; no full crash/a11y.
+- Actual16435585 ownedquick-peek-134 savedchain persisted after normalQuit/restart;
+  review screenshot readable/Tab reachedRun. FinalRun was dispatched ONCE before
+  local Keychain prompt. User completed prompt; actual distinct final run window
+  (not restored named A) retained4tabs+dispatchreview, second URL rendered exact
+  query/fragment; othercreatedparentURL rendered exactquery. Finalprivate search
+  excluded chain+Manage with actualIncognito; owned private window closed normally.
+- Owned35585 and fixtures11930:53441/16463:53445 remain; no build/replay/test/download
+  active. Final chain run pages/synthetic saved library retained, not deleted/exported.
+  Raw logs ~/project-l-work/logs/engine-156-command-chains-{162,163,164}-*.log and
+  replay.json; counts engine-156-chains-counts-*.json. Screenshots ignored local
+  command-chain-{run-163,review-164}.png. Repeated developmentKeychain prompts remain
+  unresolved; no credential access/signing/security-policy changes.
+- Root162–164patches/manifest, architecture/usage/testing/status/inventory/evidence
+  awaiting final audit/commit/push; prior confirmed rootf572c2b on private redesign.
+  Exactnext: audit stageddiff/secrets/artifacts, normalcommit+push verifiedchain
+  milestone. Then next independent capability: extend declarative workflow only
+  with tested native actions (focus-mode/space/split) or registry's remaining privacy/
+  sessions/widgets/capture requirements. CurrentJSON editor not a full chain builder.
+  Launch ONLY absent after exact process check:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
 ## Previous checkpoint — repair156 preserved; feature priority accepted

@@ -27,7 +27,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. 27October Shift multiselection, plural-context new/existing-window movement and selected pin/unpin retained actual page inputs. Native single-tab menu movement/scoped review also passed. Pointer drag/detach/merge, capture/large collections and full assistive matrix remain unverified; AX child traversal order differed after unpin and was repaired/checked in156; broader VoiceOver and live-drag AX coverage remain open. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Wrong-type/future preference GUI refusal and11 storage-admission cases now pass bounded checks. Organization/split restoration, broad crash/corruption/interrupted writes and archive remain unfinished. |
 | 9 | Split/Quick Peek | Partial | Real two-pane and stacked integration, focus/separation and bounded permission/popup checks. Swap/divider/session/media/crash/cross-window matrix incomplete. Explicit real Quick Peek has bounded normal/private, promotion, origin, focus, download and restart-omission evidence (26October); source-split promotion now has bounded normal/private/current-owner/refusal evidence157; modifier-click, broader accessibility and grid remain absent. |
-| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. Native search-engine/site-alias editor and local alias execution/restart now checked on156. Two-action JSON transfer is now verified bounded; general registry, alias command-result provider, broader rebinding/gestures and declarative chains remain missing. Copy URL/explicit clean-link review now in156 candidate. |
+| 10 | Commands/shortcuts/chains | Partial | Tabs/bookmarks/history/actions, Customize search, two editable shortcuts and focus mode verified bounded. Candidate156 real-space query/category/Return switching and private exclusion now bounded verified. Native search-engine/site-alias editor and local alias execution/restart now checked on156. Two-action JSON transfer is now verified bounded; general registry, alias command-result provider, broader rebinding/gestures remain missing. Bounded three-action named chains now have explicit Save/review/Run, recovery, stale refusal, normal/private and restart evidence164; space/split/focus actions remain unsupported. Copy URL/explicit clean-link review now in156 candidate. |
 | 11 | Customization/Crimson | Partial | Tokens, native layout/density/actions, light/dark/system, preview/reset and v5/33-field transfer bounded verified. Native tonal/focus profile-accent consistency across spaces now bounded verified on156. Named library now bounded verified on156; placement/tab options and full contrast/OS/crash rollback remain. |
 | 12 | Scenes/widgets | Partial | Motion repair,32MiB VP8/VP9 WebM/poster/controls and clock/timer/notebook arrangement verified bounded. Quota/crash/media cleanup matrix, reading/download widgets and utility panel unfinished. |
 | 13 | Performance/resources | Partial | Bounded scene measurements, pacing and hidden lifecycle tested. Native memory-saver mode/keep-active editor persistence checked via commands on156.155 adds regular-only command discovery of the real browser-wide Task Manager; live CPU/memory columns observed, not a benchmark or profile-isolated meter. Effective deactivation/protected activity, battery adaptation and repeatable startup/resource qualification remain. No enforced RAM/CPU sliders. |
@@ -412,3 +412,19 @@ Apply/reload, selected-state matching and notebook preservation have bounded che
 Real local webpage/site information under Porcelain was inspected. Both added
 presets use still scenes and solid supported surfaces; no native glass/material
 claim. See [evidence](../reports/verified/2026-10-27-built-in-presets.json).
+
+
+### COMMAND-CHAIN-01 — bounded native chains164,27 October
+
+**Benefit:** reopen a chosen set of pages without replacing existing tabs.
+**Status:** verified in bounded scope. Reuses native commands/navigation and exact
+regular-profile window; one local versioned preference and prior-version recovery.
+Three actions: new_tab/open_url/focus_address. Eight chains/eight actions/32KiB,
+strict URL/schema validation, no execution on Save/import. Full-origin/URL review
+and explicit Run; private/guest entries refused. Actual Save/no-request, real URL
+Run/address focus, unsaved/recovery, stale editor/run refusal, owner teardown and
+restart/private admission evidence: [report](../reports/verified/2026-10-27-bounded-command-chains.json).
+Native schema/store13 tests and final164build/replay passed. URL configuration is
+private data, excluded from theme exports/source control. **Next:** supported native
+space/split/focus actions and broader keyboard/VoiceOver/crash qualification; no
+arbitrary shell, privileged scripts, imported auto-run or webpage automation.
