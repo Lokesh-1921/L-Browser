@@ -1280,5 +1280,12 @@
     "tree": "4ff8d464b51d7ed6a1432d920f9f74c928abca24",
     "sha256": "84986e9daf3c0b8cecef40ac86fbc541ccc78c64d07375f2d81e4e4d3fcc7e74",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0173-native-chain-draft-composer.patch",
+    "commit": "0ad213c34fff9e31fde750a94401634170fa1f93",
+    "tree": "dfd662e1efebb0e69390e51547f4445b9af5bf2f",
+    "sha256": "5e1b0a8b335c5e0c2f14fb02eb47f70b0eb811595efff4926c5d66f43124ec46",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

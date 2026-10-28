@@ -487,3 +487,13 @@ Recoverable Close group then explicit chain selection reopened saved3members and
 appended requestedURL (4tabs), preserving other space.
 **Next:** actual concurrent rename/teardown/VoiceOver/shared/policy matrix remains
 unqualified; broader master features remain in registry.
+
+### COMMAND-CHAIN-06 — native draft composer173
+
+**Status:** verified bounded. Native name/space picker/URL/split/focus/address
+controls reuse one schema and preference store. Draft only, explicit replacement,
+Cancel and separate Save/Run.20tests/build/replay passed; actual Cancel/invalidURL/
+implicit-replace refusal, draft-discard, explicitSave/realRun/private gate checked.
+[Evidence](../reports/verified/2026-10-28-native-chain-composer.json).
+**Next:** prefill compatible existing chains; advanced ordering stays in JSON.
+Full VoiceOver/race/policy and broader product requirements remain unfinished.

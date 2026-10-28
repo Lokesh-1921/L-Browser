@@ -472,3 +472,15 @@ Both pages rendered inside the new group; Exit focus retained the typed draft an
 restored its three-tab presentation (including the native initial New Tab).
 Switching back retained the original three-tab space. No new rebuild was needed
 for this integration check; the source matched the verified172 build.
+
+### Native draft composer (candidate173)
+
+Commands → Manage command chains → Compose chain without JSON opens native name,
+space, URL and option controls. Existing-space choices carry stable IDs. Update
+draft runs the same strict schema; it does not save or execute. Cancel retains the
+previous draft. A matching name only replaces when the replacement checkbox is
+explicitly enabled. Save, numbered review and explicit Run remain separate.
+The advanced JSON editor remains available for supported noncanonical sequences.
+20 focused tests/build/replay and bounded actual Cancel/validation/keyboard/Save/
+Run/private checks passed. Existing-chain form prefilling remains the next change;
+this first composer requires entering fields when replacing an existing chain.

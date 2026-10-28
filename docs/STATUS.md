@@ -5,7 +5,30 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —172 selection and composed workflows verified and pushed
+## Live handoff —173 native chain composer verified; checkpoint preparation
+
+- Rootbfad051 priorpush; private branch/licenses/profile/Keychain/security/Macarm64/
+  twojobs boundaries unchanged. User requests sustained implementation afterpush.
+- Native1730ad213c34f clean/captured0173;20tests PASS4ms, product5steps24.61s PASS,
+  exactreplay dfd662e1efebb0e69390e51547f4445b9af5bf2f; validator PASS.
+- Actual60130 exactownedquick-peek-134: Cancel retained old8chains; implicitreplace
+  and javascriptURL refused. Existing-space picker populated stableID; explicit
+  replacement built exactdraft. TabURL→splitcheckbox passed. ClosewithoutSave
+  retained priorstore; explicitSave of produceddraft Nothingran; laterreview/Run5/5
+  rendered2realpages in group native split; oldtabs retained. Privateentry absent.
+  Composer screenshot chain-composer-173.png inspected/ignored. Initial attempt
+  duringstartupchangedfrontwindow; only settledowner checks counted. No fresh
+  Keychainprompt observed. AX old restoredtab label 'unnamed group' remains open.
+- App60130 remains synthetic normalowner split with6group tabs;8chains retained,
+  eighthWorkspaceflowfixture now composer-produced (recoverable priorversion).
+  Fixture52867:53445 retained. No running builds/tests/downloads/replays.
+- Logs ~/project-l-work/logs/engine-156-chain-composer-173-{build,tests,launch}.log
+  and -173-replay.json; stderr quick-peek-134-jmrfor8c.stderr.log outsideGit.
+- Exactnext audit/push173checkpoint then native form prefill for compatible chains,
+  preserving advanced orderings and explicitdraft/Save/Run boundaries. Continue
+  remaining registry requirements; full26 brief unfinished.159GiB lastchecked.
+
+## Previous handoff —172 selection and composed workflows verified and pushed
 
 - Prior rootb8d8994 pushed; private redesign/license/profile/Keychain/security and
   Macarm64/two-job/no release boundaries unchanged. Full26 brief unfinished.

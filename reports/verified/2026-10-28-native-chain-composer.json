@@ -1,0 +1,34 @@
+{
+  "feature": "native chain draft composer",
+  "native_head": "0ad213c34fff9e31fde750a94401634170fa1f93",
+  "build": {
+    "result": "passed",
+    "steps": 5,
+    "seconds": 24.61,
+    "jobs": 2
+  },
+  "automated": [
+    "20 schema/store/composer tests passed4ms",
+    "173 exact patch replay tree dfd662e1efebb0e69390e51547f4445b9af5bf2f",
+    "project validator passed"
+  ],
+  "observed": [
+    "Settled owner composer opened with name field focused; initial startup attempt changed front window during restore and was not counted as a pass",
+    "Cancel after entered name/URL left original eight-chain draft unchanged",
+    "Matching name without replacement refused; executable javascriptURL with replacement refused",
+    "Existing-space native picker supplied exact stableID; twoURLs/split/address and explicit replace produced expected draft",
+    "Tab moved from URL editor to split checkbox",
+    "Closing composed draft without Save and reopening retained prior stored definition",
+    "Explicit Save of composer output reported Nothing ran; review then Run5/5 rendered both fixturepages in native group split, earlier tabs retained",
+    "Actual Incognito query excluded Manage command chains; private window closed"
+  ],
+  "screenshots": [
+    "ignored reports/local/engine-156-product/chain-composer-173.png inspected for alignment, contrast, controls and no clipping"
+  ],
+  "limitations": [
+    "existing chains not yet prefilled in native form; replacement requires matching name and explicit checkbox",
+    "full VoiceOver and concurrent owner/stale-selection matrix not qualified",
+    "new composer restart-specific check not repeated; shared model persistence retained existing evidence"
+  ],
+  "privacy": "Synthetic owned profile only; no user chain definitions/space IDs, profiles, notes, media, logs or credentials in Git"
+}
