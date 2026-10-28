@@ -25,10 +25,11 @@
     "Selecting persisted space after restart restored three native group tabs and rendered select172fixture; no new Keychain prompt observed",
     "Composed fifth-action workflow: create newspace, two explicitURLs, split and focus dispatched5/5",
     "Both composed pages rendered in native split inside newgroup; Exitfocus retained typed draft and restored3group tabs",
-    "Switching back to preexisting space showed original3tabs intact"
+    "Switching back to preexisting space showed original3tabs intact",
+    "Native recoverable Close group stashed original three-tab saved group (not Ungroup/Delete)",
+    "Explicit saved selectchain reopened same named group through existing service, retained prior3members and appended requested URL:4tabs, dispatch3/3; secondspace retained"
   ],
   "pending": [
-    "closed saved-group reopening",
     "actual rename during open review",
     "full VoiceOver/managed/shared/teardown matrix"
   ],

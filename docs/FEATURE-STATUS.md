@@ -482,5 +482,8 @@ Actual owner selection adds URL to existing group; another-window, missing ID an
 mismatched name refuse before URL step. Private query excludes chain. Normalrestart
 retains exact definition and3-tab target group.18tests/product/replay passed.
 [Evidence](../reports/verified/2026-10-28-command-chain-select-space.json).
-**Next:** composed space/URL/split/focus acceptance; closed-group reopening,
-actual concurrent rename/teardown/VoiceOver/shared/policy matrix remain unqualified.
+Composed space/URL/split/focus dispatched5/5 with both realpages and focus recovery.
+Recoverable Close group then explicit chain selection reopened saved3members and
+appended requestedURL (4tabs), preserving other space.
+**Next:** actual concurrent rename/teardown/VoiceOver/shared/policy matrix remains
+unqualified; broader master features remain in registry.

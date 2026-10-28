@@ -462,7 +462,8 @@ The parser preserves the bounded version1 schema and rejects extra fields,
 noncanonical IDs and selection after another step.18 native tests, product build
 and exact replay passed. Actual original-owner selection/new URL membership,
 other-window/missing-ID/name-mismatch refusals, private exclusion and normal restart
-received bounded checks. Closed-group reopen and concurrent rename remain open.
+received bounded checks. Recoverable native Close group followed by explicit Run
+also reopened the saved members before appending its URL. Concurrent rename remains open.
 No space/tab copy is stored in chains.
 
 Candidate172 also received an actual composed-workflow check: first-step space

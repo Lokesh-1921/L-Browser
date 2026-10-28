@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —172 stable-space selection pushed; composition verified
+## Live handoff —172 selection and composed workflows verified and pushed
 
 - Prior rootb8d8994 pushed; private redesign/license/profile/Keychain/security and
   Macarm64/two-job/no release boundaries unchanged. Full26 brief unfinished.
@@ -20,7 +20,7 @@ have compiled and received the bounded runtime checks below. No public release.
   actual concurrent rename/shared/closedgroup/policy/VoiceOver/teardown cases.
 - NormalQuit56550 exited; restart56869 exactownedprofile retained exact chain and
  3-tab group, fixture rendered. No fresh Keychain prompt observed. App56869 open
-  originalspace after composed check; both spaces retained; fixture52867:53445 retained. No builds/tests/replays/downloads.
+  originalspace after saved-group reopen; both spaces retained; fixture52867:53445 retained. No builds/tests/replays/downloads.
 - Logs ~/project-l-work/logs/engine-156-command-chain-select-172-{build,tests,launch,
   restart}.log and -172-replay.json; latest stderr quick-peek-134-zqrj7pih.stderr.log
   outsideGit. Source/profile data and logs not staged. Free storage159GiB.
@@ -29,9 +29,15 @@ have compiled and received the bounded runtime checks below. No public release.
   Exitfocus retained draft/restored3tabs; originalspace still3tabs after switching.
   Source unchanged172, no unnecessary rebuild. Test eighth mismatch fixture
   replaced by composedworkflow via recoverable savedchain editor;7others retained.
-- Exactnext: audit/push composition evidence, then choose next unimplemented
-  capability from registry (command-chain editing usability/closed-group tests or
-  independent privacy/session requirements). Reuse current app/source/output; keep other
+- Roote1cdb6a composition evidence PUSH CONFIRMED. Additional closedgroup PASS:
+  recoverable native Closegroup (not Ungroup/Delete) stashed original3tabs; explicit
+  Selectfixture Run3/3 reopened samegroup and appendedURL (4tabs), other space kept.
+  App remains on reopened originalspace. No new source/build;172 provenance retained.
+- Exactnext: audit/push closedgroup evidence, then implement next outstanding
+  command usability requirement: native chain editing with safe space selection
+  controls instead of requiring manual JSON; reuse schema/store/review controller.
+  Keep advanced JSON adapter; no automatic run/import. Current8synthetic chains
+  retained with recoverable prior version. Reuse current app/source/output; keep other
   master requirements in existing registry, no duplicate setup/features.
   Launchonlyabsent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
