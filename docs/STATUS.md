@@ -1,11 +1,43 @@
 # Current progress — L Browser
 
-Updated **2026-10-27**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-28**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —169 command-chain split verified and pushed
+## Live handoff —171 bounded space-chain checks passed; checkpoint preparation
+
+- Prior verified split/focus integration3c3d137 PUSH CONFIRMED on private redesign
+  branch. All prior license/profile/Keychain/security boundaries retained.
+- Native170507c2dac63 captured in0170patch: first-step-only create_space with name,
+  existing saved-group adapter, non-mutating preflight and duplicate/capacity/
+  recovery/managed/private admission. No second space registry or tab list.
+- Initial focused test compile failed Chromium raw-pointer auto style; corrected
+  before commit. Retry17 tests PASS6ms. 170 exact replay PASS; product170 FAILED non-void WeakPtr method binding.
+ 171 explicit weak-receiver check retains bool result safely;171 build/replay passed;
+  logs ~/project-l-work/logs/engine-156-command-chain-space-170-{build,tests-retry}.log
+  and -170-replay.json. No duplicate setup/download. Free storage151GiB.
+-171 build PASS4steps23.58s; exact replay PASS treec4a02ee2152b679ef425b8f679ce4f0d676aedee.
+  Actual52862 owned profile: sixthchain saved preservingfive; review name/URL/profile
+  scope correct. Run3/3 created/selected real Chain Research171 native group; real
+  URL member rendered. Native group has initialNewtab + explicitURL tab. Duplicate
+  rerun refused Nothing ran. Incognito search excluded chain; privatewindow closed.
+- NormalQuit confirmed52862 exit; restart53217 exact quick-peek-134. User completed
+  local Keychain prompt. Actual recovery completed; selecting saved space retained
+  exact2-tab group and rendered fixtureURL. Savedchain review preserved3actions;
+  rerun refused Nothing ran afterrestart. Broader crash/race/a11y remain unqualified.
+- No build/test/replay/download running. App53217 on ownedtestprofile, duplicate
+  review open. Fixture on53445 retained; log space-chain-171-fixture.log outsideGit.
+  Latest stderr quick-peek-134-a4526vxc.stderr.log; restart log
+  engine-156-command-chain-space-171-restart.log. Native source clean/captured171.
+- Exact next: audit/commit/normalpush171verified checkpoint, then bounded existing
+  space selection by stable ID through same controller. Do not reuse by ambiguous
+  name or mutate/delete spaces automatically. Full26 product brief unfinished.
+  Prior confirmed rootpush3c3d137. No licensing/profile/signing/visibility/release/
+  activepin changes. Launch only absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff —169 command-chain split verified and pushed
 
 - Root7425842 split checkpoint PUSH CONFIRMED; private redesign branch and all license/profile/Keychain/
   security/Macarm64/two-job boundaries retained. Full26 brief remains unfinished.

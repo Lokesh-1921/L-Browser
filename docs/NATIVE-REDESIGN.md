@@ -434,3 +434,17 @@ Compiler failures and repairs are recorded in STATUS. Sixteen native tests,
 pages in native split, preserved the original tab, updated the focused address,
 and retained a typed draft through Separate Views. Private search excluded it.
 Broader split permissions, extensions, fullscreen and crash coverage is unchanged.
+
+### Bounded space chain action (candidate171, bounded verification passed)
+
+`{"action":"create_space","name":"Research"}` may appear only as the first
+step. It creates/selects a space through the existing native saved-group adapter;
+subsequent URL actions retain Chromium navigation/group semantics. Names are
+bounded visible text. Duplicate names, full capacity, pending recovery, private
+profiles and managed space preferences refuse before any step executes.
+The Run review names the space and explains that spaces do not isolate accounts.
+Save never executes. This action does not rename, delete or reuse an existing space.
+Schema/store17 tests, product build and exact replay pass. Native creation, URL
+membership, duplicate refusal and private exclusion received bounded checks.
+After local macOS authorization, restart retained the two-tab group and fixture
+URL; duplicate-run refusal persisted. This does not qualify all crash/race paths.

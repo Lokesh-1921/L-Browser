@@ -456,3 +456,19 @@ Actual fourth-chain Run paired its own two pages, retained original tab, updated
 focused address and retained draft through separation; Incognito query excluded it.
 [Evidence](../reports/verified/2026-10-27-command-chain-split.json).
 **Next:** bounded space actions and broader lifecycle/permission qualification.
+
+### COMMAND-CHAIN-04 — bounded space creation171
+
+**Status:** verified in bounded scope. First-step-only `create_space`
+uses a validated name and the existing saved-tab-group/space controller. No
+container isolation, new registry, or automatic chain execution. Depends on
+completed session recovery, regular profile, unmanaged preferences, free capacity
+and a distinct name. Whole-chain preflight precedes all mutations.
+Acceptance: Save/review makes no space; explicit Run creates/selects one space,
+subsequent pages use that space, duplicate Run refuses before adding tabs, and
+restart/private behavior preserves boundaries.17 focused tests, product build and
+171 exact replay passed. Actual3-step Run created selected2-tab native space with
+real fixture; repeat refused Nothing ran; Incognito chain search excluded it.
+After user completed local Keychain authorization, normal restart and explicit
+space selection retained both group tabs and rendered the fixture URL; duplicate
+run still refused before dispatch. Broader crash/race/accessibility tests remain. Existing native space rename/order/delete are reused.

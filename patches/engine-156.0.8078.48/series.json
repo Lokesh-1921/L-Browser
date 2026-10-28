@@ -1259,5 +1259,19 @@
     "tree": "b41df96331cedb18261d946cb2cb6973630be419",
     "sha256": "b1e1956ce5ac6a1974fdb70a46c499ab15123a4c4529a6da97ab4158402bc415",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0170-command-chain-create-space.patch",
+    "commit": "507c2dac633f9cf5f1ea209c4e635e1130b88480",
+    "tree": "9b06c6f2abef8e0369cb65b79fd36027a2849dd6",
+    "sha256": "0c80e1d998828bc450e98b04b6fa331ffd8a76d73c0b82127e77afec8e017e7b",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0171-command-chain-space-weak-callback.patch",
+    "commit": "e772b39423a56f8eb2e480746e9c6158b4b12e58",
+    "tree": "c4a02ee2152b679ef425b8f679ce4f0d676aedee",
+    "sha256": "f03e89df3add438968a87957234f5ef6abd6cf2456cf5531c5a4336ecec8da6e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

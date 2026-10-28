@@ -1,0 +1,37 @@
+{
+  "feature": "first-step create_space command-chain action",
+  "status": "verified in bounded scope",
+  "native_head": "e772b39423a56f8eb2e480746e9c6158b4b12e58",
+  "build": {
+    "steps": 4,
+    "seconds": 23.58,
+    "jobs": 2,
+    "result": "passed"
+  },
+  "automated": [
+    "17 schema/store tests passed in6ms",
+    "171 ordered patches replay cleanly to c4a02ee2152b679ef425b8f679ce4f0d676aedee",
+    "project validator passed"
+  ],
+  "observed": [
+    "Sixth chain saved with five existing definitions preserved; Save reported nothing ran",
+    "Review displayed exact space name, full URL, profile-organization limitation",
+    "Explicit Run dispatched3of3; Chain Research171 selected; real fixture rendered in native group with two tabs (native initial newtab and explicit URL)",
+    "Same chain rerun refused with Nothing ran; no second space action dispatched",
+    "Actual Incognito search excluded saved chain; test private window closed",
+    "Normal Quit confirmed process exit; owned-profile restart preserved visible space name; full selected group restoration not yet qualified",
+    "User completed local Keychain prompt; same restarted PID53217 completed restoration",
+    "Selecting persisted Chain Research171 reopened exact two-tab group with fixtureURL rendered",
+    "Persisted chain review retained name/URL/actions; explicit rerun refused Nothing ran after restart"
+  ],
+  "pending": [
+    "full VoiceOver/concurrent teardown/managed/capacity runtime matrix",
+    "broader crash and multi-window space restoration"
+  ],
+  "evidence": "Ignored local screenshot command-chain-space-171.png inspected; real rendered page and two-tab named group visible",
+  "failures": [
+    "Initial test raw-pointer auto style fixed before170 commit",
+    "170 product non-void weak method callback rejected;171 explicit weak-receiver check fixed"
+  ],
+  "privacy": "Only synthetic test profile/fixture; no browsing/profile data, notes, media, credentials or logs included"
+}
