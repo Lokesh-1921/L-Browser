@@ -1273,5 +1273,12 @@
     "tree": "c4a02ee2152b679ef425b8f679ce4f0d676aedee",
     "sha256": "f03e89df3add438968a87957234f5ef6abd6cf2456cf5531c5a4336ecec8da6e",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0172-command-chain-select-space.patch",
+    "commit": "8c7d5c3bd28e0cd0e00a08b5d80095cbfdb7ef39",
+    "tree": "4ff8d464b51d7ed6a1432d920f9f74c928abca24",
+    "sha256": "84986e9daf3c0b8cecef40ac86fbc541ccc78c64d07375f2d81e4e4d3fcc7e74",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

@@ -1,0 +1,36 @@
+{
+  "feature": "first-step select_space by stable ID and reviewed name",
+  "native_head": "8c7d5c3bd28e0cd0e00a08b5d80095cbfdb7ef39",
+  "build": {
+    "steps": 9,
+    "seconds": 30.18,
+    "jobs": 2,
+    "result": "passed"
+  },
+  "automated": [
+    "18 native schema/store tests passed7ms",
+    "172 exact patch replay expected tree4ff8d464b51d7ed6a1432d920f9f74c928abca24",
+    "project validator passed"
+  ],
+  "observed": [
+    "Read-only editor references displayed actual current name and stable ID",
+    "Seventh chain saved preserving six prior definitions; Save did not run",
+    "Run from other window refused before actions",
+    "Run in target owner dispatched3/3, selected existing space and added real fixture tab to native group; earlier two members retained",
+    "Absent ID with correct name refused; no name fallback",
+    "Correct ID with wrong name refused; group remained three tabs",
+    "Actual Incognito command query excluded saved chain; private test window closed",
+    "Screenshot inspected: realpage, selectedspace and all three native group tabs visible",
+    "Normal Quit56550 confirmed exited; owned restart56869 retained exact saved ID/name/URL actions",
+    "Selecting persisted space after restart restored three native group tabs and rendered select172fixture; no new Keychain prompt observed"
+  ],
+  "pending": [
+    "closed saved-group reopening",
+    "actual rename during open review",
+    "full VoiceOver/managed/shared/teardown matrix"
+  ],
+  "screenshots": [
+    "ignored reports/local/engine-156-product/command-chain-select-172.png"
+  ],
+  "privacy": "Synthetic owned test profile only; runtime space IDs, chain preferences, media, notes, browsing data and logs excluded from Git"
+}

@@ -472,3 +472,15 @@ real fixture; repeat refused Nothing ran; Incognito chain search excluded it.
 After user completed local Keychain authorization, normal restart and explicit
 space selection retained both group tabs and rendered the fixture URL; duplicate
 run still refused before dispatch. Broader crash/race/accessibility tests remain. Existing native space rename/order/delete are reused.
+
+### COMMAND-CHAIN-05 — stable existing-space selection172
+
+**Status:** verified bounded. First-step select_space requires exact reviewed name
+and stable lowercase UUID. Existing adapter and saved groups remain source of truth.
+Readonly editor references supply IDs; preflight and execution both recheck target.
+Actual owner selection adds URL to existing group; another-window, missing ID and
+mismatched name refuse before URL step. Private query excludes chain. Normalrestart
+retains exact definition and3-tab target group.18tests/product/replay passed.
+[Evidence](../reports/verified/2026-10-28-command-chain-select-space.json).
+**Next:** composed space/URL/split/focus acceptance; closed-group reopening,
+actual concurrent rename/teardown/VoiceOver/shared/policy matrix remain unqualified.

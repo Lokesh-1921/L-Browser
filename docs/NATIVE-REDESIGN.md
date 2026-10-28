@@ -448,3 +448,19 @@ Schema/store17 tests, product build and exact replay pass. Native creation, URL
 membership, duplicate refusal and private exclusion received bounded checks.
 After local macOS authorization, restart retained the two-tab group and fixture
 URL; duplicate-run refusal persisted. This does not qualify all crash/race paths.
+
+### Existing-space selection in chains (candidate172, bounded verification passed)
+
+`select_space` is a first step with an exact `name` and canonical lowercase UUID
+`id`. The advanced editor supplies read-only current name/ID references from the
+existing space adapter. Review includes both values. Rename or deletion makes an
+old definition refuse until explicitly edited; selection never falls back by name.
+It refuses shared groups and spaces currently open in another window, preserving
+the chain's original owner. A closed saved group may reopen through the existing
+controller in that owner. Private/guest profiles cannot use saved chains.
+The parser preserves the bounded version1 schema and rejects extra fields,
+noncanonical IDs and selection after another step.18 native tests, product build
+and exact replay passed. Actual original-owner selection/new URL membership,
+other-window/missing-ID/name-mismatch refusals, private exclusion and normal restart
+received bounded checks. Closed-group reopen and concurrent rename remain open.
+No space/tab copy is stored in chains.

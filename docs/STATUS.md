@@ -5,7 +5,31 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —171 bounded space-chain verified and pushed
+## Live handoff —172 stable-space selection verified; checkpoint preparation
+
+- Prior rootb8d8994 pushed; private redesign/license/profile/Keychain/security and
+  Macarm64/two-job/no release boundaries unchanged. Full26 brief unfinished.
+- Native1728c7d5c3bd28e0cd0e00a08b5d80095cbfdb7ef39 clean/captured0172patch;
+ 18tests PASS7ms, product9steps30.18s PASS, exactreplay tree
+ 4ff8d464b51d7ed6a1432d920f9f74c928abca24; projectvalidator PASS.
+- Actual56550 ownedquick-peek-134: editor readonly names/IDs; seventhchain Save
+  preserved6prior. Review exacttarget. Otherwindow Run refused; ownertarget Run3/3
+  added realURL to existinggroup (3tabs). MissingID+correctname and correctID+wrong
+  name both Nothingran;3tabs retained. Incognito query excluded; private closed.
+  Screenshot command-chain-select-172.png inspected/ignored. No false passes for
+  actual concurrent rename/shared/closedgroup/policy/VoiceOver/teardown cases.
+- NormalQuit56550 exited; restart56869 exactownedprofile retained exact chain and
+ 3-tab group, fixture rendered. No fresh Keychain prompt observed. App56869 open
+  selectedspace; fixture52867:53445 retained. No builds/tests/replays/downloads.
+- Logs ~/project-l-work/logs/engine-156-command-chain-select-172-{build,tests,launch,
+  restart}.log and -172-replay.json; latest stderr quick-peek-134-zqrj7pih.stderr.log
+  outsideGit. Source/profile data and logs not staged. Free storage159GiB.
+- Exactnext: audit/commit/push172checkpoint, then composed firstspace+2URLs+split+
+  focus workflow runtime acceptance. Reuse current app/source/output; keep other
+  master requirements in existing registry, no duplicate setup/features.
+  Launchonlyabsent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff —171 bounded space-chain verified and pushed
 
 - Prior verified split/focus integration3c3d137 PUSH CONFIRMED on private redesign
   branch. All prior license/profile/Keychain/security boundaries retained.
