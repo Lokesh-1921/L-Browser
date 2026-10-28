@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —171 bounded space-chain checks passed; checkpoint preparation
+## Live handoff —171 bounded space-chain verified and pushed
 
 - Prior verified split/focus integration3c3d137 PUSH CONFIRMED on private redesign
   branch. All prior license/profile/Keychain/security boundaries retained.
@@ -26,14 +26,15 @@ have compiled and received the bounded runtime checks below. No public release.
   local Keychain prompt. Actual recovery completed; selecting saved space retained
   exact2-tab group and rendered fixtureURL. Savedchain review preserved3actions;
   rerun refused Nothing ran afterrestart. Broader crash/race/a11y remain unqualified.
-- No build/test/replay/download running. App53217 on ownedtestprofile, duplicate
-  review open. Fixture on53445 retained; log space-chain-171-fixture.log outsideGit.
+- No build/test/replay/download running. App53217 on ownedtestprofile, restored selected
+  space/fixture page open; duplicate review closed. Fixture on53445 retained; log space-chain-171-fixture.log outsideGit.
   Latest stderr quick-peek-134-a4526vxc.stderr.log; restart log
   engine-156-command-chain-space-171-restart.log. Native source clean/captured171.
-- Exact next: audit/commit/normalpush171verified checkpoint, then bounded existing
+- Root58a12c2 verified space checkpoint PUSH CONFIRMED on existing private branch.
+- Exact next: bounded existing
   space selection by stable ID through same controller. Do not reuse by ambiguous
   name or mutate/delete spaces automatically. Full26 product brief unfinished.
-  Prior confirmed rootpush3c3d137. No licensing/profile/signing/visibility/release/
+  No licensing/profile/signing/visibility/release/
   activepin changes. Launch only absent:
   `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 
