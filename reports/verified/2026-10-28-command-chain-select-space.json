@@ -22,7 +22,10 @@
     "Actual Incognito command query excluded saved chain; private test window closed",
     "Screenshot inspected: realpage, selectedspace and all three native group tabs visible",
     "Normal Quit56550 confirmed exited; owned restart56869 retained exact saved ID/name/URL actions",
-    "Selecting persisted space after restart restored three native group tabs and rendered select172fixture; no new Keychain prompt observed"
+    "Selecting persisted space after restart restored three native group tabs and rendered select172fixture; no new Keychain prompt observed",
+    "Composed fifth-action workflow: create newspace, two explicitURLs, split and focus dispatched5/5",
+    "Both composed pages rendered in native split inside newgroup; Exitfocus retained typed draft and restored3group tabs",
+    "Switching back to preexisting space showed original3tabs intact"
   ],
   "pending": [
     "closed saved-group reopening",
@@ -30,7 +33,8 @@
     "full VoiceOver/managed/shared/teardown matrix"
   ],
   "screenshots": [
-    "ignored reports/local/engine-156-product/command-chain-select-172.png"
+    "ignored reports/local/engine-156-product/command-chain-select-172.png",
+    "ignored reports/local/engine-156-product/command-chain-composed-172.png"
   ],
   "privacy": "Synthetic owned test profile only; runtime space IDs, chain preferences, media, notes, browsing data and logs excluded from Git"
 }

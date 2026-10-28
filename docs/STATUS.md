@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —172 stable-space selection verified; checkpoint preparation
+## Live handoff —172 stable-space selection pushed; composition verified
 
 - Prior rootb8d8994 pushed; private redesign/license/profile/Keychain/security and
   Macarm64/two-job/no release boundaries unchanged. Full26 brief unfinished.
@@ -20,12 +20,18 @@ have compiled and received the bounded runtime checks below. No public release.
   actual concurrent rename/shared/closedgroup/policy/VoiceOver/teardown cases.
 - NormalQuit56550 exited; restart56869 exactownedprofile retained exact chain and
  3-tab group, fixture rendered. No fresh Keychain prompt observed. App56869 open
-  selectedspace; fixture52867:53445 retained. No builds/tests/replays/downloads.
+  originalspace after composed check; both spaces retained; fixture52867:53445 retained. No builds/tests/replays/downloads.
 - Logs ~/project-l-work/logs/engine-156-command-chain-select-172-{build,tests,launch,
   restart}.log and -172-replay.json; latest stderr quick-peek-134-zqrj7pih.stderr.log
   outsideGit. Source/profile data and logs not staged. Free storage159GiB.
-- Exactnext: audit/commit/push172checkpoint, then composed firstspace+2URLs+split+
-  focus workflow runtime acceptance. Reuse current app/source/output; keep other
+- Root497d10a selectioncheckpoint PUSH CONFIRMED. Additional composition PASS:
+  firstspace+2URLs+split+focus dispatched5/5; bothpages rendered in native group.
+  Exitfocus retained draft/restored3tabs; originalspace still3tabs after switching.
+  Source unchanged172, no unnecessary rebuild. Test eighth mismatch fixture
+  replaced by composedworkflow via recoverable savedchain editor;7others retained.
+- Exactnext: audit/push composition evidence, then choose next unimplemented
+  capability from registry (command-chain editing usability/closed-group tests or
+  independent privacy/session requirements). Reuse current app/source/output; keep other
   master requirements in existing registry, no duplicate setup/features.
   Launchonlyabsent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
 

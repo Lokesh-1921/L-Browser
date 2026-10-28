@@ -464,3 +464,10 @@ and exact replay passed. Actual original-owner selection/new URL membership,
 other-window/missing-ID/name-mismatch refusals, private exclusion and normal restart
 received bounded checks. Closed-group reopen and concurrent rename remain open.
 No space/tab copy is stored in chains.
+
+Candidate172 also received an actual composed-workflow check: first-step space
+creation, two explicit URL tabs, native split and focus entry dispatched5/5.
+Both pages rendered inside the new group; Exit focus retained the typed draft and
+restored its three-tab presentation (including the native initial New Tab).
+Switching back retained the original three-tab space. No new rebuild was needed
+for this integration check; the source matched the verified172 build.
