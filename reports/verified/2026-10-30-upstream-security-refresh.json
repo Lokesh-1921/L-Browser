@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-30",
+  "scope": "official Mac arm64 metadata and candidate tag only; not security applicability or release qualification",
+  "checker_command": "python3 scripts/check_upstream.py --online",
+  "checker_exit": 1,
+  "checker_failure": "Read timed out. Bounded HTTPS curl fallback retrieved official release metadata and candidate tag.",
+  "active_pin": "155.0.8059.85",
+  "metadata_source": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac_arm64/channels/stable/versions/all/releases?filter=endtime=none&order_by=version%20desc&page_size=20",
+  "candidate_version": "156.0.8078.48",
+  "candidate_base": "d0c02bfad08ec92a6ffcf989e53cd995e6381a4c",
+  "candidate_tag_source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.48?format=JSON",
+  "candidate_official_tag_matches": true,
+  "release_summary": {
+    "active_release_sample": [
+      {
+        "version": "157.0.8103.26",
+        "fraction": 0.005,
+        "serving": {
+          "startTime": "2026-10-28T17:56:44.911692Z"
+        }
+      },
+      {
+        "version": "156.0.8078.80",
+        "fraction": 1,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.79",
+        "fraction": 0.2475,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.76",
+        "fraction": 0.2475,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.75",
+        "fraction": 0.005,
+        "serving": {
+          "startTime": "2026-10-28T17:56:44.911692Z"
+        }
+      },
+      {
+        "version": "156.0.8078.74",
+        "fraction": 0.495,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      }
+    ],
+    "sample_has_more_pages": false,
+    "pinned_version_seen_in_sample": false,
+    "pinned_version_nonzero_in_sample": false,
+    "newer_nonzero_versions": [
+      "157.0.8103.26",
+      "156.0.8078.80",
+      "156.0.8078.79",
+      "156.0.8078.76",
+      "156.0.8078.75",
+      "156.0.8078.74"
+    ],
+    "unknown_rollout_fraction": false,
+    "security_review_required": true,
+    "freshness": "newer_active_version_requires_review"
+  },
+  "decision": "Security review required for both retained155 and candidate156.48. No new version selected or pin promoted. Do not interrupt current SDK-triggered GPC rebuild or start another sync.",
+  "remaining": [
+    "Review official advisories and actual applicability to both existing versions.",
+    "Choose a current supported candidate after review; higher version or small rollout alone is not selection authority.",
+    "Complete clean baseline and patch replay/runtime/security qualification before promotion or release."
+  ]
+}

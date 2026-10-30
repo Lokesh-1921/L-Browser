@@ -26,7 +26,24 @@ verification failed or the pinned tag does not match. A matching immutable tag
 alone is not a freshness pass. The small release sample is not a vulnerability
 applicability assessment or proof of security. The command never changes the lock.
 
-### Latest review —27 October 2026
+### Latest review —30 October 2026
+
+[Official metadata and tag evidence](../reports/verified/2026-10-30-upstream-security-refresh.json)
+records a checker timeout (exit1), followed by a successful bounded HTTPS fallback
+against the same official endpoints. The active Mac arm64 sample includes
+156.0.8078.80 at fraction1 and157.0.8103.26 at fraction0.005, alongside other156
+variants. Neither retained155.0.8059.85 nor candidate156.0.8078.48 appears in this
+active sample. The immutable156.48 tag still matches its recorded base; that is
+not a security-freshness pass. Advisory applicability remains unresolved and blocks
+public release. No new version is automatically selected from rollout fractions.
+
+The SDK27.2-triggered GPC rebuild remains in progress in the existing output. Do
+not interrupt it, sync dependencies under it or start a second build. After bounded
+GPC qualification, review current official advisories and stable serving metadata,
+then choose and execute the next engine-update drill. No pin promotion, additional
+source download, signing or publication occurred in this review.
+
+### Previous review —27 October 2026
 
 [Fresh official metadata/tag check](../reports/verified/2026-10-27-upstream-security-refresh.json)
 returned review-required(exit2) for retained155.0.8059.85; its immutable tag matches.

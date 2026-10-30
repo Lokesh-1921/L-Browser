@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Live handoff — Metal installed; GPC rebuild running
 
-- Verified root checkpoint `f00893a` is pushed to
+- Verified root checkpoint `5995f33` (fingerprinting architecture) is pushed to
   `codex/l-browser-native-redesign`; remote matches and remains private (checked
   30 October). No release, pin promotion, license or visibility change.
 - Native patches 175–176 are captured in the candidate series. Native HEAD
@@ -33,6 +33,10 @@ have compiled and received the bounded runtime checks below. No public release.
   steps; last observed 636 completed in 1m42s. Expect hours, not a small relink.
   Actual SDK compatibility remains under verification. Free space: 162 GiB at
   start. Monitor this process/log before any new build or UI launch.
+- Independent security refresh: official checker timed out; bounded HTTPS fallback
+  succeeded. New active Mac versions include 156.0.8078.80; candidate156.48 tag
+  matches but is not current. Advisory applicability remains a release blocker.
+  No new sync/version selection or interruption of the running build. See UPDATES.
 - Independent architecture checkpoint: SECURITY.md now defines the fingerprinting
   threat model, limits, prohibited spoofing shortcuts and acceptance gates using
   reviewed W3C/Chromium primary references (30 October). Dedicated defenses remain
@@ -2081,4 +2085,3 @@ and pending edits retained across deactivation; explicit Cancel/Close/Escape sti
 end editing. Command search keeps deactivation dismissal. App quit; build log
 refinement-shortcut-activation-build.log. Final keyboard check/evidence/root commit
 remain pending. Recovered tabs/groups remain preserved; no server is running.
-
