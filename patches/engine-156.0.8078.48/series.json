@@ -1287,5 +1287,12 @@
     "tree": "dfd662e1efebb0e69390e51547f4445b9af5bf2f",
     "sha256": "5e1b0a8b335c5e0c2f14fb02eb47f70b0eb811595efff4926c5d66f43124ec46",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0174-native-chain-form-prefill.patch",
+    "commit": "743d62f912976e6d1924491fd8c4a471c6d50fbb",
+    "tree": "204007d61f2e15170f332378fb744764fcac8064",
+    "sha256": "942515e2bec874a950ace4af2c353da684136fd3923ca5ba25777fd5dc63152e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

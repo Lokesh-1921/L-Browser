@@ -484,3 +484,11 @@ The advanced JSON editor remains available for supported noncanonical sequences.
 20 focused tests/build/replay and bounded actual Cancel/validation/keyboard/Save/
 Run/private checks passed. Existing-chain form prefilling remains the next change;
 this first composer requires entering fields when replacing an existing chain.
+
+Candidate174 adds a compatible-draft picker to the native composer. Loading restores
+all represented fields and resets replacement permission. Advanced new-tab or
+interleaved orderings are excluded rather than silently normalized. Loading a
+focus-only chain clears stale URLs and split/address options. After explicit
+replacement and Save, the edited chain survived restart and dispatched its five
+actions with real page rendering.21 tests/build/replay passed. Missing-target form
+disabling is implemented but still needs its dedicated runtime case.

@@ -1,11 +1,32 @@
 # Current progress — L Browser
 
-Updated **2026-10-28**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-10-30**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —173 native chain composer verified; checkpoint preparation
+## Live handoff —174 native prefill verified; checkpoint preparation
+
+- Rootc2f5782 composer pushed. Continue fullmaster, no stop merely aftermilestones;
+  preserve private/license/profile/Keychain/security/Macarm64/twojobs boundaries.
+- Native174743d62f912 clean/captured0174;21tests PASS3ms, product5steps22.55s PASS,
+  exactreplay204007d61f2e15170f332378fb744764fcac8064; validator PASS.
+- Actual prior174 compatiblepicker excluded advancedchains, prefilled allfields;
+  explicitreplacement guard and focus-only clearing passed. Edited2URLs+Save
+  Nothingran. Interrupted aftersplit command focus trouble; causeunproven, no pass.
+- October30 resumed: no oldbuild/app/fixture running. Reused verified174 without
+  rebuild. App8434 exactownedquick-peek-134; fixture53445 restarted onlyafterabsent.
+  SavededitedURL/name/ID retained. Run5/5 rendered bothprefill174 pages in native
+  split; prior6tabs retained→8tabs. No newKeychainprompt observed.
+- App8434 remains synthetic splitowner withreviewopen, fixture53445 retained.
+  No build/test/replay/download active. Logs engine-156-chain-prefill-174-resume-
+  launch.log, prefill-174-resume-fixture.log; latest stderr quick-peek-134-5t46sy92
+  outsideGit. Oldunnamed AXlabel/restoration and commandfocus matrix remain open.
+- Exactnext audit/push174checkpoint; then inspect next planned capability in existing
+  registry, preserving source/evidence. Missing-target form disable remains unverified.
+  Full26 productunfinished; no signing/release/visibility/pin changes.
+
+## Previous handoff —173 native chain composer verified; checkpoint preparation
 
 - Rootbfad051 priorpush; private branch/licenses/profile/Keychain/security/Macarm64/
   twojobs boundaries unchanged. User requests sustained implementation afterpush.

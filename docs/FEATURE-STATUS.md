@@ -497,3 +497,12 @@ implicit-replace refusal, draft-discard, explicitSave/realRun/private gate check
 [Evidence](../reports/verified/2026-10-28-native-chain-composer.json).
 **Next:** prefill compatible existing chains; advanced ordering stays in JSON.
 Full VoiceOver/race/policy and broader product requirements remain unfinished.
+
+### COMMAND-CHAIN-07 — compatible native prefill174
+
+**Status:** verified bounded. Native picker only loads faithfully representable
+orderings, retains exact space reference/URLs/options, resets explicit replacement.
+Advanced ordering remains in JSON.21tests/build/replay; actual field loading/reset,
+replacement refusal, URLedit/Save and restarted realRun5/5 passed.
+[Evidence](../reports/verified/2026-10-30-native-chain-prefill.json).
+**Next:** dedicated missing-target form check and broader keyboard/VoiceOver.
