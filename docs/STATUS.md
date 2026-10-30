@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Live handoff — Metal installed; GPC rebuild running
 
-- Verified root checkpoint `5995f33` (fingerprinting architecture) is pushed to
+- Verified root checkpoint `1a72d6b` (security refresh; prior architecture5995f33) is pushed to
   `codex/l-browser-native-redesign`; remote matches and remains private (checked
   30 October). No release, pin promotion, license or visibility change.
 - Native patches 175–176 are captured in the candidate series. Native HEAD
@@ -19,8 +19,10 @@ have compiled and received the bounded runtime checks below. No public release.
   Official sources checked 30 October: https://globalprivacycontrol.org/ and
   https://w3c.github.io/gpc/ (HTTPS retrieval after search connector errors).
 - Original loopback fixture reports actual navigation/fetch headers and APIs in
-  page, frame, dedicated worker and service worker. Fixture tests, including
-  untrusted-header escaping, pass. All 181 project Python tests passed in 11.160s;
+  page, frame, dedicated worker and service worker. Frame results now refresh on every
+  explicit Run through an origin/source-checked MessageChannel, rather than a
+  stale load-time snapshot. Three Node protocol regressions and HTTP fixture
+  tests, including untrusted-header escaping and path whitelist, pass. All 181 project Python tests passed in 11.160s;
   project validator and diff checks pass. Added renderer C++ test has NOT run.
   **GPC product compilation and runtime verification are still pending.**
 - Metal component 27B47 download completed (838.9 MB); Apple reports installed,
@@ -30,7 +32,7 @@ have compiled and received the bounded runtime checks below. No public release.
   Two jobs; reuse of existing output, no second checkout or duplicate build.
   Log: `~/project-l-work/logs/engine-156-gpc-176-after-metal.log`.
   Xcode/SDK 27.2 invalidated substantial output: initial graph about 65,000
-  steps; last observed 636 completed in 1m42s. Expect hours, not a small relink.
+  steps; last observed 3,283 completed in 6m18s. Expect hours, not a small relink.
   Actual SDK compatibility remains under verification. Free space: 162 GiB at
   start. Monitor this process/log before any new build or UI launch.
 - Independent security refresh: official checker timed out; bounded HTTPS fallback
@@ -50,10 +52,13 @@ have compiled and received the bounded runtime checks below. No public release.
   Confirm owned process/profile before UI binding. Verify default off, on, off,
   frame/worker signals, live updates, restart and private behavior. Missing or
   failed checks are not passes. New profile avoids assuming a prior preference.
-- Root patches, fixture, test and GPC documentation remain uncommitted/unpushed
-  until runtime qualification. No credentials, profiles, media or raw logs staged.
+- Fixture source/tests are qualified as test infrastructure only; the new
+  checkpoint includes no browser-runtime claim. Root native patches175/176,
+  manifest and GPC architecture/network/capability notes remain uncommitted
+  until product runtime qualification. No credentials, profiles, media or raw logs staged.
   After qualification: document limits/evidence, audit, commit/push, then continue
-  the next independent master requirement. No new user decision currently needed.
+  the next independent master requirement. No new user decision currently needed. The running rebuild is the native
+  verification blocker; leave it running, do not launch the older output.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

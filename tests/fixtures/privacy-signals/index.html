@@ -1,0 +1,36 @@
+<!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
+<!doctype html><meta charset="utf-8"><title>L Browser privacy signal fixture</title>
+<h1>Privacy signal fixture</h1><p>Local only. This checks signals, not whether sites honor them.</p>
+<button id="run">Run privacy signal checks</button><pre id="results">Not run</pre>
+<iframe title="Signal frame" src="/frame"></iframe>
+<script>
+const navigationSignal = NAVIGATION_SIGNAL;
+const checkFrame = () => new Promise((resolve, reject) => {
+ const channel = new MessageChannel();
+ const timer = setTimeout(() => {
+  channel.port1.close();
+  reject(new Error('Frame timed out; wait for it to load and run again'));
+ }, 5000);
+ channel.port1.onmessage = e => {
+  clearTimeout(timer);
+  channel.port1.close();
+  resolve(e.data);
+ };
+ frames[0].postMessage('check', location.origin, [channel.port2]);
+});
+const oneMessage = worker => new Promise((resolve, reject) => { const timer=setTimeout(()=>reject(new Error('Worker timed out')),5000); worker.onmessage=e=>{clearTimeout(timer);resolve(e.data);}; worker.onerror=()=>{clearTimeout(timer);reject(new Error('Worker failed'));};worker.postMessage('check'); });
+document.querySelector('#run').onclick=async()=>{
+ const button=document.querySelector('#run');button.disabled=true;
+ const results={navigationHeader:navigationSignal,pageAPI: navigator.globalPrivacyControl ?? 'unavailable'};
+ let worker;
+ try {
+  results.fetchHeader=await(await fetch('/echo')).json();
+  results.frame=await checkFrame();
+  worker=new Worker('/worker.js'); results.worker=await oneMessage(worker);
+  const reg=await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+  const channel=new MessageChannel();
+  results.serviceWorker=await new Promise((resolve,reject)=>{const t=setTimeout(()=>{channel.port1.close();reject(new Error('Service worker timed out'));},5000); channel.port1.onmessage=e=>{clearTimeout(t);channel.port1.close();resolve(e.data);};reg.active.postMessage('check',[channel.port2]);});
+ } catch(e){results.error=e.message;} finally {worker?.terminate();button.disabled=false;}
+ document.querySelector('#results').textContent=JSON.stringify(results,null,2);
+};
+</script>
