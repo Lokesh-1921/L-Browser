@@ -5,7 +5,53 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —174 native prefill verified; checkpoint preparation
+## Live handoff — Metal installed; GPC rebuild running
+
+- Verified root checkpoint `f00893a` is pushed to
+  `codex/l-browser-native-redesign`; remote matches and remains private (checked
+  30 October). No release, pin promotion, license or visibility change.
+- Native patches 175–176 are captured in the candidate series. Native HEAD
+  `b57b3264a9` is clean; exact replay passed tree
+  `917b1b28eae1e969d732834176d24fc1db3e39ae`.
+- GPC uses the existing off-by-default profile preference, renderer propagation
+  and setting-controlled signal feature, not the Force feature. Native settings
+  disclose the signal's limits. Geographic eligibility collection stays disabled.
+  Official sources checked 30 October: https://globalprivacycontrol.org/ and
+  https://w3c.github.io/gpc/ (HTTPS retrieval after search connector errors).
+- Original loopback fixture reports actual navigation/fetch headers and APIs in
+  page, frame, dedicated worker and service worker. Fixture tests, including
+  untrusted-header escaping, pass. All 181 project Python tests passed in 11.160s;
+  project validator and diff checks pass. Added renderer C++ test has NOT run.
+  **GPC product compilation and runtime verification are still pending.**
+- Metal component 27B47 download completed (838.9 MB); Apple reports installed,
+  and `xcrun metal -v` succeeds (32023.922). Download PID 11011 has exited.
+  The existing continuation passed preflight and started one guarded build:
+  supervisor PID 11374/session 17099, engine_port PID 14134, siso PID 14832.
+  Two jobs; reuse of existing output, no second checkout or duplicate build.
+  Log: `~/project-l-work/logs/engine-156-gpc-176-after-metal.log`.
+  Xcode/SDK 27.2 invalidated substantial output: initial graph about 65,000
+  steps; last observed 636 completed in 1m42s. Expect hours, not a small relink.
+  Actual SDK compatibility remains under verification. Free space: 162 GiB at
+  start. Monitor this process/log before any new build or UI launch.
+- Independent architecture checkpoint: SECURITY.md now defines the fingerprinting
+  threat model, limits, prohibited spoofing shortcuts and acceptance gates using
+  reviewed W3C/Chromium primary references (30 October). Dedicated defenses remain
+  planned; this is not a browser-runtime pass. Project validator/diff checks pass.
+- Prior compiled app 174 is quit and preserved. No current app instance; do not
+  reopen stale UI bindings or a regular profile. Existing synthetic fixture
+  PID 8435/port 53445 remains. GPC fixture port 53449 has not started.
+- Next after successful build: start fixture once absent with
+  `python3 tests/fixtures/privacy-signals/serve.py --port 53449`, then launch
+  `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
+  Confirm owned process/profile before UI binding. Verify default off, on, off,
+  frame/worker signals, live updates, restart and private behavior. Missing or
+  failed checks are not passes. New profile avoids assuming a prior preference.
+- Root patches, fixture, test and GPC documentation remain uncommitted/unpushed
+  until runtime qualification. No credentials, profiles, media or raw logs staged.
+  After qualification: document limits/evidence, audit, commit/push, then continue
+  the next independent master requirement. No new user decision currently needed.
+
+## Previous handoff —174 native prefill verified; checkpoint preparation
 
 - Rootc2f5782 composer pushed. Continue fullmaster, no stop merely aftermilestones;
   preserve private/license/profile/Keychain/security/Macarm64/twojobs boundaries.
@@ -2035,3 +2081,4 @@ and pending edits retained across deactivation; explicit Cancel/Close/Escape sti
 end editing. Command search keeps deactivation dismissal. App quit; build log
 refinement-shortcut-activation-build.log. Final keyboard check/evidence/root commit
 remain pending. Recovered tabs/groups remain preserved; no server is running.
+
