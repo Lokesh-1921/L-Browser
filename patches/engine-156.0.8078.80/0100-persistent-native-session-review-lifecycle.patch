@@ -1,0 +1,101 @@
+From 0d5c892a447fc317e990a44aeaa91b1e39e3f787 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 18:30:02 +0530
+Subject: [PATCH] Retain session review drafts across focus changes and
+ explicit native close
+
+---
+ .../ui/views/frame/l_browser_rail_view.cc     | 22 ++++++++++++++-----
+ .../ui/views/frame/l_browser_sessions_view.cc |  9 ++++++++
+ 2 files changed, 25 insertions(+), 6 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 096fd97bf8..e80038c286 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -181,25 +181,33 @@ class LBrowserRail : public views::View {
+     commands_widget_->Show();
+   }
+   void ShowSessions() {
+-    // Let the command bubble finish its native close/focus transition before
+-    // activating a different owned bubble. No timeout or reload is involved.
++    sessions_pending_ = true;
++    // Wait for the actual command-widget close callback, not a timed delay.
++    if (commands_widget_) {
++      if (!commands_widget_->IsClosed()) commands_widget_->Close();
++      return;
++    }
+     base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
+         base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
+   }
+   void OpenSessions() {
+-    if (browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession()) return;
+-    if (sessions_widget_) { sessions_widget_->Activate(); return; }
++    if (browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession()) { sessions_pending_ = false; return; }
++    if (sessions_widget_) {
++      if (sessions_widget_->IsClosed()) { sessions_pending_ = true; return; }
++      sessions_pending_ = false; sessions_widget_->Activate(); return;
++    }
++    sessions_pending_ = false;
+     views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get()) : static_cast<views::View*>(browser_->toolbar());
+     sessions_delegate_ = CreateLBrowserSessions(anchor, browser_);
+     if (!sessions_delegate_) return;
+     sessions_widget_ = views::BubbleDialogDelegate::CreateBubble(sessions_delegate_.get(), base::BindOnce(&LBrowserRail::OnSessionsClosed, weak_factory_.GetWeakPtr()));
+-    sessions_widget_->Show();
+-    sessions_widget_->Activate();
++    sessions_widget_->Show(); sessions_widget_->Activate();
+   }
+   void OnSessionsClosed(views::Widget::ClosedReason) {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+     runner->DeleteSoon(FROM_HERE, std::move(sessions_widget_));
+     runner->DeleteSoon(FROM_HERE, std::move(sessions_delegate_));
++    if (sessions_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
+   }
+   void ShowLinkReview() {
+     if (link_widget_) {
+@@ -277,6 +285,7 @@ class LBrowserRail : public views::View {
+     auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
+     runner->DeleteSoon(FROM_HERE, std::move(commands_widget_));
+     runner->DeleteSoon(FROM_HERE, std::move(commands_delegate_));
++    if (sessions_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
+   }
+   raw_ptr<BrowserView> browser_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+@@ -292,6 +301,7 @@ class LBrowserRail : public views::View {
+   std::unique_ptr<views::Widget> commands_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> link_delegate_;
+   std::unique_ptr<views::Widget> link_widget_;
++  bool sessions_pending_ = false;
+   std::unique_ptr<views::BubbleDialogDelegate> sessions_delegate_;
+   std::unique_ptr<views::Widget> sessions_widget_;
+   base::WeakPtrFactory<LBrowserRail> weak_factory_{this};
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 8fdbf6e4a6..a29740c5f0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -142,6 +142,10 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     if (browser_->GetFocusManager()) {
+       previous_focus_.SetView(browser_->GetFocusManager()->GetFocusedView());
+     }
++    // This is a multi-step local collection editor, not a transient suggestion
++    // popup. Keep the draft while the user compares pages/windows; explicit
++    // Close/Escape/Restore ends it, and every save rechecks the live owner.
++    set_close_on_deactivate(false);
+     SetTitle(u"Session snapshots");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -189,6 +193,11 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     status_ = Label(body, u"");
+     Refresh();
+     ReviewCurrent();
++    if (library_) {
++      Note(
++          u"Review URLs before saving. Close or Escape when finished; this "
++          u"panel stays open while you compare windows.");
++    }
+   }
+   views::View* GetInitiallyFocusedView() override { return name_; }
+   void WindowClosing() override {
+-- 
+2.54.0 (Apple Git-157)
+

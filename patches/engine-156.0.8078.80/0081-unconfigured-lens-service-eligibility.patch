@@ -1,0 +1,85 @@
+From 49e2ce2974ad88ee54a5a9e8cc1633ee3182837a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 17:27:32 +0530
+Subject: [PATCH] Gate unconfigured Google Lens eligibility in the native
+ browser
+
+---
+ chrome/browser/ui/lens/BUILD.gn                  |  1 +
+ .../lens/lens_overlay_entry_point_controller.cc  |  5 +++++
+ project_l/BUILD.gn                               |  1 +
+ project_l/service_capabilities.h                 | 16 ++++++++++++++++
+ 4 files changed, 23 insertions(+)
+ create mode 100644 project_l/service_capabilities.h
+
+diff --git a/chrome/browser/ui/lens/BUILD.gn b/chrome/browser/ui/lens/BUILD.gn
+index cea4f1c865..ac7a23be90 100644
+--- a/chrome/browser/ui/lens/BUILD.gn
++++ b/chrome/browser/ui/lens/BUILD.gn
+@@ -298,6 +298,7 @@ if (!is_android) {
+       "//net",
+       "//net/traffic_annotation",
+       "//pdf:buildflags",
++      "//project_l:identity",
+       "//services/metrics/public/cpp:ukm_builders",
+       "//services/network/public/cpp",
+       "//skia",
+diff --git a/chrome/browser/ui/lens/lens_overlay_entry_point_controller.cc b/chrome/browser/ui/lens/lens_overlay_entry_point_controller.cc
+index 4943bc485d..89201b7b8a 100644
+--- a/chrome/browser/ui/lens/lens_overlay_entry_point_controller.cc
++++ b/chrome/browser/ui/lens/lens_overlay_entry_point_controller.cc
+@@ -49,6 +49,7 @@
+ #include "components/tabs/public/tab_interface.h"
+ #include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/navigation_entry.h"
++#include "project_l/service_capabilities.h"
+ 
+ namespace {
+ 
+@@ -86,6 +87,10 @@ LensOverlayEntryPointController* LensOverlayEntryPointController::From(
+ 
+ // static
+ bool LensOverlayEntryPointController::IsEnabledOnInit(Profile* profile) {
++  if (!l_browser::services::GoogleLensConfigured()) {
++    return false;
++  }
++
+   // Feature is disabled via finch.
+   if (!lens::features::IsLensOverlayEnabled()) {
+     return false;
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index dd04e7498e..179cc038f0 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -5,5 +5,6 @@ source_set("identity") {
+     "keyboard_shortcuts.h",
+     "preference_names.h",
+     "protection_component_identity.h",
++    "service_capabilities.h",
+   ]
+ }
+diff --git a/project_l/service_capabilities.h b/project_l/service_capabilities.h
+new file mode 100644
+index 0000000000..b7cf2752ea
+--- /dev/null
++++ b/project_l/service_capabilities.h
+@@ -0,0 +1,16 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SERVICE_CAPABILITIES_H_
++#define PROJECT_L_SERVICE_CAPABILITIES_H_
++
++namespace l_browser::services {
++
++// No Google Lens provider/terms/data-sharing integration has been selected.
++// Keep eligibility closed independently of upstream experiments or user cache.
++// Ordinary navigation and the selected search engine remain upstream behavior.
++inline bool GoogleLensConfigured() {
++  return false;
++}
++
++}  // namespace l_browser::services
++
++#endif  // PROJECT_L_SERVICE_CAPABILITIES_H_
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,596 @@
+From b0a9381bc72c179c6bd8293ffa0967ea29ede573 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 14:43:30 +0530
+Subject: [PATCH] Add native v4 widget geometry preferences and reversible
+ two-widget layout editor
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |   2 +
+ .../appearance_schema.ts                      |  20 ++--
+ .../new_tab_page_third_party.html             |  26 ++++-
+ .../new_tab_page_third_party.ts               |  51 ++------
+ .../new_tab_page_third_party/widget_editor.ts | 109 ++++++++++++++++++
+ .../new_tab_page_third_party/widget_layout.ts |  70 +++++++++++
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   7 ++
+ .../new_tab_page_third_party.mojom            |   7 ++
+ .../new_tab_page_third_party_handler.cc       |  28 ++++-
+ project_l/flow_prefs.h                        |   7 ++
+ 10 files changed, 268 insertions(+), 59 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index de5efd95e8..74e809d0ca 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -14,6 +14,8 @@ build_webui("build") {
+     "appearance_schema.ts",
+     "flow_scene.ts",
+     "flow_widgets.ts",
++    "widget_layout.ts",
++    "widget_editor.ts",
+     "local_video.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+index c5e23913d3..4f7c51891b 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+@@ -1,6 +1,8 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {layoutDefaults,validLayout} from './widget_layout.js';
++import type {WidgetLayout} from './widget_layout.js';
+ export const toolbarActions = ['bookmarks','history','downloads','find','print','copy-url'] as const;
+-export interface Appearance {
++export interface Appearance extends WidgetLayout {
+   version: number;
+   colorScheme: number;
+   accentColor: string;
+@@ -24,7 +26,7 @@ export interface Appearance {
+   timerY: number;
+ }
+ export const appearanceDefaults: Appearance = {
+-  version:3, colorScheme:0, accentColor:'', sidebarWidth:288,
++  ...layoutDefaults, version:4, colorScheme:0, accentColor:'', sidebarWidth:288,
+   showClock:false, showShortcuts:true, density:0, toolbarActions:[],
+   toolbarLabels:false, contentRadius:8, reduceMotion:false,
+   sidebarCollapsed:false, showBookmarksBar:false, showGreeting:true,
+@@ -34,7 +36,9 @@ export const appearanceDefaults: Appearance = {
+ const legacyKeys = ['version','colorScheme','accentColor','sidebarWidth','showClock','showShortcuts'];
+ const keys = Object.keys(appearanceDefaults);
+ const flowKeys = ['visualStyle','sceneMode','sceneQuality','showTimer','timerX','timerY'];
+-const v2Keys = keys.filter(key=>!flowKeys.includes(key));
++const widgetKeys=['clockX','clockY','clockWidth','clockHeight','timerWidth','timerHeight','widgetLayoutLocked'];
++const v3Keys=keys.filter(key=>!widgetKeys.includes(key));
++const v2Keys = v3Keys.filter(key=>!flowKeys.includes(key));
+ // Flat, bounded data with one allowlisted string array. No URLs or executable content.
+ export function parseAppearance(text: string, fallback: Appearance = appearanceDefaults): Appearance {
+   if (new TextEncoder().encode(text).byteLength > 65536) {
+@@ -45,7 +49,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     throw new Error('Expected an appearance object.');
+   }
+   const data = value as Record<string, unknown>;
+-  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : keys;
++  const expected = data['version'] === 1 ? legacyKeys : data['version'] === 2 ? v2Keys : data['version'] === 3 ? v3Keys : keys;
+   if (Object.keys(data).length !== expected.length ||
+       !expected.every(key => Object.prototype.hasOwnProperty.call(data,key))) {
+     throw new Error('Unknown or missing appearance fields.');
+@@ -61,7 +65,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     } else if (c==='"') { quoted=true; }
+     else if (c===':') { ++members; }
+   }
+-  if (members!==expected.length || ![1,2,3].includes(data['version'] as number) ||
++  if (members!==expected.length || ![1,2,3,4].includes(data['version'] as number) ||
+       !Number.isInteger(data['colorScheme']) || ![0,1,2].includes(data['colorScheme'] as number) ||
+       typeof data['accentColor']!=='string' || !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
+       !Number.isInteger(data['sidebarWidth']) || (data['sidebarWidth'] as number)<224 ||
+@@ -71,7 +75,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+   }
+   if (data['version']===1) {
+     // Legacy imports do not overwrite layout choices that did not exist in v1.
+-    return parseAppearance(JSON.stringify({...fallback,...data,version:3,toolbarActions:[...fallback.toolbarActions]}));
++    return parseAppearance(JSON.stringify({...fallback,...data,version:4,toolbarActions:[...fallback.toolbarActions]}));
+   }
+   const actions=data['toolbarActions'];
+   if (!Number.isInteger(data['density']) || ![0,1].includes(data['density'] as number) ||
+@@ -85,7 +89,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+     throw new Error('Invalid or unsupported layout values.');
+   }
+   if(data['version']===2) {
+-    return parseAppearance(JSON.stringify({...fallback,...data,version:3}));
++    return parseAppearance(JSON.stringify({...fallback,...data,version:4}));
+   }
+   if(!Number.isInteger(data['visualStyle']) || ![0,1].includes(data['visualStyle'] as number) ||
+       !Number.isInteger(data['sceneMode']) || ![0,1].includes(data['sceneMode'] as number) ||
+@@ -94,5 +98,7 @@ export function parseAppearance(text: string, fallback: Appearance = appearanceD
+       !['timerX','timerY'].every(key=>Number.isInteger(data[key]) && (data[key] as number)>=0 && (data[key] as number)<=1000)) {
+     throw new Error('Invalid or unsupported scene values.');
+   }
++  if(data['version']===3) {return parseAppearance(JSON.stringify({...fallback,...data,version:4}));}
++  if(!validLayout(data as unknown as WidgetLayout)) {throw new Error('Invalid widget layout values.');}
+   return {...data,toolbarActions:[...actions]} as unknown as Appearance;
+ }
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index fa41af247f..1401c9286d 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -136,7 +136,16 @@
+     #timer-message { margin:8px 0 0; font-size:11px; color:var(--muted); }
+     #widget-canvas[data-editing] { background-image:radial-gradient(var(--edge) 1px,transparent 1px); background-size:24px 24px; border-radius:12px; outline:1px dashed var(--accent); }
+     #widget-canvas[data-editing] .widget-handle { cursor:grab; } #widget-canvas[data-editing] .flow-widget { outline:1px solid var(--accent); }
+-    #canvas-editor { padding:12px 16px; border:1px solid var(--edge); border-radius:12px; background:var(--surface); display:flex; gap:16px; align-items:center; } #canvas-note { font-size:12px; color:var(--muted); flex:1; margin:0; }
++    #canvas-editor { padding:12px 16px; border:1px solid var(--edge); border-radius:12px; background:var(--surface); display:block; } #canvas-note { font-size:12px; color:var(--muted); flex:1; margin:0; }
++    .flow-widget { padding-bottom:44px; }
++    .widget-resize { position:absolute;right:6px;bottom:6px;min-width:32px;min-height:32px;cursor:nwse-resize;touch-action:none;background:var(--well); }
++    #widget-canvas[data-editing] .flow-widget[data-selected] { outline:2px solid var(--accent); }
++    .canvas-heading,.canvas-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
++    .canvas-heading h2 {margin:0;font-size:16px;} .canvas-heading label {display:flex;gap:8px;align-items:center;font-size:12px;}
++    .canvas-controls {margin-top:12px;} #canvas-size {color:var(--muted);font-size:12px;}
++    .canvas-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;} .canvas-buttons span {font-size:12px;margin-right:6px;}
++    #canvas-status {min-height:1em;font-size:12px;color:var(--muted);}
++    button:disabled {opacity:.5;cursor:default;}
+     .scene-footer { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px solid var(--edge); font-size:11px; color:var(--muted); } .scene-footer .hint { margin:0; }
+     .flow-presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; } .flow-presets button { text-align:start; background:var(--well); border-color:var(--edge); padding:12px; } .flow-presets strong,.flow-presets span { display:block; } .flow-presets span { font-size:10px; color:var(--muted); margin-top:5px; } .flow-presets button[aria-pressed=true] { border-color:var(--accent); }
+     #sections { flex-wrap:wrap; } #sections button { flex:1 0 28%; }
+@@ -155,14 +164,21 @@
+     <form id="navigation" role="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="query" type="text" maxlength="8192" autocomplete="off" aria-label="Search or enter a web address" placeholder="Where will you go next?"><button id="navigate" type="submit" aria-label="Navigate">↗</button></form>
+     <section id="destinations" aria-label="Destinations"><h2>YOUR DESTINATIONS</h2><cr-most-visited reflow-on-overflow></cr-most-visited></section>
+     <section id="widget-canvas" aria-label="Local widgets">
+-      <article id="clock" class="flow-widget" hidden aria-label="Clock and date"><span class="widget-kicker">HERE &amp; NOW</span><strong></strong><span class="clock-date"></span><div class="clock-rule"></div><p>Make time for what matters.</p></article>
++      <article id="clock" class="flow-widget" hidden aria-label="Clock and date"><button id="clock-handle" class="widget-handle" aria-label="Move clock" aria-describedby="canvas-note"><span class="widget-kicker">HERE &amp; NOW</span><span aria-hidden="true">⠿</span></button><strong></strong><span class="clock-date"></span><div class="clock-rule"></div><p>Make time for what matters.</p><button id="clock-resize" class="widget-resize" aria-label="Resize clock" aria-describedby="canvas-note" hidden>↘</button></article>
+       <article id="focus-timer" class="flow-widget" hidden aria-label="Focus timer">
+         <button id="timer-handle" class="widget-handle" aria-label="Move focus timer" aria-describedby="canvas-note"><span class="widget-kicker">FOCUS SESSION</span><span aria-hidden="true">⠿</span></button>
+         <div id="timer-value" role="timer" aria-label="Time remaining">25:00</div><label class="timer-duration">Minutes<input id="timer-minutes" type="number" min="1" max="90" value="25" aria-label="Focus duration in minutes"></label>
+-        <div class="timer-actions"><button id="timer-toggle">Start focus</button><button id="timer-reset">Reset</button></div><p id="timer-message" role="status" aria-live="polite"></p>
++        <div class="timer-actions"><button id="timer-toggle">Start focus</button><button id="timer-reset">Reset</button></div><p id="timer-message" role="status" aria-live="polite"></p><button id="timer-resize" class="widget-resize" aria-label="Resize focus timer" aria-describedby="canvas-note" hidden>↘</button>
+       </article>
+     </section>
+-    <div id="canvas-editor" hidden><p id="canvas-note">Drag the timer’s handle, or use its arrow keys. Shift moves farther. Positions snap to a grid; the clock keeps its space.</p><div class="actions"><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div></div>
++    <section id="canvas-editor" aria-label="Widget layout editor" hidden>
++      <div class="canvas-heading"><h2>Edit widgets</h2><label><input id="canvas-lock" type="checkbox"> Lock layout</label></div>
++      <p id="canvas-note">Drag a title or corner. Arrow keys move a focused title; arrows on a corner resize. Shift takes larger steps. Use the buttons below without dragging. Escape cancels a drag, then the editing session.</p>
++      <div class="canvas-controls"><label>Widget <select id="canvas-widget"><option value="clock">Clock</option><option value="timer">Focus timer</option></select></label><output id="canvas-size"></output></div>
++      <div class="canvas-buttons"><span>Move</span><button data-adjust="move:ArrowLeft" aria-label="Move widget left">←</button><button data-adjust="move:ArrowRight" aria-label="Move widget right">→</button><button data-adjust="move:ArrowUp" aria-label="Move widget up">↑</button><button data-adjust="move:ArrowDown" aria-label="Move widget down">↓</button><span>Size</span><button data-adjust="resize:ArrowLeft">Narrower</button><button data-adjust="resize:ArrowRight">Wider</button><button data-adjust="resize:ArrowUp">Shorter</button><button data-adjust="resize:ArrowDown">Taller</button></div>
++      <p id="canvas-status" role="status" aria-live="polite"></p>
++      <div class="actions"><button id="canvas-undo">Undo</button><button id="canvas-redo">Redo</button><button id="canvas-reset">Restore layout</button><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div>
++    </section>
+     <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · Commands in the rail</span></footer>
+     <p id="message" role="status" aria-live="polite"></p>
+   </main>
+@@ -249,7 +265,7 @@
+     </section>
+     <p id="studio-message" role="status" aria-live="polite"></p>
+     <footer class="studio-footer"><div class="actions"><button id="export">Export</button><button id="import">Import…</button><button id="reset">Reset all</button></div><div class="actions"><button id="cancel">Cancel</button><button id="apply">Apply</button></div></footer>
+-    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 3 exports include supported appearance/layout preferences only.</p>
++    <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 4 exports include supported appearance/layout preferences only.</p>
+   </dialog>
+   <input id="appearance-file" type="file" hidden>
+   <input id="video-file" type="file" accept="video/webm,.webm" hidden>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index db5a79aac7..558ace1661 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -5,6 +5,7 @@ import {assert} from 'chrome://resources/js/assert.js';
+ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
+ import type {VideoAsset} from './local_video.js';
++import {WidgetEditor} from './widget_editor.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+@@ -175,7 +176,7 @@ function render(state:Appearance) {
+   document.querySelectorAll<HTMLButtonElement>('[data-accent]').forEach(button=>{
+     button.setAttribute('aria-pressed',String(button.dataset['accent']===state.accentColor));
+   });
+-  paintAccent(); renderActions(); updateClock(); positionTimer(); updateScene();
++  paintAccent(); renderActions(); updateClock(); widgetEditor.render(); updateScene();
+ }
+ function preview(state:Appearance):Promise<boolean> {
+   if(closing) { return Promise.resolve(false); }
+@@ -357,7 +358,7 @@ element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);
+ element('export').addEventListener('click',()=>{
+   const state=parseAppearance(JSON.stringify(current));
+   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
+-  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v3.json'; link.click();
++  const link=document.createElement('a'); link.href=url; link.download='l-browser-appearance-v4.json'; link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000); announce('Exported appearance and supported layout only. Wallpaper and browsing data are excluded.');
+ });
+ element('import').addEventListener('click',()=>element<HTMLInputElement>('appearance-file').click());
+@@ -414,6 +415,7 @@ for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated
+ }
+ const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
+ const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
++const widgetEditor=new WidgetEditor(element('widget-canvas'),element('canvas-editor'),{state:()=>current,draft:value=>{current={...current,...value};},commit:value=>{void preview({...current,...value});},begin:()=>{void beginCanvas();},cancel:()=>{void finish(false);}});
+ function updateScene() {
+   if(!current) {return;}
+   player.enable(current.sceneQuality!==0&&!current.reduceMotion&&!canvasEditing&&
+@@ -424,12 +426,13 @@ function updateScene() {
+ element('widget-canvas').addEventListener('focusin',updateScene);
+ element('widget-canvas').addEventListener('focusout',()=>setTimeout(updateScene,0));
+ function setCanvasEditing(value:boolean) {
++  if(value){widgetEditor.begin();}else{widgetEditor.end();}
+   canvasEditing=value; element('canvas-editor').hidden=!value;
+   element('widget-canvas').toggleAttribute('data-editing',value);
+   element('customize').toggleAttribute('disabled',value);
+   element('arrange-canvas').textContent=value?'Arranging…':'Arrange widgets';
+   element('arrange-canvas').toggleAttribute('disabled',value);
+-  positionTimer();updateScene();
++  widgetEditor.render();updateScene();
+ }
+ async function beginCanvas() {
+   if(canvasEditing) {return;}
+@@ -439,52 +442,12 @@ async function beginCanvas() {
+     render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
+     originalWallpaper=wallpaper;originalVideo=cloneVideo(videoAsset);closing=false;
+   } else {studio.close();clearStudioRoute();}
+-  setCanvasEditing(true);element('timer-handle').focus();
++  setCanvasEditing(true);
+ }
+ element('arrange-canvas').addEventListener('click',()=>void beginCanvas());
+ element('studio-arrange').addEventListener('click',()=>void beginCanvas());
+ element('canvas-cancel').addEventListener('click',()=>void finish(false));
+ element('canvas-apply').addEventListener('click',()=>void finish(true));
+-function positionTimer() {
+-  if(!current) {return;}
+-  const canvas=element('widget-canvas'),widget=element('focus-timer'),clock=element('clock');
+-  const stacked=!clock.hidden&&canvas.clientWidth<clock.offsetWidth+widget.offsetWidth+20;
+-  const minHeight=stacked?`${clock.offsetHeight+widget.offsetHeight+32}px`:'260px';
+-  if(canvas.style.minHeight!==minHeight) {canvas.style.minHeight=minHeight;}
+-  const maxX=Math.max(0,canvas.clientWidth-widget.offsetWidth),maxY=Math.max(0,canvas.clientHeight-widget.offsetHeight);
+-  let x=maxX*current.timerX/1000,y=maxY*current.timerY/1000;
+-  if(!clock.hidden&&x<clock.offsetWidth+20&&y<clock.offsetHeight+20) {
+-    if(maxX>=clock.offsetWidth+20) {x=clock.offsetWidth+20;}
+-    else {y=Math.min(maxY,clock.offsetHeight+20);}
+-  }
+-  widget.style.left=`${x}px`;widget.style.top=`${y}px`;
+-}
+-new ResizeObserver(positionTimer).observe(element('widget-canvas'));
+-const handle=element('timer-handle');
+-handle.addEventListener('click',()=>{if(!canvasEditing) {void beginCanvas();}});
+-document.addEventListener('keydown',event=>{
+-  if(event.key==='Escape'&&canvasEditing&&!drag) {event.preventDefault();void finish(false);}
+-});
+-let drag:{x:number;y:number}|null=null;
+-handle.addEventListener('pointerdown',event=>{
+-  if(!canvasEditing) {return;}event.preventDefault();handle.setPointerCapture(event.pointerId);
+-  const rect=element('focus-timer').getBoundingClientRect();drag={x:event.clientX-rect.left,y:event.clientY-rect.top};
+-});
+-handle.addEventListener('pointermove',event=>{
+-  if(!drag||!canvasEditing) {return;}
+-  const canvas=element('widget-canvas'),widget=element('focus-timer'),bounds=canvas.getBoundingClientRect();
+-  const normalize=(v:number,max:number)=>Math.max(0,Math.min(1000,Math.round(v/Math.max(1,max)*40)*25));
+-  current={...current,timerX:normalize(event.clientX-bounds.left-drag.x,canvas.clientWidth-widget.offsetWidth),timerY:normalize(event.clientY-bounds.top-drag.y,canvas.clientHeight-widget.offsetHeight)};
+-  positionTimer();
+-});
+-const endDrag=()=>{if(drag) {drag=null;void preview({...current});}};
+-handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
+-handle.addEventListener('keydown',event=>{
+-  if(!canvasEditing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {return;}
+-  event.preventDefault();const step=event.shiftKey?100:25;
+-  const clamp=(v:number)=>Math.max(0,Math.min(1000,v));
+-  void preview({...current,timerX:clamp(current.timerX+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),timerY:clamp(current.timerY+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0))});
+-});
+ callbackRouter.setTheme.addListener(theme=>{
+   const html=document.documentElement; html.toggleAttribute('dark',theme.mostVisited.isDark);
+   html.style.backgroundColor=theme.colorBackground; html.style.setProperty('--ink',skColorToRgba(theme.textColor));
+diff --git a/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+new file mode 100644
+index 0000000000..f5b3c63843
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/widget_editor.ts
+@@ -0,0 +1,109 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import {changeWidget,layoutDefaults,layoutWidgets,LayoutHistory,pickLayout} from './widget_layout.js';
++import type {WidgetId,WidgetLayout} from './widget_layout.js';
++interface State extends WidgetLayout {showClock:boolean;showTimer:boolean;}
++interface Adapter {state:()=>State;draft:(v:WidgetLayout)=>void;commit:(v:WidgetLayout)=>void;begin:()=>void;cancel:()=>void;}
++export class WidgetEditor {
++  private canvas:HTMLElement;private panel:HTMLElement;private adapter:Adapter;
++  private editing=false;private selected:WidgetId='timer';private history=new LayoutHistory();
++  private gesture:{id:WidgetId;kind:'move'|'resize';x:number;y:number;base:WidgetLayout;pointer:number;handle:HTMLElement}|null=null;
++  private abort=new AbortController();private observer:ResizeObserver;
++  constructor(canvas:HTMLElement,panel:HTMLElement,adapter:Adapter) {
++    this.canvas=canvas;this.panel=panel;this.adapter=adapter;const signal=this.abort.signal;
++    for(const id of ['clock','timer'] as const) {
++      for(const kind of ['move','resize'] as const) {
++        const handle=this.el(`${id}-${kind==='move'?'handle':'resize'}`);
++        handle.addEventListener('click',()=>{if(!this.editing){this.selected=id;this.adapter.begin();}else{this.selected=id;this.render();}},{signal});
++        handle.addEventListener('pointerdown',e=>{
++          if(!this.editing||this.adapter.state().widgetLayoutLocked||e.button!==0){return;}
++          e.preventDefault();this.selected=id;handle.focus();handle.setPointerCapture(e.pointerId);
++          this.gesture={id,kind,x:e.clientX,y:e.clientY,base:pickLayout(this.adapter.state()),pointer:e.pointerId,handle};this.render();
++        },{signal});
++        handle.addEventListener('pointermove',e=>{
++          const g=this.gesture;if(!g||g.handle!==handle){return;}
++          const v=changeWidget(g.base,g.id,g.kind,e.clientX-g.x,e.clientY-g.y,this.canvas.clientWidth,this.baseHeight(),this.visible());
++          this.adapter.draft(v);this.render();
++        },{signal});
++        handle.addEventListener('pointerup',()=>this.endGesture(true),{signal});
++        handle.addEventListener('pointercancel',()=>this.endGesture(false),{signal});
++        handle.addEventListener('lostpointercapture',()=>this.endGesture(false),{signal});
++        handle.addEventListener('keydown',e=>{
++          if(!this.editing||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){return;}
++          e.preventDefault();this.selected=id;this.adjust(kind,e.key,e.shiftKey?3:1);
++        },{signal});
++      }
++    }
++    this.el<HTMLSelectElement>('canvas-widget').addEventListener('change',()=>{this.selected=this.el<HTMLSelectElement>('canvas-widget').value as WidgetId;this.render();},{signal});
++    this.el<HTMLInputElement>('canvas-lock').addEventListener('change',()=>this.apply({...pickLayout(this.adapter.state()),widgetLayoutLocked:this.el<HTMLInputElement>('canvas-lock').checked}),{signal});
++    this.el('canvas-undo').addEventListener('click',()=>this.restore(false),{signal});
++    this.el('canvas-redo').addEventListener('click',()=>this.restore(true),{signal});
++    this.el('canvas-reset').addEventListener('click',()=>this.apply({...layoutDefaults}),{signal});
++    for(const button of panel.querySelectorAll<HTMLButtonElement>('[data-adjust]')) {
++      button.addEventListener('click',()=>{
++        const [kind,key]=button.dataset['adjust']!.split(':');this.adjust(kind as 'move'|'resize',key!,1);
++      },{signal});
++    }
++    document.addEventListener('keydown',e=>{
++      if(!this.editing){return;}
++      if(e.key==='Escape') {e.preventDefault();if(this.gesture){this.endGesture(false);}else{this.adapter.cancel();}return;}
++      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!(e.target instanceof HTMLInputElement)) {
++        e.preventDefault();this.restore(e.shiftKey);
++      }
++    },{signal});
++    this.observer=new ResizeObserver(()=>this.render());this.observer.observe(canvas);
++    window.addEventListener('pagehide',e=>{if(!e.persisted){this.abort.abort();this.observer.disconnect();}},{signal});
++  }
++  private el<T extends HTMLElement>(id:string):T {return document.getElementById(id) as T;}
++  private visible():WidgetId[] {const s=this.adapter.state();return [...(s?.showClock?['clock' as const]:[]),...(s?.showTimer?['timer' as const]:[])];}
++  private baseHeight(){return 360;}
++  begin(){this.editing=true;this.history.begin(this.adapter.state());this.render();this.el('canvas-widget').focus();}
++  end(){this.endGesture(false);this.editing=false;this.render();}
++  private apply(v:WidgetLayout,record=true){
++    if(record){this.history.push(v);}this.adapter.draft(v);this.adapter.commit(v);this.render();
++  }
++  private restore(redo:boolean){if(this.gesture){return;}if(redo?!this.history.canRedo:!this.history.canUndo){return;}
++    this.apply(redo?this.history.redo():this.history.undo(),false);this.note('Layout '+(redo?'redone.':'undone.'));}
++  private adjust(kind:'move'|'resize',key:string,multiple:number){
++    if(this.gesture||this.adapter.state().widgetLayoutLocked){return;}
++    const dx=key==='ArrowLeft'?-24*multiple:key==='ArrowRight'?24*multiple:0;
++    const dy=key==='ArrowUp'?-24*multiple:key==='ArrowDown'?24*multiple:0;
++    this.apply(changeWidget(this.adapter.state(),this.selected,kind,dx,dy,this.canvas.clientWidth,this.baseHeight(),this.visible()));
++    this.note(`${this.selected==='clock'?'Clock':'Timer'} ${kind==='move'?'position':'size'} updated.`);
++  }
++  private endGesture(commit:boolean){
++    const g=this.gesture;if(!g){return;}this.gesture=null;
++    if(g.handle.hasPointerCapture(g.pointer)){g.handle.releasePointerCapture(g.pointer);}
++    if(commit){this.apply(pickLayout(this.adapter.state()));this.note('Widget layout updated.');}
++    else {this.adapter.draft(g.base);this.render();this.note('Drag cancelled.');}
++  }
++  private note(text:string){this.el('canvas-status').textContent=text;}
++  render(){
++    const s=this.adapter.state();if(!s){return;}
++    const visible=this.visible();if(!visible.includes(this.selected)){this.selected=visible[0]||'timer';}
++    const minimums:Partial<Record<WidgetId,number>>={};
++    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock');
++      el.style.width=Math.min(this.canvas.clientWidth,s[`${id}Width`])+'px';
++      el.style.minHeight=s[`${id}Height`]+'px';minimums[id]=el.offsetHeight;
++    }
++    const result=layoutWidgets(s,this.canvas.clientWidth,this.baseHeight(),visible,'clock',minimums);
++    const height=Math.ceil(result.height)+'px';if(this.canvas.style.height!==height){this.canvas.style.height=height;}
++    for(const id of visible){const el=this.el(id==='timer'?'focus-timer':'clock'),r=result.rects[id]!;
++      el.style.left=r.x+'px';el.style.top=r.y+'px';
++      el.toggleAttribute('data-selected',this.editing&&this.selected===id);
++    }
++    for(const id of ['clock','timer'] as const){const locked=s.widgetLayoutLocked;
++      this.el<HTMLButtonElement>(`${id}-resize`).hidden=!this.editing;
++      this.el<HTMLButtonElement>(`${id}-resize`).disabled=locked;
++      this.el<HTMLButtonElement>(`${id}-handle`).disabled=this.editing&&locked;
++    }
++    this.canvas.toggleAttribute('data-editing',this.editing);
++    const select=this.el<HTMLSelectElement>('canvas-widget');
++    for(const option of select.options){option.disabled=!visible.includes(option.value as WidgetId);}
++    select.value=this.selected;select.disabled=visible.length===0;
++    this.el<HTMLInputElement>('canvas-lock').checked=s.widgetLayoutLocked;
++    this.el<HTMLButtonElement>('canvas-undo').disabled=!this.history.canUndo||!!this.gesture;
++    this.el<HTMLButtonElement>('canvas-redo').disabled=!this.history.canRedo||!!this.gesture;
++    for(const b of this.panel.querySelectorAll<HTMLButtonElement>('[data-adjust]')) {b.disabled=s.widgetLayoutLocked||visible.length===0||!!this.gesture;}
++    this.el('canvas-size').textContent=visible.length?`${this.selected==='clock'?'Clock':'Timer'}: ${s[`${this.selected}Width`]} × ${s[`${this.selected}Height`]} px`:'Enable a widget in Customize → Widgets.';
++  }
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts b/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
+new file mode 100644
+index 0000000000..5c24d9015b
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/widget_layout.ts
+@@ -0,0 +1,70 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++// Geometry and bounded editing history only. The native appearance prefs own state.
++export type WidgetId='clock'|'timer';
++export interface WidgetLayout {
++  clockX:number;clockY:number;clockWidth:number;clockHeight:number;
++  timerX:number;timerY:number;timerWidth:number;timerHeight:number;widgetLayoutLocked:boolean;
++}
++export const layoutDefaults:WidgetLayout={clockX:0,clockY:0,clockWidth:312,clockHeight:264,
++  timerX:1000,timerY:0,timerWidth:264,timerHeight:288,widgetLayoutLocked:false};
++export const layoutKeys=Object.keys(layoutDefaults) as (keyof WidgetLayout)[];
++export function pickLayout(v:WidgetLayout):WidgetLayout {return Object.fromEntries(layoutKeys.map(k=>[k,v[k]])) as unknown as WidgetLayout;}
++export function validLayout(v:WidgetLayout):boolean {
++  return typeof v.widgetLayoutLocked==='boolean'&&(['clock','timer'] as const).every(id=>
++    ['X','Y'].every(s=>{const n=v[`${id}${s}` as keyof WidgetLayout];return Number.isInteger(n)&&Number(n)>=0&&Number(n)<=1000;})&&
++    Number.isInteger(v[`${id}Width`])&&v[`${id}Width`]>=264&&v[`${id}Width`] <=480&&
++    Number.isInteger(v[`${id}Height`])&&v[`${id}Height`] >=(id==='clock'?240:288)&&v[`${id}Height`] <=456);
++}
++export interface Rect {x:number;y:number;width:number;height:number;}
++const clamp=(v:number,max:number)=>Math.max(0,Math.min(Math.max(0,max),v));
++export const overlaps=(a:Rect,b:Rect,gap=16)=>a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;
++export function layoutWidgets(v:WidgetLayout,width:number,baseHeight:number,visible:WidgetId[],priority:WidgetId='clock',minimums:Partial<Record<WidgetId,number>>={}) {
++  width=Math.max(1,width);let height=Math.max(1,baseHeight,...visible.map(id=>Math.max(v[`${id}Height`],minimums[id]||0)));
++  const rects:Partial<Record<WidgetId,Rect>>={};
++  const order=[priority,priority==='clock'?'timer':'clock'] as WidgetId[];
++  for(const id of order.filter(id=>visible.includes(id))) {
++    const w=Math.min(width,v[`${id}Width`]),h=Math.max(v[`${id}Height`],minimums[id]||0);
++    const r:Rect={x:(width-w)*v[`${id}X`]/1000,y:(height-h)*v[`${id}Y`]/1000,width:w,height:h};
++    const other=Object.values(rects)[0];
++    if(other&&overlaps(r,other)) {
++      const options=[{...r,x:other.x+other.width+16},{...r,x:other.x-r.width-16},
++        {...r,y:other.y+other.height+16},{...r,y:other.y-r.height-16}]
++        .filter(p=>p.x>=0&&p.x+p.width<=width&&p.y>=0&&p.y+p.height<=height&&!overlaps(p,other));
++      options.sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y));
++      if(options[0]) {Object.assign(r,options[0]);}
++      else {r.x=clamp(r.x,width-r.width);r.y=other.y+other.height+16;height=Math.max(height,r.y+r.height);}
++    }
++    rects[id]=r;
++  }
++  return {rects,height};
++}
++export function changeWidget(v:WidgetLayout,id:WidgetId,kind:'move'|'resize',dx:number,dy:number,width:number,height:number,visible:WidgetId[]):WidgetLayout {
++  if(v.widgetLayoutLocked||!Number.isFinite(dx)||!Number.isFinite(dy)) {return pickLayout(v);}
++  const next=pickLayout(v),before=layoutWidgets(v,width,height,visible).rects[id];if(!before){return next;}
++  const snap=(n:number)=>Math.round(n/24)*24;
++  if(kind==='resize') {
++    next[`${id}Width`]=clamp(snap(v[`${id}Width`]+dx)-264,216)+264;
++    const min=id==='clock'?240:288;
++    next[`${id}Height`]=clamp(snap(v[`${id}Height`]+dy)-min,456-min)+min;
++  } else {
++    next[`${id}X`]=Math.round(clamp(snap(before.x+dx),width-before.width)/Math.max(1,width-before.width)*1000);
++    next[`${id}Y`]=Math.round(clamp(snap(before.y+dy),height-before.height)/Math.max(1,height-before.height)*1000);
++  }
++  // During an edit the other widget keeps priority. Responsive fallback never
++  // mutates saved preferences; edits persist the resolved target position.
++  const resolved=layoutWidgets(next,width,height,visible,id==='clock'?'timer':'clock');const r=resolved.rects[id]!;
++  next[`${id}X`]=Math.round(r.x/Math.max(1,width-r.width)*1000);
++  next[`${id}Y`]=Math.round(r.y/Math.max(1,resolved.height-r.height)*1000);
++  return next;
++}
++export class LayoutHistory {
++  private values:WidgetLayout[]=[];private cursor=0;
++  begin(value:WidgetLayout){this.values=[pickLayout(value)];this.cursor=0;}
++  get canUndo(){return this.cursor>0;}get canRedo(){return this.cursor<this.values.length-1;}
++  push(value:WidgetLayout){if(!validLayout(value)){throw Error('Invalid widget layout');}
++    if(JSON.stringify(this.values[this.cursor])===JSON.stringify(pickLayout(value))){return;}
++    this.values=this.values.slice(0,this.cursor+1);this.values.push(pickLayout(value));
++    if(this.values.length>51){this.values.shift();}this.cursor=this.values.length-1;}
++  undo(){if(this.canUndo){--this.cursor;}return pickLayout(this.values[this.cursor]!);}
++  redo(){if(this.canRedo){++this.cursor;}return pickLayout(this.values[this.cursor]!);}
++}
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index 2a4ec452fb..e588fb6690 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -28,6 +28,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterBooleanPref(l_browser::flow::kTimer, false);
+   registry->RegisterIntegerPref(l_browser::flow::kTimerX, 1000);
+   registry->RegisterIntegerPref(l_browser::flow::kTimerY, 0);
++  registry->RegisterIntegerPref(l_browser::flow::kClockX, 0);
++  registry->RegisterIntegerPref(l_browser::flow::kClockY, 0);
++  registry->RegisterIntegerPref(l_browser::flow::kClockWidth, 312);
++  registry->RegisterIntegerPref(l_browser::flow::kClockHeight, 264);
++  registry->RegisterIntegerPref(l_browser::flow::kTimerWidth, 264);
++  registry->RegisterIntegerPref(l_browser::flow::kTimerHeight, 288);
++  registry->RegisterBooleanPref(l_browser::flow::kWidgetLocked, false);
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
+   registry->RegisterStringPref(l_browser::prefs::kSelectedSpace, "");
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+index bec0dd313d..13a7569e02 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+@@ -58,6 +58,13 @@ struct Appearance {
+   bool show_timer;
+   int32 timer_x;
+   int32 timer_y;
++  int32 clock_x;
++  int32 clock_y;
++  int32 clock_width;
++  int32 clock_height;
++  int32 timer_width;
++  int32 timer_height;
++  bool widget_layout_locked;
+ };
+ 
+ // Browser-side handler for requests from WebUI page.
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 18741bb40d..19cf3ddf0e 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -68,6 +68,8 @@ auto& CustomizeOwners() {
+ constexpr auto kPreviewPrefs = std::to_array<const char*>({
+     l_browser::flow::kStyle, l_browser::flow::kScene, l_browser::flow::kQuality,
+     l_browser::flow::kTimer, l_browser::flow::kTimerX, l_browser::flow::kTimerY,
++    l_browser::flow::kClockX, l_browser::flow::kClockY, l_browser::flow::kClockWidth, l_browser::flow::kClockHeight, l_browser::flow::kTimerWidth, l_browser::flow::kTimerHeight,
++    l_browser::flow::kWidgetLocked,
+     l_browser::prefs::kLayoutVersion, prefs::kBrowserColorScheme, prefs::kPinnedActions,
+     prefs::kVerticalTabsUncollapsedWidth, prefs::kVerticalTabsCollapsedState,
+     bookmarks::prefs::kShowBookmarkBar,
+@@ -123,7 +125,7 @@ NewTabPageThirdPartyHandler::ReadAppearance() {
+   auto value = new_tab_page_third_party::mojom::Appearance::New();
+   auto* theme = ThemeServiceFactory::GetForProfile(profile_);
+   auto* prefs = profile_->GetPrefs();
+-  value->version = 3;
++  value->version = 4;
+   value->color_scheme = static_cast<int>(theme->GetBrowserColorScheme());
+   if (auto color = theme->GetUserColor()) {
+     value->accent_color = base::StringPrintf("#%06x", *color & 0x00ffffff);
+@@ -136,6 +138,13 @@ NewTabPageThirdPartyHandler::ReadAppearance() {
+   value->show_timer = prefs->GetBoolean(l_browser::flow::kTimer);
+   value->timer_x = std::clamp(prefs->GetInteger(l_browser::flow::kTimerX), 0, 1000);
+   value->timer_y = std::clamp(prefs->GetInteger(l_browser::flow::kTimerY), 0, 1000);
++  value->clock_x = std::clamp(prefs->GetInteger(l_browser::flow::kClockX), 0, 1000);
++  value->clock_y = std::clamp(prefs->GetInteger(l_browser::flow::kClockY), 0, 1000);
++  value->clock_width = std::clamp(prefs->GetInteger(l_browser::flow::kClockWidth), 264, 480);
++  value->clock_height = std::clamp(prefs->GetInteger(l_browser::flow::kClockHeight), 240, 456);
++  value->timer_width = std::clamp(prefs->GetInteger(l_browser::flow::kTimerWidth), 264, 480);
++  value->timer_height = std::clamp(prefs->GetInteger(l_browser::flow::kTimerHeight), 288, 456);
++  value->widget_layout_locked = prefs->GetBoolean(l_browser::flow::kWidgetLocked);
+   value->show_clock = prefs->GetBoolean(l_browser::prefs::kStartShowClock);
+   value->show_shortcuts = prefs->GetBoolean(ntp_prefs::kNtpShortcutsVisible);
+   value->density = prefs->GetInteger(l_browser::prefs::kDensity) == 1 ? 1 : 0;
+@@ -228,9 +237,15 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+     valid_actions &= LayoutActionId(name).has_value() && seen.insert(name).second;
+   }
+   if (!preview_snapshot_ || !profile_->IsRegularProfile() ||
+-      value->version != 3 || value->visual_style < 0 || value->visual_style > 1 ||
++      value->version != 4 || value->visual_style < 0 || value->visual_style > 1 ||
+       value->scene_mode < 0 || value->scene_mode > 1 ||
+       value->scene_quality < 0 || value->scene_quality > 2 ||
++      value->clock_x < 0 || value->clock_x > 1000 ||
++      value->clock_y < 0 || value->clock_y > 1000 ||
++      value->clock_width < 264 || value->clock_width > 480 ||
++      value->clock_height < 240 || value->clock_height > 456 ||
++      value->timer_width < 264 || value->timer_width > 480 ||
++      value->timer_height < 288 || value->timer_height > 456 ||
+       value->timer_x < 0 || value->timer_x > 1000 ||
+       value->timer_y < 0 || value->timer_y > 1000 || value->color_scheme < 0 || value->color_scheme > 2 ||
+       value->sidebar_width < 224 || value->sidebar_width > 400 || !valid_color ||
+@@ -258,12 +273,19 @@ void NewTabPageThirdPartyHandler::SetAppearance(
+   prefs->SetInteger(prefs::kVerticalTabsUncollapsedWidth, value->sidebar_width);
+   prefs->SetBoolean(l_browser::prefs::kStartShowClock, value->show_clock);
+   prefs->SetBoolean(ntp_prefs::kNtpShortcutsVisible, value->show_shortcuts);
+-  prefs->SetInteger(l_browser::prefs::kLayoutVersion, 3);
++  prefs->SetInteger(l_browser::prefs::kLayoutVersion, 4);
+   prefs->SetInteger(l_browser::flow::kScene, value->scene_mode);
+   prefs->SetInteger(l_browser::flow::kQuality, value->scene_quality);
+   prefs->SetBoolean(l_browser::flow::kTimer, value->show_timer);
+   prefs->SetInteger(l_browser::flow::kTimerX, value->timer_x);
+   prefs->SetInteger(l_browser::flow::kTimerY, value->timer_y);
++  prefs->SetInteger(l_browser::flow::kClockX, value->clock_x);
++  prefs->SetInteger(l_browser::flow::kClockY, value->clock_y);
++  prefs->SetInteger(l_browser::flow::kClockWidth, value->clock_width);
++  prefs->SetInteger(l_browser::flow::kClockHeight, value->clock_height);
++  prefs->SetInteger(l_browser::flow::kTimerWidth, value->timer_width);
++  prefs->SetInteger(l_browser::flow::kTimerHeight, value->timer_height);
++  prefs->SetBoolean(l_browser::flow::kWidgetLocked, value->widget_layout_locked);
+   prefs->SetInteger(l_browser::prefs::kDensity, value->density);
+   prefs->SetBoolean(l_browser::prefs::kToolbarLabels, value->toolbar_labels);
+   prefs->SetInteger(l_browser::prefs::kContentRadius, value->content_radius);
+diff --git a/project_l/flow_prefs.h b/project_l/flow_prefs.h
+index d6a090052a..76cadb482e 100644
+--- a/project_l/flow_prefs.h
++++ b/project_l/flow_prefs.h
+@@ -8,5 +8,12 @@ inline constexpr char kQuality[] = "l_browser.flow.quality";
+ inline constexpr char kTimer[] = "l_browser.flow.timer";
+ inline constexpr char kTimerX[] = "l_browser.flow.timer_x";
+ inline constexpr char kTimerY[] = "l_browser.flow.timer_y";
++inline constexpr char kClockX[] = "l_browser.flow.clock_x";
++inline constexpr char kClockY[] = "l_browser.flow.clock_y";
++inline constexpr char kClockWidth[] = "l_browser.flow.clock_width";
++inline constexpr char kClockHeight[] = "l_browser.flow.clock_height";
++inline constexpr char kTimerWidth[] = "l_browser.flow.timer_width";
++inline constexpr char kTimerHeight[] = "l_browser.flow.timer_height";
++inline constexpr char kWidgetLocked[] = "l_browser.flow.widget_locked";
+ }  // namespace l_browser::flow
+ #endif
+-- 
+2.54.0 (Apple Git-157)
+

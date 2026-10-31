@@ -1,0 +1,254 @@
+From b11116c9df889c11188d23103caeaec9af1e187c Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 20:44:35 +0530
+Subject: [PATCH] Expose bounded read-only custom-rule count snapshots for
+ reviewed pages
+
+---
+ .../action_tracker_unittest.cc                | 28 ++++++++++++
+ .../extensions/l_browser_network_policy.cc    | 22 +++++++++
+ .../extensions/l_browser_network_policy.h     |  6 +++
+ .../frame/l_browser_network_rules_view.cc     | 45 +++++++++++++++++++
+ .../declarative_net_request/action_tracker.cc |  9 ++++
+ .../declarative_net_request/action_tracker.h  |  7 +++
+ 6 files changed, 117 insertions(+)
+
+diff --git a/chrome/browser/extensions/api/declarative_net_request/action_tracker_unittest.cc b/chrome/browser/extensions/api/declarative_net_request/action_tracker_unittest.cc
+index d0abc760ce..87a05ee635 100644
+--- a/chrome/browser/extensions/api/declarative_net_request/action_tracker_unittest.cc
++++ b/chrome/browser/extensions/api/declarative_net_request/action_tracker_unittest.cc
+@@ -117,6 +117,34 @@ class ActionTrackerTest : public DNRTestBase {
+   std::unique_ptr<ActionTracker> action_tracker_;
+ };
+ 
++// The product reads the existing aggregate without feedback permission or a
++// badge preference; reads must not mutate it or include allow actions.
++TEST_P(ActionTrackerTest, ReadOnlyActionCountLifecycle) {
++  ASSERT_NO_FATAL_FAILURE(LoadExtension("count_only", ConfigFlag::kConfig_None));
++  const auto id = last_loaded_extension()->id();
++  constexpr int tab = 1;
++  EXPECT_FALSE(action_tracker()->GetActionCountForTab(id, -1));
++  EXPECT_EQ(0u, action_tracker()->GetActionCountForTab(id, tab));
++  WebRequestInfo request(GetRequestParamsForURL(
++      "http://one.com", WebRequestResourceType::OTHER, tab));
++  action_tracker()->OnRuleMatched(CreateRequestAction(id), request);
++  EXPECT_EQ(1u, action_tracker()->GetActionCountForTab(id, tab));
++  RequestAction allow(RequestActionType::ALLOW, kMinValidID, kDefaultPriority,
++                      kMinValidStaticRulesetID, id);
++  action_tracker()->OnRuleMatched(allow, request);
++  EXPECT_EQ(1u, action_tracker()->GetActionCountForTab(id, tab));
++  EXPECT_EQ(1u, action_tracker()->GetActionCountForTab(id, tab));
++  EXPECT_EQ(0u, action_tracker()->GetActionCountForTab(id, tab + 1));
++  action_tracker()->ResetTrackedInfoForTab(tab, kNavigationId);
++  EXPECT_EQ(0u, action_tracker()->GetActionCountForTab(id, tab));
++  action_tracker()->OnRuleMatched(CreateRequestAction(id), request);
++  action_tracker()->ClearTabData(tab);
++  EXPECT_EQ(0u, action_tracker()->GetActionCountForTab(id, tab));
++  action_tracker()->OnRuleMatched(CreateRequestAction(id), request);
++  action_tracker()->ClearExtensionData(id);
++  EXPECT_EQ(0u, action_tracker()->GetActionCountForTab(id, tab));
++}
++
+ // Test that rules matched will be recorded for extensions with the
+ // declarativeNetRequestFeedback or activeTab permission.
+ TEST_P(ActionTrackerTest, GetMatchedRulesNoPermission) {
+diff --git a/chrome/browser/extensions/l_browser_network_policy.cc b/chrome/browser/extensions/l_browser_network_policy.cc
+index c7014bf418..3e0e3d46b6 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.cc
++++ b/chrome/browser/extensions/l_browser_network_policy.cc
+@@ -7,12 +7,15 @@
+ #include "base/check.h"
+ #include "base/functional/bind.h"
+ #include "base/logging.h"
++#include "chrome/browser/extensions/extension_tab_util.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "components/prefs/pref_service.h"
++#include "content/public/browser/web_contents.h"
+ #include "extensions/browser/api/declarative_net_request/rules_monitor_service.h"
+ #include "extensions/browser/extension_registry.h"
+ #include "extensions/common/api/declarative_net_request.h"
+ #include "extensions/common/extension.h"
++#include "extensions/common/mojom/manifest.mojom.h"
+ #include "project_l/network_protection_store.h"
+ #include "project_l/preference_names.h"
+ #include "project_l/protection_component_identity.h"
+@@ -50,6 +53,25 @@ void LBrowserNetworkPolicy::SetStatus(Status status) {
+     observers_.Notify();
+   }
+ }
++std::optional<size_t> LBrowserNetworkPolicy::BlockedRequestCount(
++    content::WebContents* page) const {
++  if (status_ != Status::kActive || !page ||
++      page->GetBrowserContext() != profile_ || profile_->IsOffTheRecord()) {
++    return std::nullopt;
++  }
++  const auto* component =
++      ExtensionRegistry::Get(profile_)->enabled_extensions().GetByID(
++          project_l::kProtectionComponentId);
++  auto* monitor = declarative_net_request::RulesMonitorService::Get(profile_);
++  if (!component ||
++      component->location() != mojom::ManifestLocation::kComponent ||
++      !monitor) {
++    return std::nullopt;
++  }
++  return monitor->action_tracker().GetActionCountForTab(
++      component->id(), ExtensionTabUtil::GetTabId(page));
++}
++
+ bool LBrowserNetworkPolicy::IsSitePaused(std::string_view host) const {
+   return std::ranges::find(paused_sites_, host) != paused_sites_.end();
+ }
+diff --git a/chrome/browser/extensions/l_browser_network_policy.h b/chrome/browser/extensions/l_browser_network_policy.h
+index 842fde2d3b..27e00ea4d7 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.h
++++ b/chrome/browser/extensions/l_browser_network_policy.h
+@@ -14,6 +14,9 @@
+ #include "components/prefs/pref_change_registrar.h"
+ 
+ class Profile;
++namespace content {
++class WebContents;
++}
+ namespace extensions {
+ // Owned by ComponentLoader; reset at its Shutdown and before own-component
+ // unload/reload. No observer or rule update survives that owner.
+@@ -33,6 +36,9 @@ class LBrowserNetworkPolicy {
+   // component reload or any change to the saved policy document.
+   bool SetSitePaused(std::string host, bool paused);
+   bool IsSitePaused(std::string_view host) const;
++  // Current-page aggregate from our enabled component only. Never crosses a
++  // profile/private boundary; inactive or unavailable engines have no count.
++  std::optional<size_t> BlockedRequestCount(content::WebContents* page) const;
+   base::WeakPtr<LBrowserNetworkPolicy> GetWeakPtr() {
+     return weak_factory_.GetWeakPtr();
+   }
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+index 5d743da6e6..93ce2a64e6 100644
+--- a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -18,6 +18,8 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "components/prefs/pref_change_registrar.h"
++#include "content/public/browser/render_frame_host.h"
++#include "content/public/browser/weak_document_ptr.h"
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/network_protection_store.h"
+ #include "project_l/preference_names.h"
+@@ -213,11 +215,27 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+       const auto& url = page->GetLastCommittedURL();
+       if (url.SchemeIsHTTPOrHTTPS()) {
+         reviewed_host_ = url.host();
++        reviewed_page_ = page->GetWeakPtr();
++        reviewed_document_ = page->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+         Label(root,
+               u"Reviewed page: " +
+                   base::UTF8ToUTF16(url::Origin::Create(url).Serialize()));
+       }
+     }
++    if (reviewed_page_) {
++      auto* row = Row(root);
++      counter_ = Label(row, u"Custom-rule blocks: unavailable");
++      counter_refresh_ =
++          row->AddChildView(std::make_unique<views::MdTextButton>(
++              base::BindRepeating(&NetworkRulesBubble::RefreshCount,
++                                  weak_factory_.GetWeakPtr()),
++              u"Refresh count"));
++      counter_refresh_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
++      Label(root,
++            u"Snapshot for this page, kept only in memory. Allowed requests "
++            u"are excluded. Reload starts a new count; changing rules does "
++            u"not clear earlier blocks. This is not an ad/tracker rating.");
++    }
+     // Only the form scrolls. Keep status, Apply/Cancel and scope information
+     // visible even on smaller displays and with long hostname lists.
+     auto* viewport = root->AddChildView(std::make_unique<views::ScrollView>());
+@@ -391,6 +409,7 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+         break;
+     }
+     engine_status_->SetText(text);
++    UpdateCount(false);
+     if (pause_) {
+       const bool paused = backend_ && backend_->IsSitePaused(reviewed_host_);
+       pause_->SetText(paused ? u"Resume rules for this site"
+@@ -399,6 +418,28 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+                          state == Engine::Status::kActive);
+     }
+   }
++  void RefreshCount() { UpdateCount(true); }
++  void UpdateCount(bool announce) {
++    if (!counter_) {
++      return;
++    }
++    const auto* document = reviewed_document_.AsRenderFrameHostIfValid();
++    const bool current = reviewed_page_ && document &&
++                         document == reviewed_page_->GetPrimaryMainFrame();
++    std::u16string text = u"Custom-rule blocks: unavailable";
++    if (!current) {
++      text = u"Reviewed page changed; reopen these controls.";
++    } else if (backend_) {
++      if (auto count = backend_->BlockedRequestCount(reviewed_page_.get())) {
++        text = u"Custom-rule blocks: " + base::NumberToString16(*count);
++      }
++    }
++    counter_->SetText(text);
++    counter_refresh_->SetEnabled(current);
++    if (announce) {
++      counter_->GetViewAccessibility().AnnouncePolitely(text);
++    }
++  }
+   void PreferenceChanged() {
+     if (!writing_) {
+       stale_ = true;
+@@ -509,6 +550,10 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+   std::optional<l_browser::NetworkProtectionSnapshot> snapshot_;
+   Policy draft_;
+   std::string reviewed_host_;
++  base::WeakPtr<content::WebContents> reviewed_page_;
++  content::WeakDocumentPtr reviewed_document_;
++  raw_ptr<views::Label> counter_ = nullptr;
++  raw_ptr<views::MdTextButton> counter_refresh_ = nullptr;
+   raw_ptr<views::View> editable_;
+   raw_ptr<views::Label> engine_status_, message_;
+   raw_ptr<views::MdTextButton> apply_, reset_, refresh_;
+diff --git a/extensions/browser/api/declarative_net_request/action_tracker.cc b/extensions/browser/api/declarative_net_request/action_tracker.cc
+index 8517106129..f83987ebb9 100644
+--- a/extensions/browser/api/declarative_net_request/action_tracker.cc
++++ b/extensions/browser/api/declarative_net_request/action_tracker.cc
+@@ -292,6 +292,15 @@ void ActionTracker::ResetTrackedInfoForTab(int tab_id, int64_t navigation_id) {
+   ClearPendingNavigation(navigation_id);
+ }
+ 
++std::optional<size_t> ActionTracker::GetActionCountForTab(
++    const ExtensionId& extension_id, int tab_id) const {
++  if (tab_id < 0) {
++    return std::nullopt;
++  }
++  const auto it = rules_tracked_.find({extension_id, tab_id});
++  return it == rules_tracked_.end() ? 0u : it->second.action_count;
++}
++
+ std::vector<dnr_api::MatchedRuleInfo> ActionTracker::GetMatchedRules(
+     const Extension& extension,
+     const std::optional<int>& tab_id,
+diff --git a/extensions/browser/api/declarative_net_request/action_tracker.h b/extensions/browser/api/declarative_net_request/action_tracker.h
+index 1349f3e29c..ffe2b545cb 100644
+--- a/extensions/browser/api/declarative_net_request/action_tracker.h
++++ b/extensions/browser/api/declarative_net_request/action_tracker.h
+@@ -89,6 +89,13 @@ class ActionTracker {
+   // Updates the TrackedInfo for all extensions for the given `tab_id`.
+   void ResetTrackedInfoForTab(int tab_id, int64_t navigation_id);
+ 
++  // Read-only aggregate for a valid tab, excluding allow actions. This does not
++  // collect request records or require feedback/badge permissions. Invalid tab
++  // IDs have no meaningful count. Navigation and tab/extension cleanup use the
++  // existing tracker lifecycle.
++  std::optional<size_t> GetActionCountForTab(const ExtensionId& extension_id,
++                                            int tab_id) const;
++
+   // Returns all matched rules for `extension`. If `tab_id` is provided, only
+   // rules matched for `tab_id` will be returned.
+   std::vector<api::declarative_net_request::MatchedRuleInfo> GetMatchedRules(
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,175 @@
+From f553e54471f66611f8d2df396367368005c5a19d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 18:42:17 +0530
+Subject: [PATCH] Use direct native snapshot choices instead of nested menus
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 89 ++++++++++++-------
+ 1 file changed, 57 insertions(+), 32 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index a29740c5f0..406d5159bb 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -30,7 +30,6 @@
+ #include "project_l/preference_names.h"
+ #include "project_l/session_snapshots.h"
+ #include "ui/base/base_window.h"
+-#include "ui/base/models/simple_combobox_model.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/color/color_id.h"
+ #include "ui/gfx/range/range.h"
+@@ -38,7 +37,6 @@
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+ #include "ui/views/controls/button/checkbox.h"
+ #include "ui/views/controls/button/md_text_button.h"
+-#include "ui/views/controls/combobox/combobox.h"
+ #include "ui/views/controls/label.h"
+ #include "ui/views/controls/scroll_view.h"
+ #include "ui/views/controls/textfield/textfield.h"
+@@ -166,9 +164,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     auto* row = Row(body);
+     Button(row, u"Review current window", 0);
+     save_ = Button(row, u"Save reviewed window", 1);
+-    chooser_ = Combo(body, u"Saved snapshots");
+-    chooser_->SetCallback(base::BindRepeating(&SessionsBubble::Selection,
+-                                              base::Unretained(this)));
++    Label(body, u"Saved snapshots");
++    chooser_ = List(body, u"Saved snapshots");
+     saved_list_ = List(body, u"Selected saved snapshot URLs");
+     row = Row(body);
+     restore_ = Button(row, u"Restore in new window", 2);
+@@ -176,9 +173,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     remove_ = Button(row, u"Delete to recovery", 4);
+     expire_ = body->AddChildView(std::make_unique<views::Checkbox>(u""));
+     expire_->SetVisible(false);
+-    deleted_ = Combo(body, u"Recently deleted snapshots");
+-    deleted_->SetCallback(base::BindRepeating(&SessionsBubble::DeletedSelection,
+-                                              base::Unretained(this)));
++    Label(body, u"Recently deleted snapshots");
++    deleted_ = List(body, u"Recently deleted snapshots");
+     recover_ = Button(body, u"Recover selected snapshot", 5);
+     Label(body,
+           u"URLs and pinning only. Forms, logins, page history, groups/spaces "
+@@ -232,17 +228,12 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   views::MdTextButton* Button(views::View* parent,
+                               const std::u16string& text,
+                               int action) {
+-    return parent->AddChildView(std::make_unique<views::MdTextButton>(
++    auto* button = parent->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&SessionsBubble::Run, base::Unretained(this),
+                             action),
+         text));
+-  }
+-  views::Combobox* Combo(views::View* parent, const std::u16string& text) {
+-    auto* result = parent->AddChildView(std::make_unique<views::Combobox>(
+-        std::make_unique<ui::SimpleComboboxModel>(
+-            std::vector<ui::SimpleComboboxModel::Item>{})));
+-    result->GetViewAccessibility().SetName(text);
+-    return result;
++    button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
++    return button;
+   }
+   views::ScrollView* List(views::View* parent, const std::u16string& name) {
+     auto* list = parent->AddChildView(std::make_unique<views::ScrollView>());
+@@ -273,9 +264,9 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+       return nullptr;
+     }
+     const auto& items = deleted ? library_->deleted : library_->saved;
+-    size_t index =
+-        (deleted ? deleted_ : chooser_)->GetSelectedIndex().value_or(0);
+-    return index && index <= items.size() ? &items[index - 1] : nullptr;
++    const auto& id = deleted ? deleted_id_ : selected_id_;
++    auto item = std::ranges::find(items, id, &SessionSnapshot::id);
++    return item == items.end() ? nullptr : &*item;
+   }
+   void Note(const std::u16string& text) {
+     status_->SetText(text);
+@@ -295,28 +286,58 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     }
+   }
+   void DeletedSelection() { recover_->SetEnabled(Selected(true) != nullptr); }
+-  void Populate(views::Combobox* combo,
++  void Choose(bool deleted, std::string id) {
++    (deleted ? deleted_id_ : selected_id_) = std::move(id);
++    Selection();
++    DeletedSelection();
++    UpdateChoiceStyles();
++  }
++  void UpdateChoiceStyles() {
++    for (const auto& [button, id] : saved_buttons_) {
++      button->SetStyle(id == selected_id_ ? ui::ButtonStyle::kTonal
++                                          : ui::ButtonStyle::kDefault);
++    }
++    for (const auto& [button, id] : deleted_buttons_) {
++      button->SetStyle(id == deleted_id_ ? ui::ButtonStyle::kTonal
++                                         : ui::ButtonStyle::kDefault);
++    }
++  }
++  void Populate(views::ScrollView* list,
+                 const std::vector<SessionSnapshot>& items,
+-                const std::u16string& placeholder) {
+-    std::vector<ui::SimpleComboboxModel::Item> choices;
+-    choices.emplace_back(placeholder);
++                bool deleted) {
++    auto& buttons = deleted ? deleted_buttons_ : saved_buttons_;
++    buttons.clear();
++    auto* body = list->SetContents(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 4));
++    if (items.empty()) {
++      Label(body, deleted ? u"No recently deleted snapshots."
++                          : u"No saved snapshots.");
++    }
++    // Bounded native buttons avoid a nested menu and expose each choice
++    // directly to keyboard and assistive technology. Selection never mutates
++    // the library.
+     for (const auto& item : items) {
+-      choices.emplace_back(item.name + u" · " +
+-                           base::NumberToString16(item.tabs.size()) + u" tabs");
++      auto* button = body->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&SessionsBubble::Choose, base::Unretained(this),
++                              deleted, item.id),
++          item.name + u" · " + base::NumberToString16(item.tabs.size()) +
++              u" tabs"));
++      button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
++      buttons.emplace_back(button, item.id);
+     }
+-    combo->SetOwnedModel(
+-        std::make_unique<ui::SimpleComboboxModel>(std::move(choices)));
+-    combo->SetSelectedIndex(0);
+   }
+   void Refresh() {
+     library_ = l_browser::ReadSnapshotLibrary(
+         prefs_->GetDict(l_browser::prefs::kSessionSnapshots));
++    selected_id_.clear();
++    deleted_id_.clear();
+     Populate(chooser_,
+              library_ ? library_->saved : std::vector<SessionSnapshot>{},
+-             u"Choose a saved snapshot");
++             false);
+     Populate(deleted_,
+              library_ ? library_->deleted : std::vector<SessionSnapshot>{},
+-             u"Recently deleted");
++             true);
+     Selection();
+     DeletedSelection();
+     expire_->SetChecked(false);
+@@ -482,8 +503,12 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   raw_ptr<views::Label> status_ = nullptr;
+   raw_ptr<views::ScrollView> review_list_ = nullptr;
+   raw_ptr<views::ScrollView> saved_list_ = nullptr;
+-  raw_ptr<views::Combobox> chooser_ = nullptr;
+-  raw_ptr<views::Combobox> deleted_ = nullptr;
++  std::string selected_id_;
++  std::string deleted_id_;
++  std::vector<std::pair<views::MdTextButton*, std::string>> saved_buttons_;
++  std::vector<std::pair<views::MdTextButton*, std::string>> deleted_buttons_;
++  raw_ptr<views::ScrollView> chooser_ = nullptr;
++  raw_ptr<views::ScrollView> deleted_ = nullptr;
+   raw_ptr<views::MdTextButton> save_ = nullptr;
+   raw_ptr<views::MdTextButton> restore_ = nullptr;
+   raw_ptr<views::MdTextButton> rename_ = nullptr;
+-- 
+2.54.0 (Apple Git-157)
+

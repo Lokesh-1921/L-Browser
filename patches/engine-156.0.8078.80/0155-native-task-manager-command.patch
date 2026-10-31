@@ -1,0 +1,36 @@
+From d7a517c28f2f2577b2dc2026760d143dc29eb65f Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 10:42:43 +0530
+Subject: [PATCH] Expose browser-wide task manager through regular command
+ search
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 383953381f..3a6ad5c45e 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -86,6 +86,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Browser settings", IDC_OPTIONS},
+     {u"Review and clear browsing data", IDC_CLEAR_BROWSING_DATA, true},
+     {u"Memory saver and performance settings", IDC_PERFORMANCE, true},
++    {u"Task manager: memory and CPU (all windows)", IDC_TASK_MANAGER, true},
+     {u"Search engines and site search aliases", IDC_EDIT_SEARCH_ENGINES, true},
+     {u"Show or hide bookmarks bar", IDC_SHOW_BOOKMARK_BAR},
+     {u"Enter or leave fullscreen", IDC_FULLSCREEN},
+@@ -341,8 +342,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+     if (Scope(4)) {
+       for (const auto& command : kCommands) {
+-        // These preference editors belong to the regular profile. Do not make a
+-        // private/guest command silently switch into editing its parent profile.
++        // Profile editors and browser-wide inspectors are regular-only. Do not
++        // silently edit the private parent or expose other windows from search.
+         if (command.regular_only && IsPrivateContext()) continue;
+         if (!Matches(command.text)) continue;
+         if (command.id == IDC_NEW_SPLIT_TAB && ActiveSplit()) continue;
+-- 
+2.54.0 (Apple Git-157)
+

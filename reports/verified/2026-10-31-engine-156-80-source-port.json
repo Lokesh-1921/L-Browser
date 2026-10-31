@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "date_checked": "2026-10-31",
+  "candidate_version": "156.0.8078.80",
+  "upstream_commit": "fb096c0011f9d50f0a264a9376420cdea9c421e3",
+  "native_head": "ddd096766d3cf77483cb260e6a6e599a71bc6bb2",
+  "patch_count": 177,
+  "patch_digest_check": "pass",
+  "isolated_index_replay": "pass",
+  "product_tree": "f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91",
+  "native_worktree_clean": true,
+  "project_validator": "pass",
+  "product_build": "running_not_yet_qualified",
+  "product_runtime": "not_tested",
+  "old_outputs_removed": false
+}

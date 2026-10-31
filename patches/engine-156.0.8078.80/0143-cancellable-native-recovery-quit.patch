@@ -1,0 +1,189 @@
+From 0847989914a0d0a5843cb9ed943a65d85000f1a2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:19:54 +0530
+Subject: [PATCH] Wait for tab recovery before native Mac Quit tears down
+ services
+
+---
+ chrome/browser/BUILD.gn                      |   3 +
+ chrome/browser/app_controller_mac.mm         |  11 ++
+ chrome/browser/l_browser_restore_quit_mac.h  |   9 ++
+ chrome/browser/l_browser_restore_quit_mac.mm | 100 +++++++++++++++++++
+ 4 files changed, 123 insertions(+)
+ create mode 100644 chrome/browser/l_browser_restore_quit_mac.h
+ create mode 100644 chrome/browser/l_browser_restore_quit_mac.mm
+
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 5aa5b0447d..e53666a50d 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1520,6 +1520,8 @@ source_set("core") {
+   if (is_mac) {
+     sources += [
+       "app_controller_mac.mm",
++      "l_browser_restore_quit_mac.h",
++      "l_browser_restore_quit_mac.mm",
+       "browser_process_platform_part_mac.mm",
+       "chrome_browser_application_mac.mm",
+       "chrome_browser_main_mac.mm",
+@@ -1537,6 +1539,7 @@ source_set("core") {
+ 
+     deps += [
+       ":app_controller_mac",
++      "//project_l:restore_quit_deferral",
+       ":chrome_browser_application_mac",
+       ":chrome_browser_main_mac",
+       ":fullscreen",
+diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
+index ead883ef95..2008ad4438 100644
+--- a/chrome/browser/app_controller_mac.mm
++++ b/chrome/browser/app_controller_mac.mm
+@@ -53,6 +53,7 @@
+ #include "chrome/browser/first_run/first_run.h"
+ #include "chrome/browser/global_keyboard_shortcuts_mac.h"
+ #include "chrome/browser/lifetime/application_lifetime.h"
++#include "chrome/browser/l_browser_restore_quit_mac.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
+ #include "chrome/browser/lifetime/browser_shutdown.h"
+ #include "chrome/browser/mac/auth_session_request.h"
+@@ -935,6 +936,16 @@ - (void)applicationWillFinishLaunching:(NSNotification*)notification {
+ }
+ 
+ - (void)tryToTerminateApplication {
++  // Native Quit bypasses commandDispatch's nested session-restore guard. Wait
++  // for tab creation before ordinary quit tears down the required services.
++  // Keep operating-system power-off on the existing termination path.
++  if (!_isPoweringOff &&
++      DeferLBrowserQuitForRestoration(base::BindOnce(
++          [](AppController* controller) { [controller tryToTerminateApplication]; },
++          self))) {
++    return;
++  }
++
+   if ([self confirmQuitIfNeeded] == ConfirmQuitResultAborted) {
+     return;
+   }
+diff --git a/chrome/browser/l_browser_restore_quit_mac.h b/chrome/browser/l_browser_restore_quit_mac.h
+new file mode 100644
+index 0000000000..823342d05a
+--- /dev/null
++++ b/chrome/browser/l_browser_restore_quit_mac.h
+@@ -0,0 +1,9 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_L_BROWSER_RESTORE_QUIT_MAC_H_
++#define CHROME_BROWSER_L_BROWSER_RESTORE_QUIT_MAC_H_
++#include "base/functional/callback.h"
++// True means explicit Quit is waiting, with a cancellable native sheet, for the
++// synchronous restoration stack to unwind. False leaves normal Quit untouched.
++// Caller bypasses this for operating-system power-off termination.
++bool DeferLBrowserQuitForRestoration(base::OnceClosure retry_quit);
++#endif
+diff --git a/chrome/browser/l_browser_restore_quit_mac.mm b/chrome/browser/l_browser_restore_quit_mac.mm
+new file mode 100644
+index 0000000000..48a0de4681
+--- /dev/null
++++ b/chrome/browser/l_browser_restore_quit_mac.mm
+@@ -0,0 +1,100 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#import "chrome/browser/l_browser_restore_quit_mac.h"
++
++#import <AppKit/AppKit.h>
++
++#include <optional>
++
++#include "base/callback_list.h"
++#include "base/functional/bind.h"
++#include "base/memory/weak_ptr.h"
++#include "base/no_destructor.h"
++#include "chrome/browser/sessions/session_restore.h"
++#include "project_l/restore_quit_deferral.h"
++namespace {
++class RestoreQuitSheet {
++ public:
++  RestoreQuitSheet()
++      : gate_(base::BindRepeating(&SessionRestore::IsRestoringSynchronously)) {}
++  bool Request(base::OnceClosure retry_quit) {
++    if (gate_.pending()) {
++      return true;
++    }
++    if (!SessionRestore::IsRestoringSynchronously()) {
++      return false;
++    }
++    // Preserve the existing no-window/power-off path. A real browser window is
++    // required for a cancellable sheet; never manufacture an invisible modal.
++    NSWindow* parent = NSApp.mainWindow ?: NSApp.keyWindow;
++    while (parent.parentWindow) {
++      parent = parent.parentWindow;
++    }
++    if (!parent) {
++      return false;
++    }
++    if (!gate_.Request(base::BindOnce(&RestoreQuitSheet::Retry,
++                                      weak_factory_.GetWeakPtr(),
++                                      std::move(retry_quit)))) {
++      return false;
++    }
++    subscription_ =
++        SessionRestore::RegisterOnSessionRestoredCallback(base::BindRepeating(
++            [](base::WeakPtr<RestoreQuitSheet> self, Profile*, int) {
++              if (self) {
++                self->gate_.RestorationFinished();
++              }
++            },
++            weak_factory_.GetWeakPtr()));
++    alert_ = [[NSAlert alloc] init];
++    alert_.alertStyle = NSAlertStyleInformational;
++    alert_.messageText = @"Finishing tab recovery before quitting";
++    alert_.informativeText =
++        @"Recovery preserves your saved tabs. Pages do not need to finish "
++         "loading. Cancel Quit to keep L Browser open.";
++    NSButton* cancel = [alert_ addButtonWithTitle:@"Cancel Quit"];
++    cancel.keyEquivalent = @"\x1b";
++    auto weak = weak_factory_.GetWeakPtr();
++    [alert_ beginSheetModalForWindow:parent
++                   completionHandler:^(NSModalResponse response) {
++                     if (weak && response == NSAlertFirstButtonReturn) {
++                       weak->Cancel();
++                     }
++                   }];
++    return true;
++  }
++
++ private:
++  void CloseSheet() {
++    NSAlert* alert = alert_;
++    alert_ = nil;
++    if (!alert) {
++      return;
++    }
++    NSWindow* window = alert.window;
++    if (window.sheetParent) {
++      [NSApp endSheet:window returnCode:NSModalResponseStop];
++    }
++    [window orderOut:nil];
++  }
++  void Cancel() {
++    gate_.Cancel();
++    subscription_.reset();
++    CloseSheet();
++  }
++  void Retry(base::OnceClosure retry_quit) {
++    subscription_.reset();
++    CloseSheet();
++    // Original AppController quit still performs confirmation, download and
++    // beforeunload checks. No restore file or crypto state is changed here.
++    std::move(retry_quit).Run();
++  }
++  l_browser::RestoreQuitDeferral gate_;
++  std::optional<base::CallbackListSubscription> subscription_;
++  NSAlert* __strong alert_ = nil;
++  base::WeakPtrFactory<RestoreQuitSheet> weak_factory_{this};
++};
++}  // namespace
++bool DeferLBrowserQuitForRestoration(base::OnceClosure retry_quit) {
++  static base::NoDestructor<RestoreQuitSheet> sheet;
++  return sheet->Request(std::move(retry_quit));
++}
+-- 
+2.54.0 (Apple Git-157)
+

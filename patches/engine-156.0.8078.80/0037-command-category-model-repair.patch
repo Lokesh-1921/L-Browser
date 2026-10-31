@@ -1,0 +1,31 @@
+From 2b4cf67563f77f36bb32f1673b858c8d734e3a84 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 11:14:08 +0530
+Subject: [PATCH] Use the pinned Chromium combobox item model for search
+ categories
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 91d38b6cbb..1a51c3f027 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -112,9 +112,10 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     search_->GetViewAccessibility().SetName(u"Search browser");
+     search_->SetPreferredSize(gfx::Size(420, 36));
+     search_->set_controller(this);
+-    scope_model_ = std::make_unique<ui::SimpleComboboxModel>(
+-        std::vector<std::u16string>{u"All results", u"Open tabs", u"Bookmarks",
+-                                    u"History", u"Browser actions"});
++    std::vector<ui::SimpleComboboxModel::Item> scopes;
++    for (auto* name : {u"All results", u"Open tabs", u"Bookmarks", u"History", u"Browser actions"})
++      scopes.emplace_back(name);
++    scope_model_ = std::make_unique<ui::SimpleComboboxModel>(std::move(scopes));
+     scope_ = body->AddChildView(std::make_unique<views::Combobox>(scope_model_.get()));
+     scope_->GetViewAccessibility().SetName(u"Search category");
+     scope_->SetCallback(base::BindRepeating(&CommandsBubble::Search,
+-- 
+2.54.0 (Apple Git-157)
+

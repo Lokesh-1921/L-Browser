@@ -1,0 +1,40 @@
+From 7fd8a3ec76ad65f30fc458395b928bed4ee1271d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 23:32:16 +0530
+Subject: [PATCH] Clarify scope integration and layout-independent navigation
+ hints
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.html      | 2 +-
+ chrome/browser/ui/views/frame/l_browser_sessions_view.cc        | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index f17777184e..d957912361 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -218,7 +218,7 @@
+       <p id="canvas-status" role="status" aria-live="polite"></p>
+       <div class="actions"><button id="canvas-undo">Undo</button><button id="canvas-redo">Redo</button><button id="canvas-reset">Restore layout</button><button id="canvas-cancel">Cancel changes</button><button id="canvas-apply">Apply changes</button></div>
+     </section>
+-    <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · Commands in the rail</span></footer>
++    <footer class="scene-footer"><span id="tagline">A browser shaped around you.</span><span class="hint">⌘L to navigate · ⌘T for a new tab</span></footer>
+     <p id="message" role="status" aria-live="polite"></p>
+   </main>
+   <dialog id="notebook" aria-labelledby="notebook-title" aria-describedby="notebook-privacy">
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index c82c92334a..4c23545954 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -173,7 +173,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     auto* scopes = Row(body);
+     for (const auto* label : {u"Window", u"Selected tabs", u"Focused group"}) {
+       scope_buttons_.push_back(
+-          Button(scopes, label, 6 + scope_buttons_.size()));
++          Button(scopes, label, 6 + static_cast<int>(scope_buttons_.size())));
+     }
+     current_ = Label(body, u"");
+     review_list_ = List(body, u"Reviewed scope URLs");
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,49 @@
+From e691e4d728ff4e98b172359ad6827dc2022ea665 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 00:54:34 +0530
+Subject: [PATCH] Expose native search aliases and memory-saving settings in
+ commands
+
+---
+ .../browser/ui/views/frame/l_browser_commands_view.cc | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index c6ba95c518..987ecf684c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -55,7 +55,11 @@
+ #include "ui/views/widget/widget.h"
+ 
+ namespace {
+-struct Command { const char16_t* text; int id; };
++struct Command {
++  const char16_t* text;
++  int id;
++  bool regular_only = false;
++};
+ constexpr auto kCommands = std::to_array<Command>({
+     {u"Address and search", IDC_FOCUS_LOCATION},
+     {u"New tab", IDC_NEW_TAB},
+@@ -70,6 +74,8 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Downloads", IDC_SHOW_DOWNLOADS},
+     {u"Find in page", IDC_FIND},
+     {u"Browser settings", IDC_OPTIONS},
++    {u"Memory saver and performance settings", IDC_PERFORMANCE, true},
++    {u"Search engines and site search aliases", IDC_EDIT_SEARCH_ENGINES, true},
+     {u"Show or hide bookmarks bar", IDC_SHOW_BOOKMARK_BAR},
+     {u"Enter or leave fullscreen", IDC_FULLSCREEN},
+ });
+@@ -323,6 +329,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+     if (Scope(4)) {
+       for (const auto& command : kCommands) {
++        // These preference editors belong to the regular profile. Do not make a
++        // private/guest command silently switch into editing its parent profile.
++        if (command.regular_only && IsPrivateContext()) continue;
+         if (!Matches(command.text)) continue;
+         if (command.id == IDC_NEW_SPLIT_TAB && ActiveSplit()) continue;
+         ui::Accelerator accelerator;
+-- 
+2.54.0 (Apple Git-157)
+

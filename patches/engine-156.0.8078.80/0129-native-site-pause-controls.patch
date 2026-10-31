@@ -1,0 +1,212 @@
+From 80bbe74a46c1f52a05e68a3af554bc3fabc85623 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 03:13:56 +0530
+Subject: [PATCH] Add explicit session-only site pause and resume controls
+
+---
+ .../extensions/l_browser_network_policy.cc    | 36 +++++++++++++++-
+ .../extensions/l_browser_network_policy.h     |  9 ++++
+ .../frame/l_browser_network_rules_view.cc     | 42 +++++++++++++++++++
+ project_l/network_protection_policy.cc        |  1 +
+ 4 files changed, 87 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/extensions/l_browser_network_policy.cc b/chrome/browser/extensions/l_browser_network_policy.cc
+index 9927f9c8de..c7014bf418 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.cc
++++ b/chrome/browser/extensions/l_browser_network_policy.cc
+@@ -1,6 +1,7 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "chrome/browser/extensions/l_browser_network_policy.h"
+ 
++#include <algorithm>
+ #include <vector>
+ 
+ #include "base/check.h"
+@@ -49,6 +50,29 @@ void LBrowserNetworkPolicy::SetStatus(Status status) {
+     observers_.Notify();
+   }
+ }
++bool LBrowserNetworkPolicy::IsSitePaused(std::string_view host) const {
++  return std::ranges::find(paused_sites_, host) != paused_sites_.end();
++}
++bool LBrowserNetworkPolicy::SetSitePaused(std::string host, bool paused) {
++  const auto snapshot =
++      l_browser::ReadNetworkProtectionPreference(*profile_->GetPrefs());
++  if (!snapshot || !snapshot->user_editable || !policy_document_ ||
++      *policy_document_ != snapshot->document ||
++      (status_ != Status::kActive && status_ != Status::kOff)) {
++    return false;
++  }
++  auto next = paused_sites_;
++  std::erase(next, host);
++  if (paused) {
++    next.push_back(std::move(host));
++  }
++  if (!l_browser::WithNetworkProtectionSitePauses(snapshot->policy, next)) {
++    return false;
++  }
++  paused_sites_ = std::move(next);
++  ApplyLatest();
++  return true;
++}
+ void LBrowserNetworkPolicy::ApplyLatest() {
+   if (applying_) {
+     pending_ = true;
+@@ -62,6 +86,16 @@ void LBrowserNetworkPolicy::ApplyLatest() {
+         << "L Browser network policy unavailable; prior session rules retained";
+     return;
+   }
++  if (!policy_document_ || *policy_document_ != snapshot->document) {
++    paused_sites_.clear();
++    policy_document_ = snapshot->document.Clone();
++  }
++  auto effective = l_browser::WithNetworkProtectionSitePauses(snapshot->policy,
++                                                              paused_sites_);
++  if (!effective) {
++    SetStatus(Status::kInvalid);
++    return;
++  }
+   const auto* extension =
+       ExtensionRegistry::Get(profile_)->enabled_extensions().GetByID(
+           project_l::kProtectionComponentId);
+@@ -71,7 +105,7 @@ void LBrowserNetworkPolicy::ApplyLatest() {
+     return;
+   }
+   std::vector<api::declarative_net_request::Rule> next;
+-  for (const auto& item : l_browser::NetworkProtectionRules(snapshot->policy)) {
++  for (const auto& item : l_browser::NetworkProtectionRules(*effective)) {
+     api::declarative_net_request::Rule rule;
+     std::u16string error;
+     if (!api::declarative_net_request::Rule::Populate(item, rule, error)) {
+diff --git a/chrome/browser/extensions/l_browser_network_policy.h b/chrome/browser/extensions/l_browser_network_policy.h
+index 97f2917270..842fde2d3b 100644
+--- a/chrome/browser/extensions/l_browser_network_policy.h
++++ b/chrome/browser/extensions/l_browser_network_policy.h
+@@ -4,10 +4,13 @@
+ 
+ #include <optional>
+ #include <string>
++#include <string_view>
++#include <vector>
+ 
+ #include "base/callback_list.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
++#include "base/values.h"
+ #include "components/prefs/pref_change_registrar.h"
+ 
+ class Profile;
+@@ -26,6 +29,10 @@ class LBrowserNetworkPolicy {
+   };
+   explicit LBrowserNetworkPolicy(Profile* profile);
+   Status status() const { return status_; }
++  // Memory-only, regular-profile site exceptions. They expire at restart,
++  // component reload or any change to the saved policy document.
++  bool SetSitePaused(std::string host, bool paused);
++  bool IsSitePaused(std::string_view host) const;
+   base::WeakPtr<LBrowserNetworkPolicy> GetWeakPtr() {
+     return weak_factory_.GetWeakPtr();
+   }
+@@ -42,6 +49,8 @@ class LBrowserNetworkPolicy {
+   raw_ptr<Profile> profile_;
+   PrefChangeRegistrar registrar_;
+   Status status_ = Status::kUnavailable;
++  std::optional<base::DictValue> policy_document_;
++  std::vector<std::string> paused_sites_;
+   base::RepeatingClosureList observers_;
+   bool applying_ = false;
+   bool pending_ = false;
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+index fca95cb83f..5d743da6e6 100644
+--- a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -234,6 +234,19 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical,
+         gfx::Insets::TLBR(0, 0, 0, 12), 8));
++    if (!reviewed_host_.empty()) {
++      pause_ = body->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&NetworkRulesBubble::ToggleSitePause,
++                              weak_factory_.GetWeakPtr()),
++          u"Pause this site now"));
++      Label(body,
++            u"Pause/resume takes effect immediately for new requests; Cancel "
++            u"does not undo it. Pauses cover this hostname and subdomains on "
++            u"every port "
++            u"across regular windows. They are memory-only: restart, component "
++            u"reload or any saved-rule change clears them. Pages are not "
++            u"reloaded automatically.");
++    }
+     editable_ = body->AddChildView(std::make_unique<views::View>());
+     editable_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
+@@ -378,11 +391,21 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+         break;
+     }
+     engine_status_->SetText(text);
++    if (pause_) {
++      const bool paused = backend_ && backend_->IsSitePaused(reviewed_host_);
++      pause_->SetText(paused ? u"Resume rules for this site"
++                             : u"Pause this site now");
++      pause_->SetEnabled(snapshot_ && snapshot_->user_editable && !stale_ &&
++                         state == Engine::Status::kActive);
++    }
+   }
+   void PreferenceChanged() {
+     if (!writing_) {
+       stale_ = true;
+       apply_->SetEnabled(false);
++      if (pause_) {
++        pause_->SetEnabled(false);
++      }
+       message_->SetText(
+           u"Saved rules changed while this draft was open. Refresh review "
+           u"before applying; your draft has not overwritten them.");
+@@ -434,6 +457,24 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+     UpdateDraft();
+     return true;
+   }
++  void ToggleSitePause() {
++    if (!snapshot_ || !snapshot_->user_editable || stale_ || !backend_) {
++      return;
++    }
++    const bool pause = !backend_->IsSitePaused(reviewed_host_);
++    if (!backend_->SetSitePaused(reviewed_host_, pause)) {
++      message_->SetText(
++          u"Site pause was not changed. Refresh review and check "
++          u"the matcher and hostname limits. Saved rules are kept.");
++      return;
++    }
++    message_->SetText(
++        pause ? u"Site pause requested. Check matcher status above. "
++                u"Saved rules are unchanged; reload explicitly."
++              : u"Site resume requested. Check matcher status "
++                u"above; reload explicitly.");
++    UpdateEngineStatus();
++  }
+   void AllowReviewed() { Add(reviewed_host_, true); }
+   void Reset() {
+     draft_ = {};
+@@ -471,6 +512,7 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+   raw_ptr<views::View> editable_;
+   raw_ptr<views::Label> engine_status_, message_;
+   raw_ptr<views::MdTextButton> apply_, reset_, refresh_;
++  raw_ptr<views::MdTextButton> pause_ = nullptr;
+   raw_ptr<DomainEditor> blocked_, exceptions_;
+   std::vector<raw_ptr<views::RadioButton>> modes_;
+   views::ViewTracker previous_focus_;
+diff --git a/project_l/network_protection_policy.cc b/project_l/network_protection_policy.cc
+index 2cf2f25f64..cbc45fd6df 100644
+--- a/project_l/network_protection_policy.cc
++++ b/project_l/network_protection_policy.cc
+@@ -1,6 +1,7 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "project_l/network_protection_policy.h"
+ 
++#include <algorithm>
+ #include <set>
+ 
+ #include "base/strings/string_util.h"
+-- 
+2.54.0 (Apple Git-157)
+

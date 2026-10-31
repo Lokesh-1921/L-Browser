@@ -1,0 +1,42 @@
+From 4502639f15fbbfec4a65fb1a932f65c19299c14a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 00:47:59 +0530
+Subject: [PATCH] Scope media rollback to customization completion and refresh
+ saved media before preview
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts      | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 692e43b7e1..3014d1e2cf 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -181,7 +181,7 @@ function preview(state:Appearance):Promise<boolean> {
+   const valid=parseAppearance(JSON.stringify(state)); render(valid);
+   previewQueue=previewQueue.then(async()=>{
+     const result=await handler.setAppearance(valid);
+-    if(!result.accepted) { if(apply){await writeVideo(originalVideo);} announce('These settings could not be applied. Cancel to restore your browser.'); }
++    if(!result.accepted) { announce('These settings could not be applied. Cancel to restore your browser.'); }
+     return result.accepted;
+   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
+   return previewQueue;
+@@ -219,6 +219,7 @@ const settingsIndex=[
+   ['Destinations','widgets','#show-shortcuts','shortcuts links start page'],
+   ['Background','start','#background-style','porcelain graphite soft accent start page'],
+   ['Choose local wallpaper','start','#wallpaper-choose','image photo png jpeg webp background'],
++  ['Local video wallpaper','start','#video-choose','webm video live playback fit fill focal poster pause'],
+   ['Remove wallpaper','start','#wallpaper-clear','image photo background'],
+ ] as const;
+ function searchSettings() {
+@@ -287,6 +288,7 @@ async function openStudio() {
+   try {
+     const result=await handler.beginCustomization();
+     if(!result.accepted) { element('message').textContent='Customize is already open in another tab in this profile.'; return; }
++    await loadVideo();
+     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
+     loadWallpaper(); originalWallpaper=wallpaper; originalVideo=cloneVideo(videoAsset); closing=false; editing=false;
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
+-- 
+2.54.0 (Apple Git-157)
+

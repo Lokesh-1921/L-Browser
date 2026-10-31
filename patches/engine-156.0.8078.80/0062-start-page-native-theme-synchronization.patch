@@ -1,0 +1,28 @@
+From 2cbf32681ff457fd17987ba0300d7abf90dce584 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 23:59:23 +0530
+Subject: [PATCH] Refresh open start pages when native theme colors change
+
+---
+ .../new_tab_page_third_party_handler.cc                      | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index e2e2302e3f..18741bb40d 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -316,6 +316,11 @@ void NewTabPageThirdPartyHandler::Navigate(const std::string& text,
+ 
+ void NewTabPageThirdPartyHandler::OnThemeChanged() {
+   NotifyAboutTheme();
++  // ThemeService owns custom colors as well as the native frame. Other start
++  // pages need the authoritative appearance, not just the most-visited palette.
++  if (!applying_appearance_) {
++    page_->SetAppearance(ReadAppearance());
++  }
+ }
+ 
+ void NewTabPageThirdPartyHandler::OnNativeThemeUpdated(
+-- 
+2.54.0 (Apple Git-157)
+

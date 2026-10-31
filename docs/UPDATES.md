@@ -112,22 +112,14 @@ hashes still match the preparation checkpoint. No recovery marker was overwritte
 An isolated index accepted all177 captured patches without changing working source;
 this is applicability assessment, not a port build or runtime pass.
 
-The single clean-baseline build is running with two jobs in
-`out/UpstreamArm64-156.0.8078.80`. Check STATUS for its process/log before starting
-anything. Exact-revision Mac/Arm instructions were read from fetched Git objects;
-no Rosetta, new checkout or security bypass was introduced. Default156.48 product
-commands intentionally refuse while another source branch is selected. Do not
-bypass that provenance guard or switch source under the running build.
-
-After actual successful build/provenance, launch the clean baseline with:
-
-```sh
-python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80
-```
-
-Observe real HTTPS browsing/version/profile/security behavior before applying the
-product patches. Only then create/capture the156.80 port and its baseline evidence
-association. No new product build, active pin promotion or release is claimed yet.
+The clean baseline completed and passed the bounded gate above. All177 downstream
+commits now apply to the reviewed156.80 revision and are captured in
+`patches/engine-156.0.8078.80/series.json`. Exact isolated-index replay matches
+product tree `f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91`; source SHA256 checks pass.
+The branded product build is running with two jobs in the existing output tree;
+check STATUS and its log before starting anything. Product runtime remains pending.
+The complete clean baseline output is separately preserved. Default156.48 and
+active155 pins remain unchanged; no release or automatic update is claimed.
 
 ### Latest review —31 October 2026
 

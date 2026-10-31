@@ -1,0 +1,26 @@
+From 3ce8c50d89ac293952c7b2b22ef0979879f907dd Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 23:31:28 +0530
+Subject: [PATCH] Compare live chain page identities through weak pointer
+ accessors
+
+---
+ chrome/browser/ui/views/frame/l_browser_chain_split.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chain_split.cc b/chrome/browser/ui/views/frame/l_browser_chain_split.cc
+index 1f05e2bca4..5a34db7069 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chain_split.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chain_split.cc
+@@ -23,7 +23,7 @@ bool SplitLBrowserChainOpenedPages(
+     return false;
+   }
+   auto a = opened[opened.size() - 2], b = opened.back();
+-  if (!a || !b || a == b || a->IsBeingDestroyed() || b->IsBeingDestroyed() ||
++  if (!a || !b || a.get() == b.get() || a->IsBeingDestroyed() || b->IsBeingDestroyed() ||
+       a->GetBrowserContext() != owner->GetProfile() ||
+       b->GetBrowserContext() != owner->GetProfile() ||
+       !a->GetVisibleURL().SchemeIsHTTPOrHTTPS() ||
+-- 
+2.54.0 (Apple Git-157)
+

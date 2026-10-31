@@ -5,34 +5,32 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —156.80 clean baseline verified; native port next
+## Live handoff —156.80 native source port verified; product build running
 
-- Rootbee07bf latest pushed; existing local status edits retained. Clean156.80
-  build PASS56,893steps/6h47m05s, arm64, reviewedSHAfb096c0011f9d50f0a264a9376420cdea9c421e3.
-  No build/sync active. SDK27.2 now has bounded actual compilation evidence.
-- Owned baseline75319 rendered HTTPS, secure siteinfo, actual156.80 arm64/version/
-  isolated profile. Tabs close/reopen and private HTTPS browsing passed. GPU:
-  Sandboxedtrue/MetalM4; site isolation: SitePerProcess. Diagnostics not fullaudit.
-  chrome://sandbox unavailable onMac, not countedpass. UI revisionzeros retained
-  as known build-info limitation; Git/build hashes provide separate provenance.
-- Initial binding duringdyld startup opened extra defaultinstance75325. Requested
-  normalQuit; both waitedKeychain. User completedlocalprompt; extra exited. All
-  qualification used confirmed owned75319. No personal browsing data inspected.
-  Owned baseline then quitnormally; process exit confirmed. No browser running.
-- New report reports/verified/2026-10-31-engine-156-80-baseline.json accepts only
-  bounded basic gate. Separate baseline association in patches/engine-156.0.8078.80.
-  Full output checkpoint preserved via macOS cp-cR; archived executable hash
-  verified against baseline. No old output/data deletion. User authorizes old
-  output cleanup ONLY after new L Browser works; preserve all profiles/credentials.
-- Next checkpoint baseline evidence/push, then port177 captured patches on new
-  codex/l-browser-port-156.0.8078.80 branch. Never overwrite existing branches or
-  reset failures; preserve any interrupted am/index. Capture per-commit patches/
-  hashes/trees in newseries; buildnewproduct withtwojobs and verify actualapp.
-- Current defaultcandidate/active155 lock unchanged; use explicit --candidate-version
-  156.0.8078.80. Old156.48 port/output/profile and new clean checkpoint preserved.
-  Build/launch logs ~/project-l-work/logs/engine-156-80-baseline-*; local screenshot
-  reports/local/engine-156-80-baseline/private-https.png ignored. Broader master/
-  security/compatibility/signing/release gates remain open.
+- Root baseline checkpoint f645202 pushed on codex/l-browser-native-redesign.
+  Clean156.80 basic runtime gate passed; see verified baseline report. All177
+  product patches now applied on codex/l-browser-port-156.0.8078.80, native HEAD
+  ddd096766d3cf77483cb260e6a6e599a71bc6bb2, clean source tree.
+- Captured all177 commits/digests/trees in patches/engine-156.0.8078.80/series.json.
+  Isolated-index replay PASS, exact product tree
+  f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91; all177 SHA256 checks and project
+  validator PASS. Source replay is not product compilation or runtime evidence.
+- One product build started with two jobs: engine_port.py build --candidate-version
+  156.0.8078.80, wrapper PID78120, siso PID79001 (recheck before reuse).
+  Log ~/project-l-work/logs/engine-156-80-product-build.log. Replay log:
+  ~/project-l-work/logs/engine-156-80-port-replay.json. Do not start another build.
+- Clean baseline output preserved as UpstreamArm64-156.0.8078.80-CleanCheckpoint,
+  executable hash checked against baseline record. Old156.48 outputs/branch and
+  all profiles/Keychain data retained. No output cleanup yet; authorized only
+  after new branded app works. Latest free storage132GiB.
+- No browser is running after normal baseline Quit. Product launch/runtime remain
+  pending; no active/default pin promotion or public release. Privacy, licenses,
+  native security and all master requirements remain in force.
+- Exact next: inspect running build and its log. On success use
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+  then confirm owned process before UI binding. Verify actual branded browsing,
+  profile/version/security and native-feature smoke before claiming a working port.
+  Handle any macOS authorization locally; never inspect or export credentials.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

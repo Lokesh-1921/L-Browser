@@ -1,0 +1,29 @@
+From bb04699ff2e81c2ad14b31008ec7f0129e24c4e6 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 21:59:24 +0530
+Subject: [PATCH] Use the upstream native Views omnibox presentation on macOS
+
+---
+ chrome/browser/ui/views/location_bar/location_bar_view.cc | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 4a09f15999..6701c31ca9 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -193,6 +193,12 @@ constexpr int kPageActionDefaultIconEdgePadding = 4;
+ // Returns whether a location bar hosted by `browser` can show WebUI Omnibox
+ // popups.
+ bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
++  // L Browser uses Chromium's native Views omnibox on macOS. The WebUI
++  // presentation has an unqualified cold-navigation popup-state failure.
++  // Keep the existing controller, providers and state validation unchanged.
++  if (BUILDFLAG(IS_MAC)) {
++    return false;
++  }
+   if (is_popup_mode) {
+     return false;
+   }
+-- 
+2.54.0 (Apple Git-157)
+

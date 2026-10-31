@@ -1,0 +1,56 @@
+From 1b4efebadcfca74e9153f8b8589751192ddd20ec Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:12:19 +0530
+Subject: [PATCH] Keep link review origins visible with readable native text
+
+---
+ .../browser/ui/views/frame/l_browser_link_review.cc   | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_link_review.cc b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+index 9e4e28127b..7a02b2b36c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_link_review.cc
++++ b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+@@ -12,6 +12,8 @@
+ #include "project_l/clean_link.h"
+ #include "ui/base/clipboard/scoped_clipboard_writer.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/color/color_id.h"
++#include "ui/gfx/range/range.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+ #include "ui/views/controls/button/md_text_button.h"
+@@ -19,6 +21,7 @@
+ #include "ui/views/controls/textfield/textfield.h"
+ #include "ui/views/layout/box_layout.h"
+ #include "ui/views/widget/widget.h"
++#include "url/origin.h"
+ 
+ namespace {
+ class LinkReview : public views::BubbleDialogDelegate {
+@@ -40,6 +43,10 @@ class LinkReview : public views::BubbleDialogDelegate {
+     AddLabel(body,
+              u"Review the copied link. This never changes the page address.");
+     if (proposal_.can_copy) {
++      AddLabel(body,
++               u"Origin: " +
++                   base::UTF8ToUTF16(
++                       url::Origin::Create(proposal_.original).Serialize()));
+       AddURL(body, u"Original link", proposal_.original);
+       if (!proposal_.removed.empty()) {
+         AddURL(body, u"Reviewed copy", proposal_.proposed);
+@@ -81,7 +88,11 @@ class LinkReview : public views::BubbleDialogDelegate {
+     AddLabel(parent, name);
+     auto* field = parent->AddChildView(std::make_unique<views::Textfield>());
+     field->SetReadOnly(true);
++    // Read-only URLs are reviewable content, not disabled actions. Keep their
++    // contrast and begin at the origin rather than scrolling to the URL tail.
++    field->SetDisabledTextColorId(ui::kColorSysOnSurface);
+     field->SetText(base::UTF8ToUTF16(url.spec()));
++    field->SetSelectedRange(gfx::Range(0));
+     field->GetViewAccessibility().SetName(name);
+     field->SetPreferredSize(gfx::Size(480, 36));
+   }
+-- 
+2.54.0 (Apple Git-157)
+

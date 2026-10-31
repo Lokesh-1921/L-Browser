@@ -1,0 +1,29 @@
+From aed0789c5f282b53171fa41e8eee4ca8eb2d112d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 28 Oct 2026 13:08:52 +0530
+Subject: [PATCH] Guard space action result with explicit weak receiver check
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 71c86933ee..73e5b0ebb2 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -105,8 +105,10 @@ class LBrowserRail : public views::View {
+                                        weak_factory_.GetWeakPtr());
+     action->enter_focus = base::BindRepeating(&LBrowserRail::EnterFocus,
+                                               weak_factory_.GetWeakPtr());
+-    action->chain_space = base::BindRepeating(&LBrowserRail::ChainSpace,
+-                                              weak_factory_.GetWeakPtr());
++    action->chain_space = base::BindRepeating(
++        [](base::WeakPtr<LBrowserRail> rail, const std::u16string& name,
++           bool execute) { return rail && rail->ChainSpace(name, execute); },
++        weak_factory_.GetWeakPtr());
+     browser_->SetProperty(kRailWindowActions, std::move(action));
+   }
+   void OnThemeChanged() override {
+-- 
+2.54.0 (Apple Git-157)
+

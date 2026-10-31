@@ -1,0 +1,363 @@
+From 89db5841405c2045a9d4ce386ef373fe625e5ad0 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 13:17:36 +0530
+Subject: [PATCH] Find duplicate web tabs through the native command interface
+
+---
+ chrome/browser/ui/BUILD.gn                    |  1 +
+ .../ui/views/frame/l_browser_commands_view.cc | 87 ++++++++++++++++++-
+ project_l/BUILD.gn                            | 21 +++++
+ project_l/tab_duplicates.cc                   | 22 +++++
+ project_l/tab_duplicates.h                    | 25 ++++++
+ project_l/tab_duplicates_unittest.cc          | 66 ++++++++++++++
+ 6 files changed, 220 insertions(+), 2 deletions(-)
+ create mode 100644 project_l/tab_duplicates.cc
+ create mode 100644 project_l/tab_duplicates.h
+ create mode 100644 project_l/tab_duplicates_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 13d28bfe32..9c2b08ae71 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1823,6 +1823,7 @@ static_library("ui") {
+     "//net",
+     "//project_l:clean_link",
+     "//project_l:identity",
++    "//project_l:tab_duplicates",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+     "//services/metrics/public/cpp:ukm_builders",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 383c119e7e..dd543f6bea 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -12,6 +12,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "base/strings/string_util.h"
++#include "base/strings/string_number_conversions.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/task/cancelable_task_tracker.h"
+ #include "base/timer/timer.h"
+@@ -35,6 +36,7 @@
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "content/public/browser/web_contents.h"
++#include "project_l/tab_duplicates.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -146,6 +148,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+     status_ = body->AddChildView(std::make_unique<views::Label>());
+     status_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    status_->SetMultiLine(true);
++    status_->SetMaximumWidth(480);
+     auto* scroll = body->AddChildView(std::make_unique<views::ScrollView>());
+     scroll->ClipHeightTo(0, 336);
+     scroll->SetHorizontalScrollBarMode(views::ScrollView::ScrollBarMode::kDisabled);
+@@ -213,6 +217,10 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   }
+   bool Scope(int kind) const { return selected_scope_ == 0 || selected_scope_ == kind; }
+   void SelectScope(int kind) {
++    duplicate_search_ = false;
++    search_->SetPlaceholderText(IsPrivateContext()
++        ? u"Search private tabs and browser actions"
++        : u"Search tabs, spaces, bookmarks, history and actions");
+     selected_scope_ = kind;
+     Search();
+     search_->RequestFocus();
+@@ -229,6 +237,51 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         Display(title.empty() ? display_url : title, 46) + u" — " +
+         Display(display_url, 72), url, tab, 0, true, !!tab});
+   }
++  std::vector<base::WeakPtr<content::WebContents>> DuplicateCandidates() const {
++    std::vector<base::WeakPtr<content::WebContents>> pages;
++    ProfileBrowserCollection::GetForProfile(browser_->GetProfile())->ForEach(
++        [&](BrowserWindowInterface* window) {
++      auto* model = window->GetTabStripModel();
++      if (!model) return true;
++      for (auto* tab : *model) {
++        pages.push_back(tab->GetContents()->GetWeakPtr());
++        if (pages.size() > l_browser::kDuplicateTabScanLimit) return false;
++      }
++      return true;
++    });
++    return pages;
++  }
++  l_browser::TabDuplicateSnapshot DuplicateSnapshot(
++      const std::vector<base::WeakPtr<content::WebContents>>& pages) const {
++    std::vector<GURL> urls;
++    urls.reserve(pages.size());
++    for (const auto& page : pages) {
++      const GURL url = page && SafeDestination(page->GetLastCommittedURL()) &&
++              page->GetLastCommittedURL().spec().size() <= l_browser::kDuplicateTabUrlLimit
++          ? page->GetLastCommittedURL() : GURL();
++      urls.push_back(url);
++    }
++    return l_browser::FindDuplicateTabUrls(urls);
++  }
++  void SearchDuplicates() {
++    const auto pages = DuplicateCandidates();
++    const auto snapshot = DuplicateSnapshot(pages);
++    duplicate_inspected_ = snapshot.inspected;
++    duplicate_truncated_ = snapshot.truncated;
++    size_t count = 0;
++    for (size_t i = 0; i < snapshot.inspected && count < kProviderLimit; ++i) {
++      auto* page = pages[i].get();
++      if (!page) continue;
++      const GURL& url = page->GetLastCommittedURL();
++      const auto entry = snapshot.copies.find(url);
++      if (entry == snapshot.copies.end() || !Matches(page->GetTitle(), url))
++        continue;
++      const auto label = u"Duplicate (" + base::NumberToString16(entry->second) +
++                         u" copies)";
++      AddURL(label.c_str(), page->GetTitle(), url, page->GetWeakPtr());
++      ++count;
++    }
++  }
+   void Search() {
+     tracker_.TryCancelAll();
+     timer_.Stop();
+@@ -239,7 +292,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     history_pending_ = false;
+     if (query_.size() > 256) { Render(u"Use 256 characters or fewer"); return; }
+     auto* profile = browser_->GetProfile();
+-    if (Scope(1)) {
++    if (duplicate_search_) {
++      SearchDuplicates();
++    } else if (Scope(1)) {
+       size_t count = 0;
+       ProfileBrowserCollection::GetForProfile(profile)->ForEach(
+           [&](BrowserWindowInterface* window) {
+@@ -278,10 +333,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Customize appearance and layout", -1},
+             {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+-            {u"Focus other split pane", -6}, {u"Copy clean link", -7}})) {
++            {u"Focus other split pane", -6}, {u"Copy clean link", -7},
++            {u"Find duplicate tabs", -8}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -8 ? true
+             : extra.id == -7 ? !clean_link_.is_null() &&
+                 browser_->GetActiveWebContents() &&
+                 SafeDestination(browser_->GetActiveWebContents()->GetVisibleURL()) &&
+@@ -358,6 +415,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+     std::u16string message;
+     if (!error.empty()) message = std::move(error);
++    else if (duplicate_search_) {
++      message = (results_.empty() ? u"No duplicate web tabs" : u"Exact committed web addresses") +
++          std::u16string(u" · ") + base::NumberToString16(duplicate_inspected_) +
++          (duplicate_truncated_ ? u" tabs inspected (limit reached)" : u" tabs inspected") +
++          u"\nNo tabs closed · Up to 8 matches · Choose a category to leave";
++    }
+     else if (history_pending_) message = u"Searching local history…";
+     else if (results_.empty()) message = u"No matching results";
+     else if (IsPrivateContext()) message = u"Private tabs and browser actions";
+@@ -382,6 +445,15 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void Execute(size_t index) {
+     if (index >= results_.size() || !results_[index].enabled) return;
+     const Result result = results_[index];
++    if (result.command == -8) {
++      duplicate_search_ = true;
++      selected_scope_ = 1;
++      search_->SetText(u"");
++      search_->SetPlaceholderText(u"Filter duplicate tabs by title or full address");
++      Search();
++      search_->RequestFocus();
++      return;
++    }
+     if (!result.space.empty()) {
+       // Revalidate the stable ID through the same live profile adapter before
+       // invoking its existing saved-group/session path. No stale URL fallback.
+@@ -398,6 +470,14 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     // Resolve live tab ownership at execution, not at query time: tabs can be
+     // moved/closed while the bubble is open. Never reopen a stale tab URL.
+     if (result.command == 0 && result.tab) {
++      if (duplicate_search_) {
++        const auto snapshot = DuplicateSnapshot(DuplicateCandidates());
++        if (result.tab->GetLastCommittedURL() != result.url ||
++            !snapshot.copies.contains(result.url)) {
++          Search();
++          return;
++        }
++      }
+       auto* owner = ProfileBrowserCollection::GetForProfile(browser_->GetProfile())
+           ->FindBrowserWithTab(result.tab.get());
+       if (!owner) { Search(); return; }
+@@ -478,6 +558,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+   int selected_scope_ = 0;
++  bool duplicate_search_ = false;
++  size_t duplicate_inspected_ = 0;
++  bool duplicate_truncated_ = false;
+   std::vector<std::pair<int, raw_ptr<views::MdTextButton>>> category_buttons_;
+   raw_ptr<views::Label> status_ = nullptr;
+   raw_ptr<views::View> rows_ = nullptr;
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 07ae42a33c..97a7c21e16 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -27,3 +27,24 @@ executable("clean_link_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("tab_duplicates") {
++  sources = [
++    "tab_duplicates.cc",
++    "tab_duplicates.h",
++  ]
++  public_deps = [
++    "//base",
++    "//url",
++  ]
++}
++
++executable("tab_duplicates_tests") {
++  testonly = true
++  sources = [ "tab_duplicates_unittest.cc" ]
++  deps = [
++    ":tab_duplicates",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/tab_duplicates.cc b/project_l/tab_duplicates.cc
+new file mode 100644
+index 0000000000..bc5ba40d89
+--- /dev/null
++++ b/project_l/tab_duplicates.cc
+@@ -0,0 +1,22 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/tab_duplicates.h"
++
++#include <algorithm>
++
++namespace l_browser {
++TabDuplicateSnapshot FindDuplicateTabUrls(base::span<const GURL> urls) {
++  TabDuplicateSnapshot result;
++  result.inspected = std::min(urls.size(), kDuplicateTabScanLimit);
++  result.truncated = urls.size() > result.inspected;
++  for (const auto& url : urls.first(result.inspected)) {
++    if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS() || url.has_username() ||
++        url.has_password() || url.spec().size() > kDuplicateTabUrlLimit) {
++      continue;
++    }
++    ++result.copies[url];
++  }
++  std::erase_if(result.copies,
++                [](const auto& entry) { return entry.second < 2; });
++  return result;
++}
++}  // namespace l_browser
+diff --git a/project_l/tab_duplicates.h b/project_l/tab_duplicates.h
+new file mode 100644
+index 0000000000..abf6f47ee3
+--- /dev/null
++++ b/project_l/tab_duplicates.h
+@@ -0,0 +1,25 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_TAB_DUPLICATES_H_
++#define PROJECT_L_TAB_DUPLICATES_H_
++
++#include <cstddef>
++#include <map>
++
++#include "base/containers/span.h"
++#include "url/gurl.h"
++
++namespace l_browser {
++inline constexpr size_t kDuplicateTabScanLimit = 1000;
++inline constexpr size_t kDuplicateTabUrlLimit = 8192;
++
++// Ephemeral derived counts only. Callers supply one profile's real tab model.
++// Equality uses the complete canonical GURL, including query and fragment.
++struct TabDuplicateSnapshot {
++  std::map<GURL, size_t> copies;
++  size_t inspected = 0;
++  bool truncated = false;
++};
++TabDuplicateSnapshot FindDuplicateTabUrls(base::span<const GURL> urls);
++}  // namespace l_browser
++
++#endif  // PROJECT_L_TAB_DUPLICATES_H_
+diff --git a/project_l/tab_duplicates_unittest.cc b/project_l/tab_duplicates_unittest.cc
+new file mode 100644
+index 0000000000..42dd985ded
+--- /dev/null
++++ b/project_l/tab_duplicates_unittest.cc
+@@ -0,0 +1,66 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/tab_duplicates.h"
++
++#include <string>
++#include <vector>
++
++#include "testing/gtest/include/gtest/gtest.h"
++
++namespace l_browser {
++TEST(TabDuplicates, CountsOnlyRepeatedFullCanonicalWebUrls) {
++  const GURL address("https://example.test/path?q=1#part");
++  const std::vector<GURL> urls{address, GURL("https://other.test/"), address,
++                               address};
++  const auto snapshot = FindDuplicateTabUrls(urls);
++  ASSERT_EQ(snapshot.copies.size(), 1u);
++  EXPECT_EQ(snapshot.copies.at(address), 3u);
++  EXPECT_EQ(snapshot.inspected, 4u);
++  EXPECT_FALSE(snapshot.truncated);
++  EXPECT_EQ(urls[0], address);
++}
++TEST(TabDuplicates, DoesNotStripParametersOrMergeFragmentsOrSchemes) {
++  const std::vector<GURL> urls{
++      GURL("http://example.test/p?q=1#one"),
++      GURL("https://example.test/p?q=1#one"),
++      GURL("https://example.test/p?q=2#one"),
++      GURL("https://example.test/p?q=1#two"),
++      GURL("https://example.test/p?q=1&utm_source=x#one"),
++      GURL("https://example.test/p?b=2&a=1"),
++      GURL("https://example.test/p?a=1&b=2")};
++  EXPECT_TRUE(FindDuplicateTabUrls(urls).copies.empty());
++}
++TEST(TabDuplicates, UsesChromiumUrlCanonicalization) {
++  const std::vector<GURL> urls{GURL("https://EXAMPLE.test:443"),
++                               GURL("https://example.test/")};
++  EXPECT_EQ(FindDuplicateTabUrls(urls).copies.at(urls[0]), 2u);
++}
++TEST(TabDuplicates, ExcludesInvalidInternalAndCredentialBearingAddresses) {
++  std::vector<GURL> urls;
++  for (const auto* text :
++       {"not a url", "chrome://newtab/", "about:blank", "file:///tmp/example",
++        "https://user@example.test/", "https://user:secret@example.test/"}) {
++    urls.emplace_back(text);
++    urls.emplace_back(text);
++  }
++  EXPECT_TRUE(FindDuplicateTabUrls(urls).copies.empty());
++}
++TEST(TabDuplicates, BoundsUrlStorageAndScanWithoutReadingTrailingEntries) {
++  const GURL long_url("https://example.test/?q=" +
++                      std::string(kDuplicateTabUrlLimit, 'x'));
++  EXPECT_TRUE(FindDuplicateTabUrls(std::vector<GURL>{long_url, long_url})
++                  .copies.empty());
++  std::vector<GURL> urls(kDuplicateTabScanLimit, GURL("about:blank"));
++  urls[0] = GURL("https://example.test/");
++  urls.push_back(urls[0]);
++  const auto snapshot = FindDuplicateTabUrls(urls);
++  EXPECT_TRUE(snapshot.copies.empty());
++  EXPECT_EQ(snapshot.inspected, kDuplicateTabScanLimit);
++  EXPECT_TRUE(snapshot.truncated);
++}
++TEST(TabDuplicates, EmptyInputHasNoDuplicates) {
++  const auto snapshot = FindDuplicateTabUrls({});
++  EXPECT_TRUE(snapshot.copies.empty());
++  EXPECT_EQ(snapshot.inspected, 0u);
++  EXPECT_FALSE(snapshot.truncated);
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

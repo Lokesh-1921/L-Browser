@@ -1,0 +1,26 @@
+From 50c290006c9cb03248eee89a6cff3c4008eb7056 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:44:47 +0530
+Subject: [PATCH] Declare the native theme supplier destructor for Chromium
+ ref-count ownership
+
+---
+ chrome/browser/themes/l_browser_theme_supplier.cc | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/chrome/browser/themes/l_browser_theme_supplier.cc b/chrome/browser/themes/l_browser_theme_supplier.cc
+index 17e77734c7..364f217823 100644
+--- a/chrome/browser/themes/l_browser_theme_supplier.cc
++++ b/chrome/browser/themes/l_browser_theme_supplier.cc
+@@ -64,6 +64,8 @@ class CrimsonTheme final : public ui::ColorProviderKey::ThemeInitializerSupplier
+     for (int id = kColorTabGroupTabStripFrameActiveGrey;
+          id <= kColorTabGroupTabStripFrameInactiveOrange; ++id) m[id] = {dark ? kInteraction : 0xffa8213a};
+   }
++ protected:
++  ~CrimsonTheme() override = default;
+ };
+ }  // namespace
+ scoped_refptr<ui::ColorProviderKey::ThemeInitializerSupplier>
+-- 
+2.54.0 (Apple Git-157)
+

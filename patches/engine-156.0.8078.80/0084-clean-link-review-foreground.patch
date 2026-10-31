@@ -1,0 +1,25 @@
+From d114985fb4b2118b1d170b8b4f8621936f41434f Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:14:58 +0530
+Subject: [PATCH] Use readable foreground for read-only link fields
+
+---
+ chrome/browser/ui/views/frame/l_browser_link_review.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_link_review.cc b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+index 7a02b2b36c..d5814758c5 100644
+--- a/chrome/browser/ui/views/frame/l_browser_link_review.cc
++++ b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+@@ -90,7 +90,7 @@ class LinkReview : public views::BubbleDialogDelegate {
+     field->SetReadOnly(true);
+     // Read-only URLs are reviewable content, not disabled actions. Keep their
+     // contrast and begin at the origin rather than scrolling to the URL tail.
+-    field->SetDisabledTextColorId(ui::kColorSysOnSurface);
++    field->SetTextColorId(ui::kColorSysOnSurface);
+     field->SetText(base::UTF8ToUTF16(url.spec()));
+     field->SetSelectedRange(gfx::Range(0));
+     field->GetViewAccessibility().SetName(name);
+-- 
+2.54.0 (Apple Git-157)
+

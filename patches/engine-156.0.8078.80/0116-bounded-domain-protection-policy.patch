@@ -1,0 +1,381 @@
+From 9bc36c71110b5810213b32de6efcabf7fc21fe37 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 21:43:37 +0530
+Subject: [PATCH] Validate bounded domain protection policy without executable
+ filters
+
+---
+ project_l/BUILD.gn                            |  22 +++
+ project_l/network_protection_policy.cc        | 128 ++++++++++++++
+ project_l/network_protection_policy.h         |  30 ++++
+ .../network_protection_policy_unittest.cc     | 156 ++++++++++++++++++
+ 4 files changed, 336 insertions(+)
+ create mode 100644 project_l/network_protection_policy.cc
+ create mode 100644 project_l/network_protection_policy.h
+ create mode 100644 project_l/network_protection_policy_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index eaa290dc11..25d24bfc65 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -112,3 +112,25 @@ executable("service_shortcuts_tests") {
+     "//ui/base",
+   ]
+ }
++
++source_set("network_protection_policy") {
++  sources = [
++    "network_protection_policy.cc",
++    "network_protection_policy.h",
++  ]
++  public_deps = [ "//base" ]
++  deps = [
++    "//net",
++    "//url",
++  ]
++}
++
++executable("network_protection_policy_tests") {
++  testonly = true
++  sources = [ "network_protection_policy_unittest.cc" ]
++  deps = [
++    ":network_protection_policy",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/network_protection_policy.cc b/project_l/network_protection_policy.cc
+new file mode 100644
+index 0000000000..aae72d7cc7
+--- /dev/null
++++ b/project_l/network_protection_policy.cc
+@@ -0,0 +1,128 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/network_protection_policy.h"
++
++#include <set>
++
++#include "base/strings/string_util.h"
++#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
++#include "url/gurl.h"
++
++namespace l_browser {
++namespace {
++bool SafeDomain(const std::string& text) {
++  if (text.empty() || text.size() > 253 || text.front() == '.' ||
++      text.back() == '.' || text.front() == '-' || text.back() == '-') {
++    return false;
++  }
++  size_t label = 0;
++  char previous = '.';
++  for (char c : text) {
++    if (c == '.') {
++      if (!label || label > 63 || previous == '-') {
++        return false;
++      }
++      label = 0;
++    } else {
++      if ((!base::IsAsciiLower(c) && !base::IsAsciiDigit(c) && c != '-') ||
++          (!label && c == '-')) {
++        return false;
++      }
++      ++label;
++    }
++    previous = c;
++  }
++  if (!label || label > 63) {
++    return false;
++  }
++  const GURL url("http://" + text + "/");
++  if (!url.is_valid() || url.host() != text) {
++    return false;
++  }
++  // Explicit local hosts/IPs are useful for local servers and deterministic
++  // fixtures. Reject public/private registry suffixes such as co.uk/github.io.
++  return text == "localhost" || url.HostIsIPAddress() ||
++         !net::registry_controlled_domains::GetDomainAndRegistry(
++              url, net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES)
++              .empty();
++}
++bool ReadDomains(const base::ListValue* input,
++                 size_t limit,
++                 std::vector<std::string>& output) {
++  if (!input || input->size() > limit) {
++    return false;
++  }
++  std::set<std::string> seen;
++  for (const auto& value : *input) {
++    if (!value.is_string() || !SafeDomain(value.GetString()) ||
++        !seen.insert(value.GetString()).second) {
++      return false;
++    }
++  }
++  output.assign(seen.begin(), seen.end());
++  return true;
++}
++}  // namespace
++std::optional<NetworkProtectionPolicy> ReadNetworkProtectionPolicy(
++    const base::Value& value) {
++  if (!value.is_dict()) {
++    return std::nullopt;
++  }
++  const auto& dict = value.GetDict();
++  NetworkProtectionPolicy result;
++  if (dict.empty()) {
++    return result;
++  }
++  if (dict.size() != 4 || dict.FindInt("version") != 1) {
++    return std::nullopt;
++  }
++  const auto* mode = dict.FindString("mode");
++  if (!mode) {
++    return std::nullopt;
++  }
++  if (*mode == "third-party") {
++    result.mode = NetworkProtectionPolicy::Mode::kThirdParty;
++  } else if (*mode == "subresources") {
++    result.mode = NetworkProtectionPolicy::Mode::kSubresources;
++  } else if (*mode != "off") {
++    return std::nullopt;
++  }
++  if (!ReadDomains(dict.FindList("blocked_domains"), kProtectionDomainLimit,
++                   result.blocked_domains) ||
++      !ReadDomains(dict.FindList("site_exceptions"), kProtectionExceptionLimit,
++                   result.site_exceptions)) {
++    return std::nullopt;
++  }
++  return result;
++}
++base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy) {
++  base::ListValue rules;
++  if (policy.mode == NetworkProtectionPolicy::Mode::kOff ||
++      policy.blocked_domains.empty()) {
++    return rules;
++  }
++  base::ListValue domains;
++  for (const auto& domain : policy.blocked_domains) {
++    domains.Append(domain);
++  }
++  auto condition =
++      base::DictValue()
++          .Set("requestDomains", std::move(domains))
++          .Set("excludedResourceTypes", base::ListValue().Append("main_frame"));
++  if (policy.mode == NetworkProtectionPolicy::Mode::kThirdParty) {
++    condition.Set("domainType", "thirdParty");
++  }
++  if (!policy.site_exceptions.empty()) {
++    base::ListValue exceptions;
++    for (const auto& domain : policy.site_exceptions) {
++      exceptions.Append(domain);
++    }
++    condition.Set("excludedTopDomains", std::move(exceptions));
++  }
++  rules.Append(base::DictValue()
++                   .Set("id", 1)
++                   .Set("priority", 1)
++                   .Set("action", base::DictValue().Set("type", "block"))
++                   .Set("condition", std::move(condition)));
++  return rules;
++}
++}  // namespace l_browser
+diff --git a/project_l/network_protection_policy.h b/project_l/network_protection_policy.h
+new file mode 100644
+index 0000000000..ef474da170
+--- /dev/null
++++ b/project_l/network_protection_policy.h
+@@ -0,0 +1,30 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_NETWORK_PROTECTION_POLICY_H_
++#define PROJECT_L_NETWORK_PROTECTION_POLICY_H_
++
++#include <optional>
++#include <string>
++#include <vector>
++
++#include "base/values.h"
++
++namespace l_browser {
++inline constexpr size_t kProtectionDomainLimit = 4096;
++inline constexpr size_t kProtectionExceptionLimit = 128;
++// Browser-owned local policy only. No list provider, downloader, executable
++// filters, main-frame blocking, cosmetic filtering or private-window support.
++struct NetworkProtectionPolicy {
++  enum class Mode { kOff, kThirdParty, kSubresources };
++  Mode mode = Mode::kOff;
++  std::vector<std::string> blocked_domains;
++  std::vector<std::string> site_exceptions;
++};
++// An empty registered dictionary means off. Every explicit document must match
++// version1 completely; malformed/future policy is rejected without partial
++// rules.
++std::optional<NetworkProtectionPolicy> ReadNetworkProtectionPolicy(
++    const base::Value& value);
++// Fixed declarative block schema, never arbitrary imported DNR operations.
++base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy);
++}  // namespace l_browser
++#endif  // PROJECT_L_NETWORK_PROTECTION_POLICY_H_
+diff --git a/project_l/network_protection_policy_unittest.cc b/project_l/network_protection_policy_unittest.cc
+new file mode 100644
+index 0000000000..5d662c56fa
+--- /dev/null
++++ b/project_l/network_protection_policy_unittest.cc
+@@ -0,0 +1,156 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/network_protection_policy.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++
++namespace l_browser {
++namespace {
++base::Value Document(std::string mode = "third-party") {
++  return base::Value(
++      base::DictValue()
++          .Set("version", 1)
++          .Set("mode", std::move(mode))
++          .Set("blocked_domains", base::ListValue().Append("localhost"))
++          .Set("site_exceptions", base::ListValue()));
++}
++TEST(NetworkProtectionPolicy, EmptyRegisteredDefaultHasNoRules) {
++  const auto policy =
++      ReadNetworkProtectionPolicy(base::Value(base::DictValue()));
++  ASSERT_TRUE(policy);
++  EXPECT_TRUE(NetworkProtectionRules(*policy).empty());
++}
++TEST(NetworkProtectionPolicy, ThirdPartyBlocksNeverMainNavigation) {
++  const auto policy = ReadNetworkProtectionPolicy(Document());
++  ASSERT_TRUE(policy);
++  const auto rules = NetworkProtectionRules(*policy);
++  ASSERT_EQ(rules.size(), 1u);
++  const auto& rule = rules[0].GetDict();
++  EXPECT_EQ(rule.FindInt("id"), 1);
++  EXPECT_EQ(*rule.FindDict("action")->FindString("type"), "block");
++  const auto& condition = *rule.FindDict("condition");
++  EXPECT_EQ(*condition.FindString("domainType"), "thirdParty");
++  EXPECT_EQ(condition.FindList("excludedResourceTypes")->front().GetString(),
++            "main_frame");
++  EXPECT_EQ(condition.FindList("requestDomains")->front().GetString(),
++            "localhost");
++  EXPECT_FALSE(condition.contains("urlFilter"));
++}
++TEST(NetworkProtectionPolicy, SubresourcesModeHasNoPartyRestriction) {
++  const auto policy = ReadNetworkProtectionPolicy(Document("subresources"));
++  ASSERT_TRUE(policy);
++  const auto rules = NetworkProtectionRules(*policy);
++  const auto& condition = *rules[0].GetDict().FindDict("condition");
++  EXPECT_FALSE(condition.contains("domainType"));
++  EXPECT_EQ(condition.FindList("excludedResourceTypes")->front().GetString(),
++            "main_frame");
++}
++TEST(NetworkProtectionPolicy, OffModeAndEmptyListInstallNothing) {
++  auto value = Document("off");
++  auto policy = ReadNetworkProtectionPolicy(value);
++  ASSERT_TRUE(policy);
++  EXPECT_TRUE(NetworkProtectionRules(*policy).empty());
++  value = Document();
++  value.GetDict().Set("blocked_domains", base::ListValue());
++  policy = ReadNetworkProtectionPolicy(value);
++  ASSERT_TRUE(policy);
++  EXPECT_TRUE(NetworkProtectionRules(*policy).empty());
++}
++TEST(NetworkProtectionPolicy,
++     SiteExceptionsUseTopLevelDomainNotRequestInitiator) {
++  auto value = Document();
++  value.GetDict().Set(
++      "site_exceptions",
++      base::ListValue().Append("127.0.0.1").Append("example.test"));
++  const auto policy = ReadNetworkProtectionPolicy(value);
++  ASSERT_TRUE(policy);
++  const auto rules = NetworkProtectionRules(*policy);
++  const auto& condition = *rules[0].GetDict().FindDict("condition");
++  EXPECT_EQ(condition.FindList("excludedTopDomains")->size(), 2u);
++  EXPECT_FALSE(condition.contains("excludedInitiatorDomains"));
++}
++TEST(NetworkProtectionPolicy, SortsCanonicalDomainsDeterministically) {
++  auto value = Document();
++  value.GetDict().Set(
++      "blocked_domains",
++      base::ListValue().Append("z.example.test").Append("a.example.test"));
++  const auto policy = ReadNetworkProtectionPolicy(value);
++  ASSERT_TRUE(policy);
++  EXPECT_EQ(policy->blocked_domains[0], "a.example.test");
++}
++TEST(NetworkProtectionPolicy, RejectsTypesFutureMissingAndUnexpectedFields) {
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(base::Value("private")));
++  for (int version : {0, 2, -1}) {
++    auto value = Document();
++    value.GetDict().Set("version", version);
++    EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  }
++  auto value = Document();
++  value.GetDict().Set("version", true);
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  value = Document();
++  value.GetDict().Set("script", "not executable");
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  value = Document();
++  value.GetDict().Remove("site_exceptions");
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(Document("unknown")));
++}
++TEST(NetworkProtectionPolicy, RejectsUnsafeNoncanonicalAndRegistryWideDomains) {
++  for (const auto* domain : {"",
++                             "com",
++                             "co.uk",
++                             "github.io",
++                             ".example.test",
++                             "example.test.",
++                             "UPPER.test",
++                             "https://example.test",
++                             "*.example.test",
++                             "user@example.test",
++                             "a:80",
++                             "a..example.test",
++                             "-a.example.test",
++                             "a-.example.test",
++                             "a_underscore.test",
++                             "127.1",
++                             "example.test/path",
++                             "example.test?key=private",
++                             "[::1]",
++                             "x\n.example.test"}) {
++    auto value = Document();
++    value.GetDict().Set("blocked_domains", base::ListValue().Append(domain));
++    EXPECT_FALSE(ReadNetworkProtectionPolicy(value)) << domain;
++  }
++}
++TEST(NetworkProtectionPolicy, RejectsDuplicateOversizeAndMixedLists) {
++  auto value = Document();
++  value.GetDict().Set(
++      "blocked_domains",
++      base::ListValue().Append("localhost").Append("localhost"));
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  value = Document();
++  value.GetDict().Set("site_exceptions", base::ListValue().Append(7));
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  for (bool exception : {false, true}) {
++    base::ListValue list;
++    const size_t limit =
++        exception ? kProtectionExceptionLimit : kProtectionDomainLimit;
++    for (size_t i = 0; i <= limit; ++i) {
++      list.Append("d" + std::to_string(i) + ".example.test");
++    }
++    value = Document();
++    value.GetDict().Set(exception ? "site_exceptions" : "blocked_domains",
++                        std::move(list));
++    EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++  }
++  value = Document();
++  value.GetDict().Set("blocked_domains",
++                      base::ListValue().Append(std::string(64, 'a') + ".test"));
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++}
++TEST(NetworkProtectionPolicy, DisabledPolicyStillValidatesEntireDocument) {
++  auto value = Document("off");
++  value.GetDict().Set("blocked_domains", base::ListValue().Append("*.test"));
++  EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
++}
++}  // namespace
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

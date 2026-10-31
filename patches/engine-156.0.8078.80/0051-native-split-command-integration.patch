@@ -1,0 +1,110 @@
+From c4572755c3d4973e2345e5a8cd4f381a94e02ea0 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:04:49 +0530
+Subject: [PATCH] Expose native split lifecycle and focused-pane actions in
+ commands
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc | 46 +++++++++++++++++--
+ 1 file changed, 43 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 749c9c30b9..8597d717b3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -30,6 +30,7 @@
+ #include "components/bookmarks/browser/bookmark_utils.h"
+ #include "components/history/core/browser/history_service.h"
+ #include "components/history/core/browser/history_types.h"
++#include "components/tabs/public/split_tab_data.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "content/public/browser/web_contents.h"
+ #include "ui/base/accelerators/accelerator.h"
+@@ -55,6 +56,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"New tab", IDC_NEW_TAB},
+     {u"Reopen closed tab", IDC_RESTORE_TAB},
+     {u"Search tabs", IDC_TAB_SEARCH},
++    {u"New split view", IDC_NEW_SPLIT_TAB},
+     {u"Bookmark this page", IDC_BOOKMARK_THIS_TAB},
+     {u"Bookmarks", IDC_SHOW_BOOKMARK_MANAGER},
+     {u"History", IDC_SHOW_HISTORY},
+@@ -84,7 +86,7 @@ struct Result {
+   std::u16string label;
+   GURL url;
+   base::WeakPtr<content::WebContents> tab;
+-  int command = 0;  // -1 Customize, -2 shortcuts, -3 focus.
++  int command = 0;  // Negative values are local actions, revalidated on execution.
+   bool enabled = true;
+   bool is_tab = false;
+ };
+@@ -243,6 +245,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     if (Scope(4)) {
+       for (const auto& command : kCommands) {
+         if (!Matches(command.text)) continue;
++        if (command.id == IDC_NEW_SPLIT_TAB && ActiveSplit()) continue;
+         ui::Accelerator accelerator;
+         std::u16string shortcut;
+         if (browser_->GetAccelerator(command.id, &accelerator))
+@@ -252,9 +255,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       }
+       for (const auto& extra : std::to_array<Command>({
+             {u"Customize appearance and layout", -1},
+-            {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3}})) {
++            {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
++            {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
++            {u"Focus other split pane", -6}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+-            : extra.id == -2 ? !shortcuts_.is_null() : !focus_.is_null();
++            : extra.id == -2 ? !shortcuts_.is_null()
++            : extra.id == -3 ? !focus_.is_null() : ActiveSplit().has_value();
+         if (available && Matches(extra.text)) {
+           std::u16string label = u"Action · " + std::u16string(extra.text);
+           if (extra.id == -3) {
+@@ -382,10 +388,44 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       if (result.command == -1) customize_.Run();
+       else if (result.command == -2) shortcuts_.Run();
+       else if (result.command == -3) focus_.Run();
++      else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+     }
+   }
++  std::optional<split_tabs::SplitTabId> ActiveSplit() const {
++    auto* model = browser_->browser()->tab_strip_model();
++    return model->ContainsIndex(model->active_index())
++        ? model->GetSplitForTab(model->active_index()) : std::nullopt;
++  }
++  void RunSplitAction(int command) {
++    const auto split = ActiveSplit();
++    if (!split) return;
++    auto* model = browser_->browser()->tab_strip_model();
++    auto* data = model->GetSplitData(*split);
++    if (!data) return;
++    if (command == -4) {
++      const auto layout = data->visual_data()->split_layout() ==
++              split_tabs::SplitTabLayout::kSideBySide
++          ? split_tabs::SplitTabLayout::kStacked
++          : split_tabs::SplitTabLayout::kSideBySide;
++      model->UpdateSplitLayout(*split, layout);
++      model->UpdateSplitRatio(*split, 0.5);
++    } else if (command == -5) {
++      model->RemoveSplit(*split);  // Both tabs and their WebContents survive.
++    } else if (command == -6) {
++      for (auto* tab : data->ListTabs()) {
++        if (tab != model->GetActiveTab()) {
++          const int index = model->GetIndexOfTab(tab);
++          if (model->ContainsIndex(index)) {
++            model->ActivateTabAt(index);
++            tab->GetContents()->Focus();
++          }
++          break;
++        }
++      }
++    }
++  }
+   raw_ptr<BrowserView> browser_;
+   base::RepeatingClosure customize_, shortcuts_, focus_;
+   views::ViewTracker previous_focus_;
+-- 
+2.54.0 (Apple Git-157)
+

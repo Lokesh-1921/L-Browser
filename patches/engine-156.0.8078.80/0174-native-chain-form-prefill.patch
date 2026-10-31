@@ -1,0 +1,223 @@
+From da2f47b9cd098f11248c10b634f8bcbf8e5e3695 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 28 Oct 2026 13:52:58 +0530
+Subject: [PATCH] Prefill compatible draft chains without reordering advanced
+ actions
+
+---
+ .../ui/views/frame/l_browser_chain_builder.cc | 92 ++++++++++++++++++-
+ project_l/command_chains.cc                   | 20 ++++
+ project_l/command_chains.h                    |  2 +
+ project_l/command_chains_unittest.cc          | 20 ++++
+ 4 files changed, 132 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chain_builder.cc b/chrome/browser/ui/views/frame/l_browser_chain_builder.cc
+index ed85b07dcf..d635011799 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chain_builder.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chain_builder.cc
+@@ -36,6 +36,20 @@ class ChainBuilder : public views::View {
+     Label(
+         u"Changes stay in the draft. Save and review separately before "
+         u"running. Spaces share this profile's cookies and logins.");
++    Label(
++        u"Start from a compatible draft chain (advanced ordering stays in "
++        u"JSON)");
++    std::vector<ui::SimpleComboboxModel::Item> existing;
++    existing.emplace_back(u"New composition");
++    for (size_t i = 0; i < draft_.chains.size(); ++i) {
++      if (l_browser::IsChainComposerCompatible(draft_.chains[i])) {
++        loadable_.push_back(i);
++        existing.emplace_back(base::UTF8ToUTF16(draft_.chains[i].name));
++      }
++    }
++    existing_ = AddChildView(std::make_unique<views::Combobox>(
++        std::make_unique<ui::SimpleComboboxModel>(std::move(existing))));
++    existing_->GetViewAccessibility().SetName(u"Load compatible draft chain");
+     Label(u"Chain name");
+     name_ = AddChildView(std::make_unique<views::Textfield>());
+     name_->GetViewAccessibility().SetName(u"Composed chain name");
+@@ -70,14 +84,16 @@ class ChainBuilder : public views::View {
+     auto* row = AddChildView(std::make_unique<views::View>());
+     row->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
+-    auto* add = row->AddChildView(std::make_unique<views::MdTextButton>(
++    add_ = row->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&ChainBuilder::Apply, weak_factory_.GetWeakPtr()),
+         u"Update draft"));
+-    add->SetFocusBehavior(FocusBehavior::ALWAYS);
++    add_->SetFocusBehavior(FocusBehavior::ALWAYS);
+     auto* cancel = row->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&ChainBuilder::Cancel, weak_factory_.GetWeakPtr()),
+         u"Cancel composition"));
+     cancel->SetFocusBehavior(FocusBehavior::ALWAYS);
++    existing_->SetCallback(base::BindRepeating(&ChainBuilder::LoadChain,
++                                               weak_factory_.GetWeakPtr()));
+   }
+   void RequestFocus() override { name_->RequestFocus(); }
+ 
+@@ -94,8 +110,77 @@ class ChainBuilder : public views::View {
+     control->SetFocusBehavior(FocusBehavior::ALWAYS);
+     return control;
+   }
++  void LoadChain() {
++    name_->SetText(u"");
++    urls_->SetText(u"");
++    space_name_->SetText(u"");
++    space_->SetSelectedIndex(0);
++    space_name_->SetEnabled(false);
++    split_->SetChecked(false);
++    focus_->SetChecked(false);
++    address_->SetChecked(false);
++    replace_->SetChecked(false);
++    add_->SetEnabled(true);
++    status_->SetText(u"New composition. Draft and saved chains are unchanged.");
++    const auto index = existing_->GetSelectedIndex().value_or(0);
++    if (index == 0) {
++      name_->RequestFocus();
++      return;
++    }
++    if (index - 1 >= loadable_.size()) {
++      return;
++    }
++    const auto& chain = draft_.chains[loadable_[index - 1]];
++    name_->SetText(base::UTF8ToUTF16(chain.name));
++    std::u16string urls;
++    bool target_missing = false;
++    for (const auto& step : chain.steps) {
++      if (step.action == "create_space") {
++        space_->SetSelectedIndex(1);
++        space_name_->SetText(base::UTF8ToUTF16(step.space_name));
++      } else if (step.action == "select_space") {
++        bool found = false;
++        for (size_t i = 0; i < spaces_.size(); ++i) {
++          if (spaces_[i].id == step.space_id &&
++              spaces_[i].name == base::UTF8ToUTF16(step.space_name)) {
++            space_->SetSelectedIndex(i + 2);
++            found = true;
++            break;
++          }
++        }
++        target_missing = !found;
++      } else if (step.action == "open_url") {
++        if (!urls.empty()) {
++          urls += u"\n";
++        }
++        urls += base::UTF8ToUTF16(step.url);
++      } else if (step.action == "split_opened_urls") {
++        split_->SetChecked(true);
++      } else if (step.action == "enter_focus") {
++        focus_->SetChecked(true);
++      } else if (step.action == "focus_address") {
++        address_->SetChecked(true);
++      }
++    }
++    urls_->SetText(urls);
++    SpaceChanged();
++    if (target_missing) {
++      add_->SetEnabled(false);
++      status_->SetText(
++          u"The saved space reference changed or is unavailable. Choose a "
++          u"space explicitly or cancel; the draft is unchanged.");
++    } else {
++      status_->SetText(
++          u"Loaded from this draft only. Enable explicit replacement before "
++          u"updating the same name, or choose a distinct name.");
++    }
++    name_->RequestFocus();
++  }
+   void SpaceChanged() {
+     space_name_->SetEnabled(space_->GetSelectedIndex().value_or(0) == 1);
++    if (add_) {
++      add_->SetEnabled(true);
++    }
+   }
+   void Apply() {
+     l_browser::CommandChain chain{base::UTF16ToUTF8(name_->GetText()), {}};
+@@ -139,6 +224,9 @@ class ChainBuilder : public views::View {
+   const l_browser::ChainDocument draft_;
+   const std::vector<LBrowserSpaceResult> spaces_;
+   base::RepeatingCallback<void(std::optional<l_browser::ChainDocument>)> done_;
++  std::vector<size_t> loadable_;
++  raw_ptr<views::Combobox> existing_ = nullptr;
++  raw_ptr<views::MdTextButton> add_ = nullptr;
+   raw_ptr<views::Textfield> name_ = nullptr;
+   raw_ptr<views::Textfield> space_name_ = nullptr;
+   raw_ptr<views::Combobox> space_ = nullptr;
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+index da34dfff48..eabece7465 100644
+--- a/project_l/command_chains.cc
++++ b/project_l/command_chains.cc
+@@ -192,6 +192,26 @@ std::optional<std::string> WriteChainDocument(const ChainDocument& doc) {
+   }
+   return json;
+ }
++bool IsChainComposerCompatible(const CommandChain& chain) {
++  if (!WriteChainDocument({{chain}})) {
++    return false;
++  }
++  size_t i = 0;
++  if (chain.steps[i].action == "create_space" ||
++      chain.steps[i].action == "select_space") {
++    ++i;
++  }
++  while (i < chain.steps.size() && chain.steps[i].action == "open_url") {
++    ++i;
++  }
++  for (const auto* action :
++       {"split_opened_urls", "enter_focus", "focus_address"}) {
++    if (i < chain.steps.size() && chain.steps[i].action == action) {
++      ++i;
++    }
++  }
++  return i == chain.steps.size();
++}
+ std::optional<ChainDocument> MergeComposedChain(const ChainDocument& draft,
+                                                 const CommandChain& chain,
+                                                 bool replace_matching) {
+diff --git a/project_l/command_chains.h b/project_l/command_chains.h
+index 443a08c4ac..57fa2d815d 100644
+--- a/project_l/command_chains.h
++++ b/project_l/command_chains.h
+@@ -29,6 +29,8 @@ std::optional<std::string> WriteChainDocument(const ChainDocument& document);
+ // Returns an independent copy before callers replace/filter library entries.
+ std::optional<CommandChain> FindCommandChain(const ChainDocument& document,
+                                              std::string_view name);
++// Only orderings faithfully represented by the native form are loadable.
++bool IsChainComposerCompatible(const CommandChain& chain);
+ // Draft-only composition. Does not write preferences or execute any action.
+ std::optional<ChainDocument> MergeComposedChain(const ChainDocument& draft,
+                                                 const CommandChain& chain,
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+index 4cfd992705..b07b32dfb1 100644
+--- a/project_l/command_chains_unittest.cc
++++ b/project_l/command_chains_unittest.cc
+@@ -132,6 +132,26 @@ TEST(CommandChains, ComposerKeepsLimitsAndRejectsInvalidURLs) {
+   EXPECT_FALSE(MergeComposedChain(
+       full, {"0", {{"open_url", "javascript:alert(1)"}}}, true));
+ }
++TEST(CommandChains, ComposerOnlyLoadsFaithfullyRepresentableOrdering) {
++  EXPECT_TRUE(IsChainComposerCompatible({"Address", {{"focus_address", ""}}}));
++  EXPECT_TRUE(IsChainComposerCompatible({"Focus", {{"enter_focus", ""}}}));
++  EXPECT_TRUE(
++      IsChainComposerCompatible({"Pair",
++                                 {{"create_space", "", "Research"},
++                                  {"open_url", "https://example.test/a"},
++                                  {"open_url", "https://example.test/b"},
++                                  {"split_opened_urls", ""},
++                                  {"enter_focus", ""},
++                                  {"focus_address", ""}}}));
++  EXPECT_FALSE(IsChainComposerCompatible({"Empty", {}}));
++  EXPECT_FALSE(IsChainComposerCompatible(
++      {"Advanced", {{"new_tab", ""}, {"focus_address", ""}}}));
++  EXPECT_FALSE(IsChainComposerCompatible(
++      {"Advanced",
++       {{"focus_address", ""}, {"open_url", "https://example.test/"}}}));
++  EXPECT_FALSE(IsChainComposerCompatible(
++      {"Advanced", {{"enter_focus", ""}, {"enter_focus", ""}}}));
++}
+ TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
+   for (auto action : {"shell", "javascript", "close_tab", "clear_data",
+                       "download", "reader_mode"}) {
+-- 
+2.54.0 (Apple Git-157)
+

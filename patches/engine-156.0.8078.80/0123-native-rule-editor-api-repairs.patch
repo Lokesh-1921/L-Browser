@@ -1,0 +1,95 @@
+From d0ed2a18c8afd19135f58ca92f8ea7af4cb94f95 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 22:53:19 +0530
+Subject: [PATCH] Use required Views metadata and lifetime-safe dialog
+ callbacks
+
+---
+ .../frame/l_browser_network_rules_view.cc     | 26 +++++++++++++------
+ 1 file changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+index 34bb4f295d..1639caa639 100644
+--- a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -21,6 +21,8 @@
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/network_protection_store.h"
+ #include "project_l/preference_names.h"
++#include "ui/base/metadata/metadata_header_macros.h"
++#include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/color/color_id.h"
+ #include "ui/display/screen.h"
+@@ -58,6 +60,7 @@ views::Label* Label(views::View* parent, const std::u16string& text) {
+   return label;
+ }
+ class DomainEditor : public views::View, public views::TextfieldController {
++  METADATA_HEADER(DomainEditor, views::View)
+  public:
+   DomainEditor(const std::u16string& title,
+                std::vector<std::string>* values,
+@@ -176,6 +179,9 @@ class DomainEditor : public views::View, public views::TextfieldController {
+   raw_ptr<views::View> rows_;
+   base::WeakPtrFactory<DomainEditor> weak_factory_{this};
+ };
++BEGIN_METADATA(DomainEditor)
++END_METADATA
++
+ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+  public:
+   NetworkRulesBubble(views::View* anchor, BrowserView* browser)
+@@ -235,15 +241,11 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+         u"also blocks first-party resources and can break sites. Exceptions "
+         u"cover each hostname and its subdomains on every port.");
+     blocked_ = editable_->AddChildView(std::make_unique<DomainEditor>(
+-        u"Blocked hosts", &draft_.blocked_domains, false,
+-        base::BindRepeating(&NetworkRulesBubble::Add,
+-                            weak_factory_.GetWeakPtr()),
++        u"Blocked hosts", &draft_.blocked_domains, false, AddCallback(),
+         base::BindRepeating(&NetworkRulesBubble::Changed,
+                             weak_factory_.GetWeakPtr())));
+     exceptions_ = editable_->AddChildView(std::make_unique<DomainEditor>(
+-        u"Host exceptions", &draft_.site_exceptions, true,
+-        base::BindRepeating(&NetworkRulesBubble::Add,
+-                            weak_factory_.GetWeakPtr()),
++        u"Host exceptions", &draft_.site_exceptions, true, AddCallback(),
+         base::BindRepeating(&NetworkRulesBubble::Changed,
+                             weak_factory_.GetWeakPtr())));
+     if (!reviewed_host_.empty()) {
+@@ -267,7 +269,7 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+                             weak_factory_.GetWeakPtr()),
+         u"Reset draft"));
+     actions->AddChildView(std::make_unique<views::MdTextButton>(
+-        base::BindRepeating(&NetworkRulesBubble::Cancel,
++        base::BindRepeating(&NetworkRulesBubble::Dismiss,
+                             weak_factory_.GetWeakPtr()),
+         u"Cancel"));
+     Label(body,
+@@ -299,6 +301,14 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+   }
+ 
+  private:
++  base::RepeatingCallback<bool(std::string, bool)> AddCallback() {
++    return base::BindRepeating(
++        [](base::WeakPtr<NetworkRulesBubble> editor, std::string domain,
++           bool exception) {
++          return editor && editor->Add(std::move(domain), exception);
++        },
++        weak_factory_.GetWeakPtr());
++  }
+   void RefreshReview() {
+     stale_ = false;
+     snapshot_ = l_browser::ReadNetworkProtectionPreference(
+@@ -439,7 +449,7 @@ class NetworkRulesBubble : public views::BubbleDialogDelegate {
+         u"Saved. Check matcher status above; reload a page yourself if "
+         u"needed.");
+   }
+-  void Cancel() {
++  void Dismiss() {
+     GetWidget()->CloseWithReason(
+         views::Widget::ClosedReason::kCloseButtonClicked);
+   }
+-- 
+2.54.0 (Apple Git-157)
+

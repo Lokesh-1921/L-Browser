@@ -1,0 +1,29 @@
+From 72b8289631498313142dae28e7932ea5b9fc7305 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 00:09:09 +0530
+Subject: [PATCH] Apply Crimson colors to resolved native control entries
+
+---
+ chrome/browser/themes/l_browser_theme_supplier.cc | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/chrome/browser/themes/l_browser_theme_supplier.cc b/chrome/browser/themes/l_browser_theme_supplier.cc
+index 2377ccc7ea..ff6f226557 100644
+--- a/chrome/browser/themes/l_browser_theme_supplier.cc
++++ b/chrome/browser/themes/l_browser_theme_supplier.cc
+@@ -54,6 +54,12 @@ class CrimsonTheme final : public ui::ColorProviderKey::ThemeInitializerSupplier
+     m[ui::kColorSysTonalContainer] = {selected};
+     m[ui::kColorSysOnTonalContainer] = {selected_ink};
+     m[ui::kColorSysStateFocusRing] = {focus};
++    // UI mixer recipes were resolved before this product mixer. Override the
++    // concrete control colors too, rather than relying on earlier aliases.
++    m[ui::kColorButtonBackgroundTonal] = {selected};
++    m[ui::kColorButtonBackgroundTonalFocused] = {selected};
++    m[ui::kColorButtonForegroundTonal] = {selected_ink};
++    m[ui::kColorFocusableBorderFocused] = {focus};
+     m[ui::kColorFrameActive] = {frame};
+     m[ui::kColorFrameInactive] = {frame};
+     m[kColorToolbar] = {surface};
+-- 
+2.54.0 (Apple Git-157)
+

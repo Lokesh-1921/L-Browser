@@ -1,0 +1,124 @@
+From 905661ea3f190958086dec5ea764161b899d75c0 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 15:40:52 +0530
+Subject: [PATCH] Focus enabled notebook input and keep filled action text
+ readable across accents
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |  1 +
+ .../appearance_color.ts                       | 13 +++++++++++++
+ .../new_tab_page_third_party.html             |  4 ++--
+ .../new_tab_page_third_party.ts               | 19 ++++---------------
+ .../new_tab_page_third_party/notebook_view.ts |  4 ++--
+ 5 files changed, 22 insertions(+), 19 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/appearance_color.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 74a8d4aefb..de39303555 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -12,6 +12,7 @@ build_webui("build") {
+   static_files = [ "new_tab_page_third_party.html" ]
+   ts_files = [
+     "appearance_schema.ts",
++    "appearance_color.ts",
+     "flow_scene.ts",
+     "flow_widgets.ts",
+     "widget_layout.ts",
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_color.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_color.ts
+new file mode 100644
+index 0000000000..ea32f264fb
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_color.ts
+@@ -0,0 +1,13 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++export function contrast(a:number[],b:number[]):number {
++  const luminance=(color:number[])=>color.reduce((sum,c,i)=>{
++    const n=c/255;return sum+[.2126,.7152,.0722][i]!*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
++  },0);
++  const [low,high]=[luminance(a),luminance(b)].sort((x,y)=>x-y);return (high!+.05)/(low!+.05);
++}
++export function resolveAccent(input:string,dark:boolean,crimson:boolean) {
++  const background=crimson?(dark?[20,17,23]:[255,250,252]):(dark?[46,44,42]:[250,249,246]);
++  let rgb=(/^#[a-f0-9]{6}$/i.test(input)?input:dark?'#b9a9ee':'#7462b8').slice(1).match(/../g)!.map(v=>parseInt(v,16));
++  for(let i=0;i<32&&contrast(rgb,background)<4.5;++i){rgb=rgb.map(c=>Math.round(c*.9+(dark?255:0)*.1));}
++  return {rgb,background,accent:`rgb(${rgb.join(' ')})`,onAccent:contrast(rgb,[0,0,0])>=contrast(rgb,[255,255,255])?'#000000':'#ffffff'};
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 1dc999bc49..f223385bd5 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -132,7 +132,7 @@
+     .widget-handle { width:100%; display:flex; justify-content:space-between; gap:8px; padding:0; min-height:24px; background:none!important; border:0; cursor:default; text-align:start; touch-action:none; }
+     #timer-value { font-size:46px; line-height:1.3; font-weight:450; letter-spacing:-.04em; font-variant-numeric:tabular-nums; margin-top:8px; }
+     .timer-duration { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:11px; } #timer-minutes { width:62px; padding:5px 8px; font-size:12px; }
+-    .timer-actions { display:flex; gap:8px; margin-top:16px; } .timer-actions button { font-size:12px; } #timer-toggle { background:var(--accent); color:#09090d; border-color:transparent; font-weight:600; } :root:not([dark]) #timer-toggle { color:white; }
++    .timer-actions { display:flex; gap:8px; margin-top:16px; } .timer-actions button { font-size:12px; } #timer-toggle { background:var(--accent); color:var(--accent-text,#09090d); border-color:transparent; font-weight:600; }
+     #timer-message { margin:8px 0 0; font-size:11px; color:var(--muted); }
+     #widget-canvas[data-editing] { background-image:radial-gradient(var(--edge) 1px,transparent 1px); background-size:24px 24px; border-radius:12px; outline:1px dashed var(--accent); }
+     #widget-canvas[data-editing] .widget-handle { cursor:grab; } #widget-canvas[data-editing] .flow-widget { outline:1px solid var(--accent); }
+@@ -165,7 +165,7 @@
+     #notebook details {border-top:1px solid var(--edge);padding-top:14px;margin-top:20px;}
+     #notebook summary {cursor:pointer;}
+     #notebook-status {min-height:1.5em;font-size:12px;}
+-    #notebook-save {background:var(--accent);color:var(--action-ink,#fff);border-color:var(--accent);}
++    #notebook-save {background:var(--accent);color:var(--accent-text,#fff);border-color:var(--accent);}
+     #notebook-conflict {padding:12px;border:1px solid var(--accent);border-radius:10px;}
+     #notebook-saved-preview {white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;}
+     .scene-footer { display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px solid var(--edge); font-size:11px; color:var(--muted); } .scene-footer .hint { margin:0; }
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 35b4c8be64..8ada76e3ee 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -7,6 +7,7 @@ import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoS
+ import type {VideoAsset} from './local_video.js';
+ import {WidgetEditor} from './widget_editor.js';
+ import {NotebookView} from './notebook_view.js';
++import {resolveAccent} from './appearance_color.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+@@ -73,21 +74,9 @@ window.addEventListener('storage',event=>{ if(event.key===wallpaperKey) { displa
+ function paintAccent() {
+   if (!current) { return; }
+   const dark=document.documentElement.hasAttribute('dark');
+-  const background=current.visualStyle===1?(dark?[20,17,23]:[255,250,252]):(dark?[46,44,42]:[250,249,246]);
+-  let rgb=(current.accentColor|| (dark?'#b9a9ee':'#7462b8')).slice(1)
+-      .match(/../g)!.map(v=>parseInt(v,16));
+-  const luminance=(color:number[])=>color.reduce((sum,c,i)=> {
+-    const n=c/255; return sum+[.2126,.7152,.0722][i]!*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+-  },0);
+-  const contrast=(a:number[],b:number[])=> {
+-    const [low,high]=[luminance(a),luminance(b)].sort((x,y)=>x-y);
+-    return (high!+.05)/(low!+.05);
+-  };
+-  const target=dark?255:0;
+-  for(let i=0;i<32 && contrast(rgb,background)<4.5;i++) {
+-    rgb=rgb.map(c=>Math.round(c*.9+target*.1));
+-  }
+-  document.documentElement.style.setProperty('--accent',`rgb(${rgb.join(' ')})`);
++  const colors=resolveAccent(current.accentColor,dark,current.visualStyle===1);
++  document.documentElement.style.setProperty('--accent',colors.accent);
++  document.documentElement.style.setProperty('--accent-text',colors.onAccent);
+ }
+ function renderActions() {
+   const key=JSON.stringify(current.toolbarActions);
+diff --git a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+index 7b6c054133..3e3e11772f 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/notebook_view.ts
+@@ -39,9 +39,9 @@ export class NotebookView {
+   async open(){
+     if(this.root.open){this.el('notebook-note').focus();return;}
+     this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
+-    try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');this.el('notebook-note').focus();}
++    try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');}
+     catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
+-    finally{this.busy=false;this.controls();}
++    finally{this.busy=false;this.controls();if(this.ready&&this.root.open&&document.hasFocus()){this.el('notebook-note').focus();}}
+     if(this.root.open){this.channel=new BroadcastChannel('l-browser-notebook-v1');this.channel.addEventListener('message',()=>void this.external());}
+   }
+   private async external(){
+-- 
+2.54.0 (Apple Git-157)
+

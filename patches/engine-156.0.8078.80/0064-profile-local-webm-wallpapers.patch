@@ -1,0 +1,417 @@
+From f6049de46a2b88de4b2d3d297a0d2c43eebb0fce Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 00:46:22 +0530
+Subject: [PATCH] Add bounded profile-local WebM wallpaper imports and
+ lifecycle controls
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |   1 +
+ .../new_tab_page_third_party/local_video.ts   | 139 ++++++++++++++++++
+ .../new_tab_page_third_party.html             |  24 ++-
+ .../new_tab_page_third_party.ts               |  72 +++++++--
+ .../new_tab_page_third_party_ui.cc            |   7 +
+ 5 files changed, 231 insertions(+), 12 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/local_video.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 2e5ccbc3c9..de5efd95e8 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -14,6 +14,7 @@ build_webui("build") {
+     "appearance_schema.ts",
+     "flow_scene.ts",
+     "flow_widgets.ts",
++    "local_video.ts",
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+   ]
+diff --git a/chrome/browser/resources/new_tab_page_third_party/local_video.ts b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+new file mode 100644
+index 0000000000..b891af696f
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+@@ -0,0 +1,139 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++// Media belongs to this profile's internal origin, never appearance exports.
++export const MAX_VIDEO_BYTES=32*1024*1024;
++export interface VideoSettings {
++  version:number; fit:'cover'|'contain'; x:number; y:number; brightness:number;
++  overlay:number; blur:number; speed:number; paused:boolean;
++}
++export const videoDefaults:VideoSettings={version:1,fit:'cover',x:50,y:50,
++  brightness:70,overlay:65,blur:0,speed:1,paused:false};
++export function validateVideoSettings(value:unknown):VideoSettings {
++  if(!value||typeof value!=='object'||Array.isArray(value)) {throw new Error('Invalid video settings.');}
++  const v=value as Record<string,unknown>;
++  if(Object.keys(v).sort().join()!==Object.keys(videoDefaults).sort().join()||v['version']!==1||
++      !['cover','contain'].includes(v['fit'] as string)||typeof v['paused']!=='boolean') {throw new Error('Invalid video settings.');}
++  for(const [key,min,max] of [['x',0,100],['y',0,100],['brightness',20,100],['overlay',60,90],['blur',0,12],['speed',.5,1.5]] as const) {
++    if(typeof v[key]!=='number'||!Number.isFinite(v[key])||v[key]<min||v[key]>max) {throw new Error('Invalid video settings.');}
++  }
++  return {...v} as unknown as VideoSettings;
++}
++export function validateVideoHeader(bytes:Uint8Array,size:number) {
++  if(size<=0||size>MAX_VIDEO_BYTES) {throw new Error('Choose a WebM video up to 32 MiB.');}
++  if(bytes[0]!==0x1a||bytes[1]!==0x45||bytes[2]!==0xdf||bytes[3]!==0xa3||
++      !new TextDecoder().decode(bytes).includes('webm')) {throw new Error('Choose a WebM video. MP4, MOV and other containers are not enabled here.');}
++}
++export function validateVideoMetadata(width:number,height:number,duration:number) {
++  if(!Number.isFinite(duration)||duration<=0||duration>180||width<=0||height<=0||
++      width>1920||height>1920||width*height>1920*1080) {
++    throw new Error('Use a video up to 3 minutes and 1920 × 1080 pixels (portrait allowed).');
++  }
++}
++export interface VideoAsset {version:number;blob:Blob;poster:Blob;settings:VideoSettings;}
++function validateAsset(value:unknown):VideoAsset|null {
++  if(value===undefined||value===null) {return null;}
++  const v=value as VideoAsset;
++  if(v.version!==1||!(v.blob instanceof Blob)||v.blob.type!=='video/webm'||
++      !v.blob.size||v.blob.size>MAX_VIDEO_BYTES||!(v.poster instanceof Blob)||
++      v.poster.size>512*1024||v.poster.type!=='image/webp') {throw new Error('Saved video is unavailable. Choose it again or remove it.');}
++  return {...v,settings:validateVideoSettings(v.settings)};
++}
++// One atomic slot: replacement/removal drops the previous reference. Chromium
++// owns blob files and garbage collection. No paths, remote fetches or file handles.
++async function database():Promise<IDBDatabase> {
++  return new Promise((resolve,reject)=>{
++    const request=indexedDB.open('l-browser-local-media',1);
++    request.onupgradeneeded=()=>request.result.createObjectStore('wallpaper');
++    request.onsuccess=()=>resolve(request.result);
++    request.onerror=()=>reject(new Error('Local video storage is unavailable.'));
++    request.onblocked=()=>reject(new Error('Close older start pages and try again.'));
++  });
++}
++export async function readVideo():Promise<VideoAsset|null> {
++  const db=await database();
++  try {return await new Promise((resolve,reject)=>{
++    const tx=db.transaction('wallpaper','readonly');const r=tx.objectStore('wallpaper').get('current');
++    tx.oncomplete=()=>{try {resolve(validateAsset(r.result));}catch(e){reject(e);}};
++    tx.onabort=()=>reject(new Error('Could not read the saved video.'));
++  });} finally {db.close();}
++}
++export async function writeVideo(asset:VideoAsset|null):Promise<void> {
++  validateAsset(asset);
++  const db=await database();
++  try {await new Promise<void>((resolve,reject)=>{
++    const tx=db.transaction('wallpaper','readwrite');const store=tx.objectStore('wallpaper');
++    if(asset) {store.put(asset,'current');} else {store.delete('current');}
++    tx.oncomplete=()=>resolve();
++    tx.onabort=()=>reject(new Error('Video could not be saved. Check free storage; the previous video was retained.'));
++  });} finally {db.close();}
++}
++export async function importVideo(file:File):Promise<VideoAsset> {
++  validateVideoHeader(new Uint8Array(await file.slice(0,4096).arrayBuffer()),file.size);
++  const blob=new Blob([file],{type:'video/webm'});
++  const video=document.createElement('video');video.muted=true;video.preload='auto';
++  if(!video.canPlayType('video/webm')) {throw new Error('This build cannot play WebM video.');}
++  const url=URL.createObjectURL(blob);
++  try {
++    await new Promise<void>((resolve,reject)=>{
++      const timer=window.setTimeout(()=>{cleanup();reject(new Error('Video decoding timed out. Try a shorter or simpler WebM.'));},15000);
++      const cleanup=()=>{clearTimeout(timer);video.onloadeddata=null;video.onerror=null;};
++      video.onloadeddata=()=>{cleanup();resolve();};
++      video.onerror=()=>{cleanup();reject(new Error('Unsupported or damaged WebM. Use VP8 or VP9 video; no proprietary codecs were added.'));};
++      video.src=url;
++    });
++    validateVideoMetadata(video.videoWidth,video.videoHeight,video.duration);
++    const canvas=document.createElement('canvas');const scale=Math.min(1,640/video.videoWidth,360/video.videoHeight);
++    canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
++    const ctx=canvas.getContext('2d');if(!ctx){throw new Error('Could not create a static video poster.');}
++    ctx.drawImage(video,0,0,canvas.width,canvas.height);
++    const poster=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create a poster.')),'image/webp',.75));
++    return {version:1,blob,poster,settings:{...videoDefaults}};
++  } finally {video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
++}
++// A light lifecycle controller; no rendering loop. Browser media schedules frames.
++export class LocalVideo {
++  private asset:VideoAsset|null=null;
++  private urls:string[]=[];
++  private abort=new AbortController();
++  private suspended=false;private disposed=false;private enabled=true;private failed=false;
++  private reduced=matchMedia('(prefers-reduced-motion: reduce)');
++  private forced=matchMedia('(forced-colors: active)');
++  private root:HTMLElement;private video:HTMLVideoElement;private poster:HTMLImageElement;
++  private report:(text:string)=>void;private changed:()=>void;
++  constructor(root:HTMLElement,video:HTMLVideoElement,poster:HTMLImageElement,
++      report:(text:string)=>void,changed:()=>void) {
++    this.root=root;this.video=video;this.poster=poster;this.report=report;this.changed=changed;
++    const opts={signal:this.abort.signal};video.muted=true;video.loop=true;video.playsInline=true;
++    document.addEventListener('visibilitychange',()=>this.reconcile(),opts);
++    document.addEventListener('freeze',()=>{this.suspended=true;this.reconcile();},opts);
++    document.addEventListener('resume',()=>{this.suspended=false;this.reconcile();},opts);
++    window.addEventListener('pagehide',e=>{if(e.persisted){this.suspended=true;this.reconcile();}else{this.dispose();}},opts);
++    window.addEventListener('pageshow',()=>{this.suspended=false;this.reconcile();},opts);
++    for(const q of [this.reduced,this.forced]) {q.addEventListener('change',()=>this.reconcile(),opts);}
++    video.addEventListener('error',()=>{this.failed=true;this.report('Video playback failed. The static poster is retained; replace or remove the video in Customize.');this.reconcile();},opts);
++  }
++  set(asset:VideoAsset|null) {
++    if(this.disposed){return;}
++    this.video.pause();this.video.removeAttribute('src');this.video.load();this.poster.removeAttribute('src');
++    this.urls.forEach(url=>URL.revokeObjectURL(url));this.urls=[];this.asset=asset;this.failed=false;
++    if(asset){this.urls=[URL.createObjectURL(asset.blob),URL.createObjectURL(asset.poster)];this.video.src=this.urls[0]!;this.poster.src=this.urls[1]!;this.video.poster=this.urls[1]!;}
++    this.reconcile();
++  }
++  configure(settings:VideoSettings) {if(this.asset){this.asset={...this.asset,settings:validateVideoSettings(settings)};this.reconcile();}}
++  enable(value:boolean) {if(this.enabled!==value){this.enabled=value;this.reconcile();}}
++  private shouldPlay() {return !!this.asset&&this.enabled&&!this.asset.settings.paused&&!this.reduced.matches&&
++    !this.forced.matches&&!this.suspended&&!this.disposed&&!this.failed&&document.visibilityState==='visible';}
++  private reconcile() {
++    const a=this.asset;this.root.hidden=!a||this.forced.matches;
++    if(a){const s=a.settings;for(const el of [this.video,this.poster]){
++      el.style.objectFit=s.fit;el.style.objectPosition=`${s.x}% ${s.y}%`;
++      el.style.filter=`brightness(${s.brightness}%) blur(${s.blur}px)`;
++    }this.root.style.setProperty('--video-overlay',String(s.overlay/100));this.video.playbackRate=s.speed;}
++    const play=this.shouldPlay();this.poster.hidden=play;this.video.hidden=!play;
++    this.root.dataset['playback']=play?'playing':'poster';
++    if(play){void this.video.play().catch(()=>{if(this.shouldPlay()){this.failed=true;this.report('Playback paused by the browser. Static poster shown; choose Pause or replace the video.');this.reconcile();}});}else{this.video.pause();}
++    this.changed();
++  }
++  dispose() {if(this.disposed){return;}this.disposed=true;this.abort.abort();this.video.pause();
++    this.video.removeAttribute('src');this.video.load();this.poster.removeAttribute('src');
++    this.urls.forEach(url=>URL.revokeObjectURL(url));this.urls=[];}
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 9eb250082c..3a2f2de98a 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -17,6 +17,11 @@
+     body { margin:0; font:14px -apple-system,BlinkMacSystemFont,sans-serif; }
+     [hidden] { display:none!important; }
+     #wallpaper { position:fixed; inset:0; background:center/cover no-repeat; opacity:.18; pointer-events:none; }
++    #live-wallpaper { position:fixed;inset:0;pointer-events:none;background:var(--well);overflow:hidden; }
++    #live-wallpaper video,#live-wallpaper img { width:100%;height:100%;object-fit:cover; }
++    #live-wallpaper::after { content:'';position:absolute;inset:0;background:rgb(0 0 0 / var(--video-overlay,.65)); }
++    :root:not([dark]) #live-wallpaper::after { background:rgb(255 250 252 / var(--video-overlay,.65)); }
++    @media(forced-colors:active) { #live-wallpaper {display:none!important;} }
+     main { position:relative; width:min(720px,calc(100% - 64px)); margin:clamp(48px,14vh,160px) auto 48px; }
+     header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:38px; }
+     h1 { font-size:34px; font-weight:550; letter-spacing:-1.1px; margin:0; }
+@@ -142,6 +147,7 @@
+ <body>
+   <div id="scene-background" aria-hidden="true"><canvas id="flow-canvas"></canvas></div>
+   <div id="wallpaper"></div>
++  <div id="live-wallpaper" hidden aria-hidden="true"><video id="video-wallpaper" muted loop playsinline preload="metadata" disablepictureinpicture></video><img id="video-poster" alt=""></div>
+   <main class="scene-page">
+     <div class="scene-topline"><div class="brand"><span class="brand-mark">L</span><span>L BROWSER <small id="scene-label">YOUR PERSONAL CANVAS</small></span></div><div class="actions"><button id="arrange-canvas">Arrange widgets</button><button id="customize">Customize</button></div></div>
+     <header id="start-header"><div id="greeting"><p class="eyebrow">A LITTLE SPACE. A DIFFERENT PACE.</p><h1>Find your <em>flow.</em></h1><p>Your next idea starts here.</p></div></header>
+@@ -209,6 +215,21 @@
+       <label class="field">Background<select id="background-style"><option value="0">Porcelain / graphite</option><option value="1">Soft accent</option></select></label>
+       <div class="actions"><button id="wallpaper-choose">Choose local wallpaper…</button><button id="wallpaper-clear">Remove wallpaper</button></div>
+       <p class="notice">PNG, JPEG or WebP up to 2 MiB and 4096 × 4096 pixels. A quiet overlay keeps text readable. Wallpaper stays on this Mac and is excluded from exports.</p>
++      <h3>Local live wallpaper</h3>
++      <p class="notice">WebM up to 32 MiB, 3 minutes and 1920 × 1080 pixels (portrait allowed). The selected file and a small poster are copied into this profile only when you Apply. The original file stays untouched. No uploads. Replacing/removing releases the previous stored copy.</p>
++      <div class="actions"><button id="video-choose">Choose local WebM…</button></div>
++      <p id="video-storage" class="notice" role="status">No video stored.</p>
++      <div id="video-controls" hidden>
++        <label class="field">Fit<select id="video-fit"><option value="cover">Fill</option><option value="contain">Fit</option></select></label>
++        <label class="field">Horizontal focal point<input id="video-x" type="range" min="0" max="100"></label>
++        <label class="field">Vertical focal point<input id="video-y" type="range" min="0" max="100"></label>
++        <label class="field">Brightness<input id="video-brightness" type="range" min="20" max="100"></label>
++        <label class="field">Readable overlay<input id="video-overlay" type="range" min="60" max="90"></label>
++        <label class="field">Blur<input id="video-blur" type="range" min="0" max="12"></label>
++        <label class="field">Playback speed<select id="video-speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
++        <label class="field">Pause and show poster<input id="video-paused" type="checkbox"></label>
++        <p class="notice">Muted loop. Hidden/minimized pages pause. Still performance, reduced motion and forced colors override playback. Only this start page can access its stored media. Clearing its browser storage removes the copy.</p>
++      </div>
+     </section>
+     <section id="panel-motion" role="tabpanel" aria-labelledby="section-motion" hidden>
+       <label class="field">Background motion<select id="scene-mode"><option value="0">Still</option><option value="1">Crimson Current</option></select></label>
+@@ -223,13 +244,14 @@
+     </section>
+     <section id="panel-performance" role="tabpanel" aria-labelledby="section-performance" hidden>
+       <label class="field">Scene performance<select id="scene-quality"><option value="0">Still</option><option value="1">Balanced</option><option value="2">Expressive</option></select></label>
+-      <p class="notice">Still stops decorative rendering. Balanced draws at most 20 times/second on a canvas up to 960 × 540; Expressive at most 30 on 1280 × 720. These are caps, not measured FPS. Background tabs and inactive windows stop the scene clock.</p><p id="flow-status" role="status"></p>
++      <p class="notice">Still stops decorative rendering. Balanced draws at most 20 times/second on a canvas up to 960 × 540; Expressive at most 30 on 1280 × 720. These are caps, not measured FPS. Hidden tabs and minimized windows stop the scene clock.</p><p id="flow-status" role="status"></p>
+     </section>
+     <p id="studio-message" role="status" aria-live="polite"></p>
+     <footer class="studio-footer"><div class="actions"><button id="export">Export</button><button id="import">Import…</button><button id="reset">Reset all</button></div><div class="actions"><button id="cancel">Cancel</button><button id="apply">Apply</button></div></footer>
+     <p class="notice">Preview is live. Cancel or close this tab to restore the opening settings. Version 3 exports include supported appearance/layout preferences only.</p>
+   </dialog>
+   <input id="appearance-file" type="file" hidden>
++  <input id="video-file" type="file" accept="video/webm,.webm" hidden>
+   <input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <script type="module" src="strings.m.js"></script>
+   <script type="module" src="new_tab_page_third_party.js"></script>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 291dd53375..692e43b7e1 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -3,6 +3,8 @@
+ import 'chrome://resources/cr_components/most_visited/most_visited.js';
+ import {assert} from 'chrome://resources/js/assert.js';
+ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
++import {LocalVideo,importVideo,readVideo,writeVideo,videoDefaults,validateVideoSettings} from './local_video.js';
++import type {VideoAsset} from './local_video.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+ import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
+@@ -21,6 +23,28 @@ let previewQueue:Promise<boolean>=Promise.resolve(true);
+ let studioOpening=false, closing=false, editing=false, canvasEditing=false;
+ const wallpaperKey='l-browser-start-wallpaper-v1';
+ let wallpaper:string|null=null, originalWallpaper:string|null=null;
++let videoAsset:VideoAsset|null=null,originalVideo:VideoAsset|null=null;
++let importingVideo=false,mediaRevision=0;
++const mediaChannel=new BroadcastChannel('l-browser-local-media-v1');
++function cloneVideo(a:VideoAsset|null):VideoAsset|null {return a?{...a,settings:{...a.settings}}:null;}
++function showVideo(asset:VideoAsset|null) {
++  videoAsset=cloneVideo(asset);player.set(videoAsset);renderVideoControls();updateScene();
++}
++async function loadVideo() {
++  const revision=++mediaRevision;
++  try {const asset=await readVideo();if(revision===mediaRevision){showVideo(asset);}}
++  catch {element('message').textContent='Saved video is unavailable. Choose or remove it in Customize → Wallpaper.';}
++}
++function renderVideoControls() {
++  element('video-controls').hidden=!videoAsset;
++  element('video-storage').textContent=videoAsset?`${(videoAsset.blob.size/1048576).toFixed(2)} MiB video + ${(videoAsset.poster.size/1024).toFixed(0)} KiB poster. Local to this profile; excluded from exports.`:'No video stored.';
++  const s=videoAsset?.settings||videoDefaults;
++  for(const key of ['fit','x','y','brightness','overlay','blur','speed'] as const) {element<HTMLInputElement>(`video-${key}`).value=String(s[key]);}
++  element<HTMLInputElement>('video-paused').checked=s.paused;
++}
++mediaChannel.addEventListener('message',()=>{if(!studio.open&&!canvasEditing){void loadVideo();}});
++window.addEventListener('pagehide',e=>{if(!e.persisted){mediaRevision++;mediaChannel.close();}});
++
+ const actionNames:Record<string,string>={bookmarks:'Bookmarks',history:'History',
+   downloads:'Downloads',find:'Find in page',print:'Print','copy-url':'Copy URL'};
+ let renderedActions='';
+@@ -157,7 +181,7 @@ function preview(state:Appearance):Promise<boolean> {
+   const valid=parseAppearance(JSON.stringify(state)); render(valid);
+   previewQueue=previewQueue.then(async()=>{
+     const result=await handler.setAppearance(valid);
+-    if(!result.accepted) { announce('These settings could not be applied. Cancel to restore your browser.'); }
++    if(!result.accepted) { if(apply){await writeVideo(originalVideo);} announce('These settings could not be applied. Cancel to restore your browser.'); }
+     return result.accepted;
+   }).catch(()=>{ announce('Customize could not save this preview. Try again or Cancel.'); return false; });
+   return previewQueue;
+@@ -264,7 +288,7 @@ async function openStudio() {
+     const result=await handler.beginCustomization();
+     if(!result.accepted) { element('message').textContent='Customize is already open in another tab in this profile.'; return; }
+     render(result.appearance); original={...current,toolbarActions:[...current.toolbarActions]};
+-    loadWallpaper(); originalWallpaper=wallpaper; closing=false; editing=false;
++    loadWallpaper(); originalWallpaper=wallpaper; originalVideo=cloneVideo(videoAsset); closing=false; editing=false;
+     element('layout-editor').hidden=true; element('edit-layout').setAttribute('aria-pressed','false');
+     element('edit-layout').textContent='Edit layout';
+     settingsQuery.value=''; searchSettings();
+@@ -274,12 +298,14 @@ async function openStudio() {
+ }
+ function clearStudioRoute() { if(location.hash==='#appearance') { history.replaceState(null,'',location.pathname); } }
+ async function finish(apply:boolean) {
+-  if(closing) { return; } closing=true;
++  if(closing||importingVideo) { if(importingVideo){announce('Wait for video validation before Apply or Cancel.');}return; } closing=true;
+   const previewSaved=await previewQueue;
+-  if(apply && (!previewSaved || !saveWallpaper())) { closing=false; return; }
++  if(apply && !previewSaved) { closing=false; return; }
++  if(apply) {try {await writeVideo(videoAsset);if(!saveWallpaper()){await writeVideo(originalVideo);closing=false;return;}} catch(e) {announce(e instanceof Error?e.message:'Could not save video.');closing=false;return;}}
+   const result=await handler.finishCustomization(apply);
+-  if(!result.accepted) { announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
+-  if(!apply) { displayWallpaper(originalWallpaper); if(original) { render(original); } }
++  if(!result.accepted) { if(apply){await writeVideo(originalVideo);} announce('Customize could not finish. Reopen this tab and try again.'); closing=false; return; }
++  if(!apply) { ++mediaRevision;showVideo(originalVideo);displayWallpaper(originalWallpaper); if(original) { render(original); } }
++  if(apply){mediaChannel.postMessage('changed');}
+   studio.close(); setCanvasEditing(false); clearStudioRoute(); element('customize').focus(); closing=false; updateScene();
+ }
+ window.addEventListener('hashchange',()=>{ if(location.hash==='#appearance') { void openStudio(); } });
+@@ -323,7 +349,7 @@ element('edit-layout').addEventListener('click',async()=>{
+   element('edit-layout').setAttribute('aria-pressed',String(editing));
+   element('edit-layout').textContent=editing?'Finish editing layout':'Edit layout';
+ });
+-element('reset').addEventListener('click',()=>{ displayWallpaper(null); void preview({...appearanceDefaults,toolbarActions:[]}); });
++element('reset').addEventListener('click',()=>{ ++mediaRevision;showVideo(null);displayWallpaper(null); void preview({...appearanceDefaults,toolbarActions:[]}); });
+ element('export').addEventListener('click',()=>{
+   const state=parseAppearance(JSON.stringify(current));
+   const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)+'\n'],{type:'application/json'}));
+@@ -340,7 +366,7 @@ element('appearance-file').addEventListener('change',async()=>{
+   } catch(error) { announce(error instanceof Error?error.message:'Invalid appearance file.'); }
+ });
+ element('wallpaper-choose').addEventListener('click', () => element<HTMLInputElement>('wallpaper-file').click());
+-element('wallpaper-clear').addEventListener('click', () => displayWallpaper(null));
++element('wallpaper-clear').addEventListener('click', () => {++mediaRevision;showVideo(null);displayWallpaper(null);});
+ element('wallpaper-file').addEventListener('change', async () => {
+   const input = element<HTMLInputElement>('wallpaper-file');
+   const file = input.files?.[0];
+@@ -362,7 +388,7 @@ element('wallpaper-file').addEventListener('change', async () => {
+       reader.onerror = () => reject(new Error('The image could not be read.'));
+       reader.readAsDataURL(file);
+     });
+-    displayWallpaper(data);
++    ++mediaRevision;showVideo(null);displayWallpaper(data);
+     announce('Local wallpaper is previewed. Apply to save it.');
+   } catch (error) { announce(error instanceof Error ? error.message : 'Invalid image.'); }
+ });
+@@ -382,10 +408,12 @@ const timer=new FocusTimer(element('focus-timer'));
+ for(const [css,key] of [['obsidian','Obsidian'],['surface','Surface'],['elevated','Elevated'],['primary','Primary'],['interaction','Interaction'],['text','Text'],['secondary','Secondary']]) {
+   document.documentElement.style.setProperty(`--flow-${css}`,loadTimeData.getString(`flow${key}`));
+ }
++const player=new LocalVideo(element('live-wallpaper'),element<HTMLVideoElement>('video-wallpaper'),element<HTMLImageElement>('video-poster'),text=>{element('message').textContent=text;announce(text);},()=>{});
+ const scene=new FlowScene(element<HTMLCanvasElement>('flow-canvas'),()=>{updateClock();timer.render();},element('flow-status'));
+ function updateScene() {
+   if(!current) {return;}
+-  scene.update(current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
++  player.enable(current.sceneQuality!==0&&!current.reduceMotion);
++  scene.update(!videoAsset&&current.visualStyle===1?current.sceneMode:0,current.sceneQuality,current.reduceMotion,
+       studio.open||canvasEditing||element('widget-canvas').contains(document.activeElement));
+ }
+ element('widget-canvas').addEventListener('focusin',updateScene);
+@@ -404,7 +432,7 @@ async function beginCanvas() {
+     const result=await handler.beginCustomization();
+     if(!result.accepted) {element('message').textContent='Finish Customize in the other tab first.';return;}
+     render(result.appearance);original={...current,toolbarActions:[...current.toolbarActions]};
+-    originalWallpaper=wallpaper;closing=false;
++    originalWallpaper=wallpaper;originalVideo=cloneVideo(videoAsset);closing=false;
+   } else {studio.close();clearStudioRoute();}
+   setCanvasEditing(true);element('timer-handle').focus();
+ }
+@@ -460,3 +488,25 @@ callbackRouter.setTheme.addListener(theme=>{
+ callbackRouter.setAppearance.addListener(state=>render(state));
+ handler.updateTheme();
+ void handler.getAppearance().then(result=>{ render(result.appearance); if(location.hash==='#appearance') { void openStudio(); } });
++
++void loadVideo();
++element('video-choose').addEventListener('click',()=>element<HTMLInputElement>('video-file').click());
++element('video-file').addEventListener('change',async()=>{
++  const input=element<HTMLInputElement>('video-file');const file=input.files?.[0];input.value='';
++  if(!file||importingVideo){return;}
++  importingVideo=true;const revision=++mediaRevision;
++  element<HTMLButtonElement>('apply').disabled=true;
++  element<HTMLButtonElement>('video-choose').disabled=true;
++  announce('Validating local WebM and creating a static poster…');
++  try {const asset=await importVideo(file);if(revision===mediaRevision&&studio.open){showVideo(asset);displayWallpaper(null);announce(`${(asset.blob.size/1048576).toFixed(2)} MiB will be stored in this profile on Apply. Cancel retains your previous wallpaper.`);}}
++  catch(e){announce(e instanceof Error?e.message:'Could not read this video.');}
++  finally{importingVideo=false;element<HTMLButtonElement>('apply').disabled=false;element<HTMLButtonElement>('video-choose').disabled=false;}
++});
++for(const key of ['fit','x','y','brightness','overlay','blur','speed','paused'] as const) {
++  element(`video-${key}`).addEventListener('input',()=>{
++    if(!videoAsset){return;}const input=element<HTMLInputElement>(`video-${key}`);
++    const value=key==='paused'?input.checked:key==='fit'?input.value:Number(input.value);
++    try{const settings=validateVideoSettings({...videoAsset.settings,[key]:value});videoAsset={...videoAsset,settings};player.configure(settings);}
++    catch{announce('Unsupported video setting.');renderVideoControls();}
++  });
++}
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+index 08edc53a82..474eddda3f 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+@@ -36,6 +36,7 @@
+ #include "components/strings/grit/components_strings.h"
+ #include "content/public/browser/web_contents.h"
+ #include "content/public/browser/web_ui_data_source.h"
++#include "services/network/public/mojom/content_security_policy.mojom.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/color/color_provider.h"
+@@ -68,6 +69,12 @@ void CreateAndAddNewTabPageThirdPartyUiHtmlSource(Profile* profile,
+                                                   WebContents* web_contents) {
+   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
+       profile, chrome::kChromeUINewTabPageThirdPartyHost);
++  // Local media uses origin-scoped blob handles, never arbitrary file URLs.
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::MediaSrc, "media-src 'self' blob:;");
++  source->OverrideContentSecurityPolicy(
++      network::mojom::CSPDirectiveName::ImgSrc,
++      "img-src 'self' blob: data: chrome://theme chrome://resources chrome://favicon2;");
+   ui::Accelerator undo_accelerator(ui::VKEY_Z, ui::EF_PLATFORM_ACCELERATOR);
+   source->AddString("undoDescription", l10n_util::GetStringFUTF16(
+                                            IDS_UNDO_DESCRIPTION,
+-- 
+2.54.0 (Apple Git-157)
+

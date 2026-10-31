@@ -1,0 +1,25 @@
+From 7b6f948fb9c224b9dc596cb204a93744408b82b1 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 21:13:19 +0530
+Subject: [PATCH] Expose native browsing-data review in regular-profile command
+ search
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index cf7b5b2686..1181b8b96f 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -80,6 +80,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Open reading list", IDC_READING_LIST_MENU_SHOW_UI, true},
+     {u"Save page to reading list", IDC_READING_LIST_MENU_ADD_TAB, true},
+     {u"Browser settings", IDC_OPTIONS},
++    {u"Review and clear browsing data", IDC_CLEAR_BROWSING_DATA, true},
+     {u"Memory saver and performance settings", IDC_PERFORMANCE, true},
+     {u"Search engines and site search aliases", IDC_EDIT_SEARCH_ENGINES, true},
+     {u"Show or hide bookmarks bar", IDC_SHOW_BOOKMARK_BAR},
+-- 
+2.54.0 (Apple Git-157)
+

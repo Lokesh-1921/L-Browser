@@ -1,0 +1,29 @@
+From ce9cccb870183147d6567d6d4d9db8305d9f3e75 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 00:12:14 +0530
+Subject: [PATCH] Keep the Crimson profile accent when focusing a saved space
+
+---
+ chrome/browser/ui/views/frame/browser_widget.cc | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
+index 6eaa2aee39..af00e82146 100644
+--- a/chrome/browser/ui/views/frame/browser_widget.cc
++++ b/chrome/browser/ui/views/frame/browser_widget.cc
+@@ -337,7 +337,11 @@ const ui::ThemeProvider* BrowserWidget::GetThemeProvider() const {
+   // If there is a user color override (e.g., Focus Mode is active),
+   // fallback to the un-themed baseline provider so custom extension
+   // theme images are suppressed.
+-  if (user_color_override().has_value()) {
++  // Focused tab groups supply a temporary window color. Crimson uses the
++  // profile's chosen accent across its native surfaces; group color metadata
++  // remains unchanged. Other themes/private/policy windows keep upstream rules.
++  if (user_color_override().has_value() &&
++      key.custom_theme != GetLBrowserCrimsonThemeSupplier()) {
+     Profile* profile = browser_view_->browser()->GetProfile();
+     return &ThemeServiceFactory::GetForProfile(profile)
+                 ->GetDefaultThemeProvider();
+-- 
+2.54.0 (Apple Git-157)
+

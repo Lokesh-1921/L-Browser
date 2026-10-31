@@ -1,0 +1,43 @@
+From c16978a038f104d4da8648f9fe8a3c253f81ac18 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:29:51 +0530
+Subject: [PATCH] Use explicit typed record access in appearance validation
+
+---
+ .../appearance_schema.ts                      | 20 +++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+index 50055eb790..68b739df6e 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/appearance_schema.ts
+@@ -38,16 +38,16 @@ export function parseAppearance(text: string): Appearance {
+     } else if (c === '"') { quoted = true; }
+     else if (c === ':') { ++members; }
+   }
+-  if (members !== keys.length || data.version !== 1 ||
+-      !Number.isInteger(data.colorScheme) ||
+-      ![0, 1, 2].includes(data.colorScheme as number) ||
+-      typeof data.accentColor !== 'string' ||
+-      !/^(#[0-9a-fA-F]{6})?$/.test(data.accentColor) ||
+-      !Number.isInteger(data.sidebarWidth) ||
+-      (data.sidebarWidth as number) < 224 ||
+-      (data.sidebarWidth as number) > 400 ||
+-      typeof data.showClock !== 'boolean' ||
+-      typeof data.showShortcuts !== 'boolean') {
++  if (members !== keys.length || data['version'] !== 1 ||
++      !Number.isInteger(data['colorScheme']) ||
++      ![0, 1, 2].includes(data['colorScheme'] as number) ||
++      typeof data['accentColor'] !== 'string' ||
++      !/^(#[0-9a-fA-F]{6})?$/.test(data['accentColor']) ||
++      !Number.isInteger(data['sidebarWidth']) ||
++      (data['sidebarWidth'] as number) < 224 ||
++      (data['sidebarWidth'] as number) > 400 ||
++      typeof data['showClock'] !== 'boolean' ||
++      typeof data['showShortcuts'] !== 'boolean') {
+     throw new Error('Invalid, duplicate or unsupported appearance values.');
+   }
+   return data as unknown as Appearance;
+-- 
+2.54.0 (Apple Git-157)
+
