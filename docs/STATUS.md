@@ -5,33 +5,35 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — candidate-scoped updater state implemented; checkpoint checks
+## Live handoff — explicit candidate staging and preserved predecessor ready
 
-- Root6688d3f latest pushed; private feature branch unchanged. Native177 source,
-  captured patches, GPC evidence, app/profile and baseline preserved. No native
-  rebuild or repeat GPC/runtime tests for this tooling-only change.
-- Added engine_update_state.py shared by updater/port. New writes use versioned
-  local records; legacy marker stays read-only. Matching legacy fallback works;
-  conflicts, corruption, unknownschema, wrong commit/recovery identity, symlinks,
-  nonregular files and oversized data refuse. Owner-only atomic/fsynced writes
-  clean temporary files on failure. Shared operation lock remains global.
--19 focused updater safety tests and21 port safety tests PASS. Real updater and
-  port inspect PASS with byte-identical legacy156.48 marker and compiled177 build
-  record; no versioned state created. Initial full suite failed one stale launch-test filename assertion; repaired
-  assertion.8 focused launch tests and full191 tests PASS10.459s; final log
-  ~/project-l-work/logs/updater-state-project-tests-final.log. Validator/diff PASS.
-  Evidence reports/verified/2026-10-31-updater-state.json.
-- No source/dependency fetch/sync/build/download started; default156.48 unchanged.
-  Singleton marker not overwritten. Current app86629 owned gpc-176 profile GPCoff;
-  fixture87856 serves53449. Check actual processes on resume; don't duplicate.
-- Uncommitted: shared recovery module, updater/port integration, focused tests,
-  UPDATES and status (including prior finalhandoff edit). No private data/logs.
-- Next finish tests/validator/diff/security/remote audit and commit/push state
-  checkpoint. Then explicit reviewed candidate selection and verified-predecessor
-  transition support, preserving156.48 state/output/baseline before any156.80 sync.
-  Candidate/tag/SDK/security/resource assessment remains in31October report.
-- No signing/visibility/license/release/pin change. Security applicability,
-  broader native qualifications and remainingmaster remain open.
+- State checkpoint87066da PUSH CONFIRMED, private feature branch unchanged.
+  New selection/preparation/acquisition tooling is being qualified before push.
+- Existing default candidate156.48 and active155 pin unchanged. Reviewed156.80
+  config is separate, exact officialSHAfb096c0011f9d50f0a264a9376420cdea9c421e3.
+  --candidate-version is explicit; no automatic highest-version selection.
+- prepare-update validates compiled177 port/source/baseline/patches and records
+  predecessor hashes. Fetch/sync require prepared recovery and recheck source,
+  activepin, artifacts, idle output, tag, SDK and disk. Fetch uses official URL,
+  exact tag/no-force, no checkout/dependency sync. Global lock remains shared.
+- Actual testapp86629 quit normally via native menu; profile/output preserved.
+  Actual156.80 preparation PASS: only versioned recovery record created (0600).
+  Legacy marker, old compiledrecord, defaultconfig and sourceHEAD unchanged.
+  Repeated preparation + preserved-port inspect PASS; three state/record hashes
+  unchanged, no source branch/ref/output created. New inspector shows prepared.
+- Full211 tests PASS10.356s including final compiledrecord guards. Final log
+  engine-transition-project-tests-verified.log. Evidence
+  reports/verified/2026-10-31-engine-transition-tooling.json.
+  Validator/diff PASS. No native rebuild, repeatGPC or new browser launch.
+- App is quit; fixture87856 still serves53449. No source sync/download/build active.
+  Local record .project-l-engine-update-156.0.8078.80.json outsideGit. Logs
+  ~/project-l-work/logs/engine-156-80-prepare.log, -prepare-repeat.log,
+  -inspect.log and engine-156-48-after-preparation-inspect.log.
+- Uncommitted: explicit candidate config, tool selection/preparation/fetch guards,
+  tests, UPDATES and status. No profiles/credentials/buildoutputs/localstate staged.
+- Next finish final suite/evidence/audit, commit/push tooling. Then recheck budget
+  and run exact guarded fetch for156.80; inspect actual result before sync/build.
+  Keep177 recoverable. No pin/license/visibility/signing/release change.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

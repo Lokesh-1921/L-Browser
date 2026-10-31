@@ -570,3 +570,13 @@ Update draft, preserved it on Cancel, and discarded it without saving. Existing
 tabs retained; nothing ran. [Evidence](../reports/verified/2026-10-31-native-chain-missing-target.json).
 Keyboard focus and explicit retarget/save remain open; this is not a general
 keyboard pass or a replay of the earlier actual deleted-space runner test.
+
+### MAINT-STATE-01 — candidate recovery/staging tooling31October
+
+Candidate-scoped records preserve the read-only legacy checkpoint. Explicit reviewed
+selection, compiled predecessor validation, owner-only preparation and exact official
+tag acquisition guards are implemented. Full211 tooling tests and actual no-switch
+preparation/idempotent/old-port inspection passed.
+[Evidence](../reports/verified/2026-10-31-engine-transition-tooling.json).
+No new Chromium source sync/build or application updater is implied; clean baseline,
+port and runtime acceptance remain required. Active pin/defaultcandidate unchanged.

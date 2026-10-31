@@ -48,10 +48,42 @@ marker and compiled product record and no new state file. Temporary-workspace te
 cover coexistence, first-write migration, identity conflicts and interrupted writes.
 No candidate was switched or source/dependency sync started by this change.
 
-Next, add an explicit reviewed-candidate selector and validate the existing verified
-candidate product as a predecessor before a new baseline transition. Preserve
-baseline associations and artifacts. Do not overwrite the legacy marker or change
-the default candidate to evade a refusal. Current launch remains:
+Explicit reviewed candidates live under `config/engine-candidates/VERSION.json`.
+Both tools accept `--candidate-version`; omitting it retains156.48. The selector
+checks exact version/filename/commit/platform/schema and does not download or
+promote anything. An unknown or unreviewed version refuses rather than guessing.
+
+A new transition can be prepared from a captured, compiled port:
+
+```sh
+python3 scripts/engine_port.py prepare-update --candidate-version 156.0.8078.80 --from-candidate-version 156.0.8078.48
+python3 scripts/engine_update.py inspect --candidate-version 156.0.8078.80
+```
+
+Preparation validates the existing baseline association, ordered patches, exact
+source branch, compiled record/executable, SDK, free space and idle output. It
+creates only the target's recovery record. It does not switch source or fetch.
+Repeating matching preparation is a byte-preserving no-op; conflicts refuse.
+Before checkout, sync rechecks predecessor record/series/executable hashes, source
+branch and exact fetched tag. Keep all existing baseline associations and artifacts.
+
+After reviewing current storage/network/build budgets, the guarded acquisition
+step is:
+
+```sh
+python3 scripts/engine_update.py fetch --candidate-version 156.0.8078.80 --allow-downloads
+```
+
+It uses the shared operation lock, requires prepared recovery, checks the active
+pin/predecessor/disk/SDK and fetches only the exact tag from official Chromium.
+It does not check out source or run dependency sync. An existing matching tag
+avoids another download; a different tag is never force-replaced. Network failure
+or commit mismatch preserves recovery/source for inspection. Further guarded sync
+and clean-baseline build remain separate steps and require `--allow-downloads`.
+A product port still requires a newly built and observed clean baseline.
+
+Do not overwrite legacy state or change the default candidate to evade a refusal.
+Current preserved156.48 launch remains:
 `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`
 only if that test app is absent.
 

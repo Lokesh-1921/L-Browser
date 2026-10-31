@@ -25,14 +25,33 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE = recovery.LEGACY_STATE
 
 
-def candidate():
-    data = json.loads((ROOT / 'config/engine-update-candidate.json').read_text())
-    if (type(data.get('schema_version')) is not int or data.get('schema_version') != 1 or data.get('status') != 'assessment_only_not_active_lock' or
+def read_candidate(path):
+    if path.resolve() != path or path.is_symlink():
+        raise ValueError('Reviewed candidate config symlink refused')
+    data = recovery.read_json(path)
+    if (not isinstance(data, dict) or type(data.get('schema_version')) is not int or
+            data.get('schema_version') != 1 or
+            data.get('status') != 'assessment_only_not_active_lock' or
             (data.get('target_os'), data.get('target_cpu')) != ('mac', 'arm64') or
-            not re.fullmatch(r'[0-9]{1,6}(?:\.[0-9]{1,6}){3}', data.get('chromium_version', '')) or
-            not re.fullmatch(r'[a-f0-9]{40}', data.get('chromium_commit', '')) or
-            not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}', data.get('official_sdk', ''))):
+            not recovery.valid_text(data.get('chromium_version'),
+                                    r'[0-9]{1,6}(?:\.[0-9]{1,6}){3}') or
+            not recovery.valid_text(data.get('chromium_commit'), r'[a-f0-9]{40}') or
+            not recovery.valid_text(data.get('official_sdk'),
+                                    r'[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}')):
         raise ValueError('Invalid reviewed candidate')
+    return data
+
+
+def candidate(version=None):
+    if version is not None and not recovery.valid_text(
+            version, r'[0-9]{1,6}(?:\.[0-9]{1,6}){3}'):
+        raise ValueError('Candidate version must be an exact reviewed four-part version')
+    default = read_candidate(ROOT / 'config/engine-update-candidate.json')
+    if version is None or version == default['chromium_version']:
+        return default
+    data = read_candidate(ROOT / 'config/engine-candidates' / (version + '.json'))
+    if data['chromium_version'] != version:
+        raise ValueError('Reviewed candidate version does not match its filename')
     return data
 
 
@@ -114,6 +133,63 @@ def require_downloads(approved):
         raise ValueError('Use --allow-downloads only after reviewing storage/network/build budgets in docs/UPDATES.md')
 
 
+def verify_predecessor(work, state):
+    prior = state.get('prior_candidate')
+    if prior is None:
+        return  # Original active-pin transition keeps its existing validation.
+    output = work / 'chromium/src/out' / ('UpstreamArm64-' + prior['version'])
+    config = product.product_config()
+    executable = output / config['mac_app_name'] / 'Contents/MacOS' / config['display_name']
+    files = [(output / 'project-l-candidate-product-build.json', 'product_record_sha256'),
+             (ROOT / 'patches' / ('engine-' + prior['version']) / 'series.json', 'series_sha256'),
+             (executable, 'executable_sha256')]
+    for path, key in files:
+        if path.resolve() != path or browser.sha256_file(path) != prior[key]:
+            raise ValueError('Predecessor artifact changed; preserve source and recovery state')
+    processes = subprocess.check_output(['ps', '-axo', 'command='], text=True)
+    if any(line.startswith(str(output) + os.sep) for line in processes.splitlines()):
+        raise ValueError('Predecessor app is running; quit it normally before source transition')
+
+
+def fetch(work, data, approved):
+    """Fetch only the reviewed official tag; never change the working checkout."""
+    require_downloads(approved)
+    report = browser.guard(work, 'build')
+    if shutil.disk_usage(work).free < 120 * 1024**3:
+        raise ValueError('Update planning needs120GiB free before source acquisition')
+    check_candidate_sdk(report, data)
+    state = read_state(work, data)
+    if state['stage'] != 'prepared':
+        raise ValueError('Fetch requires a prepared recovery checkpoint')
+    if state['prior_lock_commit'] != browser.lock()['chromium_commit']:
+        raise ValueError('Active lock advanced; preserve recovery before acquisition')
+    src = work / 'chromium/src'
+    def source_identity():
+        return (browser.run(['git', 'rev-parse', 'HEAD'], src, capture=True).strip(),
+                browser.run(['git', 'branch', '--show-current'], src, capture=True).strip(),
+                browser.sha256_file(work / 'chromium/.gclient'))
+    before = source_identity()
+    if before != (state['prior_native_head'], state['prior_native_branch'], state['gclient_sha256']):
+        raise ValueError('Prepared predecessor source changed; preserve checkpoint')
+    if browser.run(['git', 'status', '--porcelain'], src, capture=True).strip():
+        raise ValueError('Source changed; preserve local work before acquisition')
+    verify_predecessor(work, state)
+    ref = 'refs/tags/' + data['chromium_version']
+    local = subprocess.run(['git', 'rev-parse', '--verify', ref + '^{commit}'],
+                           cwd=src, capture_output=True, text=True)
+    if local.returncode == 0:
+        if local.stdout.strip() != data['chromium_commit']:
+            raise ValueError('Existing tag differs from reviewed candidate; no ref replaced')
+        print('Reviewed tag is already present; no download needed.')
+        return
+    browser.run(['git', 'fetch', '--no-tags', '--depth=1',
+                 'https://chromium.googlesource.com/chromium/src.git', ref + ':' + ref], src)
+    resolved = browser.run(['git', 'rev-parse', '--verify', ref + '^{commit}'], src, capture=True).strip()
+    if resolved != data['chromium_commit'] or source_identity() != before:
+        raise ValueError('Acquired tag/source identity differs; preserve and inspect')
+    print('Reviewed official tag acquired and verified. Source branch, checkout, recovery state and active pin unchanged.')
+
+
 def sync(work, data, approved):
     require_downloads(approved)
     report = browser.guard(work, 'build')
@@ -156,6 +232,15 @@ def sync(work, data, approved):
     if state['stage'] == 'prepared':
         head = browser.run(['git', 'rev-parse', 'HEAD'], src, capture=True).strip()
         if head == state['prior_native_head']:
+            branch = browser.run(['git', 'branch', '--show-current'], src, capture=True).strip()
+            if branch != state['prior_native_branch']:
+                raise ValueError('Predecessor branch changed; preserve source and checkpoint')
+            verify_predecessor(work, state)
+            resolved = browser.run(['git', 'rev-parse', '--verify',
+                                    'refs/tags/' + data['chromium_version'] + '^{commit}'],
+                                   src, capture=True).strip()
+            if resolved != data['chromium_commit']:
+                raise ValueError('Fetched tag differs from reviewed candidate; preserve checkpoint')
             if browser.run(['git', 'status', '--porcelain'], src, capture=True).strip():
                 raise ValueError('Working source changed after checkpoint; preserve it')
             browser.run(['git', 'switch', '-c', state['branch'], state['candidate_commit']], src)
@@ -306,8 +391,9 @@ def launch(work, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['inspect', 'sync', 'build', 'launch'])
+    parser.add_argument('action', choices=['inspect', 'fetch', 'sync', 'build', 'launch'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
+    parser.add_argument('--candidate-version', help='Explicit reviewed candidate version; default stays unchanged')
     parser.add_argument('--allow-downloads', action='store_true')
     parser.add_argument('--wait-for-sync', action='store_true',
                         help='Build only: wait for the current guarded sync lock, then revalidate state; never bypass a failed sync')
@@ -317,7 +403,7 @@ def main():
             raise ValueError('Candidate baseline requires native macOS arm64')
         if args.wait_for_sync and args.action != 'build':
             raise ValueError('--wait-for-sync applies only to the dependent baseline build')
-        work, data = args.work.expanduser().resolve(), candidate()
+        work, data = args.work.expanduser().resolve(), candidate(args.candidate_version)
         if args.action == 'inspect':
             print(json.dumps({'candidate': data, 'state': read_state(work, data, required=False), 'candidate_state_path': str(recovery.state_path(work, data)), 'legacy_state_read_only': True}, indent=2))
         else:
@@ -326,7 +412,7 @@ def main():
                 if args.action == 'launch':
                     launch(work, data)
                 else:
-                    (sync if args.action == 'sync' else build)(work, data, args.allow_downloads)
+                    {'fetch': fetch, 'sync': sync, 'build': build}[args.action](work, data, args.allow_downloads)
         return 0
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print('STOP: ' + str(error) + '. Preserve source/output and inspect the update state/log before resuming.', file=sys.stderr)

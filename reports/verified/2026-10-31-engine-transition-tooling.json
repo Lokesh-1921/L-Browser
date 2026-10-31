@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-31",
+  "scope": "Manual engine staging/acquisition tooling, not application updater or new Chromium build",
+  "target_candidate": "156.0.8078.80",
+  "predecessor_candidate": "156.0.8078.48",
+  "default_candidate_changed": false,
+  "active_pin_changed": false,
+  "automated": {
+    "full_project_tests": 211,
+    "elapsed_seconds": 10.356,
+    "result": "PASS",
+    "project_validator": "PASS",
+    "diff_check": "PASS"
+  },
+  "coverage": [
+    "Explicit reviewed config selection; unknown/unsafe versions and mismatched metadata refuse.",
+    "Separate prepared state includes compiled predecessor record/series/executable hashes.",
+    "Wrong branch, changed artifacts, active app, unknown target branch/output and tag mismatch refuse before checkout.",
+    "Matching preparation is byte-preserving; prior checkpoint identity immutable.",
+    "Exact official tag acquisition never force-replaces existing different tag or changes checkout.",
+    "Injected acquisition failure or incorrect returned commit preserves recovery without source switch.",
+    "Corrupt/symlink compiled records refuse before binary checks."
+  ],
+  "actual_workspace": [
+    "Owned synthetic app quit normally; no regular profile touched.",
+    "Preparation created only owner-only versioned156.80 recovery record.",
+    "Legacy156.48 marker, compiled177 record, default config and native HEAD unchanged.",
+    "Repeated preparation and preserved156.48 port inspect succeeded without changing three record hashes.",
+    "Target inspect reports prepared; no target baseline or port acceptance claimed."
+  ],
+  "acquisition_at_checkpoint": "Not performed yet; guarded command ready after budget review.",
+  "remaining": [
+    "Acquire reviewed tag and verify real result before dependency sync.",
+    "Guarded sync and unmodified clean baseline build/launch before product patches.",
+    "Security applicability, port/runtime/release gates remain open."
+  ]
+}

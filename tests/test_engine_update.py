@@ -34,7 +34,7 @@ class EngineUpdateSafetyTests(unittest.TestCase):
 
     def test_download_decision_required_before_inspection_or_mutation(self):
         with patch.object(update.browser, 'guard') as guard:
-            for action in [update.sync, update.build]:
+            for action in [update.fetch, update.sync, update.build]:
                 with self.subTest(action=action.__name__), self.assertRaisesRegex(ValueError, 'allow-downloads'):
                     action(self.work, self.data, False)
             guard.assert_not_called()
@@ -44,7 +44,7 @@ class EngineUpdateSafetyTests(unittest.TestCase):
         class Usage:
             free = 0
         with patch.object(update.browser, 'guard'), patch.object(update.shutil, 'disk_usage', return_value=Usage()), patch.object(update.browser, 'run') as run:
-            for action in [update.sync, update.build]:
+            for action in [update.fetch, update.sync, update.build]:
                 with self.subTest(action=action.__name__), self.assertRaisesRegex(ValueError, 'GiB free'):
                     action(self.work, self.data, True)
             run.assert_not_called()

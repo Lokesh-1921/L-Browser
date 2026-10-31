@@ -11,7 +11,7 @@ import tempfile
 LEGACY_STATE = '.project-l-engine-update.json'
 IDENTITY_FIELDS = ('schema_version', 'candidate_commit', 'candidate_version',
                    'branch', 'output', 'prior_native_head', 'prior_native_branch',
-                   'prior_lock_commit', 'gclient_sha256')
+                   'prior_lock_commit', 'gclient_sha256', 'prior_candidate')
 STAGES = ('prepared', 'source_selected', 'synced_no_hooks', 'building', 'built')
 MAX_BYTES = 64 * 1024
 
@@ -46,6 +46,18 @@ def validate_state(state, data):
             not isinstance(state.get('prior_native_branch'), str) or
             not state['prior_native_branch'] or state.get('stage') not in STAGES):
         raise ValueError('Missing recovery checkpoint')
+    prior = state.get('prior_candidate')
+    if prior is not None:
+        if (not isinstance(prior, dict) or
+                set(prior) != {'version', 'commit', 'product_record_sha256',
+                               'series_sha256', 'executable_sha256'} or
+                not valid_text(prior.get('version'), r'[0-9]{1,6}(?:\.[0-9]{1,6}){3}') or
+                prior['version'] == data['chromium_version'] or
+                not valid_text(prior.get('commit'), r'[a-f0-9]{40}') or
+                any(not valid_text(prior.get(k), r'[a-f0-9]{64}') for k in
+                    ('product_record_sha256', 'series_sha256', 'executable_sha256')) or
+                state['prior_native_branch'] != 'codex/l-browser-port-' + prior['version']):
+            raise ValueError('Invalid predecessor candidate checkpoint; preserve it')
     return state
 
 
@@ -85,7 +97,7 @@ def read_state(work, data, required=True):
         validate_state(legacy, identity(legacy))
         if legacy['candidate_version'] == data['chromium_version']:
             validate_state(legacy, data)
-            if current is not None and any(current[k] != legacy[k] for k in IDENTITY_FIELDS):
+            if current is not None and any(current.get(k) != legacy.get(k) for k in IDENTITY_FIELDS):
                 raise ValueError('Conflicting recovery checkpoints; preserve both records')
             if current is None:
                 current = legacy
@@ -98,7 +110,7 @@ def write_state(work, state):
     data = identity(state)
     validate_state(state, data)
     old = read_state(work, data, required=False)
-    if old is not None and any(old[k] != state[k] for k in IDENTITY_FIELDS):
+    if old is not None and any(old.get(k) != state.get(k) for k in IDENTITY_FIELDS):
         raise ValueError('Recovery checkpoint identity changed; preserve existing record')
     destination = state_path(work, data)
     raw = (json.dumps(state, indent=2) + '\n').encode()
