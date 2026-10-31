@@ -87,6 +87,22 @@ Current preserved156.48 launch remains:
 `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`
 only if that test app is absent.
 
+### 156.80 clean baseline —31 October
+
+[Build and bounded runtime evidence](../reports/verified/2026-10-31-engine-156-80-baseline.json)
+records the successful unmodified arm64 build and owned-profile launch. Actual
+HTTPS/secure site info, version/profile, tab restore, private browsing and GPU/site
+isolation diagnostics passed in the recorded scope. The macOS sandbox route is
+unavailable and the revision field is zero-filled; neither is treated as positive
+provenance. Git/source/build hashes establish the exact revision separately.
+
+The new port's baseline association is captured under
+`patches/engine-156.0.8078.80/baseline.json`. Preserve a complete clean output
+checkpoint before applying patches. Broader runtime/security/release gates remain
+open; this is permission to proceed with the native port, not a release claim.
+Old output cleanup is authorized only after the new branded L Browser works,
+while preserving profiles, credentials, source, patches and required evidence.
+
 ### 156.80 staging —31 October
 
 [Actual acquisition/sync/patch assessment](../reports/verified/2026-10-31-engine-156-80-staging.json)

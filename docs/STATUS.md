@@ -5,49 +5,34 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — safe recovery pushed; 156.80 baseline compiling
+## Live handoff —156.80 clean baseline verified; native port next
 
-- Root `69dd5cd` pushed; prior recovery checkpoint `87066da`. Private feature
-  branch, license, active 155 lock and default 156.48 candidate unchanged.
-  All 211 tooling tests passed in 10.356s; project validator and diff checks pass.
-- Real preparation, repeat preparation and preserved-port inspection passed.
-  Legacy state, prior compiled record, default config and native HEAD stayed
-  unchanged. A separate owner-only 156.80 recovery record stores predecessor
-  hashes. No recovery marker, output or profile was overwritten or deleted.
-- Guarded exact-tag fetch and dependency sync passed for
-  `fb096c0011f9d50f0a264a9376420cdea9c421e3`. Current native branch:
-  `codex/engine-baseline-156.0.8078.80`. Tracked source/dependencies were clean
-  after sync. No product patches are applied to this working checkout.
-- Preserved 156.48 port branch remains at `efb0024d87`; its compiled record,
-  patch series and executable match preparation hashes. All 177 patches are
-  captured and pushed. Profile data is untouched.
-- Exact-revision Mac/Arm instructions were read from fetched Git objects. Native
-  arm64/APFS is supported. Official SDK is 26.5; installed 27.2 still needs actual
-  build verification. No Rosetta or security bypass was introduced.
-- Isolated-index patch assessment passed 177/177 with no working-tree changes.
-  Prospective tree: `f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91`. This is not a
-  product-port build or runtime pass.
-- Sync PID 95488 completed. Exactly one detached baseline build is active:
-  supervisor 96769, siso 98567, two jobs. State is `building`. Last observation:
-  1,226 steps at about one minute, with a dynamic graph around 85,187 tasks.
-  No baseline completion/launch is claimed. Last free-space check: 149 GiB.
-- Logs under `~/project-l-work/logs/`: `engine-156-80-fetch.log`,
-  `engine-156-80-sync.log`, `engine-156-80-baseline-build.log`, and
-  `engine-156-80-patch-assessment.json`. Sanitized staging evidence is in
-  `reports/verified/2026-10-31-engine-156-80-staging.json`.
-- The test app quit normally before preparation; no browser is running.
-  Fixture PID 87856 remains on 127.0.0.1:53449. Do not launch the preserved
-  default through a guard expecting the current source, edit this source, repeat
-  setup, or start another sync/build while the baseline build runs.
-- Next: inspect PIDs 96769/98567 and the baseline log. After actual success,
-  verify source/version/arm64/build provenance, then run:
-  `python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80`.
-  Observe isolated clean-baseline browsing/security before applying product patches.
-  Then capture the new port and baseline association. Remaining master work and
-  security/signing/release gates stay open.
-- Uncommitted: staging evidence, UPDATES and this status. Audit and push the
-  verified acquisition/sync checkpoint, leaving the build running. No private
-  data, logs, dependency checkout or compiled artifact is included.
+- Rootbee07bf latest pushed; existing local status edits retained. Clean156.80
+  build PASS56,893steps/6h47m05s, arm64, reviewedSHAfb096c0011f9d50f0a264a9376420cdea9c421e3.
+  No build/sync active. SDK27.2 now has bounded actual compilation evidence.
+- Owned baseline75319 rendered HTTPS, secure siteinfo, actual156.80 arm64/version/
+  isolated profile. Tabs close/reopen and private HTTPS browsing passed. GPU:
+  Sandboxedtrue/MetalM4; site isolation: SitePerProcess. Diagnostics not fullaudit.
+  chrome://sandbox unavailable onMac, not countedpass. UI revisionzeros retained
+  as known build-info limitation; Git/build hashes provide separate provenance.
+- Initial binding duringdyld startup opened extra defaultinstance75325. Requested
+  normalQuit; both waitedKeychain. User completedlocalprompt; extra exited. All
+  qualification used confirmed owned75319. No personal browsing data inspected.
+  Owned baseline then quitnormally; process exit confirmed. No browser running.
+- New report reports/verified/2026-10-31-engine-156-80-baseline.json accepts only
+  bounded basic gate. Separate baseline association in patches/engine-156.0.8078.80.
+  Full output checkpoint preserved via macOS cp-cR; archived executable hash
+  verified against baseline. No old output/data deletion. User authorizes old
+  output cleanup ONLY after new L Browser works; preserve all profiles/credentials.
+- Next checkpoint baseline evidence/push, then port177 captured patches on new
+  codex/l-browser-port-156.0.8078.80 branch. Never overwrite existing branches or
+  reset failures; preserve any interrupted am/index. Capture per-commit patches/
+  hashes/trees in newseries; buildnewproduct withtwojobs and verify actualapp.
+- Current defaultcandidate/active155 lock unchanged; use explicit --candidate-version
+  156.0.8078.80. Old156.48 port/output/profile and new clean checkpoint preserved.
+  Build/launch logs ~/project-l-work/logs/engine-156-80-baseline-*; local screenshot
+  reports/local/engine-156-80-baseline/private-https.png ignored. Broader master/
+  security/compatibility/signing/release gates remain open.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 
@@ -2148,3 +2133,48 @@ Existing candidate launch, only if app is absent:
 Do not repeat GPC build/qualification merely on resume. Open qualifications include
 DevTools override/reset, sharedworkers/redirects/crash/restarts, native C++ suites,
 command keyboard focus/retarget-save, wider accessibility and remainingmaster.
+
+### Resume checkpoint — reviewed 156.80 clean build active
+
+Branch `codex/l-browser-native-redesign`, confirmed push `bee07bf` (preceded by
+`69dd5cd`, `87066da`). Acquisition, sync and dry patch assessment are checkpointed.
+Only this final handoff update is uncommitted. No native product port is applied
+to156.80; source branch is `codex/engine-baseline-156.0.8078.80`. Prior177 remains
+on `codex/l-browser-port-156.0.8078.48`, with its output/profile/recovery preserved.
+
+One detached baseline build: supervisor96769 → siso98567, two jobs. Last observed
+4,592/~84,120 tasks after5m03s, no completion result. Fixture87856 remains53449;
+no browser or sync process active. Do not edit/switch source or start a duplicate.
+
+First action:
+```sh
+ps -p 96769,98567 -o pid,etime,command
+tail -n 30 "$HOME/project-l-work/logs/engine-156-80-baseline-build.log"
+python3 scripts/engine_update.py inspect --candidate-version 156.0.8078.80
+```
+If running, monitor. If stopped, inspect actual final result and build provenance;
+repair only a real failure. After success, launch the isolated clean baseline with
+`python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80` and
+verify actual rendering/version/profile/security before any product patching.
+Then capture a new177-patch port and baseline association; do not reuse old report
+as new acceptance. The dry index assessment succeeded but is not runtime proof.
+
+Logs are under `~/project-l-work/logs/engine-156-80-*`; local versioned recovery
+record is `.project-l-engine-update-156.0.8078.80.json`. No current failure or user
+decision pending; native continuation is waiting for the clean build. Fullmaster,
+security applicability, compatibility/accessibility, signing/updater and release
+gates remain open. No publication, visibility or license change.
+
+### Build status check —31 October, same 156.80 process retained
+
+Existing supervisor96769/siso98567 are still active with two jobs; no duplicate
+started. Last log observation7,293 tasks at9m53s of compilation, dynamic graph
+~83,632. Recovery state remainsbuilding; no completed-baseline provenance record
+exists yet. No launch, runtime acceptance or product port attempted. No new
+verified milestone or push in this check; latest confirmed root pushbee07bf.
+
+Continue monitoring `~/project-l-work/logs/engine-156-80-baseline-build.log`.
+After actual completion, verify the final result and matching build record before
+`python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80`.
+Do not switch/edit source or apply product patches while this build is running.
+Existing local status edits remain preserved; no native/source/data changes made.
