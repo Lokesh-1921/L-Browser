@@ -72,7 +72,7 @@ def require_output_idle(output):
 
 
 def context(work, data):
-    state = engine_update.validate_state(json.loads((work / engine_update.STATE).read_text()), data)
+    state = engine_update.read_state(work, data)
     if state['stage'] != 'built':
         raise ValueError('Complete the clean candidate build first')
     pins = browser.lock()

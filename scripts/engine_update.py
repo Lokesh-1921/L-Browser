@@ -18,10 +18,11 @@ import tempfile
 import browser
 from check_checkout_clean import workspace_git_paths
 import product
+import engine_update_state as recovery
 from preflight import version_tuple
 
 ROOT = Path(__file__).resolve().parents[1]
-STATE = '.project-l-engine-update.json'
+STATE = recovery.LEGACY_STATE
 
 
 def candidate():
@@ -36,11 +37,11 @@ def candidate():
 
 
 def write_state(work, state):
-    with tempfile.NamedTemporaryFile(mode='w', dir=work, prefix=STATE + '.', delete=False) as stream:
-        temporary = Path(stream.name)
-        json.dump(state, stream, indent=2); stream.write('\n')
-        stream.flush(); os.fsync(stream.fileno())
-    temporary.replace(work / STATE)
+    return recovery.write_state(work, state)
+
+
+def read_state(work, data, required=True):
+    return recovery.read_state(work, data, required)
 
 
 @contextmanager
@@ -58,21 +59,7 @@ def operation_lock(work, wait=False):
 
 
 def validate_state(state, data):
-    expected = {'schema_version': 1, 'candidate_commit': data['chromium_commit'],
-                'candidate_version': data['chromium_version'],
-                'branch': 'codex/engine-baseline-' + data['chromium_version'],
-                'output': 'out/UpstreamArm64-' + data['chromium_version']}
-    if (not isinstance(state, dict) or type(state.get('schema_version')) is not int or
-            any(state.get(k) != v for k, v in expected.items())):
-        raise ValueError('Existing update state belongs to another candidate; preserve it')
-    if (not re.fullmatch(r'[a-f0-9]{40}', state.get('prior_native_head', '')) or
-            not isinstance(state.get('prior_native_branch'), str) or
-            not state.get('prior_native_branch') or
-            not re.fullmatch(r'[a-f0-9]{40}', state.get('prior_lock_commit', '')) or
-            not re.fullmatch(r'[a-f0-9]{64}', state.get('gclient_sha256', '')) or
-            state.get('stage') not in ('prepared', 'source_selected', 'synced_no_hooks', 'building', 'built')):
-        raise ValueError('Missing recovery checkpoint')
-    return state
+    return recovery.validate_state(state, data)
 
 
 def selected_source(work, state, allow_revision_changes=False):
@@ -136,9 +123,9 @@ def sync(work, data, approved):
     pins, env = browser.lock(), browser.environment(work)
     browser.validate_tools(work, pins, env)
     browser.workspace_state(work, pins)
-    marker = work / STATE
+    state = read_state(work, data, required=False)
     src = work / 'chromium/src'
-    if not marker.exists():
+    if state is None:
         # This validates every existing product tree and pin before switching.
         product.validate_downstream(work, pins, product.product_config(), env)
         clean_dependencies(work, src, env)
@@ -164,7 +151,6 @@ def sync(work, data, approved):
         # Record recovery before changing checkout; never rewrite the active marker.
         write_state(work, state)
     else:
-        state = validate_state(json.loads(marker.read_text()), data)
         if state['prior_lock_commit'] != pins['chromium_commit']:
             raise ValueError('Active lock advanced since this update was prepared; preserve state')
     if state['stage'] == 'prepared':
@@ -191,7 +177,7 @@ def build(work, data, approved):
     if shutil.disk_usage(work).free < 100 * 1024**3:
         raise ValueError('Candidate build planning policy needs100GiB free including headroom')
     check_candidate_sdk(report, data)
-    state = validate_state(json.loads((work / STATE).read_text()), data)
+    state = read_state(work, data)
     if state['stage'] not in ('synced_no_hooks', 'building', 'built'):
         raise ValueError('Finish the guarded candidate sync before building')
     env, pins = browser.environment(work), browser.lock()
@@ -294,7 +280,7 @@ def candidate_profile(work, data):
 
 
 def launch(work, data):
-    state = validate_state(json.loads((work / STATE).read_text()), data)
+    state = read_state(work, data)
     executable = candidate_executable(work, data, state)
     processes = subprocess.check_output(['ps', '-axo', 'command='], text=True)
     if any(line == str(executable) or line.startswith(str(executable) + ' ') for line in processes.splitlines()):
@@ -333,7 +319,7 @@ def main():
             raise ValueError('--wait-for-sync applies only to the dependent baseline build')
         work, data = args.work.expanduser().resolve(), candidate()
         if args.action == 'inspect':
-            print(json.dumps({'candidate': data, 'state': json.loads((work / STATE).read_text()) if (work / STATE).exists() else None}, indent=2))
+            print(json.dumps({'candidate': data, 'state': read_state(work, data, required=False), 'candidate_state_path': str(recovery.state_path(work, data)), 'legacy_state_read_only': True}, indent=2))
         else:
             with operation_lock(work, wait=args.wait_for_sync):
                 require_idle(work)

@@ -5,40 +5,33 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — GPC177 pushed; cross-site and composer qualification continued
+## Live handoff — candidate-scoped updater state implemented; checkpoint checks
 
-- Root19dfe2e cross-site/composer checkpoint pushed normally (GPC0f419cb prior); private feature branch
-  unchanged. Native177 efb0024d87 clean/captured, build17steps/37.74s, exactreplay
-  ede7ab993d2dd4e1726ca746772adeb06cb37889. No build/download active.
-- Actual normal/private GPC on/off/live/saved-on restart results documented in
-  reports/verified/2026-10-31-native-gpc.json. Failed176 observations preserved.
-  Native C++ testcases added but not run. Repeated developmentKeychain prompts
-  remain unresolved; user handled locally. No security bypass or ordinary profile.
-- Continued without rebuild: native composer missing-target draft locked Update,
-  preserved Cancel and discarded unsaved draft on reopen. No tabs opened or chains
-  saved. Keyboard automation hit underlying settingscontrol; no keyboardpass and
-  testprofile GPC restoredoff. Evidence native-chain-missing-target report.
-- Original fixture extended to localhost cross-site child of127.0.0.1, exact origin/
-  parent/source checks and CSP singlelocalhostport. HTTP/3Node tests pass. Actual
-  normal off/liveon/reloadon/liveoff and privateon results pass; screenshots
-  inspected locally. Evidence native-gpc-cross-site report. No native patch edit.
-- Old fixture83980 stopped only after owned-command verification; updatedfixture
-  PID87856 serves53449, log ~/project-l-work/logs/gpc-177-cross-site-fixture.log.
-  App86629 still exactowned gpc-176 profile; two tabs, GPCoff, privatewindowsclosed.
--31October security review verified official156.80 tag/SDK/advisory:21 fixes,
-  critical MediaStream CVE-2026-76024. Applicability unresolved, release blocked.
-  Candidate assessment in reports/verified/2026-10-31-engine-security-review.json.
-  Next extend guarded multi-candidate recovery/state support before any new sync;
-  current singleton correctly refuses candidate mismatch. Never overwrite marker
-  or lose156.48 checkpoint. No new source/download/build/pin promotion.
-  Current156.48 is behind observed156.80; active155 not promoted. No source sync
-  or version chosen automatically. Fullmaster/production blocker lists, signed
-  updates, compatibility/a11y and service integrations remain incomplete.
-- Current uncommitted: security review report, UPDATES and this status.
-  Prior nativeGPC177 and cross-site/composer milestones pushed and clean. No profiles/media/logs/credentials/artifacts.
-  Build/launch/replay logs engine-156-gpc-177-* / gpc-177-launch.log retained
-  outsideGit. Launch only if app absent:
-  `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
+- Root6688d3f latest pushed; private feature branch unchanged. Native177 source,
+  captured patches, GPC evidence, app/profile and baseline preserved. No native
+  rebuild or repeat GPC/runtime tests for this tooling-only change.
+- Added engine_update_state.py shared by updater/port. New writes use versioned
+  local records; legacy marker stays read-only. Matching legacy fallback works;
+  conflicts, corruption, unknownschema, wrong commit/recovery identity, symlinks,
+  nonregular files and oversized data refuse. Owner-only atomic/fsynced writes
+  clean temporary files on failure. Shared operation lock remains global.
+-19 focused updater safety tests and21 port safety tests PASS. Real updater and
+  port inspect PASS with byte-identical legacy156.48 marker and compiled177 build
+  record; no versioned state created. Initial full suite failed one stale launch-test filename assertion; repaired
+  assertion.8 focused launch tests and full191 tests PASS10.459s; final log
+  ~/project-l-work/logs/updater-state-project-tests-final.log. Validator/diff PASS.
+  Evidence reports/verified/2026-10-31-updater-state.json.
+- No source/dependency fetch/sync/build/download started; default156.48 unchanged.
+  Singleton marker not overwritten. Current app86629 owned gpc-176 profile GPCoff;
+  fixture87856 serves53449. Check actual processes on resume; don't duplicate.
+- Uncommitted: shared recovery module, updater/port integration, focused tests,
+  UPDATES and status (including prior finalhandoff edit). No private data/logs.
+- Next finish tests/validator/diff/security/remote audit and commit/push state
+  checkpoint. Then explicit reviewed candidate selection and verified-predecessor
+  transition support, preserving156.48 state/output/baseline before any156.80 sync.
+  Candidate/tag/SDK/security/resource assessment remains in31October report.
+- No signing/visibility/license/release/pin change. Security applicability,
+  broader native qualifications and remainingmaster remain open.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 
@@ -2113,3 +2106,29 @@ provenance before the isolated launch/fixture commands in the live handoff. No n
 commit/push this resume: GPC remains unqualified. Latest confirmed push1b39cf5;
 uncommitted native patches175/176/series and GPC docs preserved. No user action
 currently required; build duration is the active verification blocker.
+
+### Final checkpoint —31October GPC and follow-up qualification
+
+Confirmed normal push6688d3f on codex/l-browser-native-redesign (prior19dfe2e
+cross-site/composer,0f419cb GPC). Native177 source and patches clean/captured;
+no build/download/test running. App86629 remains owned gpc-176 profile with
+fixture/settings tabs, GPC restoredOFF; no private window or saved syntheticchain.
+Fixture87856 listens127.0.0.1:53449; log gpc-177-cross-site-fixture.log outsideGit.
+Only this final handoff edit is uncommitted; no private data/artifact included.
+
+Next exact engineering action: read scripts/engine_update.py candidate(),
+write_state(),validate_state(),sync() and tests/test_engine_update.py; add tested,
+versioned candidate recovery/state handling while preserving the existing156.48
+marker/output/baseline association. Current mismatch refusal must remain safe.
+Do not simply change config/engine-update-candidate.json or overwrite its state.
+The reviewed next stable candidate/tag/resources are in
+reports/verified/2026-10-31-engine-security-review.json; source object not fetched.
+After tooling checks, inspect process/disk/budget again before authorized new sync
+and clean-baseline drill. Keep current177 app/output/profile recoverable. No lock
+promotion or public release until security and runtime gates pass.
+
+Existing candidate launch, only if app is absent:
+`python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
+Do not repeat GPC build/qualification merely on resume. Open qualifications include
+DevTools override/reset, sharedworkers/redirects/crash/restarts, native C++ suites,
+command keyboard focus/retarget-save, wider accessibility and remainingmaster.

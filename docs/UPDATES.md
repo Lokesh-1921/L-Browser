@@ -26,6 +26,35 @@ verification failed or the pinned tag does not match. A matching immutable tag
 alone is not a freshness pass. The small release sample is not a vulnerability
 applicability assessment or proof of security. The command never changes the lock.
 
+### Candidate-scoped recovery records
+
+The manual source/build tooling now stores new transitions in
+`.project-l-engine-update-VERSION.json` under the local work directory. The
+legacy `.project-l-engine-update.json` stays byte-for-byte unchanged. A matching
+legacy record is read as a fallback; a later guarded write creates the separate
+version record. Inspect alone never migrates or writes. Both engine_update.py and
+engine_port.py share this reader. This is not an application auto-updater.
+
+State schema remains1. Version, commit, branch, output and prior recovery identity
+are validated. The same version cannot be reused with another commit or prior
+checkpoint. Conflicting, corrupt, unknown-schema, oversized, symlink and nonregular
+records refuse safely. A valid legacy record for a different candidate remains
+untouched; an invalid legacy record is never silently ignored. Writes are owner-only,
+atomic, fsynced, and clean up temporary files after failure. The existing shared
+operation lock still serializes all candidates in the one source checkout.
+
+Real read-only updater/port inspect passed against156.48, with unchanged legacy
+marker and compiled product record and no new state file. Temporary-workspace tests
+cover coexistence, first-write migration, identity conflicts and interrupted writes.
+No candidate was switched or source/dependency sync started by this change.
+
+Next, add an explicit reviewed-candidate selector and validate the existing verified
+candidate product as a predecessor before a new baseline transition. Preserve
+baseline associations and artifacts. Do not overwrite the legacy marker or change
+the default candidate to evade a refusal. Current launch remains:
+`python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`
+only if that test app is absent.
+
 ### Latest review —31 October 2026
 
 [Public advisory/tag/SDK assessment](../reports/verified/2026-10-31-engine-security-review.json)
