@@ -7,7 +7,8 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Live handoff —156.80 native source port verified; product build running
 
-- Root baseline checkpoint f645202 pushed on codex/l-browser-native-redesign.
+- Root source-port checkpoint7b2565a PUSH CONFIRMED on codex/l-browser-native-redesign;
+  baseline checkpoint f645202 retained.
   Clean156.80 basic runtime gate passed; see verified baseline report. All177
   product patches now applied on codex/l-browser-port-156.0.8078.80, native HEAD
   ddd096766d3cf77483cb260e6a6e599a71bc6bb2, clean source tree.
@@ -17,6 +18,7 @@ have compiled and received the bounded runtime checks below. No public release.
   validator PASS. Source replay is not product compilation or runtime evidence.
 - One product build started with two jobs: engine_port.py build --candidate-version
   156.0.8078.80, wrapper PID78120, siso PID79001 (recheck before reuse).
+  Last observation: compilation still advancing, no build result yet.
   Log ~/project-l-work/logs/engine-156-80-product-build.log. Replay log:
   ~/project-l-work/logs/engine-156-80-port-replay.json. Do not start another build.
 - Clean baseline output preserved as UpstreamArm64-156.0.8078.80-CleanCheckpoint,

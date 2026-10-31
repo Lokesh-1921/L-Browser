@@ -5,6 +5,24 @@ qualification. It follows the existing native redesign rather than replacing it.
 Evidence reports in `reports/verified/` describe the build and conditions checked.
 “Verified” below means the listed checks only, not complete compatibility coverage.
 
+## Engine transition overlay —31 October 2026
+
+This overlay preserves the detailed feature evidence below rather than treating an
+engine port as fresh verification of every feature. The clean156.0.8078.80 baseline
+compiled and passed owned-profile basic browsing/security-diagnostic checks. All177
+native patches are now captured against that exact revision; digest verification
+and isolated-index replay pass. The branded156.80 build is running. No product
+runtime result on156.80, active-pin promotion or release readiness is claimed yet.
+See STATUS and the dated baseline/source-port reports for commands and boundaries.
+
+The older §10 snapshot below predates patches167–174: native two-URL split,
+first-step create/select-space actions and draft composer now have bounded156.48
+runtime evidence in NATIVE-REDESIGN and STATUS. Those actions are implemented;
+general command-registry consolidation, broad rebinding and gestures remain open.
+Patches175–177 add opt-in GPC with bounded normal/private signal tests; broader
+DevTools override/reset and worker/redirect matrices remain unqualified. These
+facts do not imply that whole master sections10 or5 are complete.
+
 ## All26 master sections — acceptance snapshot,27 October
 
 This table answers whether each **whole section** is finished. A partial row can
