@@ -11,8 +11,9 @@ This overlay preserves the detailed feature evidence below rather than treating 
 engine port as fresh verification of every feature. The clean156.0.8078.80 baseline
 compiled and passed owned-profile basic browsing/security-diagnostic checks. All177
 native patches are now captured against that exact revision; digest verification
-and isolated-index replay pass. The branded156.80 build is running. No product
-runtime result on156.80, active-pin promotion or release readiness is claimed yet.
+and isolated-index replay pass. The branded156.80 build and bounded owned-profile browsing/Customize/restart/private/
+GPC smoke now pass; see the dated product-smoke report. This does not qualify all
+features below, promote the active pin, or establish release readiness.
 See STATUS and the dated baseline/source-port reports for commands and boundaries.
 
 The older §10 snapshot below predates patches167–174: native two-URL split,
