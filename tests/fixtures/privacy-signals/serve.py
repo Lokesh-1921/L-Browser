@@ -16,20 +16,26 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/echo':
             body = json.dumps({'secGPC': self.headers.get('Sec-GPC')}).encode()
             mime = 'application/json'
-        elif path in ('/', '/frame', '/worker.js', '/sw.js'):
-            name = {'/': 'index.html', '/frame': 'frame.html'}.get(path, path[1:])
+        elif path in ('/', '/frame', '/cross-frame', '/worker.js', '/sw.js'):
+            name = {'/': 'index.html', '/frame': 'frame.html',
+                    '/cross-frame': 'frame.html'}.get(path, path[1:])
             body = Path(__file__).with_name(name).read_bytes()
             mime = 'text/javascript' if path.endswith('.js') else 'text/html'
-            if path in ('/', '/frame'):
+            if path in ('/', '/frame', '/cross-frame'):
                 signal = json.dumps(self.headers.get('Sec-GPC')).replace('<', '\\u003c')
                 body = body.replace(b'NAVIGATION_SIGNAL', signal.encode())
+                parent = json.dumps(f'http://127.0.0.1:{self.server.server_port}')
+                body = body.replace(b'PARENT_ORIGIN', parent.encode())
         else:
             self.send_error(404)
             return
         self.send_response(200)
         self.send_header('Content-Type', mime + '; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self'; frame-src 'self'")
+        self.send_header('Content-Security-Policy',
+                         "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                         "worker-src 'self'; connect-src 'self'; frame-src 'self' "
+                         f"http://localhost:{self.server.server_port}")
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)

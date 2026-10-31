@@ -555,3 +555,18 @@ exact replay matched. Native C++ regression cases added but not run separately.
 [Evidence](../reports/verified/2026-10-31-native-gpc.json). Cross-site/redirect/shared
 workers/DevTools/crash and broader restarts remain unqualified; not anonymity,
 request blocking or guaranteed site honoring. No public release or engine promotion.
+
+### Continued qualification — cross-site GPC and missing-target composer31October
+
+GPC177 now has bounded normal disabled/live-enable/reloaded-enabled/live-disable
+and private-enabled coverage in a localhost child of127.0.0.1. Explicit origins,
+server route whitelist and fresh MessageChannel replies retained; HTTP and3Node
+protocol checks pass. [Evidence](../reports/verified/2026-10-31-native-gpc-cross-site.json).
+No native rebuild; process-assignment/full-isolation, redirects/sharedworkers and
+private-disabled cross-site remain unqualified.
+
+Compatible-chain composer loaded an unsaved missing-reference draft, disabled
+Update draft, preserved it on Cancel, and discarded it without saving. Existing
+tabs retained; nothing ran. [Evidence](../reports/verified/2026-10-31-native-chain-missing-target.json).
+Keyboard focus and explicit retarget/save remain open; this is not a general
+keyboard pass or a replay of the earlier actual deleted-space runner test.

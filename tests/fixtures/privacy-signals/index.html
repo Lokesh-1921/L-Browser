@@ -3,9 +3,12 @@
 <h1>Privacy signal fixture</h1><p>Local only. This checks signals, not whether sites honor them.</p>
 <button id="run">Run privacy signal checks</button><pre id="results">Not run</pre>
 <iframe title="Signal frame" src="/frame"></iframe>
+<iframe id="crossFrame" title="Cross-site signal frame"></iframe>
 <script>
 const navigationSignal = NAVIGATION_SIGNAL;
-const checkFrame = () => new Promise((resolve, reject) => {
+const crossOrigin = `http://localhost:${location.port}`;
+document.querySelector('#crossFrame').src = `${crossOrigin}/cross-frame`;
+const checkFrame = (frame, origin) => new Promise((resolve, reject) => {
  const channel = new MessageChannel();
  const timer = setTimeout(() => {
   channel.port1.close();
@@ -16,7 +19,7 @@ const checkFrame = () => new Promise((resolve, reject) => {
   channel.port1.close();
   resolve(e.data);
  };
- frames[0].postMessage('check', location.origin, [channel.port2]);
+ frame.postMessage('check', origin, [channel.port2]);
 });
 const oneMessage = worker => new Promise((resolve, reject) => { const timer=setTimeout(()=>reject(new Error('Worker timed out')),5000); worker.onmessage=e=>{clearTimeout(timer);resolve(e.data);}; worker.onerror=()=>{clearTimeout(timer);reject(new Error('Worker failed'));};worker.postMessage('check'); });
 document.querySelector('#run').onclick=async()=>{
@@ -25,7 +28,8 @@ document.querySelector('#run').onclick=async()=>{
  let worker;
  try {
   results.fetchHeader=await(await fetch('/echo')).json();
-  results.frame=await checkFrame();
+  results.frame=await checkFrame(frames[0], location.origin);
+  results.crossSiteFrame=await checkFrame(frames[1], crossOrigin);
   worker=new Worker('/worker.js'); results.worker=await oneMessage(worker);
   const reg=await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
   const channel=new MessageChannel();

@@ -5,31 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — GPC177 bounded verification passed; checkpoint preparation
+## Live handoff — GPC177 pushed; cross-site and composer qualification continued
 
-- Actual repaired177 normal/private signal checks passed in owned gpc-176 profile:
-  headers1/APItrue when enabled, absent/false disabled, and live changes without
-  reload for page/frame/dedicatedworker/serviceworker. Reload checked navigation
-  headers. PersistedON survived normal176 quit→177 launch. Defaultoff verified
-  before initial176 toggle. Failed176 observations preserved in evidence.
--177 build17steps/37.74s and exact replay tree
-  ede7ab993d2dd4e1726ca746772adeb06cb37889 pass. Added C++ testcases NOT run;
-  no native-test suite claim. FixtureHTTP/3Node tests/project checks pass.
-- Evidence reports/verified/2026-10-31-native-gpc.json; local screenshots ignored.
-  Cross-site/redirect/sharedworker/DevTools/crash/broader restarts unqualified.
-  Repeated development Keychain prompts unresolved; handled locally by user.
-- App86629 still owned testprofile; native settings selected, GPC restoredOFF.
-  Both privatewindows closed normally. Fixture83980 on127.0.0.1:53449 remains.
-  No builds/downloads active. NativeHEAD177 efb0024d87 clean/captured.
-- Root1b39cf5 latest pushed until current audit/commit. Uncommitted175–177
-  patches/series/GPCdocs/evidence/status; no private data or artifacts staged.
-  Exact next audit stage/sensitive markers/remote, commit/push this qualified
-  milestone, then existing COMMAND-CHAIN-07 missing-target form acceptance check.
-- Launch only if current app absent:
+- Root0f419cb GPC adapter checkpoint pushed normally; private feature branch
+  unchanged. Native177 efb0024d87 clean/captured, build17steps/37.74s, exactreplay
+  ede7ab993d2dd4e1726ca746772adeb06cb37889. No build/download active.
+- Actual normal/private GPC on/off/live/saved-on restart results documented in
+  reports/verified/2026-10-31-native-gpc.json. Failed176 observations preserved.
+  Native C++ testcases added but not run. Repeated developmentKeychain prompts
+  remain unresolved; user handled locally. No security bypass or ordinary profile.
+- Continued without rebuild: native composer missing-target draft locked Update,
+  preserved Cancel and discarded unsaved draft on reopen. No tabs opened or chains
+  saved. Keyboard automation hit underlying settingscontrol; no keyboardpass and
+  testprofile GPC restoredoff. Evidence native-chain-missing-target report.
+- Original fixture extended to localhost cross-site child of127.0.0.1, exact origin/
+  parent/source checks and CSP singlelocalhostport. HTTP/3Node tests pass. Actual
+  normal off/liveon/reloadon/liveoff and privateon results pass; screenshots
+  inspected locally. Evidence native-gpc-cross-site report. No native patch edit.
+- Old fixture83980 stopped only after owned-command verification; updatedfixture
+  PID87856 serves53449, log ~/project-l-work/logs/gpc-177-cross-site-fixture.log.
+  App86629 still exactowned gpc-176 profile; two tabs, GPCoff, privatewindowsclosed.
+- Next audit/commit/push fixture + evidence/status qualification checkpoint; then
+  prioritize current-engine security review before further native expansion.
+  Current156.48 is behind observed156.80; active155 not promoted. No source sync
+  or version chosen automatically. Fullmaster/production blocker lists, signed
+  updates, compatibility/a11y and service integrations remain incomplete.
+- Current uncommitted: cross-site fixture/tests, two sanitized evidence reports,
+  FEATURE-STATUS and this status. No profiles/media/logs/credentials/artifacts.
+  Build/launch/replay logs engine-156-gpc-177-* / gpc-177-launch.log retained
+  outsideGit. Launch only if app absent:
   `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
-  Latest build/launch/replay logs ~/project-l-work/logs/engine-156-gpc-177-* and
-  gpc-177-launch.log. Source/outputs reused, twojobs, no pin/license/visibility/
-  release/signing change. Newer engine security freshness remains a release gate.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

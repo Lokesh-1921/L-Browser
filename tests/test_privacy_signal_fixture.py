@@ -28,7 +28,7 @@ class PrivacyFixtureTests(unittest.TestCase):
             # Header text is untrusted: never allow a literal closing script
             # tag to become executable fixture markup when embedded in HTML.
             hostile = '</script><script>alert(1)</script>'
-            for route in ['/', '/frame']:
+            for route in ['/', '/frame', '/cross-frame']:
                 with urlopen(Request(root + route, headers={'Sec-GPC': hostile})) as response:
                     data = response.read()
                     self.assertNotIn(hostile.encode(), data)
@@ -39,12 +39,15 @@ class PrivacyFixtureTests(unittest.TestCase):
                     urlopen(root + route)
                 self.assertEqual(error.exception.code, 404)
                 error.exception.close()
-            for route in ['/', '/frame', '/worker.js', '/sw.js']:
+            for route in ['/', '/frame', '/cross-frame', '/worker.js', '/sw.js']:
                 with urlopen(root + route) as response:
                     data = response.read()
                     self.assertTrue(data)
                     self.assertEqual(response.headers['Cache-Control'], 'no-store')
                     self.assertNotIn(b'NAVIGATION_SIGNAL', data)
+                    self.assertNotIn(b'PARENT_ORIGIN', data)
+                    self.assertIn(f'http://localhost:{server.server_port}',
+                                  response.headers['Content-Security-Policy'])
         finally:
             server.shutdown()
             server.server_close()

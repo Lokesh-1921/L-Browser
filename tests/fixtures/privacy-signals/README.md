@@ -8,8 +8,7 @@ python3 tests/fixtures/privacy-signals/serve.py --port 53449
 
 Open `http://127.0.0.1:53449/` in an owned disposable browser test profile.
 Click **Run privacy signal checks**. The page reports the real navigation/request
-header and `navigator.globalPrivacyControl` in the page, same-origin frame,
-dedicated worker and service worker. A missing result or timeout is not a pass.
+header and `navigator.globalPrivacyControl` in the page, same-origin frame, cross-site loopback frame, dedicated worker and service worker. A missing result or timeout is not a pass.
 Only explicit clicking registers the service worker and runs worker requests.
 There are no remote resources, cookies, browsing logs or fabricated counters.
 
@@ -39,3 +38,12 @@ node --test tests/fixtures/privacy-signals/frame_protocol.test.js
 The message-protocol checks use synthetic API/fetch values to catch stale frame
 results, reject unexpected senders and preserve visible errors. Real browser
 qualification still requires the native settings and observed request results.
+
+Cross-site coverage uses a child at `http://localhost:PORT/cross-frame` while the
+parent stays at `http://127.0.0.1:PORT/`. Open the parent using127.0.0.1 exactly.
+Only the loopback listener is used; no external destination is contacted. The
+fixture CSP allows the single localhost port for that frame; this does not change
+browser CSP, site isolation or production pages. Frame messages accept only the
+known127.0.0.1 parent origin/source, including for the cross-site child. The parent
+uses an exact target origin and transferred reply port. Unknown parents fail
+visibly rather than permitting broad cross-origin messaging.

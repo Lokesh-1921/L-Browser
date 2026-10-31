@@ -1,9 +1,10 @@
 <!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
-<!doctype html><meta charset="utf-8"><title>Signal frame</title><p>Same-origin frame</p>
+<!doctype html><meta charset="utf-8"><title>Signal frame</title><p>Local signal frame</p>
 <script>
 const navigationSignal = NAVIGATION_SIGNAL;
+const parentOrigin = PARENT_ORIGIN;
 addEventListener('message', async e => {
- if (e.origin !== location.origin || e.source !== parent ||
+ if (e.origin !== parentOrigin || e.source !== parent ||
      e.data !== 'check' || !e.ports[0]) return;
  const port = e.ports[0];
  try {

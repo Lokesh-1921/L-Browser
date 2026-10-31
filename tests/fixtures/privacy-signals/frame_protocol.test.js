@@ -9,7 +9,8 @@ const vm = require('node:vm');
 function fixture() {
   const html = fs.readFileSync(path.join(__dirname, 'frame.html'), 'utf8');
   const source = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-      .replace('NAVIGATION_SIGNAL', 'null');
+      .replace('NAVIGATION_SIGNAL', 'null')
+      .replace('PARENT_ORIGIN', JSON.stringify('http://127.0.0.1:53449'));
   let handler;
   let enabled = false;
   let failed = false;
@@ -17,7 +18,8 @@ function fixture() {
   const parent = {};
   vm.runInNewContext(source, {
     parent,
-    location: {origin: 'http://127.0.0.1:53449'},
+    // The receiving frame is cross-site; only the exact known parent may ask.
+    location: {origin: 'http://localhost:53449'},
     navigator: {get globalPrivacyControl() { return enabled; }},
     addEventListener(type, callback) {
       assert.equal(type, 'message');
@@ -62,7 +64,8 @@ test('repeated checks observe fresh frame API and fetch state without reload', a
 
 test('unexpected sender, origin, command or missing port cannot initiate checks', async () => {
   const frame = fixture();
-  for (const overrides of [{origin: 'https://example.com'}, {source: {}},
+  for (const overrides of [{origin: 'https://example.com'},
+                           {origin: 'http://localhost:53449'}, {source: {}},
                            {data: 'other'}, {ports: []}]) {
     assert.deepEqual((await frame.check(overrides)).messages, []);
   }

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "native_patch": 177,
+  "scope": "Existing native compatible-chain composer; unsaved synthetic missing-space draft in owned testprofile. No chain executed or persisted.",
+  "observed": [
+    "No existing space references in this profile.",
+    "Entered valid version1 draft through native settable textarea; select_space refers to an unavailable UUID and name.",
+    "Compatible picker loaded chain name and page URL.",
+    "Native status explicitly reported missing/changed reference and disabled Update draft.",
+    "Cancel composition returned identical draft JSON.",
+    "Close without saving and reopen restored starter-only draft; no saved synthetic chain.",
+    "Existing two tabs retained; no page opened."
+  ],
+  "limitations": [
+    "Keyboard acceptance NOT passed: popup focus remained on underlying settings control, and Return toggled disposable GPC setting; restoredoff immediately. This may involve automation focus and is not diagnosed as a product-only defect.",
+    "No actual deleted/renamed saved space was used in this check.",
+    "Explicit retarget-and-save path not exercised."
+  ]
+}
