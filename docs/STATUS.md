@@ -5,35 +5,49 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff — explicit candidate staging and preserved predecessor ready
+## Live handoff — safe recovery pushed; 156.80 baseline compiling
 
-- State checkpoint87066da PUSH CONFIRMED, private feature branch unchanged.
-  New selection/preparation/acquisition tooling is being qualified before push.
-- Existing default candidate156.48 and active155 pin unchanged. Reviewed156.80
-  config is separate, exact officialSHAfb096c0011f9d50f0a264a9376420cdea9c421e3.
-  --candidate-version is explicit; no automatic highest-version selection.
-- prepare-update validates compiled177 port/source/baseline/patches and records
-  predecessor hashes. Fetch/sync require prepared recovery and recheck source,
-  activepin, artifacts, idle output, tag, SDK and disk. Fetch uses official URL,
-  exact tag/no-force, no checkout/dependency sync. Global lock remains shared.
-- Actual testapp86629 quit normally via native menu; profile/output preserved.
-  Actual156.80 preparation PASS: only versioned recovery record created (0600).
-  Legacy marker, old compiledrecord, defaultconfig and sourceHEAD unchanged.
-  Repeated preparation + preserved-port inspect PASS; three state/record hashes
-  unchanged, no source branch/ref/output created. New inspector shows prepared.
-- Full211 tests PASS10.356s including final compiledrecord guards. Final log
-  engine-transition-project-tests-verified.log. Evidence
-  reports/verified/2026-10-31-engine-transition-tooling.json.
-  Validator/diff PASS. No native rebuild, repeatGPC or new browser launch.
-- App is quit; fixture87856 still serves53449. No source sync/download/build active.
-  Local record .project-l-engine-update-156.0.8078.80.json outsideGit. Logs
-  ~/project-l-work/logs/engine-156-80-prepare.log, -prepare-repeat.log,
-  -inspect.log and engine-156-48-after-preparation-inspect.log.
-- Uncommitted: explicit candidate config, tool selection/preparation/fetch guards,
-  tests, UPDATES and status. No profiles/credentials/buildoutputs/localstate staged.
-- Next finish final suite/evidence/audit, commit/push tooling. Then recheck budget
-  and run exact guarded fetch for156.80; inspect actual result before sync/build.
-  Keep177 recoverable. No pin/license/visibility/signing/release change.
+- Root `69dd5cd` pushed; prior recovery checkpoint `87066da`. Private feature
+  branch, license, active 155 lock and default 156.48 candidate unchanged.
+  All 211 tooling tests passed in 10.356s; project validator and diff checks pass.
+- Real preparation, repeat preparation and preserved-port inspection passed.
+  Legacy state, prior compiled record, default config and native HEAD stayed
+  unchanged. A separate owner-only 156.80 recovery record stores predecessor
+  hashes. No recovery marker, output or profile was overwritten or deleted.
+- Guarded exact-tag fetch and dependency sync passed for
+  `fb096c0011f9d50f0a264a9376420cdea9c421e3`. Current native branch:
+  `codex/engine-baseline-156.0.8078.80`. Tracked source/dependencies were clean
+  after sync. No product patches are applied to this working checkout.
+- Preserved 156.48 port branch remains at `efb0024d87`; its compiled record,
+  patch series and executable match preparation hashes. All 177 patches are
+  captured and pushed. Profile data is untouched.
+- Exact-revision Mac/Arm instructions were read from fetched Git objects. Native
+  arm64/APFS is supported. Official SDK is 26.5; installed 27.2 still needs actual
+  build verification. No Rosetta or security bypass was introduced.
+- Isolated-index patch assessment passed 177/177 with no working-tree changes.
+  Prospective tree: `f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91`. This is not a
+  product-port build or runtime pass.
+- Sync PID 95488 completed. Exactly one detached baseline build is active:
+  supervisor 96769, siso 98567, two jobs. State is `building`. Last observation:
+  1,226 steps at about one minute, with a dynamic graph around 85,187 tasks.
+  No baseline completion/launch is claimed. Last free-space check: 149 GiB.
+- Logs under `~/project-l-work/logs/`: `engine-156-80-fetch.log`,
+  `engine-156-80-sync.log`, `engine-156-80-baseline-build.log`, and
+  `engine-156-80-patch-assessment.json`. Sanitized staging evidence is in
+  `reports/verified/2026-10-31-engine-156-80-staging.json`.
+- The test app quit normally before preparation; no browser is running.
+  Fixture PID 87856 remains on 127.0.0.1:53449. Do not launch the preserved
+  default through a guard expecting the current source, edit this source, repeat
+  setup, or start another sync/build while the baseline build runs.
+- Next: inspect PIDs 96769/98567 and the baseline log. After actual success,
+  verify source/version/arm64/build provenance, then run:
+  `python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80`.
+  Observe isolated clean-baseline browsing/security before applying product patches.
+  Then capture the new port and baseline association. Remaining master work and
+  security/signing/release gates stay open.
+- Uncommitted: staging evidence, UPDATES and this status. Audit and push the
+  verified acquisition/sync checkpoint, leaving the build running. No private
+  data, logs, dependency checkout or compiled artifact is included.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

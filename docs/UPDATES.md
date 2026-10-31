@@ -87,6 +87,32 @@ Current preserved156.48 launch remains:
 `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`
 only if that test app is absent.
 
+### 156.80 staging —31 October
+
+[Actual acquisition/sync/patch assessment](../reports/verified/2026-10-31-engine-156-80-staging.json)
+records successful guarded exact-tag acquisition and dependency sync in the existing
+checkout. The preserved156.48 port branch and compiled-record/series/executable
+hashes still match the preparation checkpoint. No recovery marker was overwritten.
+An isolated index accepted all177 captured patches without changing working source;
+this is applicability assessment, not a port build or runtime pass.
+
+The single clean-baseline build is running with two jobs in
+`out/UpstreamArm64-156.0.8078.80`. Check STATUS for its process/log before starting
+anything. Exact-revision Mac/Arm instructions were read from fetched Git objects;
+no Rosetta, new checkout or security bypass was introduced. Default156.48 product
+commands intentionally refuse while another source branch is selected. Do not
+bypass that provenance guard or switch source under the running build.
+
+After actual successful build/provenance, launch the clean baseline with:
+
+```sh
+python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80
+```
+
+Observe real HTTPS browsing/version/profile/security behavior before applying the
+product patches. Only then create/capture the156.80 port and its baseline evidence
+association. No new product build, active pin promotion or release is claimed yet.
+
 ### Latest review —31 October 2026
 
 [Public advisory/tag/SDK assessment](../reports/verified/2026-10-31-engine-security-review.json)
