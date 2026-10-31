@@ -617,7 +617,8 @@ not finish split/group session recovery or optional archiving.
 
 Snapshot keyboard followup180: actual179 traversal skipped the checkbox. Explicit
 native focus behavior now admits it to Tab order; real Tab/Space selection,
-preview and restore dispatch passed. Final180 restored pages await local Keychain
-authorization, so integrated navigation is pending, not passed. See
+preview and restore dispatch passed. After the user completed local Keychain authorization, both final180 restored
+pages rendered in the existing process; saved3-entry collection and Escape focus
+restoration also passed in bounded scope. Repeated authorization remains unresolved. See
 [scoped evidence](../reports/verified/2026-10-31-snapshot-restore-keyboard.json).
 Full VoiceOver remains unqualified.

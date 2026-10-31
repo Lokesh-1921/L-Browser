@@ -20,12 +20,13 @@
     "checkbox": "Tab traversed read-only planned URLs to checkbox; Space checked it.",
     "preview": "Two exact planned URL rows,2tabs willopen/1repeated URL skipped. Focus stayed on checkbox.",
     "restore": "Next Tab focused Restore; Space created new native window with2tabs.",
-    "navigation": "PENDING: final180 pages remain Untitled; app sample shows SecKeychain/SecItem/KeychainPassword wait and SecurityAgent running. User asked to handle any prompt locally. This is not a navigation pass.",
-    "prior_navigation_evidence": "Actual178 and179 checked/default/restart renders remain separately recorded; unchanged model does not replace final180 integrated observation."
+    "navigation": "PASS after user completed local macOS prompt: existing app90042 rendered first snapshot=one and second snapshot=two with actual fixture content. No relaunch, reload or rebuild required.",
+    "prior_navigation_evidence": "Actual178 and179 checked/default/restart renders remain separately recorded; unchanged model does not replace final180 integrated observation.",
+    "saved_data_and_dismissal": "Reopened panel retained original3-entry snapshot and unchecked default; Escape returned focus to underlying real webpage."
   },
   "limitations": [
     "Full VoiceOver, narrow window and international keyboard matrix unqualified.",
-    "Final180 real-page navigation awaits local macOS authorization.",
-    "No Keychain workaround, security bypass, active pin promotion or public release."
+    "No Keychain workaround, security bypass, active pin promotion or public release.",
+    "Authorization completed by user locally; repeated development-signing/Keychain prompts remain unresolved and are not claimed fixed."
   ]
 }

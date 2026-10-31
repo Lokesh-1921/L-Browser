@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —180 snapshot keyboard fix; final navigation awaits local Keychain
+## Live handoff —180 snapshot keyboard and integrated navigation verified
 
 - Root4032bb8 PUSH CONFIRMED for178–179 snapshot selection/preview.177 product
   smoke f842f62 also pushed. Native180 now de103001e7 on existing156.80 port branch,
@@ -16,19 +16,21 @@ have compiled and received the bounded runtime checks below. No public release.
   Space updated2rows/1skip, focus retained; nextTab reachedRestore, Space created
   a new2-tab native window. Singular count wording repaired. No broad VoiceOver pass.
 - App90042 remains exact owned engine-product-156.0.8078.80-test-port-156-80, original
-  start window plus restored2-tab window. Final pages Untitled/pending. Diagnostic
-  sample confirms SecKeychain/SecItem/KeychainPassword wait; SecurityAgent active.
-  User asked to complete local prompt; do not inspect agent or enter credentials.
-  Final180 page rendering NOT PASSED. Prior178/179 actual rendering retained.
+  start window plus restored2-tab window. User completed local prompt; existing
+  process rendered both fixture URLs with distinct snapshot=one/two queries. No
+  restart/reload/rebuild needed. Reopened panel retained saved3-entry collection
+  and unchecked default; Escape returned page focus. Repeated Keychain prompts
+  remain unresolved; no general encryption/authorization-persistence pass claimed.
 - No builds/tests/sync/replay active. Existing fixture87856:53449 retained; no duplicate.
   Logs ~/project-l-work/logs/engine-156-80-snapshot-180-{build,launch,sample}.txt/log
   (sample.txt; build.log/launch.log); replay -180-replay.json. Latest stderr:
   engine-port-test-port-156-80-harw7i6r.stderr.log, outsideGit. All data/profiles/
   Keychain/old outputs/new clean checkpoint retained;131GiB lastfree. No pin/release.
 - Root180 UI-fix checkpoint11e6e21 PUSH CONFIRMED. Independent docs/evidence work done.
-  Exact next after local prompt: use existing app90042, confirm both restored URLs
-  render; do not relaunch/rebuild. Then update bounded report and push runtime followup.
-  Continue existing capability registry afterwards; full26 master remains incomplete.
+  Navigation followup now verified; checkpoint report/status changes for push.
+  Next independent requirement: continue session organization/split recovery and
+  full assistive matrix from existing registry; do not repeat180 basic qualification.
+  Full26 master remains incomplete.
   Only if normally quit, isolated launch command is:
   python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
   Root branch codex/l-browser-native-redesign; no history rewrite/visibility/license
