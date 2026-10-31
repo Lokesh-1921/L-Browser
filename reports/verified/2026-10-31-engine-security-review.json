@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-31",
+  "scope": "Public advisory/tag/SDK/rollout assessment; no source fetch/sync or build for new candidate",
+  "current_product_candidate": "156.0.8078.48",
+  "recommended_next_review_candidate": "156.0.8078.80",
+  "candidate_commit": "fb096c0011f9d50f0a264a9376420cdea9c421e3",
+  "tag_source": "https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.80?format=JSON",
+  "advisory_source": "https://chromereleases.googleblog.com/2026/10/stable-channel-update-for-desktop_02107719452.html",
+  "advisory_published": "2026-10-29",
+  "published_fix_count": 21,
+  "critical_issue": {
+    "id": "CVE-2026-76024",
+    "component": "MediaStream",
+    "applicability": "Not cleared for retained155 or candidate156.48; no backport evidence. Release blocked until resolved."
+  },
+  "official_sdk": {
+    "version": "26.5",
+    "build": "25F70",
+    "mac_deployment_target": "13.0",
+    "source": "https://chromium.googlesource.com/chromium/src/+/fb096c0011f9d50f0a264a9376420cdea9c421e3/build/config/mac/mac_sdk.gni",
+    "limit": "Metadata requirement, not compatibility evidence for installed SDK27.2 or minimum-runtime qualification."
+  },
+  "release_summary": {
+    "active_release_sample": [
+      {
+        "version": "157.0.8103.26",
+        "fraction": 0.005,
+        "serving": {
+          "startTime": "2026-10-28T17:56:44.911692Z"
+        }
+      },
+      {
+        "version": "156.0.8078.80",
+        "fraction": 1,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.79",
+        "fraction": 0.2475,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.76",
+        "fraction": 0.2475,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      },
+      {
+        "version": "156.0.8078.75",
+        "fraction": 0.005,
+        "serving": {
+          "startTime": "2026-10-28T17:56:44.911692Z"
+        }
+      },
+      {
+        "version": "156.0.8078.74",
+        "fraction": 0.495,
+        "serving": {
+          "startTime": "2026-10-29T21:25:47.065549Z"
+        }
+      }
+    ],
+    "sample_has_more_pages": false,
+    "pinned_version_seen_in_sample": false,
+    "pinned_version_nonzero_in_sample": false,
+    "newer_nonzero_versions": [
+      "157.0.8103.26",
+      "156.0.8078.80",
+      "156.0.8078.79",
+      "156.0.8078.76",
+      "156.0.8078.75",
+      "156.0.8078.74"
+    ],
+    "unknown_rollout_fraction": false,
+    "security_review_required": true,
+    "freshness": "newer_active_version_requires_review"
+  },
+  "resource_observation": {
+    "free_gib_approx": 149,
+    "current_candidate_output_du_gib_approx": 12,
+    "preserved_clean_candidate_output_du_gib_approx": 12,
+    "limit": "Observed allocations, not an upper bound for next dependency downloads/new output."
+  },
+  "next_required": [
+    "Keep current177 source/patches/build evidence recoverable.",
+    "Extend existing guarded update procedure to preserve the156.48 candidate state and accept another reviewed candidate; current singleton state intentionally refuses mismatch.",
+    "Review download/storage budget before new source/dependency sync; no deletion of preserved builds/profiles.",
+    "Build and launch a clean exact new upstream baseline before porting product patches.",
+    "Replay, build and qualify native port and security applicability before promotion."
+  ],
+  "not_performed": [
+    "No new source checkout or large toolchain download.",
+    "No source/dependency sync, new baseline build, pin promotion or public release."
+  ]
+}

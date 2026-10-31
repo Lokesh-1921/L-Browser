@@ -26,7 +26,28 @@ verification failed or the pinned tag does not match. A matching immutable tag
 alone is not a freshness pass. The small release sample is not a vulnerability
 applicability assessment or proof of security. The command never changes the lock.
 
-### Latest review —30 October 2026
+### Latest review —31 October 2026
+
+[Public advisory/tag/SDK assessment](../reports/verified/2026-10-31-engine-security-review.json)
+confirms the29October desktop announcement for156.0.8078.79/.80, including21 fixes
+and a critical MediaStream issue (CVE-2026-76024). Applicability/backport clearance
+for retained155 and candidate156.48 is unresolved and blocks release. The official
+156.80 tag resolves to fb096c0011f9d50f0a264a9376420cdea9c421e3; its SDK metadata
+still specifies26.5/25F70. Installed27.2 requires fresh real build evidence for the
+new revision, not an assumed certification. The metadata's deployment target13.0
+is not minimum-runtime qualification. Current Macarm64 metadata shows156.80 serving;
+157 remains a small early rollout and is not automatically selected.
+
+Recommend156.80 as the next stable maintenance candidate for review. This does not
+promote a lock or prove individual fixes. GPC177 and cross-site checks are now
+checkpointed. The existing update script's singleton state deliberately refuses
+another candidate; preserve156.48 state/provenance while extending that guarded
+workflow before another sync. Do not overwrite its recovery marker to bypass it.
+149GiB free and12GiB per observed candidate/preserved-clean output were measured;
+new transfer/output size is not yet bounded. Recheck resources and explain budget
+before any substantial download. No new source fetch/sync/build/deletion occurred.
+
+### Previous review —30 October 2026
 
 [Official metadata and tag evidence](../reports/verified/2026-10-30-upstream-security-refresh.json)
 records a checker timeout (exit1), followed by a successful bounded HTTPS fallback

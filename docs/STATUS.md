@@ -7,7 +7,7 @@ have compiled and received the bounded runtime checks below. No public release.
 
 ## Live handoff — GPC177 pushed; cross-site and composer qualification continued
 
-- Root0f419cb GPC adapter checkpoint pushed normally; private feature branch
+- Root19dfe2e cross-site/composer checkpoint pushed normally (GPC0f419cb prior); private feature branch
   unchanged. Native177 efb0024d87 clean/captured, build17steps/37.74s, exactreplay
   ede7ab993d2dd4e1726ca746772adeb06cb37889. No build/download active.
 - Actual normal/private GPC on/off/live/saved-on restart results documented in
@@ -25,13 +25,17 @@ have compiled and received the bounded runtime checks below. No public release.
 - Old fixture83980 stopped only after owned-command verification; updatedfixture
   PID87856 serves53449, log ~/project-l-work/logs/gpc-177-cross-site-fixture.log.
   App86629 still exactowned gpc-176 profile; two tabs, GPCoff, privatewindowsclosed.
-- Next audit/commit/push fixture + evidence/status qualification checkpoint; then
-  prioritize current-engine security review before further native expansion.
+-31October security review verified official156.80 tag/SDK/advisory:21 fixes,
+  critical MediaStream CVE-2026-76024. Applicability unresolved, release blocked.
+  Candidate assessment in reports/verified/2026-10-31-engine-security-review.json.
+  Next extend guarded multi-candidate recovery/state support before any new sync;
+  current singleton correctly refuses candidate mismatch. Never overwrite marker
+  or lose156.48 checkpoint. No new source/download/build/pin promotion.
   Current156.48 is behind observed156.80; active155 not promoted. No source sync
   or version chosen automatically. Fullmaster/production blocker lists, signed
   updates, compatibility/a11y and service integrations remain incomplete.
-- Current uncommitted: cross-site fixture/tests, two sanitized evidence reports,
-  FEATURE-STATUS and this status. No profiles/media/logs/credentials/artifacts.
+- Current uncommitted: security review report, UPDATES and this status.
+  Prior nativeGPC177 and cross-site/composer milestones pushed and clean. No profiles/media/logs/credentials/artifacts.
   Build/launch/replay logs engine-156-gpc-177-* / gpc-177-launch.log retained
   outsideGit. Launch only if app absent:
   `python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
