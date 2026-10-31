@@ -22,7 +22,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 2 | Product principles | Maintained, continuing | Native engine/model, protected identity controls and progressive disclosure retained. Full product coherence requires remaining feature/accessibility work. |
 | 3 | Research/capability inventory | Partial | Existing registry/source maps/dated primary references maintained. Full compatibility, provider attribution and each remaining feature's evidence are incomplete. |
 | 4 | Protection center | Not shipped; foundation in progress | Original compiler/component and native versioned domain-policy adapter now bounded tested on156, including normal/private exclusion, top-site exceptions and restart. Production center, maintained lists, cosmetics and authenticated update/rollback remain missing. Candidate150 custom-rule aggregate snapshots have bounded normal/private/request-fixture evidence; no ad/tracker classification. |
-| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Candidate115 opt-in suggestion/preload defaults and preserved explicit choices verified separately. Product GPC, clear-on-exit and fingerprinting defense not implemented/qualified. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
+| 5 | Other privacy controls | Partial / unverified | Upstream cookie/storage/permissions/DNS paths retained; bounded isolation/network evidence. Candidate115 opt-in suggestion/preload defaults and preserved explicit choices verified separately. GPC177 has bounded normal/private signal evidence; clear-on-exit and dedicated fingerprinting defenses remain planned. Explicit clean-link review added to156 candidate; normal/startup qualification remains open. |
 | 6 | Spaces/profiles/containers | Partial | Spaces and profile/private storage + Basic-auth boundaries bounded verified. Containers ADR chooses supported profiles; true same-window containers deferred. Broader leakage/profile workflows remain. |
 | 7 | Advanced tabs | Partial | Real vertical tabs, native lifecycle/pins/search/groups; physical reorder confirmed. 27October Shift multiselection, plural-context new/existing-window movement and selected pin/unpin retained actual page inputs. Native single-tab menu movement/scoped review also passed. Pointer drag/detach/merge, capture/large collections and full assistive matrix remain unverified; AX child traversal order differed after unpin and was repaired/checked in156; broader VoiceOver and live-drag AX coverage remain open. Read-only duplicate discovery now bounded verified on156. Optional upstream horizontal mode now has bounded156 command/panel/restart checks; full mode interaction matrix and archive/nested folders/opener grouping remain. |
 | 8 | Sessions/recovery | Partial | Native normal restore and one crash/space race regression observed. Window snapshot review/save/rename/recovery/new-window restore and pinning now have bounded156 runtime checks; model strict parsing tested. Selected-tab and focused-group capture, dormant restored URLs, stale-editor refusal and normal restart now have bounded checks. Wrong-type/future preference GUI refusal and11 storage-admission cases now pass bounded checks. Organization/split restoration, broad crash/corruption/interrupted writes and archive remain unfinished. |
@@ -155,7 +155,7 @@ unless prefixed by this repository's `assets/`, `scripts/` or `docs/`.
 | CORE-01 (§1–3,22–26): native engine, maintainable patches, pins, architecture, build/Git/security boundaries | Verified tooling + bounded native runtime; maintained constraints | `config/upstream.lock.json`, `scripts/product.py`, `patches/series.json`, baseline/identity reports. No extra checkout/engine, no public release. Every new change still needs replay/build/runtime audit. |
 | PROTECT-01 (§4): network + cosmetic blocker, modes, exceptions, temporary disable, categories/counters, safe list updates | In progress foundation; no shipped blocker or invented controls | `chrome/browser/subresource_filter/`, `extensions/browser/api/declarative_net_request/`, `components/subresource_filter/` are upstream candidates, not an integration. Original bounded compiler and deterministic native DNR fixture now verified in bounded scope; architecture/license assessment recorded. Own native component identity/loading is verified with no rules or scripts. Regular-profile guarded policy/editor, PageInfo entry and in-memory site pause now have bounded request-level evidence (120–129); private traffic is excluded. Actual counters, maintained licensed lists, authenticated updates/rollback, cosmetic filtering and overhead remain required before adoption. |
 | PRIVACY-02 (§5): HTTPS-first, third-party cookies, partitioning, permissions/review, site data, secure DNS | Upstream capability, complete product qualification unverified | Existing native settings/page-info/content-settings paths retained.27October local LocationBlock reset/re-prompt/denial and private override/lifetime checked; regularBlock restored. PriorAllow revocation/TCC/other types and effective cookie/DNS/provider behavior remain unqualified. |
-| PRIVACY-03 (§5): GPC, per-site clear-on-exit, annoyance filters, fingerprint defenses | Planned | Pinned upstream GPC has experimental/UniversalOptOut gates, not a verified product setting. Need effective network/JS/worker tests, crash/quit limits, maintained licensed data and a coherent fingerprinting threat model. No consent auto-click, arbitrary spoofing, anonymity or Tor equivalence. |
+| PRIVACY-03 (§5): GPC, per-site clear-on-exit, annoyance filters, fingerprint defenses | GPC bounded normal/private signal verification; other items planned | Candidate 175–176 exposes an explicit off-by-default choice through upstream signal paths without the eligibility service. 177 built/replayed and passed bounded signal/live/private/saved-on restart checks (PRIVACY-GPC-03); broader runtime matrix remains open. Fingerprinting threat model and acceptance boundary are recorded in SECURITY.md; dedicated defenses remain planned. Other controls still need crash/quit limits and maintained licensed data. No consent auto-click, arbitrary spoofing, anonymity or Tor equivalence. |
 | IDENTITY-01 (§6): profile switching/separation and spaces names/icons/colors/order/membership/deletion | Spaces and profile storage verified in bounded scope | Saved-group adapter and upstream profiles; identity/spaces/recovery reports. The 23October owned-profile fixture verified cookie/local/IndexedDB/cache/worker separation, private disposal, popup inheritance and two-profile restart persistence on155. Separate same-origin Basic-auth challenges, private disposal and full-process restart disposal also passed on155. Broader real authentication, permission, extension and network-state leakage tests remain required. Spaces do not isolate accounts. |
 | IDENTITY-02 (§6): same-window containers | ADR completed; containers deferred, profiles retained | ADR-CONTEXT-01 in ARCHITECTURE maps partition/profile services across all requested boundaries. Use supported local profiles/windows, not cookie-only or non-primary OTR substitutes. Bounded profile fixture passed on155; repeat156 and expand authentication/permission/extension/network tests. No container UI or isolation claim. |
 | TABS-01 (§7): vertical/horizontal, title/favicon/loading/audio/capture, pin/groups/multiselect/reorder/window movement/search/recently closed | Vertical/native model + bounded lifecycle observed; wider interactions unverified | `TabStripModel`, native collection controllers and sidebar; physical reorder confirmed by Lokesh. Optional horizontal native mode now has bounded156 command/panel/restart checks; utility rail/focus remain vertical-only. Nested folders/opener grouping unimplemented. Multi-select/move/capture and large-list matrix open. |
@@ -506,3 +506,52 @@ Advanced ordering remains in JSON.21tests/build/replay; actual field loading/res
 replacement refusal, URLedit/Save and restarted realRun5/5 passed.
 [Evidence](../reports/verified/2026-10-30-native-chain-prefill.json).
 **Next:** dedicated missing-target form check and broader keyboard/VoiceOver.
+
+### PRIVACY-GPC-01 — explicit preference signal176
+
+**Status:** compiled; native default-off settings control observed; request/API runtime unverified. Existing registered preference,
+renderer watcher and Chromium GPC transport/API paths, no forced signal. Mac-only
+native settings exposes explicit default-off choice; no geographic eligibility
+service/history. Official site/spec links verified30October2026. Loopback fixture
+covers navigation/page/frame/dedicatedworker/SW; server echo/path and JS syntax
+checks pass. Added renderer preference unitcase not run. Metal prerequisite installed; resumed176 build succeeded in6h24m/45,361steps.
+Native175/176 exact replays pass. On31October, new ownedprofile showed the GPC
+switch OFF and truthful disclosure. Fixture navigation waits on local Keychain
+authorization; request signals have not been observed yet.
+**Next:** actual off/on/off headers+API and profile/private/worker/restart
+verification before source checkpoint push. Not anonymity/blocking.
+
+### PRIVACY-FP-01 — fingerprinting architecture boundary, 30 October
+
+Threat model, explicit exclusions, rejected spoofing shortcuts and acceptance
+requirements are recorded in [SECURITY.md](../SECURITY.md#fingerprinting-threat-model-and-implementation-boundary).
+Primary W3C/Chromium references were retrieved and reviewed. This completes the
+focused architecture decision only; dedicated defenses, fixtures, compatibility
+and population-level efficacy are **not implemented/verified**. No third-party
+source, telemetry, remote test service or new control is introduced. Next action:
+evaluate a maintained implementation and licenses against that boundary before
+any adapter or efficacy claim. GPC remains separate and pending runtime evidence.
+
+### PRIVACY-GPC-02 — renderer preference repair177,31 October
+
+176 compiled and default-off signal checks passed in a new owned profile. Enabled
+acceptance FAILED: page/frame/dedicated-worker remained false/no header even after
+reload, while serviceworker sent true/1. Native setting alone was not a pass.
+Root cause: platform renderer getter overwrote the embedder profile choice with
+content's DevTools-only defaultfalse.177 preserves that choice, with explicit
+DevTools true/false precedence also used by worker preference resolution.
+17-step incremental build37.74s and exact replay passed; native browser regression
+case added but not run. Repaired-app runtime waits for a new local Keychain prompt.
+No enabled GPC product claim or adapter push until fixture qualification.
+
+### PRIVACY-GPC-03 — repaired signal177,31 October
+
+**Verified within bounded scope:** actual normal/private fixture headers and APIs,
+live off/on/off changes across page/frame/dedicatedworker/serviceworker, and
+saved-on persistence across normal quit/repaired-app launch. Native default-off
+and truthful disclosure observed. Private windows closed; testprofile returnedoff.
+176's enabled failure remains recorded above;177 repair built17steps/37.74s and
+exact replay matched. Native C++ regression cases added but not run separately.
+[Evidence](../reports/verified/2026-10-31-native-gpc.json). Cross-site/redirect/shared
+workers/DevTools/crash and broader restarts remain unqualified; not anonymity,
+request blocking or guaranteed site honoring. No public release or engine promotion.

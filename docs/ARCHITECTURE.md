@@ -928,3 +928,21 @@ non-first-chain iterator invalidation found in165; actual second/third reviews
 and idempotence/recovery/preflight have bounded evidence in the dated166 report.
 Older binaries refuse unsupported action documents and preserve them; no downgrade
 readability guarantee is made. Space/split actions remain unavailable.
+
+## Explicit GPC integration decision (candidate175; 30 October 2026)
+
+Use Chromium156's existing Global Privacy Control request/API implementation and
+its registered universal_optout.enabled preference, default false. Its existing
+preference watcher updates renderer preferences. Do not enable the geographic
+eligibility/history service merely to expose a deliberate privacy choice. Enable
+the setting-controlled core through normal feature overrides, preserving explicit
+engine override precedence; never use the Force signal path. The native settings
+control explains that a signal is not request blocking or guaranteed compliance.
+
+The official project site links [the W3C specification](https://w3c.github.io/gpc/),
+checked30October2026. HTTP Sec-GPC and Navigator/WorkerNavigator behavior require
+actual loopback verification. The177 repair and bounded normal/private evidence
+are recorded in reports/verified/2026-10-31-native-gpc.json. Platform preference
+resolution must preserve the embedder profile choice unless DevTools explicitly
+overrides it, including false. Existing Chromium licenses apply; no third-party engine/list/source
+was incorporated. Profiles/private contexts and updates still require testing.

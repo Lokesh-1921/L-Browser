@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "scope": "Native macOS arm64; owned synthetic profile; same-origin loopback page/frame/workers. Bounded observations, not general privacy qualification.",
+  "native_head": "efb0024d87d7e6eac5840fc35a199113f796f9c3",
+  "native_tree": "ede7ab993d2dd4e1726ca746772adeb06cb37889",
+  "executable_sha256": "240cac244b5bc4bbdf2d1d4b93d3bbafc977f028a58ecc97ce67990469ded687",
+  "chromium_version": "156.0.8078.48",
+  "build": {
+    "steps": 17,
+    "elapsed_seconds": 37.74,
+    "jobs": 2,
+    "architecture": "arm64"
+  },
+  "prior_failure": {
+    "patch": 176,
+    "enabled_page_frame_dedicated_worker": "FAILED: false API/absent header after live toggle and reload",
+    "enabled_service_worker": "true API/header1",
+    "cause": "Platform preference resolution replaced embedder profile choice with default-false DevTools-only fallback."
+  },
+  "repair": "177 preserves embedder setting unless explicit DevTools override; both true and false overrides take precedence. Worker helper uses same resolution.",
+  "observed": {
+    "new_profile_default_off": "Native control off; navigation/fetch headers absent and APIs false across page/frame/dedicated worker/service worker on176 before repair.",
+    "enabled_after_normal_quit_and_repaired_launch": "Persisted native control on; navigation/frame headers1, page/frame/worker/service-worker API true and fetch headers1.",
+    "live_on_to_off_no_reload": "Page/frame/worker/service-worker API false and fetch headers absent. Historical navigation values1 remain correctly unchanged until reload.",
+    "disabled_after_reload": "Navigation and frame headers absent; all APIs false; all fetch headers absent.",
+    "live_off_to_on_no_reload": "All APIs true, all fetch headers1; historical navigation null unchanged.",
+    "private_enabled": "Incognito identity visible; navigation/frame headers1, all APIs true and fetch headers1.",
+    "private_disabled_fresh_window": "Incognito identity visible; navigation/frame headers absent, all APIs false and fetch headers absent.",
+    "cleanup": "Both private test windows closed normally; regular test profile GPC restored off. No ordinary user profile accessed."
+  },
+  "automated": {
+    "project_validator": "PASS",
+    "fixture_http_test": "PASS",
+    "node_protocol_tests": "3 PASS",
+    "exact_patch_replay": "PASS; native_tree matches",
+    "added_native_renderer_and_browser_cases": "Not compiled/run separately; no native test pass claimed."
+  },
+  "limitations": [
+    "No cross-site frames, redirects, shared workers or DevTools runtime override coverage in this fixture.",
+    "Saved on survived a normal quit across176-to177 rebuild; repeated unchanged177 restart/crash and disabled restart matrix not qualified.",
+    "Recurring development Keychain prompt remains unresolved; users completed prompts locally.",
+    "No claim of blocking, anonymity, legal compliance or third-party honoring.",
+    "No active pin promotion or public release; newer engine security review remains required."
+  ],
+  "screenshots": "Inspected real screenshot with private identity/origin and complete off results; local captures excluded from Git."
+}

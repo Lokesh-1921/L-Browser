@@ -1294,5 +1294,26 @@
     "tree": "204007d61f2e15170f332378fb744764fcac8064",
     "sha256": "942515e2bec874a950ace4af2c353da684136fd3923ca5ba25777fd5dc63152e",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0175-explicit-global-privacy-control.patch",
+    "commit": "94b8319aa053889c338218c4025c8071a10fe9c6",
+    "tree": "63d1b876ffa7eec60bb59cbaabad966151ac95e0",
+    "sha256": "0b18191e0fb2ebdadcade394ae12f113beece363e32ff9254d334d9fcf9afb6d",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0176-macos-gpc-adapter-scope.patch",
+    "commit": "b57b3264a94216ae10f9ca4a049f574e68ffb601",
+    "tree": "917b1b28eae1e969d732834176d24fc1db3e39ae",
+    "sha256": "620211a9ee52943bf6c4a61460eef2da69b2cad3eb195fbfe28c8fa12dd14f44",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0177-preserve-profile-gpc-resolution.patch",
+    "commit": "efb0024d87d7e6eac5840fc35a199113f796f9c3",
+    "tree": "ede7ab993d2dd4e1726ca746772adeb06cb37889",
+    "sha256": "345b2fc8ed4ba0128a118ef6d506f1e5f8d90c54ddb3612d88161b3f72264c6a",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
