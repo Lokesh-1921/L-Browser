@@ -1251,5 +1251,12 @@
     "tree": "2d23dd263fcd4fbea44084a0e6c5730d0a3251b8",
     "sha256": "a63154ad7263e8534e47fbe12a5702c5cae0f227f243eb4f2aac88e9eff91bce",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0180-snapshot-restore-keyboard-focus.patch",
+    "commit": "de103001e7029229663fed966416d37721318aaa",
+    "tree": "5fcd14a0195906a246bec07b82c1bd0db171f710",
+    "sha256": "eacddc2a2bb106663799977bd829b5fb87aacf541fa4cc025a760d1c0b2531cd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

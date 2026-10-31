@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "feature": "Keyboard access to restore-only repeated-URL selection",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "de103001e7029229663fed966416d37721318aaa",
+  "native_tree": "5fcd14a0195906a246bec07b82c1bd0db171f710",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "patch": 180,
+  "prior_failure": "On179, Tab reached saved snapshot and Restore but skipped the new checkbox. Pointer interaction passed; keyboard path did not.",
+  "repair": "Explicit ALWAYS native focus behavior for repeat checkbox; singular/plural count wording.",
+  "automated": {
+    "product_build": "PASS3steps20.27s,2jobs",
+    "exact_patch_replay": "PASS180patches, exact native tree",
+    "project_validator": "PASS",
+    "model_tests": "28passed on178; model unchanged in179/180, not rerun for focus/label edits."
+  },
+  "observed": {
+    "saved_choice": "Tab reached saved snapshot; Space selected it.",
+    "checkbox": "Tab traversed read-only planned URLs to checkbox; Space checked it.",
+    "preview": "Two exact planned URL rows,2tabs willopen/1repeated URL skipped. Focus stayed on checkbox.",
+    "restore": "Next Tab focused Restore; Space created new native window with2tabs.",
+    "navigation": "PENDING: final180 pages remain Untitled; app sample shows SecKeychain/SecItem/KeychainPassword wait and SecurityAgent running. User asked to handle any prompt locally. This is not a navigation pass.",
+    "prior_navigation_evidence": "Actual178 and179 checked/default/restart renders remain separately recorded; unchanged model does not replace final180 integrated observation."
+  },
+  "limitations": [
+    "Full VoiceOver, narrow window and international keyboard matrix unqualified.",
+    "Final180 real-page navigation awaits local macOS authorization.",
+    "No Keychain workaround, security bypass, active pin promotion or public release."
+  ]
+}

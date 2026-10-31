@@ -5,36 +5,34 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —156.80 port qualified in bounded scope; snapshot restore selection verified
+## Live handoff —180 snapshot keyboard fix; final navigation awaits local Keychain
 
-- Root f842f62 PUSH CONFIRMED: branded177 product smoke and GPC signals on156.80.
-  Native now179 fe206238e3 on codex/l-browser-port-156.0.8078.80, clean source;
-  patches178–179 captured. Root feature branch remains codex/l-browser-native-redesign.
--178 adds opt-in exact-URL restore deduplication; keeps first pin/order, queries/
-  fragments distinct, no saved-data mutation.179 adds exact native planned-URL
-  preview and counts. Unchecked default preserves duplicates on each panel open.
-- Native28tests PASS29ms; product1786steps18.77s and1793steps23.97s PASS2jobs;
-  exact179 replay PASS. Project validator PASS. No duplicate builds/downloads.
-- Actual disposable profile: saved3loopback URLs with one duplicate. Checked restore
-  opened2real tabs including different query; default restore opened3. Original
-  window/saved3-entry snapshot unchanged. Normal restart retained saved3; checked
-  restore still2. Private query excluded. Final179 preview2URLs/1skip matched actual
-  2-tab restore. Screenshot inspected; no full VoiceOver/keyboard/pin-runtime pass.
-- App88129 running owned engine-product-156.0.8078.80-test-port-156-80, original
-  start window plus2-tab restored window. Fixture87856:53449 reused. No build/test/
-  sync active. Logs ~/project-l-work/logs/engine-156-80-snapshot-{178,179}-*;
-  latest stderr engine-port-test-port-156-80-8ucj0jrc.stderr.log outsideGit.
-  Reports: engine-156-80-product-smoke and snapshot-restore-selection dated31Oct.
-- Root checkpoint pending audit/push. No old-output removal: old regular155 app,
-  identity recovery and156.48 port still referenced by tooling/provenance. New clean
-  baseline checkpoint preserved;131GiB free. All profiles/Keychain/data retained.
-  No active/default pin promotion, service decision, license/visibility change/release.
-- Next: audit/commit/push178–179 milestone, then continue outstanding registry work.
-  Minor count1 wording and broader keyboard/VoiceOver remain; full master incomplete.
-  Recheck app/process before any build/launch; use normal Quit to stop test app.
-  Exact isolated launch when idle:
+- Root4032bb8 PUSH CONFIRMED for178–179 snapshot selection/preview.177 product
+  smoke f842f62 also pushed. Native180 now de103001e7 on existing156.80 port branch,
+  clean/captured0180. Product PASS3steps20.27s2jobs; exact180replay and validator PASS.
+  Model28tests passed178; unchanged model not needlessly rerun for UI focus/label.
+-179 actual keyboard test FAILED: Tab skipped new checkbox.180 explicitly keeps
+  native checkbox in Tab order. Actual Tab→saved choice/Space→planned URLs→checkbox/
+  Space updated2rows/1skip, focus retained; nextTab reachedRestore, Space created
+  a new2-tab native window. Singular count wording repaired. No broad VoiceOver pass.
+- App90042 remains exact owned engine-product-156.0.8078.80-test-port-156-80, original
+  start window plus restored2-tab window. Final pages Untitled/pending. Diagnostic
+  sample confirms SecKeychain/SecItem/KeychainPassword wait; SecurityAgent active.
+  User asked to complete local prompt; do not inspect agent or enter credentials.
+  Final180 page rendering NOT PASSED. Prior178/179 actual rendering retained.
+- No builds/tests/sync/replay active. Existing fixture87856:53449 retained; no duplicate.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-180-{build,launch,sample}.txt/log
+  (sample.txt; build.log/launch.log); replay -180-replay.json. Latest stderr:
+  engine-port-test-port-156-80-harw7i6r.stderr.log, outsideGit. All data/profiles/
+  Keychain/old outputs/new clean checkpoint retained;131GiB lastfree. No pin/release.
+- Root180 UI-fix checkpoint pending audit/push. Independent docs/evidence work done.
+  Exact next after local prompt: use existing app90042, confirm both restored URLs
+  render; do not relaunch/rebuild. Then update bounded report and push runtime followup.
+  Continue existing capability registry afterwards; full26 master remains incomplete.
+  Only if normally quit, isolated launch command is:
   python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
-  Do not switch source or clean old regular outputs for another feature.
+  Root branch codex/l-browser-native-redesign; no history rewrite/visibility/license
+  change or old-output removal. Old regular app/provenance references still retained.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 
