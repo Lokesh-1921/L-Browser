@@ -1,0 +1,68 @@
+From fe206238e3c8c746ce56f4b59fd883be08b25c76 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 31 Oct 2026 20:20:20 +0530
+Subject: [PATCH] Preview exact snapshot restore URLs and skipped count
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 24 +++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 97666a6229..2063793cd4 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -195,9 +195,12 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     save_ = Button(row, u"Save reviewed tabs", 1);
+     Label(body, u"Saved snapshots");
+     chooser_ = List(body, u"Saved snapshots");
+-    saved_list_ = List(body, u"Selected saved snapshot URLs");
++    saved_list_ = List(body, u"Pages to open in new window");
+     skip_repeated_ = body->AddChildView(std::make_unique<views::Checkbox>(
+         u"Skip repeated URLs in this restore"));
++    skip_repeated_->SetCallback(base::BindRepeating(
++        &SessionsBubble::UpdateRestorePreview, base::Unretained(this)));
++    restore_summary_ = Label(body, u"");
+     Label(body,
+           u"Optional: keep the first saved occurrence and its pin state. Query "
+           u"strings and fragments remain distinct. Saved snapshots and other "
+@@ -309,12 +312,28 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     status_->SetText(text);
+     SizeToContents();
+   }
++  void UpdateRestorePreview() {
++    const auto* item = Selected();
++    const auto pages = item ? l_browser::SelectSnapshotRestoreTabs(
++                                  item->tabs, skip_repeated_->GetChecked())
++                            : std::vector<SnapshotTab>{};
++    URLs(saved_list_, pages);
++    restore_summary_->SetText(
++        item ? base::NumberToString16(pages.size()) +
++                   (pages.size() == 1 ? u" tab will open" : u" tabs will open") +
++                   u" · " + base::NumberToString16(item->tabs.size() - pages.size()) +
++                   u" repeated URLs skipped"
++             : u"Select a snapshot to review pages to open.");
++    if (GetWidget()) {
++      SizeToContents();
++    }
++  }
+   void Selection() {
+     const auto* item = Selected();
+     if (item) {
+       name_->SetText(item->name);
+     }
+-    URLs(saved_list_, item ? item->tabs : std::vector<SnapshotTab>{});
++    UpdateRestorePreview();
+     for (auto* button : {restore_.get(), rename_.get(), remove_.get()}) {
+       button->SetEnabled(item != nullptr);
+     }
+@@ -571,6 +590,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   std::vector<raw_ptr<views::MdTextButton>> scope_buttons_;
+   raw_ptr<views::Checkbox> expire_ = nullptr;
+   raw_ptr<views::Checkbox> skip_repeated_ = nullptr;
++  raw_ptr<views::Label> restore_summary_ = nullptr;
+   raw_ptr<views::Textfield> name_ = nullptr;
+   raw_ptr<views::Label> current_ = nullptr;
+   raw_ptr<views::Label> status_ = nullptr;
+-- 
+2.54.0 (Apple Git-157)
+

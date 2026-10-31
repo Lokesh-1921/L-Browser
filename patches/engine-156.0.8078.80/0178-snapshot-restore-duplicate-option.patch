@@ -1,0 +1,143 @@
+From 31df4d0bf1cec060d0ade23f6ffb41cd4173049a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 31 Oct 2026 20:14:01 +0530
+Subject: [PATCH] Offer restore-only exact URL deduplication for snapshots
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 12 ++++++-
+ project_l/session_snapshots.cc                | 13 ++++++++
+ project_l/session_snapshots.h                 |  5 +++
+ project_l/session_snapshots_unittest.cc       | 33 +++++++++++++++++++
+ 4 files changed, 62 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 0acff329c9..97666a6229 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -196,6 +196,12 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     Label(body, u"Saved snapshots");
+     chooser_ = List(body, u"Saved snapshots");
+     saved_list_ = List(body, u"Selected saved snapshot URLs");
++    skip_repeated_ = body->AddChildView(std::make_unique<views::Checkbox>(
++        u"Skip repeated URLs in this restore"));
++    Label(body,
++          u"Optional: keep the first saved occurrence and its pin state. Query "
++          u"strings and fragments remain distinct. Saved snapshots and other "
++          u"windows are unchanged.");
+     row = Row(body);
+     restore_ = Button(row, u"Restore in new window", 2);
+     rename_ = Button(row, u"Rename", 3);
+@@ -207,7 +213,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     recover_ = Button(body, u"Recover selected snapshot", 5);
+     Label(body,
+           u"URLs and pinning only. Forms, logins, page history, groups/spaces "
+-          u"and split layouts are not saved. Duplicate addresses are kept. "
++          u"and split layouts are not saved. Duplicates are kept unless the "
++          u"restore-only option above is selected. "
+           u"Internal, credential-bearing and pending-navigation tabs are "
+           u"excluded.");
+     Label(body,
+@@ -488,6 +495,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+         return;
+       }
+       SessionSnapshot snapshot = *selected;
++      snapshot.tabs = l_browser::SelectSnapshotRestoreTabs(
++          snapshot.tabs, skip_repeated_->GetChecked());
+       BrowserWindowCreateParams params(browser_->GetProfile(), true);
+       params.should_trigger_session_restore = false;
+       CreateBrowserWindow(std::move(params),
+@@ -561,6 +570,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   SnapshotReviewScope scope_ = SnapshotReviewScope::kWindow;
+   std::vector<raw_ptr<views::MdTextButton>> scope_buttons_;
+   raw_ptr<views::Checkbox> expire_ = nullptr;
++  raw_ptr<views::Checkbox> skip_repeated_ = nullptr;
+   raw_ptr<views::Textfield> name_ = nullptr;
+   raw_ptr<views::Label> current_ = nullptr;
+   raw_ptr<views::Label> status_ = nullptr;
+diff --git a/project_l/session_snapshots.cc b/project_l/session_snapshots.cc
+index 10db70cb3a..c64e952896 100644
+--- a/project_l/session_snapshots.cc
++++ b/project_l/session_snapshots.cc
+@@ -93,6 +93,19 @@ std::optional<SnapshotLibrary> Checked(SnapshotLibrary next) {
+ }
+ }  // namespace
+ 
++std::vector<SnapshotTab> SelectSnapshotRestoreTabs(
++    base::span<const SnapshotTab> tabs, bool skip_repeated_urls) {
++  std::vector<SnapshotTab> result;
++  result.reserve(tabs.size());
++  std::set<std::string> seen;
++  for (const auto& tab : tabs) {
++    if (!skip_repeated_urls || seen.insert(tab.url.spec()).second) {
++      result.push_back(tab);
++    }
++  }
++  return result;
++}
++
+ bool IsSnapshotNameValid(const std::u16string& name) {
+   if (name.empty() || name.size() > 48 ||
+       base::TrimWhitespace(name, base::TRIM_ALL) != name) {
+diff --git a/project_l/session_snapshots.h b/project_l/session_snapshots.h
+index c73930d88a..4ecaa5d1b9 100644
+--- a/project_l/session_snapshots.h
++++ b/project_l/session_snapshots.h
+@@ -32,6 +32,11 @@ struct SnapshotLibrary {
+ // URL/pin collections only. No cookies, forms, page state, private-window data,
+ // credentials, media or arbitrary restore commands belong in this schema.
+ // Callers must admit only regular profiles and use the live real tab model.
++// Restore-only selection from already validated saved tabs. Exact canonical URLs
++// are compared, including query and fragment. Keep the first occurrence and its
++// pin state; never modify the library or compare against other open windows.
++std::vector<SnapshotTab> SelectSnapshotRestoreTabs(
++    base::span<const SnapshotTab> tabs, bool skip_repeated_urls);
+ bool IsSnapshotNameValid(const std::u16string& name);
+ bool IsSnapshotUrlValid(const GURL& url);
+ std::optional<SnapshotLibrary> ReadSnapshotLibrary(const base::DictValue& data);
+diff --git a/project_l/session_snapshots_unittest.cc b/project_l/session_snapshots_unittest.cc
+index de10ad6b5e..9413a84812 100644
+--- a/project_l/session_snapshots_unittest.cc
++++ b/project_l/session_snapshots_unittest.cc
+@@ -19,6 +19,39 @@ base::DictValue Document() {
+   return *WriteSnapshotLibrary(SnapshotLibrary{1, {Sample()}, {}});
+ }
+ }  // namespace
++TEST(SessionSnapshots, RestoreSelectionPreservesDuplicatesByDefault) {
++  const auto snapshot = Sample();
++  const auto restored = SelectSnapshotRestoreTabs(snapshot.tabs, false);
++  ASSERT_EQ(restored.size(), 3u);
++  EXPECT_TRUE(restored[0].pinned);
++  EXPECT_FALSE(restored[2].pinned);
++  EXPECT_EQ(restored[0].url, restored[2].url);
++  EXPECT_EQ(snapshot.tabs.size(), 3u);
++}
++TEST(SessionSnapshots, RestoreSelectionKeepsFirstPinAndOrderWithoutMutation) {
++  const auto snapshot = Sample();
++  const auto restored = SelectSnapshotRestoreTabs(snapshot.tabs, true);
++  ASSERT_EQ(restored.size(), 2u);
++  EXPECT_EQ(restored[0].url, snapshot.tabs[0].url);
++  EXPECT_TRUE(restored[0].pinned);
++  EXPECT_EQ(restored[1].url, snapshot.tabs[1].url);
++  EXPECT_FALSE(restored[1].pinned);
++  ASSERT_EQ(snapshot.tabs.size(), 3u);
++  EXPECT_FALSE(snapshot.tabs[2].pinned);
++}
++TEST(SessionSnapshots, RestoreSelectionDoesNotStripQueryOrFragment) {
++  const std::vector<SnapshotTab> tabs = {
++      {GURL("https://example.test/path?a=1#one"), false},
++      {GURL("https://example.test/path?a=2#one"), false},
++      {GURL("https://example.test/path?a=1#two"), true},
++      {GURL("https://example.test/path?a=1#one"), true}};
++  const auto restored = SelectSnapshotRestoreTabs(tabs, true);
++  ASSERT_EQ(restored.size(), 3u);
++  EXPECT_EQ(restored[1].url, tabs[1].url);
++  EXPECT_EQ(restored[2].url, tabs[2].url);
++  EXPECT_FALSE(restored[0].pinned);
++  EXPECT_TRUE(SelectSnapshotRestoreTabs({}, true).empty());
++}
+ TEST(SessionSnapshots, EmptyRegisteredPrefAndRoundTrip) {
+   EXPECT_TRUE(ReadSnapshotLibrary(base::DictValue())->saved.empty());
+   const auto raw = Document();
+-- 
+2.54.0 (Apple Git-157)
+

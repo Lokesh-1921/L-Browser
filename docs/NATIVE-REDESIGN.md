@@ -492,3 +492,17 @@ focus-only chain clears stale URLs and split/address options. After explicit
 replacement and Save, the edited chain survived restart and dispatched its five
 actions with real page rendering.21 tests/build/replay passed. Missing-target form
 disabling is implemented but still needs its dedicated runtime case.
+
+
+### Snapshot restore selection —156.80 patches178–179
+
+Session snapshots now offer “Skip repeated URLs in this restore”. This defaults
+off and is a temporary choice for the panel, not a saved profile preference.
+The existing snapshot parser/store remains the source of truth; a bounded
+restore-selection helper preserves the first occurrence and its pin state for
+exact repeated URLs. Query strings and fragments are retained. Native preview
+shows the actual planned rows and counts; restore uses the same helper.
+Only the copied restore plan changes. New-window ownership, profile admission,
+stale-library guards and original snapshot data are preserved. Checked/unchecked,
+persistence and private exclusion have bounded evidence; full assistive and split/
+organization restoration matrices remain open.

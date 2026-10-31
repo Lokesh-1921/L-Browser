@@ -1237,5 +1237,19 @@
     "tree": "f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91",
     "sha256": "d253acab683679bdb106fcaf7e7d8e34611fc127513dbaa0b36571e76feae752",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0178-snapshot-restore-duplicate-option.patch",
+    "commit": "31df4d0bf1cec060d0ade23f6ffb41cd4173049a",
+    "tree": "280b5f6e85423704dbb98b0f0afccc2750e55e5b",
+    "sha256": "4ff4de1fa16f30801ea6eb248e27067f58333d4a765cddc5e04501d558a2a919",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0179-snapshot-restore-exact-preview.patch",
+    "commit": "fe206238e3c8c746ce56f4b59fd883be08b25c76",
+    "tree": "2d23dd263fcd4fbea44084a0e6c5730d0a3251b8",
+    "sha256": "a63154ad7263e8534e47fbe12a5702c5cae0f227f243eb4f2aac88e9eff91bce",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

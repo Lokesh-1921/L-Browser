@@ -5,34 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —156.80 branded build and bounded runtime smoke passed
+## Live handoff —156.80 port qualified in bounded scope; snapshot restore selection verified
 
-- Root dbc84a0 previously pushed; source port7b2565a retained. Native177 HEAD
-  ddd096766d3cf77483cb260e6a6e599a71bc6bb2, clean tree; exact replay verified.
-- Product build PASS1763steps/21m42.44s, twojobs, arm64. Actual owned83634 rendered
-  HTTPS with secure site info, expected version/path/profile, close/reopen tab,
-  native commands and Customize preview/Cancel/Crimson Apply. Private HTTPS passed.
-  Menu Quit exited; restart84068 retained Crimson/notebook module. No new prompt
-  observed; this is not general Keychain/encryption qualification.
-- SitePerProcess observed. GPU MetalM4/hardware compositing observed; Sandboxed
-  row value not captured, no pass claimed. Revision UI remains zero-filled.
-  Spaces panel opens, automated input dismissed it: creation not a156.80 pass.
-- Existing privacy fixture87856:53449 reused, no duplicate. Default-off, live-on,
-  enabled reload and private-on GPC page/frame/cross-site/dedicated/SW API/header
-  checks passed. Test GPC restored off; private closed. No privacy-anonymity claim.
-- App84068 remains on owned engine-product-156.0.8078.80-test-port-156-80 profile.
-  No build/sync running. Logs ~/project-l-work/logs/engine-156-80-product-{build,
-  launch,restart}.log; stderr engine-port-test-port-156-80-fu29_rxr.stderr.log.
-  Local screenshots reports/local/engine-156-80-product/ ignored. Record/report:
-  reports/verified/2026-10-31-engine-156-80-product-smoke.json.
-- All old outputs/profiles/source/Keychain preserved; clean baseline checkpoint
-  retained. No active/default pin promotion or release. Component runtime warnings
-  and full security/compatibility/accessibility/session gates remain open.
-- Next: checkpoint smoke evidence, continue independent master work on current
-  native branch. Recheck running process before launch/build. For later isolated
-  launch use python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
-  only when existing app is normally quit. Old-output cleanup requires reference/
-  recovery audit; do not delete the old regular app or any data as part of smoke.
+- Root f842f62 PUSH CONFIRMED: branded177 product smoke and GPC signals on156.80.
+  Native now179 fe206238e3 on codex/l-browser-port-156.0.8078.80, clean source;
+  patches178–179 captured. Root feature branch remains codex/l-browser-native-redesign.
+-178 adds opt-in exact-URL restore deduplication; keeps first pin/order, queries/
+  fragments distinct, no saved-data mutation.179 adds exact native planned-URL
+  preview and counts. Unchecked default preserves duplicates on each panel open.
+- Native28tests PASS29ms; product1786steps18.77s and1793steps23.97s PASS2jobs;
+  exact179 replay PASS. Project validator PASS. No duplicate builds/downloads.
+- Actual disposable profile: saved3loopback URLs with one duplicate. Checked restore
+  opened2real tabs including different query; default restore opened3. Original
+  window/saved3-entry snapshot unchanged. Normal restart retained saved3; checked
+  restore still2. Private query excluded. Final179 preview2URLs/1skip matched actual
+  2-tab restore. Screenshot inspected; no full VoiceOver/keyboard/pin-runtime pass.
+- App88129 running owned engine-product-156.0.8078.80-test-port-156-80, original
+  start window plus2-tab restored window. Fixture87856:53449 reused. No build/test/
+  sync active. Logs ~/project-l-work/logs/engine-156-80-snapshot-{178,179}-*;
+  latest stderr engine-port-test-port-156-80-8ucj0jrc.stderr.log outsideGit.
+  Reports: engine-156-80-product-smoke and snapshot-restore-selection dated31Oct.
+- Root checkpoint pending audit/push. No old-output removal: old regular155 app,
+  identity recovery and156.48 port still referenced by tooling/provenance. New clean
+  baseline checkpoint preserved;131GiB free. All profiles/Keychain/data retained.
+  No active/default pin promotion, service decision, license/visibility change/release.
+- Next: audit/commit/push178–179 milestone, then continue outstanding registry work.
+  Minor count1 wording and broader keyboard/VoiceOver remain; full master incomplete.
+  Recheck app/process before any build/launch; use normal Quit to stop test app.
+  Exact isolated launch when idle:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+  Do not switch source or clean old regular outputs for another feature.
 
 ## Previous handoff —174 native prefill verified; checkpoint preparation
 

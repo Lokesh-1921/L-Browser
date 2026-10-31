@@ -599,3 +599,17 @@ preparation/idempotent/old-port inspection passed.
 [Evidence](../reports/verified/2026-10-31-engine-transition-tooling.json).
 No new Chromium source sync/build or application updater is implied; clean baseline,
 port and runtime acceptance remain required. Active pin/defaultcandidate unchanged.
+
+
+### SESSION-RESTORE-02 — explicit repeated-URL selection,31 October
+
+Verified in bounded156.80 scope (patches178–179). Session snapshots offer an
+unchecked-by-default restore-only option to skip repeated exact canonical URLs.
+The first saved occurrence and pin state win; queries/fragments remain distinct.
+Native planned-URL rows and counts show what will open. Saved collections and other
+windows are untouched. No schema migration or theme-export data is introduced.
+28 focused native tests, product build, exact replay and real checked/unchecked/
+restart/private-admission tests passed in the recorded scope. See
+[the evidence](../reports/verified/2026-10-31-snapshot-restore-selection.json).
+Runtime pin/fragment and broad VoiceOver/keyboard coverage remain open. This does
+not finish split/group session recovery or optional archiving.
