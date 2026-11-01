@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Explicit native page-region capture through command search",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "3f024a56b40bf733057803fbf1b3dce5f6a369cb",
+  "native_tree": "96272609635c422822b730e2fde44e8a72ee8b39",
+  "patches": [
+    189,
+    190
+  ],
+  "implementation": "Reuses upstream macOS ScreenshotFlow, native preview/clipboard and DownloadManager. Regular-only command states that successful capture copies an image. Selection starts after command bubble closes, through a lifecycle task with weak/current/visible/active owner checks, without timers or broad file/screen privileges.",
+  "automated": {
+    "product189": "3steps18.54s PASS2jobs",
+    "product190": "3steps31.52s PASS2jobs",
+    "exact_replay": "190patches applies_cleanly; native tree96272609635c422822b730e2fde44e8a72ee8b39",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "physical_input": "Lokesh explicitly confirmed screenshot preview appears after command and physical region drag. Automated dragging alone selected webpage text and did not establish pass.",
+    "native_save": "Existing exact owned test process shows chrome_screenshot.png 32.6KB Done in Recent Download History. Specific local PNG exists,33388bytes, and was visually inspected: actual selected local fixture region. User file retained outsideGit.",
+    "native_preview": "Later command/Escape attempt exposed Screenshot copied to clipboard native window with Download button in AX. It dismissed at next tool observation; no screenshot of that transient preview claimed.",
+    "cancellation_limit": "Escape attempt returned to page after transient preview; it does not establish pre-selection cancellation before any clipboard write.",
+    "privacy": "No automatic navigation/capture, upload or external service added. Private command entry deliberately excluded pending qualification; user explicitly invokes capture. Clipboard/save are explicit features; downloaded capture is private local data.",
+    "private_exclusion": "New private window \u2192 command query Capture page region returned No matching results. Private window closed normally and original owner retained4fixture tabs."
+  },
+  "local_artifact_metadata": {
+    "bytes": 33388,
+    "width": 1618,
+    "height": 800,
+    "sha256": "a5660576432e680ddde8ce8907f9b135c476238a19bdc2a33110abee3330aa6e"
+  },
+  "remaining": [
+    "Pre-selection Escape, navigation/tab/window races, repeated capture and active split-pane bounds remain unverified.",
+    "No full-page scrolling capture, region keyboard editor or complete VoiceOver qualification claimed. Upstream screen-reader fallback captures visible page rather than region selection.",
+    "Upstream HideBubble/OnBubbleClosed NOTIMPLEMENTED stubs remain lifecycle review limits. Automation may release mouse capture; no definitive cause claimed.",
+    "Default upstream chrome_screenshot.png filename retained; no capture/media/profile committed. No public release or pin promotion."
+  ]
+}

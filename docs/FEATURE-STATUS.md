@@ -678,3 +678,15 @@ Without dedup, ordinary fourth tab was selected/focused; recoverable deletion an
 recovery retained4URLs/group/split/active marker without opening pages.
 Nondefault ratio/VoiceOver and broad lifecycle remain open.
 [Evidence](../reports/verified/2026-11-01-snapshot-active-page.json).
+
+### CAPTURE-01 —explicit native region capture,1 November2026
+
+Bounded verified156.80/189–190: command search exposes upstream macOS capture,
+with explicit copies-image label, regular-only/native enabled admission and weak
+owner/visible-page checks after panel closure. Lokesh physically confirmed preview;
+native Download History showed completed32.6KBPNG and the exact local selected
+fixture crop was inspected.190build/exact replay/check_project passed. Automated
+drag selected text; transient preview AX was later observed but dismissed between
+calls. Pre-selection Escape/split bounds/races/VoiceOver remain unqualified; no
+scrolling full-page capture claim. Captures stay outsideGit/theme export.
+[Evidence](../reports/verified/2026-11-01-native-region-capture.json).

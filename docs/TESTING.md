@@ -856,3 +856,19 @@ horizontal through upstream action; third chain must refuse before its first tab
 creation, retaining tab count and draft. Restore original vertical mode. Check
 private exclusion and existing protection-panel opener without changing rules.
 Keep these bounded checks separate from full VoiceOver/split/crash/race coverage.
+
+### Native page-region capture (candidate156.80/190)
+
+Use an owned disposable regular-profile fixture tab. Open command search (⇧⌘P),
+choose **Capture page region (copies image)**, and physically drag a rectangle.
+Successful native capture copies the image to the system clipboard; review its
+preview before choosing Download. Inspect the saved PNG locally and retain it
+outside Git. Do not use sensitive accounts/pages for fixture evidence. The upstream
+screen-reader fallback captures the visible page instead of rectangle selection.
+
+Bounded evidence: Lokesh confirmed the preview; the completed native download and
+actual selected fixture PNG were inspected. The command is excluded from private
+windows. Automation can lose transient capture/panel state and selected page text
+in earlier attempts; do not convert that into a drag pass. Still qualify Escape
+before capture, clipboard behavior, split-pane bounds, page navigation, tab/window
+movement/closure and VoiceOver separately. No scrolling full-page capture claim.

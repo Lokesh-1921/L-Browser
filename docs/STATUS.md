@@ -5,7 +5,31 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —188 active snapshot page verified; follow-up qualification
+## Live handoff —190 region capture physically confirmed; checkpoint audit
+
+- Root45f9ee5 prior verified PUSH CONFIRMED. Native1903f024a56b40bf733057803fbf1b3dce5f6a369cb
+ clean/captured0189–0190, exact190replay tree96272609635c422822b730e2fde44e8a72ee8b39PASS.
+ Both app builds2jobs PASS (18918.54s,19031.52s). No rebuild needed on this reply.
+- Lokesh physically confirmed capture preview. Native Downloads shows completed
+ chrome_screenshot.png32.6KB; exact local33388byte PNG visually inspected and shows
+ actual fixture crop. File stays local. Later AX Screenshot copied to clipboard
+ window/Download observed, dismissed at next tool observation. Automated drags had
+ selected text; automation is not a region-selection pass. Cause not conclusively
+ diagnosed. Escape sequence reached transient preview then page; preselection
+ cancellation and clipboard preservation NOT proven. Split/race/VoiceOver open.
+- App18758 remains exact owned port-156-80 profile, Research1824tabs; fourth ordinary
+ fixture selected. Fixture87856:53449 retained. No build/test/download/replay active.
+ Logs ~/project-l-work/logs/engine-156-80-capture-{189,190}-*; latest stderr
+ engine-port-test-port-156-80-vnawf63j.stderr.log outsideGit. No media/profile deleted.
+- Capture source/series/evidence/registry/status pending reviewed commit/push.
+ Private query Capture page region → No matching results; private window
+ closed, original4tabs retained. Next qualify native source-page lifecycle guards,
+ then choose next independent master item. Do not count fullcapture/accessibility
+ complete from this bounded pass. No enginepin/license/visibility/release change.
+- Launch onlywhenabsent:
+ python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —188 active snapshot page verified; follow-up qualification
 
 - Root6285b15 active-page checkpoint PUSH CONFIRMED (prior db7f687). Native188176e0ea88256d44185550d5946ff504a1a5719e2
  clean/captured0187–0188; exact188replay treee6b71bd08546e92b5cf15a478b05374731d46bc4PASS.

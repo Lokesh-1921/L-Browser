@@ -1314,5 +1314,19 @@
     "tree": "e6b71bd08546e92b5cf15a478b05374731d46bc4",
     "sha256": "eeeef47a1f1e2dd31626ab246c274b3ef5d51921f7a1736b4400f915c76911a6",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0189-native-page-region-capture-command.patch",
+    "commit": "434601b672500c1f524cb5c11026a24f1f606ef2",
+    "tree": "0f31bed7d2df0dcdf05e1d8e14052c4b850a3277",
+    "sha256": "7e86c34f1049b6340fef8047c049e801bafbaeb0e522fe7bc5427133e2dd3cd8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0190-region-capture-after-command-close.patch",
+    "commit": "3f024a56b40bf733057803fbf1b3dce5f6a369cb",
+    "tree": "96272609635c422822b730e2fde44e8a72ee8b39",
+    "sha256": "6778c88731d98765cb4843aa2766cecaa894f0cd7d32112ec11a9fc535833a95",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
