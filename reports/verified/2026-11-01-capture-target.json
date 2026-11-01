@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "native_head": "f02dff2c84002160cca498fc814e108ad4ed9f72",
+  "build": "PASS 2 steps 17.51s 2 jobs",
+  "replay_tree": "db2eca61e8eec4e8c40443666f05e07d32851e53",
+  "controlled_test": "7 delayed production-predicate cases PASS; missing-active-check mutation detected",
+  "runtime": "Top split-pane preview/download rendered fixture, no native control; private command search excluded; private closed",
+  "limits": [
+    "Controlled predicate coverage is not actual delayed renderer integration",
+    "Close/reload races and VoiceOver unqualified"
+  ],
+  "artifact_sha256": "e78bfb5909c8fcc081b78849f89ef9a472d51d3a950efc9f05435a48a67a56d5"
+}

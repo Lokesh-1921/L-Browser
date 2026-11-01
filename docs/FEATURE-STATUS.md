@@ -26,7 +26,7 @@ facts do not imply that whole master sections10 or5 are complete.
 
 ## Recovery and capture overlay —1 November2026
 
-The latest verified source checkpoint is190 on156.0.8078.80. Patches181–188 add
+The latest runtime-verified source checkpoint is194 on156.0.8078.80. Patches181–188 add
 validated group/split/active-page snapshot metadata and ordinary saved-space split
 recovery. Normal restart, intentional unsplit, recoverable group close/window move,
 one explicit crash Restore and one dismissed Restore, active-pane keyboard routing,
@@ -35,8 +35,10 @@ evidence below. They do not establish full crash/corruption/VoiceOver qualificat
 190region capture has Lokesh's physical preview confirmation, inspected completed
 local fixture PNG and private command exclusion.191visible-page variant now has bounded keyboard preview/download, rendered ordinary
 viewport and active-bottom-pane PNG inspection plus private-entry exclusion after
-local Keychain authorization. Split close-view overlay remains visible in captures;
-full lifecycle/assistive qualification stays open. Captures remain outsideGit.
+local Keychain authorization. 192–194 renderer-surface capture excludes the native split close-view control;
+explicit region selection no longer takes the accessibility-triggered viewport
+fallback. Two distinct selected-area PNGs were inspected. Full lifecycle/assistive
+qualification stays open. Captures remain outsideGit.
 The dated26-section snapshot below remains historical; later feature-ID overlays
 supply newer bounded results without claiming full section completion.
 
@@ -727,3 +729,13 @@ overlay. Visible-page capture remained functional and private command search hid
 capture. Build/replay passed. Physical recheck, VoiceOver region use, race/error,
 protected media and broader DPI/multi-display checks remain open. Separate
 keyboard-visible-page capture remains available. [Evidence](../reports/verified/2026-11-01-renderer-page-capture.json).
+
+### CAPTURE-04 —completion target guard195
+
+Controlled delayed callbacks exercise the exact production predicate: changed pane,
+window move, missing/closing owner and null identities refuse delivery; unchanged
+target accepts. Seven cases pass; removing active-pane validation makes the test
+fail. Callback uses original-window weak lifetime and current active tab before
+clipboard/preview. Build/replay passed. Actual active top-pane preview/download
+produced an inspected renderer-only fixture PNG; private command excluded. Full
+renderer timing, close/reload races and VoiceOver remain unqualified.

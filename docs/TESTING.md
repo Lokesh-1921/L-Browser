@@ -885,3 +885,11 @@ active; use **Capture visible page** for the keyboard-accessible viewport path.
 Two separate fixture selections, Escape and private command exclusion have bounded
 runtime checks. Test screen-reader use, navigation races and unavailable surfaces
 separately; do not infer their acceptance from a successful PNG.
+
+Capture completion regression (patch195): compile
+`tests/native_capture_target_test.cc` against the existing Chromium source root
+with `xcrun clang++ -std=c++20 -Wall -Wextra -Werror -I <chromium-src>`. Run the
+resulting temporary executable. It holds a callback, changes pane/window identity,
+then releases delivery against the production predicate. Seven cases cover accepted
+unchanged context and refused changed/missing/closing contexts. This does not
+replace browser renderer timing, clipboard, or assistive-technology checks.

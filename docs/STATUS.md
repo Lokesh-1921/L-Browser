@@ -5,9 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —194 region recapture repaired; checkpoint audit
+## Active continuation —195 bounded verification complete; push pending
 
-- Root4d64014 last pushed. Native194 175f506b0feb80f20797a22bdb0d209464fc22ae
+Native f02dff2c84002160cca498fc814e108ad4ed9f72 clean; patch0195/series
+captured. Controlled delayed-callback test compiles exact capture_target.h and
+passes7 cases: pane switch refused, unchanged accepted, window move/missing/closing
+refused, null identities refused. Mutation removing active-pane validation fails
+as expected. Predicate coverage is not a delayed renderer integration pass.
+Callback checks weak original window/current active tab before clipboard/preview.
+Existing document/visibility checks retained. Original31566 quit through native menu.
+195build PASS2steps17.51s2jobs; exact195replay PASS tree
+db2eca61e8eec4e8c40443666f05e07d32851e53. check_project/diffcheck PASS.
+No build/replay active. App35932 exact owned port-156-80 profile launched;
+fixture pages rendered after Lokesh completed the local Keychain prompt. Active
+top-pane capture preview/download PASS;43864-byte fixture PNG inspected, no native
+split control. Private Capture page search returned no matching results; private
+window closed, original3 tabs retained. No password or key accessed. Fixture87856:53449 preserved.
+Logs outsideGit: ~/project-l-work/logs/engine-156-80-capture-195-{build,replay,launch}.log;
+stderr engine-port-test-port-156-80-xr7mh_id.stderr.log. First build refused live app;
+first replay rejected version string; corrected reviewedSHA invocation passed.
+Root status/registry/test/195series remain uncommitted. Latest confirmed push06f3ad0.
+Next review/commit/push bounded checkpoint, then continue master capability audit.
+Controlled production-predicate race test passed; actual renderer completion ordering
+remains unqualified, including page-close/reload races and wider VoiceOver coverage.
+Do not repeat build or label runtime pass before observing it. Test command:
+`xcrun clang++ -std=c++20 -Wall -Wextra -Werror -I /Users/human/project-l-work/chromium/src tests/native_capture_target_test.cc -o /tmp/l-browser-capture-target-test && /tmp/l-browser-capture-target-test`.
+No profiles, media, outputs or Keychain data removed; no release/pin promotion.
+
+## Live handoff —194 region recapture checkpoint pushed
+
+- Root06f3ad0 pushed to codex/l-browser-native-redesign. Native194 175f506b0feb80f20797a22bdb0d209464fc22ae
   clean/captured0192–0194; exact194 replay PASS tree0b35c83e3150e25432dfd1b2227ad9544790eacc.
   Build194 93steps3m10.55s2jobs PASS;192/193 builds also PASS.
 - Lokesh reported193 region repeatedly showed a previous image. Upstream screen-
@@ -22,11 +49,25 @@ have compiled and received the bounded runtime checks below. No public release.
   Research1823members. Fixture87856:53449 retained. No build/replay active. Logs
   ~/project-l-work/logs/engine-156-80-capture-{192,193,194}-*; latest stderr
   engine-port-test-port-156-80-r_el9ohj.stderr.log outsideGit. Actual PNGs stay local.
-- Root0192–0194 patch/series/evidence/docs pending audit and normal commit/push.
-  Next: physically recheck region selection if feasible; qualify origin/visibility
-  races, VoiceOver, protected/unavailable surfaces and DPI. Continue remaining
-  master tasks after verified checkpoint. No public release/pin promotion or removal
+- Root0192–0194 patch/series/evidence/docs committed and pushed. After push,
+  source inspection found completion checks originating document and visibility,
+  but split panes can both be visible: active-pane switches during async capture
+  remain untested. Next reproduce that race with a deterministic delayed-copy
+  fixture before changing behavior; also qualify VoiceOver, protected/unavailable
+  surfaces and DPI. Continue remaining master tasks after verified checkpoint. No public release/pin promotion or removal
   of profiles, build outputs or Keychain data.
+- Follow-up race probe: native command capture then immediate Ctrl+Tab produced
+  a screenshot preview, but subsequent AX state retained the ordinary third tab.
+  The intended split-pane switch was not established; this is NOT a race pass or
+  reproduction. Preview dismissed; original3 tabs preserved. No native changes,
+  rebuild or duplicate process started. Next use coordinate-confirmed split pane
+  activation and a deterministic completion seam in a focused native test; source
+  guards alone cannot qualify the asynchronous race. Push06f3ad0 remains confirmed.
+- Latest runtime probe confirmed top-pane origin in omnibox, invoked visible-page
+  capture, then coordinate-clicked bottom pane in one tool call. Final AX confirmed
+  bottom active and no preview. This establishes the pane switch, but callback
+  ordering is not observable, so delayed-completion race remains unqualified.
+  No source change/build/push in this probe. Existing app and three tabs retained.
 - Launch onlywhenabsent:
   python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 

@@ -1,0 +1,92 @@
+From f02dff2c84002160cca498fc814e108ad4ed9f72 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 19:36:35 +0530
+Subject: [PATCH] Reject capture delivery after pane or window retargeting
+
+---
+ chrome/browser/ui/sharing_hub/BUILD.gn           |  1 +
+ .../ui/sharing_hub/screenshot/capture_target.h   | 16 ++++++++++++++++
+ .../screenshot_captured_bubble_controller.cc     | 16 ++++++++++++++--
+ 3 files changed, 31 insertions(+), 2 deletions(-)
+ create mode 100644 chrome/browser/ui/sharing_hub/screenshot/capture_target.h
+
+diff --git a/chrome/browser/ui/sharing_hub/BUILD.gn b/chrome/browser/ui/sharing_hub/BUILD.gn
+index 95684a4703..1ded2d080d 100644
+--- a/chrome/browser/ui/sharing_hub/BUILD.gn
++++ b/chrome/browser/ui/sharing_hub/BUILD.gn
+@@ -9,6 +9,7 @@ assert(toolkit_views)
+ 
+ source_set("sharing_hub") {
+   sources = [
++    "screenshot/capture_target.h",
+     "screenshot/screenshot_captured_bubble_controller.h",
+     "sharing_hub_bubble_controller.h",
+     "sharing_hub_bubble_view.h",
+diff --git a/chrome/browser/ui/sharing_hub/screenshot/capture_target.h b/chrome/browser/ui/sharing_hub/screenshot/capture_target.h
+new file mode 100644
+index 0000000000..c17116cd33
+--- /dev/null
++++ b/chrome/browser/ui/sharing_hub/screenshot/capture_target.h
+@@ -0,0 +1,16 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_SHARING_HUB_SCREENSHOT_CAPTURE_TARGET_H_
++#define CHROME_BROWSER_UI_SHARING_HUB_SCREENSHOT_CAPTURE_TARGET_H_
++namespace sharing_hub {
++// Evaluate at delivery, before clipboard writes or preview creation. Identity
++// values are borrowed only for comparison; the caller retains weak lifetimes.
++inline bool IsCaptureTargetCurrent(const void* original_window,
++                                  const void* current_window,
++                                  const void* captured_page,
++                                  const void* active_page,
++                                  bool closing) {
++  return original_window && original_window == current_window &&
++         captured_page && captured_page == active_page && !closing;
++}
++}  // namespace sharing_hub
++#endif
+diff --git a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
+index bcedd29aa7..7a8f00ec7d 100644
+--- a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
++++ b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
+@@ -5,6 +5,7 @@
+ #include "chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h"
+ 
+ #include "base/feature_list.h"
++#include "chrome/browser/ui/sharing_hub/screenshot/capture_target.h"
+ #include "base/notimplemented.h"
+ #include "chrome/browser/image_editor/screenshot_flow.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -60,17 +61,28 @@ void ScreenshotCapturedBubbleController::Capture(
+ 
+   base::OnceCallback<void(const image_editor::ScreenshotCaptureResult&)>
+       callback = base::BindOnce(
+-          [](base::WeakPtr<content::WebContents> web_contents,
++          [](base::WeakPtr<BrowserWindowInterface> original_window,
++             base::WeakPtr<content::WebContents> web_contents,
+              const image_editor::ScreenshotCaptureResult& image) {
+             if (image.image.IsEmpty() || !web_contents) {
+               return;
+             }
++            auto* current_window =
++                GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
++                    web_contents.get());
++            if (!IsCaptureTargetCurrent(
++                    original_window.get(), current_window, web_contents.get(),
++                    current_window ? current_window->GetTabStripModel()
++                                         ->GetActiveWebContents() : nullptr,
++                    !current_window || current_window->IsDeleteScheduled())) {
++              return;
++            }
+             sharing_hub::ScreenshotCapturedBubbleController* controller =
+                 sharing_hub::ScreenshotCapturedBubbleController::Get(
+                     web_contents.get());
+             controller->ShowBubble(image);
+           },
+-          web_contents->GetWeakPtr());
++          browser->GetWeakPtr(), web_contents->GetWeakPtr());
+ 
+   if (visible_page_only || (!force_region &&
+       ui::AXPlatform::GetInstance().IsScreenReaderActive())) {
+-- 
+2.54.0 (Apple Git-157)
+
