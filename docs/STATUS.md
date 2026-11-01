@@ -5,7 +5,7 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Active continuation —195 bounded verification complete; push pending
+## Active continuation —195 checkpoint pushed; privacy reset inspection
 
 Native f02dff2c84002160cca498fc814e108ad4ed9f72 clean; patch0195/series
 captured. Controlled delayed-callback test compiles exact capture_target.h and
@@ -24,8 +24,15 @@ window closed, original3 tabs retained. No password or key accessed. Fixture8785
 Logs outsideGit: ~/project-l-work/logs/engine-156-80-capture-195-{build,replay,launch}.log;
 stderr engine-port-test-port-156-80-xr7mh_id.stderr.log. First build refused live app;
 first replay rejected version string; corrected reviewedSHA invocation passed.
-Root status/registry/test/195series remain uncommitted. Latest confirmed push06f3ad0.
-Next review/commit/push bounded checkpoint, then continue master capability audit.
+Root195checkpoint e3c8de0 PUSH CONFIRMED; source/series/test/evidence captured.
+Next implement a scoped privacy-reset explanation using the existing native
+clear-data route. Runtime inspection on195 confirmed time scopes and advanced
+categories. History/cookies/cache/download history were selected; autofill/site
+settings/hosted-app data were off. No deletion performed: Cancel then closed only
+the new settings tab; original3tabs/split preserved. Upstream UI still exposes
+Google-labelled management entry. Do not claim reset semantics or data preservation
+from this read-only check. Needs controlled disposable-data deletion fixtures and
+clear explanation of actual files/password/bookmark preservation.
 Controlled production-predicate race test passed; actual renderer completion ordering
 remains unqualified, including page-close/reload races and wider VoiceOver coverage.
 Do not repeat build or label runtime pass before observing it. Test command:
