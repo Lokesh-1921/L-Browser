@@ -5,31 +5,26 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —186 automatic space split recovery verified; checkpoint push pending
+## Live handoff —186 recovery close/move qualification passed
 
-- Rootd44b767 group snapshot checkpoint PUSH CONFIRMED. Native186 dde07383ac clean/
-  captured0184–0186, exact186replay tree65381da3da86d491f94a0e1ff5ff72821c0fe4c0 PASS.
-  New modular GUID-only private layout metadata, no URL/tab duplication;128pairs/64KiB.
--5storage tests PASS. Initial test exit-dtor and nonfinite JSON failures repaired.
- 184app pref API compile failed;185 compiled but not run.186 uses native pref
-  admission and actual TabInterface handles; app3steps25.72s2jobs PASS; validator PASS.
-- Actual sourceResearch182 space:1pair stored refs-only; layout switchedstacked and
-  persisted. NormalQuit retained1pair; unchanged restart9526 reopened correct real
-  pages as native stacked split, original thirdtab retained. ExplicitSeparateSplit
-  stored0; nextnormal restart9836 kept3ordinary tabs, no unintended resplit. Private
-  native split rendered/closed and regular store stayed0. Screenshot inspected/ignored.
-- App9836 exact owned port-156-80 profile remains regular Research182 space3ordinary
-  tabs; privateclosed. Fixture87856:53449 retained. No build/test/sync/replay active.
-  Logs ~/project-l-work/logs/engine-156-80-space-layout-{184,185,186}-*; latest stderr
-  engine-port-test-port-156-80-yc91sybu.stderr.log outsideGit. Local capture:
-  reports/local/space-layout-186/stacked-space-reopened.png. No credentials/media/profile
-  values committed. Old outputs/Keychain/profiles retained; no pin/release/license change.
-- Root184–186 checkpoint pending audit/push. Nextafterpush qualify explicit saved
-  group Close/reopen and cross-window lifecycle; do not repeat normal-restart checks.
-  Crash/restore-policy/VoiceOver/nondefault-ratio matrices remain open. Full master
-  incomplete; snapshot v3 name/color/split recovery and ordinary space reopening now
-  have distinct bounded evidence. Recheck processes before build/launch; normalQuit.
-  Exact launch ifidle:
+- Root99c8017 push confirmed by remote branch SHA. Native186 dde07383ac remains
+  clean/captured; no rebuild needed for unchanged-app lifecycle checks.
+- Existing selected tabs formed a stacked pair through native context menu.
+  Recoverable Close group → rail reopen restored both exact rendered fixture pages
+  and retained third member. Move group to new window retained the pair; normal
+  close of that window followed by rail reopen restored the pair/pages again.
+  Actual screenshot inspected. Transient native bubble required one-call operation;
+  stale-element failure was automation only, not counted as a browser pass.
+- Single-member close dissolved the pair; Cmd+Shift+T restored exact page/group
+  as an ordinary tab and rendered it. App9836 owned port-156-80 remains Research182
+  with3ordinarytabs. Fixture87856:53449 retained. No build/download/test running.
+  Existing logs ~/project-l-work/logs/engine-156-80-space-layout-{184,185,186}-*;
+  stderr engine-port-test-port-156-80-yc91sybu.stderr.log. No user data/output removed.
+- Follow-up evidence/docs checkpoint pending commit/push. Next inspect remaining
+  session snapshot preservation gaps and native recovery policy; one-member close/
+  restore is now bounded observed. Crash/policy/VoiceOver/
+  nondefault-ratio matrices remain open; do not repeat proven normal restarts.
+- Exact launch only when app absent:
   python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 
 ## Previous handoff —183 snapshot group/split recovery verified; space-reopen split gap next

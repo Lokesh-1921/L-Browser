@@ -95,9 +95,11 @@ merely to launch it. Keep component apps inside their complete output tree.
   order, real tab membership and selected-space restart restoration. Removing a
   space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
 - Candidate156 native session snapshots: explicitly review/save a window, selected tabs or a focused group/space's web URLs
-  and pins, rename, delete/recover and restore into a new window. Private windows
-  cannot save snapshots; existing pages remain open. Forms, logins, page history,
-  spaces/groups and split layouts are not captured. Crash/corruption and wider
+  and pins, copied native group names/colors and complete two-page split layouts;
+  rename, delete/recover and restore into a new window. Private windows
+  cannot save snapshots; existing pages remain open. Forms, logins and page history are not captured. Original space registration
+  IDs/icons/order are not cloned. Normal saved-space split reopening also has bounded
+  evidence, including intentional unsplit, recoverable group close and window movement. Crash/corruption and wider
   session qualification remain open.
 - Candidate156 custom hostname network rules, accessed through site information or
   command search: draft Apply/Cancel, per-site exceptions and memory-only Pause/

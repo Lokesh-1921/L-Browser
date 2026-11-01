@@ -657,6 +657,7 @@ has a GUID-only local layout adapter. Actual stacked pair persisted through norm
 Quit/reopen with correct pages and a third tab retained. Intentional unsplit stayed
 ordinary after the next restart; private splits did not persist layout records.
 5new storage tests/build/exact replay passed. No URL copies, original-space UUID
-reassignment or cloud integration. Explicit group Close/reopen, cross-window/crash/
-policy/assistive and arbitrary ratio runtime remain unqualified.
+reassignment or cloud integration. Recoverable group Close/reopen and whole-group move to another window, close
+and rail reopen now retain the pair and all3 members in bounded runtime checks.
+Crash/policy/assistive and arbitrary ratio runtime remain unqualified.
 [Evidence](../reports/verified/2026-11-01-space-split-recovery.json).
