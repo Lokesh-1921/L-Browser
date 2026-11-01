@@ -672,5 +672,9 @@ checks. Native recovery resolves actual inserted pages after groups/splits and
 focuses the selected WebContents after showing the window.187 restored bottom
 origin but left keyboard focus top;188 repaired it.50focused tests, build/replay,
 actual bottom save/restart/restore/Tab/Return, legacy fallback and private exclusion
-passed. Dedup GUI/nondefault ratio/VoiceOver and broad lifecycle remain open.
+passed. Actual later-active-duplicate GUI review/dedup/restore now passes:4saved→3restored,
+retained exact URL2/bottom remains active/focused; source4tabs unchanged.
+Without dedup, ordinary fourth tab was selected/focused; recoverable deletion and
+recovery retained4URLs/group/split/active marker without opening pages.
+Nondefault ratio/VoiceOver and broad lifecycle remain open.
 [Evidence](../reports/verified/2026-11-01-snapshot-active-page.json).

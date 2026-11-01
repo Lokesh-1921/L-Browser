@@ -5,9 +5,9 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —188 active snapshot page verified; checkpoint pending push
+## Live handoff —188 active snapshot page verified; follow-up qualification
 
-- Rootdb7f687 recovery checkpoint PUSH CONFIRMED. Native188176e0ea88256d44185550d5946ff504a1a5719e2
+- Root6285b15 active-page checkpoint PUSH CONFIRMED (prior db7f687). Native188176e0ea88256d44185550d5946ff504a1a5719e2
  clean/captured0187–0188; exact188replay treee6b71bd08546e92b5cf15a478b05374731d46bc4PASS.
 - Snapshot schema4 active page capture/validation/dedup transfer/legacy admission.
  39model/review +11store tests PASS.187app3steps22.86s; runtime wrong keyboard pane
@@ -16,15 +16,20 @@ have compiled and received the bounded runtime checks below. No public release.
  native layout and keyboard focus PASS. Tab/Return ran onlybottom fixture button.
  Legacy copied group/split fallback rendered/firstfocus; private entry absent/closed.
  Screenshot reports/local/snapshot-active-188/restored-bottom-keyboard.png inspected.
-- App14940 exact owned port-156-80 profile remains original Research1823tabs/stacked
+- App14940 exact owned port-156-80 profile remains original Research1824tabs/stacked
  pair; restored copies/privateclosed. Fixture87856:53449 retained. No build/test/sync
  running. Logs ~/project-l-work/logs/engine-156-80-snapshot-active-{187,188}-*;
  latest stderr engine-port-test-port-156-80-gl0atdye.stderr.log outsideGit. Old
  outputs/profiles/Keychain retained; no active pin, license, visibility/release change.
-- New root patches/series/docs/evidence pending audit/commit/push. Next qualify GUI
- exact-duplicate active transfer (modelpassed), then review session preference backup/
- recovery and remainingregistry. Do not repeat normal restart/close/move/crash checks.
- Fullmaster and broad VoiceOver/performance/policy/security/release gates remain open.
+- Follow-up actual GUI dedup PASS:4saved→3restored/1skipped; later active duplicate
+ transfers to retained bottom split URL/focus. Without dedup, ordinary fourthtab
+ remains active/focused among4; split remains inactive/available. Delete to recovery
+ and Recover retained all4URLs/group/split/active marker, opened no pages. Source
+ original4tabs unchanged. Only sanitized evidence/registry/handoff edits pending.
+- Next inspect existing SnapshotStore admission and available project-owned local
+ backup/recovery modules before adding preference backup: keep sensitive sessions
+ separate from appearance export, no external data/cost. Other independent fullmaster
+ work remains open. Do not repeat completed close/move/crash/active routing checks.
 - Exactlaunch onlywhenabsent:
  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 

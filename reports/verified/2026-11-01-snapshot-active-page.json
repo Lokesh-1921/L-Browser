@@ -24,12 +24,14 @@
     "keyboard": "Tab focused bottom Run privacy signal checks; Return updated bottom results while top remained Not run. No arbitrary JS injection. GPC wasOFF; this was an input-routing test, not new privacy qualification.",
     "legacy": "Restored older Research182 snapshot without active marker; copied purple group and side-by-side2pages rendered; first/left URL and keyboard focus retained fallback.",
     "private": "Incognito command query Session snapshots returned No matching results; private window closed normally.",
-    "visual": "Actual restored-bottom keyboard screenshot inspected, retained locally outsideGit. Source owner preserved after closing restored copies."
+    "visual": "Actual restored-bottom keyboard screenshot inspected, retained locally outsideGit. Source owner preserved after closing restored copies.",
+    "active_duplicate_gui": "Created fourth ordinary tab with exact second-pane URL through Cmd+T/native navigation. Focused-group save retained all4 and later active marker. Checked restore-only Skip repeated URLs: preview3tabs/1skipped and active marker moved to URL2. Restored fresh native group/stacked pair with correct bottom origin and focused second-page HTML. Original owner retained4tabs; saved collection retains4.",
+    "ordinary_active_restore": "Without dedup, Active duplicate188 restored4tabs; ordinary fourth tab (not the earlier same-URL split member) was selected and its HTML focused/rendered. Native split pair remained available but inactive.",
+    "deletion_recovery": "Delete to recovery moved only synthetic Active duplicate188 collection. Recover selected snapshot opened no pages; selecting recovered collection showed all4URLs, group/split and active fourth marker intact."
   },
   "schema": "Version4 optional per-tab boolean active, at mostone. Readers admit1\u20134; newer/malformed/multiple markers refused. Explicit writes upgrade; dedup transfers chosen duplicate to retained first exact URL. No forms/history/credentials copied.",
   "limits": [
     "Nondefault split ratios and broad crash/race/VoiceOver/media/permission matrix remain unqualified.",
-    "Actual dedup active-transfer is model-tested; GUI duplicate-active scenario remains to be qualified.",
     "No saved original space identity cloning, cloud sync, engine pin promotion, output deletion or public release."
   ]
 }
