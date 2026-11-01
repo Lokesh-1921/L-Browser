@@ -1,0 +1,35 @@
+From 1fef212c35dd2b74bf142fb45f320ed098818d6f Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 19:57:31 +0530
+Subject: [PATCH] Make privacy review actions keyboard focusable
+
+---
+ chrome/browser/ui/views/frame/l_browser_privacy_review.cc | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_privacy_review.cc b/chrome/browser/ui/views/frame/l_browser_privacy_review.cc
+index 899fdbbb37..8af46e401a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_privacy_review.cc
++++ b/chrome/browser/ui/views/frame/l_browser_privacy_review.cc
+@@ -51,6 +51,7 @@ class PrivacyReview : public views::BubbleDialogDelegate {
+         base::BindRepeating([](PrivacyReview* review) {
+           review->GetWidget()->Close();
+         }, base::Unretained(this)), u"Cancel"));
++    cancel_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+   }
+   views::View* GetInitiallyFocusedView() override { return cancel_; }
+  private:
+@@ -62,8 +63,9 @@ class PrivacyReview : public views::BubbleDialogDelegate {
+     return label;
+   }
+   void Button(views::View* parent, const std::u16string& text, bool site) {
+-    parent->AddChildView(std::make_unique<views::MdTextButton>(
++    auto* button = parent->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&PrivacyReview::Open, base::Unretained(this), site), text));
++    button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+   }
+   void Open(bool site) {
+     if (!owner_ || owner_->IsDeleteScheduled() ||
+-- 
+2.54.0 (Apple Git-157)
+

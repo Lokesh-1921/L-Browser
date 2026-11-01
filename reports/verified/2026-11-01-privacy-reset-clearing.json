@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-01",
+  "native_patch": 197,
+  "native_head": "1fef212c35dd2b74bf142fb45f320ed098818d6f",
+  "native_tree": "1b8bfe3598e765f5d818d38cdab72a490937de2e",
+  "build": "PASS 3 steps 16.64s 2 jobs",
+  "replay": "197 patches apply exactly",
+  "authorization": "Lokesh explicitly authorized synthetic fixture and isolated-profile deletion tests",
+  "profile_scope": "Fresh owned privacy-reset-196 only; existing profiles excluded",
+  "observed": [
+    "Visible Tab focus ring on profile-review action; uninterrupted Space opens clearing dialog",
+    "Initial keyboard Space cancels review and retains original page",
+    "Site deletion confirmed through native origin review; cookie/localStorage/IndexedDB/CacheStorage all absent afterward",
+    "Reseeded fixture, visited unique history URL; native History showed visit before clearing",
+    "Profile All time selected history/cookies/cache/download records; autofill/site settings/hosted app data off",
+    "Native clearing completed; four storage markers absent, native History empty, native Downloads empty",
+    "Native bookmark manager Other Bookmarks retained fixture bookmark",
+    "Actual downloaded marker file remained identical"
+  ],
+  "download_sha256": "f5cddb67f3f4cfa76ce3053756ca6fd99a7be8fd3f0ed00d9fa70fd62db5183b",
+  "limitations": [
+    "No saved-password fixture: retention is not runtime verified",
+    "HTTP disk-cache removal not independently measured",
+    "History counter showed None despite a visible fixture visit; removal itself verified",
+    "Time-range boundaries, exceptions, wider accessibility and stale-site races remain unqualified",
+    "Session cookie absent after normal restart is expected; reseeded explicitly before clearing"
+  ]
+}

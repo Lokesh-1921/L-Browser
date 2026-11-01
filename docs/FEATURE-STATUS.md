@@ -751,3 +751,14 @@ both routes, site confirmation Cancel and profile Cancel observed. All four seed
 storage markers remain after Cancel. Private command excluded. Build/exact replay
 PASS. Actual deletion, post-clear preservation, signed-out sessions, saved-password
 fixtures, exceptions and broader accessibility remain unverified.
+
+### PRIVACY-RESET-03 —keyboard focus and synthetic clearing197
+
+Bounded verified after explicit deletion authorization in fresh owned profile:
+visible Tab focus, Space opens profile review, initial Cancel keyboard activation.
+Current-site native deletion removes all4synthetic storage markers. Profile Alltime
+selected history/cookies/cache/download records clears markers, history entry and
+download record; actual downloaded file and bookmark remain. Other categories off.
+Saved-password retention not proven by empty store. HTTP diskcache/time boundaries/
+exceptions and broad accessibility unqualified. History counter reportedNone despite
+a visible visit; deletion itself passed. [Evidence](../reports/verified/2026-11-01-privacy-reset-clearing.json).

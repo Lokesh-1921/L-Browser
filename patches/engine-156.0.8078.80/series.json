@@ -1370,5 +1370,12 @@
     "tree": "a8b00b5e70ed747d0de85a25e60ec310ad630c45",
     "sha256": "37e36747677a54d21285f0f4744d34a899019cf1d7fbe5d908d96e733f26dd01",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0197-privacy-review-keyboard-focus.patch",
+    "commit": "1fef212c35dd2b74bf142fb45f320ed098818d6f",
+    "tree": "1b8bfe3598e765f5d818d38cdab72a490937de2e",
+    "sha256": "b91fc9139e28139e1cc9a6c79941e96247a1f8e42f71fed126e229e84c82c8ec",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

@@ -5,6 +5,29 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Live handoff —197 focus and authorized synthetic clearing verified
+
+Root38db5ff last pushed. Native1971fef212c35dd2b74bf142fb45f320ed098818d6f
+clean/captured0197/series. Build PASS3steps16.64s2jobs; exact197replay PASS tree
+1b8bfe3598e765f5d818d38cdab72a490937de2e. check_project/diffcheck PASS.
+App43567 confirmed owned privacy-reset-196 only.197 actual Tab focus ring/profile
+Space activation and initial keyboard Cancel PASS. Lokesh authorized synthetic
+site/profile deletion. Site confirmation deleted all4markers; reseeded; native
+History showed explicit fixture visit. All-time profile clearing of selected
+history/cookies/cache/download records completed.4markers false; History/Downloads
+empty; bookmark retained in Other Bookmarks; actual50-byte file unchanged. Autofill,
+site settings,hostedappdata off. Password retention NOT runtime qualified (empty
+store). HTTP diskcache not measured. Counter said historyNone despite real visit;
+clearing removed it. Sessioncookie lost at normal restart expected; reseeded.
+Fixtures retained40615:59880 and87856:53449. No build/replay active. Logs outsideGit
+~/project-l-work/logs/engine-156-80-privacy-197-{build,replay,launch}.log; stderr
+engine-port-test-privacy-reset-196-ugdkkbtq.stderr.log. Source/197series/evidence/docs
+pending reviewed commit/push. Original profiles/media/Keychain untouched. Next push
+verified197, then inspect upstream History unavailable-sync promo and counter wiring;
+reuse existing capability/service gates. Do not claim sync or allmaster complete.
+No release/pin/license change. Launch onlyifabsent:
+`python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
+
 ## Live continuation —196 non-destructive privacy review verified; audit/push
 
 Native196 c0686df4d7ef0042087184db9814dd5b209930db captured0196 (see series for fullSHA), clean.
@@ -24,8 +47,7 @@ as permission or clear either existing profile. Original3-tab profile preserved.
 Fixture40615/session3054 listens59880; original87856:53449 retained. No build/replay
 running. Logs ~/project-l-work/logs/engine-156-80-privacy-196-{build,replay,launch}.log;
 stderr engine-port-test-privacy-reset-196-xn7o3wrp.stderr.log. Fixture local marker
-file/media/profile stay outsideGit. Source/fixture/evidence/docs pending root audit.
-Latest confirmed push55f2a47. Next commit/push non-destructive review checkpoint;
+file/media/profile stay outsideGit. Source/fixture/evidence/docs committed and pushed38db5ff. Next
 after explicit approval finish synthetic deletion/preservation tests, document
 actual limits, then next independent master item. No release/pin/license change.
 Launch only if absent:
