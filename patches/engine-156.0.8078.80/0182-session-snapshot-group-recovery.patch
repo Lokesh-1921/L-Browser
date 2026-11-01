@@ -1,0 +1,399 @@
+From c9ce92f7679968ce26e0e20628d83aee63410f45 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 08:52:52 +0530
+Subject: [PATCH] Recover snapshot group membership with fresh native groups
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 56 ++++++++++++++++-
+ project_l/BUILD.gn                            |  1 +
+ project_l/session_snapshot_review.cc          |  2 +-
+ project_l/session_snapshot_review.h           |  3 +
+ project_l/session_snapshot_store_unittest.cc  |  2 +-
+ project_l/session_snapshots.cc                | 63 ++++++++++++++++---
+ project_l/session_snapshots.h                 |  3 +
+ project_l/session_snapshots_unittest.cc       | 44 ++++++++++++-
+ 8 files changed, 160 insertions(+), 14 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index f105504221..53858219a9 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -3,6 +3,8 @@
+ 
+ #include <algorithm>
+ #include <optional>
++#include <map>
++#include <set>
+ #include <string>
+ #include <utility>
+ #include <vector>
+@@ -23,6 +25,9 @@
+ #include "chrome/browser/ui/simple_message_box.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/tabs/tab_group_model.h"
++#include "components/tabs/public/tab_group.h"
++#include "components/tab_groups/tab_group_visual_data.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/tabs/public/split_tab_data.h"
+@@ -70,6 +75,7 @@ SnapshotReview Review(BrowserView* view, SnapshotReviewScope scope) {
+   const auto focused = model->GetFocusedGroup();
+   std::vector<l_browser::SnapshotCandidate> candidates;
+   candidates.reserve(model->count());
++  std::map<tab_groups::TabGroupId, int> group_keys;
+   for (int i = 0; i < model->count(); ++i) {
+     auto* page = model->GetWebContentsAt(i);
+     auto& controller = page->GetController();
+@@ -87,6 +93,13 @@ SnapshotReview Review(BrowserView* view, SnapshotReviewScope scope) {
+     candidates.push_back({url, model->IsTabPinned(i), model->IsTabSelected(i),
+                           focused && model->GetTabGroupForTab(i) == focused,
+                           pending});
++    if (auto group = model->GetTabGroupForTab(i)) {
++      const auto* data = model->group_model()->GetTabGroup(*group)->visual_data();
++      group_keys.try_emplace(*group, i);
++      candidates.back().group = group_keys[*group];
++      candidates.back().group_name = data->title();
++      candidates.back().group_color = static_cast<int>(data->color());
++    }
+     if (auto id = model->GetSplitForTab(i)) {
+       const auto* split = model->GetSplitData(*id);
+       if (split && split->ListTabs().size() == 2) {
+@@ -143,6 +156,36 @@ void RestorePages(SessionSnapshot snapshot,
+     ++added;
+   }
+   if (!owner || owner->IsDeleteScheduled()) return;
++  int skipped_groups = 0;
++  std::set<int> grouped;
++  for (const auto& tab : snapshot.tabs) {
++    if (tab.group < 0 || !grouped.insert(tab.group).second) continue;
++    std::vector<int> indices;
++    bool complete = model->SupportsTabGroups();
++    for (size_t i = 0; i < snapshot.tabs.size(); ++i) {
++      if (snapshot.tabs[i].group != tab.group) continue;
++      if (i >= opened.size() || !opened[i]) {complete = false; break;}
++      const int index = model->GetIndexOfWebContents(opened[i].get());
++      if (!model->ContainsIndex(index) || model->IsTabPinned(index) ||
++          model->GetTabGroupForTab(index)) {complete = false; break;}
++      indices.push_back(index);
++    }
++    if (!complete || indices.empty() || !std::ranges::is_sorted(indices) ||
++        !tab_groups::GetTabGroupColorLabelMap().contains(
++            static_cast<tab_groups::TabGroupColorId>(tab.group_color))) {
++      ++skipped_groups; continue;
++    }
++    const auto group = model->AddToNewGroup(indices);
++    if (!owner || owner->IsDeleteScheduled()) return;
++    model->ChangeTabGroupVisuals(group, tab_groups::TabGroupVisualData(
++        tab.group_name, static_cast<tab_groups::TabGroupColorId>(tab.group_color)), true);
++    if (!owner || owner->IsDeleteScheduled()) return;
++  }
++  if (skipped_groups) {
++    chrome::ShowWarningMessageBoxAsync(gfx::NativeWindow(), u"Session snapshot",
++        u"Some groups could not be restored. Their available pages remain ordinary "
++        u"tabs; existing spaces and the saved snapshot are unchanged.");
++  }
+   int skipped_splits = 0;
+   for (size_t i = 0; i + 1 < snapshot.tabs.size(); ++i) {
+     const auto& tab = snapshot.tabs[i];
+@@ -259,8 +302,10 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     deleted_ = List(body, u"Recently deleted snapshots");
+     recover_ = Button(body, u"Recover selected snapshot", 5);
+     Label(body,
+-          u"URLs, pinning and complete two-page split layouts only. Forms, logins, "
+-          u"page history and groups/spaces are not saved. Duplicates are kept unless the "
++          u"URLs, pinning, copied group names/colors and complete split pairs only. "
++          u"Groups reopen expanded with fresh identities, not as original spaces. "
++          u"Group names up to 48 characters are supported. Forms, logins and page history "
++          u"are not saved. Duplicates are kept unless the "
+           u"restore-only option above is selected. "
+           u"Internal, credential-bearing and pending-navigation tabs are "
+           u"excluded.");
+@@ -332,6 +377,10 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 3));
+     for (size_t i = 0; i < pages.size(); ++i) {
++      if (pages[i].group >= 0 && (i == 0 || pages[i - 1].group != pages[i].group)) {
++        Label(body, u"Copied group · " + (pages[i].group_name.empty() ? u"Untitled" : pages[i].group_name) +
++            u" · color " + base::NumberToString16(pages[i].group_color));
++      }
+       if (pages[i].split >= 0 && (i == 0 || pages[i - 1].split != pages[i].split)) {
+         Label(body, (pages[i].stacked ? u"Stacked split" : u"Side-by-side split") +
+             std::u16string(u" · first pane ") +
+@@ -593,7 +642,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+                               [](const auto& a, const auto& b) {
+                                 return a.url == b.url && a.pinned == b.pinned &&
+                                        a.split == b.split && a.stacked == b.stacked &&
+-                                       a.split_ratio == b.split_ratio;
++                                       a.split_ratio == b.split_ratio && a.group == b.group &&
++                                       a.group_name == b.group_name && a.group_color == b.group_color;
+                               })) {
+         ReviewCurrent();
+         Note(
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 93da3996fe..69f953f99b 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -58,6 +58,7 @@ source_set("session_snapshots") {
+   ]
+   public_deps = [
+     "//base",
++    "//components/tab_groups",
+     "//url",
+   ]
+ }
+diff --git a/project_l/session_snapshot_review.cc b/project_l/session_snapshot_review.cc
+index 094b0b5878..73d5a7f391 100644
+--- a/project_l/session_snapshot_review.cc
++++ b/project_l/session_snapshot_review.cc
+@@ -47,7 +47,7 @@ SnapshotReview ReviewSnapshotCandidates(
+       ++result.omitted;
+       continue;
+     }
+-    result.pages.push_back({page.url, page.pinned, page.split, page.stacked, page.split_ratio});
++    result.pages.push_back({page.url, page.pinned, page.split, page.stacked, page.split_ratio, page.group, page.group_name, page.group_color});
+   }
+   NormalizeSnapshotSplits(result.pages);
+   return result;
+diff --git a/project_l/session_snapshot_review.h b/project_l/session_snapshot_review.h
+index ddfaa6e7c1..c62b6f7929 100644
+--- a/project_l/session_snapshot_review.h
++++ b/project_l/session_snapshot_review.h
+@@ -19,6 +19,9 @@ struct SnapshotCandidate {
+   int split = -1;
+   bool stacked = false;
+   double split_ratio = 0.5;
++  int group = -1;
++  std::u16string group_name{};
++  int group_color = 0;
+ };
+ // Only a real frame commit or an unloaded, restored non-initial history entry
+ // may supply the reviewed URL. A new/ongoing navigation must never be captured.
+diff --git a/project_l/session_snapshot_store_unittest.cc b/project_l/session_snapshot_store_unittest.cc
+index 6ffc2ba864..b43bcd61f4 100644
+--- a/project_l/session_snapshot_store_unittest.cc
++++ b/project_l/session_snapshot_store_unittest.cc
+@@ -59,7 +59,7 @@ TEST_F(SnapshotStore, WrongStoredTypesNeverBecomeAnEmptyLibrary) {
+ }
+ TEST_F(SnapshotStore, FutureMalformedAndUnexpectedFieldsRemainUntouched) {
+   auto doc = *WriteSnapshotLibrary(Next());
+-  doc.Set("version", 3);
++  doc.Set("version", 4);
+   RefusesAndPreserves(base::Value(doc.Clone()));
+   doc.Set("version", 1);
+   doc.Set("revision", "wrong");
+diff --git a/project_l/session_snapshots.cc b/project_l/session_snapshots.cc
+index 0e5416aa01..d4569f33e0 100644
+--- a/project_l/session_snapshots.cc
++++ b/project_l/session_snapshots.cc
+@@ -11,10 +11,42 @@
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/uuid.h"
++#include "components/tab_groups/tab_group_color.h"
+ 
+ namespace l_browser {
+ namespace {
+ constexpr size_t kUrlBytes = 8192;
++bool KnownGroupColor(int color) {
++  // Pure storage validation must not initialize localized UI resources. The
++  // native adapter also checks the current color-label map before restoration.
++  using Color = tab_groups::TabGroupColorId;
++  switch (static_cast<Color>(color)) {
++    case Color::kGrey: case Color::kBlue: case Color::kRed:
++    case Color::kYellow: case Color::kGreen: case Color::kPink:
++    case Color::kPurple: case Color::kCyan: case Color::kOrange: return true;
++    case Color::kNumEntries: return false;
++    default: return false;
++  }
++}
++bool ValidGroups(base::span<const SnapshotTab> tabs) {
++  std::map<int, size_t> last;
++  std::map<int, std::pair<std::u16string, int>> visuals;
++  for (size_t i = 0; i < tabs.size(); ++i) {
++    const auto& tab = tabs[i];
++    if (tab.group == -1) {
++      if (!tab.group_name.empty() || tab.group_color != 0) return false;
++      continue;
++    }
++    if (tab.group < 0 || tab.group >= static_cast<int>(2 * kSnapshotTabLimit) ||
++        tab.pinned || (!tab.group_name.empty() && !IsSnapshotNameValid(tab.group_name)) ||
++        !KnownGroupColor(tab.group_color)) return false;
++    const auto value = std::make_pair(tab.group_name, tab.group_color);
++    if (last.contains(tab.group) &&
++        (last[tab.group] + 1 != i || visuals[tab.group] != value)) return false;
++    last[tab.group] = i; visuals[tab.group] = value;
++  }
++  return true;
++}
+ bool ValidSplits(base::span<const SnapshotTab> tabs) {
+   std::map<int, std::vector<size_t>> pairs;
+   for (size_t i = 0; i < tabs.size(); ++i) {
+@@ -31,7 +63,7 @@ bool ValidSplits(base::span<const SnapshotTab> tabs) {
+   for (const auto& [key, members] : pairs) {
+     if (members.size() != 2 || members[1] != members[0] + 1) return false;
+     const auto& a = tabs[members[0]]; const auto& b = tabs[members[1]];
+-    if (a.stacked != b.stacked || a.split_ratio != b.split_ratio) return false;
++    if (a.stacked != b.stacked || a.split_ratio != b.split_ratio || a.group != b.group) return false;
+   }
+   return true;
+ }
+@@ -46,6 +78,10 @@ base::ListValue EncodeItems(const std::vector<SessionSnapshot>& items) {
+         value.Set("split", base::DictValue().Set("pair", tab.split)
+                       .Set("stacked", tab.stacked).Set("ratio", tab.split_ratio));
+       }
++      if (tab.group >= 0) {
++        value.Set("group", base::DictValue().Set("key", tab.group)
++                      .Set("name", base::UTF16ToUTF8(tab.group_name)).Set("color", tab.group_color));
++      }
+       tabs.Append(std::move(value));
+     }
+     result.Append(base::DictValue()
+@@ -85,7 +121,10 @@ std::optional<std::vector<SessionSnapshot>> DecodeItems(
+     // placement.
+     for (const auto& tab_value : *tabs) {
+       const auto* tab = tab_value.GetIfDict();
+-      if (!tab || (tab->size() != 2 && !(version == 2 && tab->size() == 3))) {
++      if (!tab || tab->size() != 2 + (tab->contains("split") ? 1 : 0) +
++                                      (tab->contains("group") ? 1 : 0) ||
++          (version == 1 && tab->contains("split")) ||
++          (version < 3 && tab->contains("group"))) {
+         return std::nullopt;
+       }
+       const auto* address = tab->FindString("url");
+@@ -102,18 +141,26 @@ std::optional<std::vector<SessionSnapshot>> DecodeItems(
+         return std::nullopt;
+       }
+       SnapshotTab entry{std::move(url), *pinned};
+-      if (tab->size() == 3) {
++      if (tab->contains("split")) {
+         const auto* split = tab->FindDict("split");
+         if (!split || split->size() != 3) return std::nullopt;
+         const auto pair = split->FindInt("pair");
+         const auto stacked = split->FindBool("stacked");
+         const auto ratio = split->FindDouble("ratio");
+-        if (!pair || !stacked || !ratio) return std::nullopt;
++        if (!pair || *pair < 0 || !stacked || !ratio) return std::nullopt;
+         entry.split = *pair; entry.stacked = *stacked; entry.split_ratio = *ratio;
+       }
++      if (const auto* group = tab->FindDict("group")) {
++        if (group->size() != 3) return std::nullopt;
++        const auto key = group->FindInt("key"), color = group->FindInt("color");
++        const auto* group_title = group->FindString("name");
++        if (!key || *key < 0 || !color || !group_title || !base::IsStringUTF8(*group_title) || group_title->size() > 192)
++          return std::nullopt;
++        entry.group = *key; entry.group_name = base::UTF8ToUTF16(*group_title); entry.group_color = *color;
++      } else if (tab->contains("group")) return std::nullopt;
+       decoded.tabs.push_back(std::move(entry));
+     }
+-    if (!ValidSplits(decoded.tabs)) return std::nullopt;
++    if (!ValidSplits(decoded.tabs) || !ValidGroups(decoded.tabs)) return std::nullopt;
+     result.push_back(std::move(decoded));
+   }
+   return result;
+@@ -185,7 +232,7 @@ std::optional<SnapshotLibrary> ReadSnapshotLibrary(
+     return SnapshotLibrary{};
+   }
+   const auto version = data.FindInt("version");
+-  if (data.size() != 4 || !version || (*version != 1 && *version != 2)) {
++  if (data.size() != 4 || !version || (*version != 1 && *version != 2 && *version != 3)) {
+     return std::nullopt;
+   }
+   const auto revision = data.FindInt("revision");
+@@ -227,7 +274,7 @@ std::optional<base::DictValue> WriteSnapshotLibrary(
+           item.tabs.size() > kSnapshotTabLimit) {
+         return std::nullopt;
+       }
+-      if (!ValidSplits(item.tabs)) return std::nullopt;
++      if (!ValidSplits(item.tabs) || !ValidGroups(item.tabs)) return std::nullopt;
+       for (const auto& tab : item.tabs) {
+         if (!IsSnapshotUrlValid(tab.url)) {
+           return std::nullopt;
+@@ -240,7 +287,7 @@ std::optional<base::DictValue> WriteSnapshotLibrary(
+     }
+   }
+   auto value = base::DictValue()
+-                   .Set("version", 2)
++                   .Set("version", 3)
+                    .Set("revision", library.revision)
+                    .Set("saved", EncodeItems(library.saved))
+                    .Set("deleted", EncodeItems(library.deleted));
+diff --git a/project_l/session_snapshots.h b/project_l/session_snapshots.h
+index c9dafc17a1..cd550e1ac8 100644
+--- a/project_l/session_snapshots.h
++++ b/project_l/session_snapshots.h
+@@ -21,6 +21,9 @@ struct SnapshotTab {
+   int split = -1;  // Snapshot-local pair key, never a live tab or profile ID.
+   bool stacked = false;
+   double split_ratio = 0.5;
++  int group = -1;
++  std::u16string group_name{};
++  int group_color = 0;
+ };
+ struct SessionSnapshot {
+   std::string id;
+diff --git a/project_l/session_snapshots_unittest.cc b/project_l/session_snapshots_unittest.cc
+index e04bd497e2..37297eb2f8 100644
+--- a/project_l/session_snapshots_unittest.cc
++++ b/project_l/session_snapshots_unittest.cc
+@@ -97,6 +97,48 @@ TEST(SessionSnapshots, SplitBoundsAndNonAdjacentMembersRefused) {
+   snapshot.tabs.insert(snapshot.tabs.begin() + 1, {GURL("https://middle.test/"), false});
+   EXPECT_FALSE(WriteSnapshotLibrary({1, {snapshot}, {}}));
+ }
++TEST(SessionSnapshots, GroupMembershipAndVisualsRoundTrip) {
++  auto snapshot = Sample(); snapshot.tabs[0].pinned = false;
++  for (auto& tab : snapshot.tabs) {tab.group = 12; tab.group_name = u"Research"; tab.group_color = 6;}
++  auto data = WriteSnapshotLibrary({1, {snapshot}, {}}); ASSERT_TRUE(data);
++  auto read = ReadSnapshotLibrary(*data); ASSERT_TRUE(read);
++  EXPECT_EQ(read->saved[0].tabs[2].group_name, u"Research");
++  EXPECT_EQ(read->saved[0].tabs[1].group_color, 6);
++  data->Set("version", 2); EXPECT_FALSE(ReadSnapshotLibrary(*data));
++}
++TEST(SessionSnapshots, GroupUnknownColorsInconsistentAndNoncontiguousRefused) {
++  auto snapshot = Sample(); snapshot.tabs[0].pinned = false;
++  snapshot.tabs[0].group = 1; snapshot.tabs[0].group_name = u"A";
++  snapshot.tabs[2].group = 1; snapshot.tabs[2].group_name = u"A";
++  EXPECT_FALSE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++  snapshot.tabs[1].group = 1; snapshot.tabs[1].group_name = u"B";
++  EXPECT_FALSE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++  snapshot.tabs[1].group_name = u"A";
++  EXPECT_TRUE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++  for(auto& tab : snapshot.tabs) tab.group_color = 99;
++  EXPECT_FALSE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++}
++TEST(SessionSnapshots, GroupAndSplitComposeWithoutSharingOriginalIds) {
++  auto snapshot = Sample(); snapshot.tabs.resize(2); snapshot.tabs[0].pinned = false;
++  for (auto& tab : snapshot.tabs) {
++    tab.group = 2; tab.group_name = u"Research"; tab.group_color = 6;
++    tab.split = 1; tab.stacked = true; tab.split_ratio = 0.4;
++  }
++  EXPECT_TRUE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++  snapshot.tabs[1].group = 3;
++  EXPECT_FALSE(WriteSnapshotLibrary({1, {snapshot}, {}}));
++}
++TEST(SessionSnapshots, ExplicitNegativeGroupKeyAndSplitPairRefused) {
++  auto snapshot = Sample(); snapshot.tabs.resize(2); snapshot.tabs[0].pinned = false;
++  for (auto& tab : snapshot.tabs) {tab.group = 1; tab.split = 1;}
++  auto doc = *WriteSnapshotLibrary({1, {snapshot}, {}});
++  auto* tabs = doc.FindList("saved")->front().GetDict().FindList("tabs");
++  tabs->front().GetDict().FindDict("group")->Set("key", -1);
++  EXPECT_FALSE(ReadSnapshotLibrary(doc));
++  tabs->front().GetDict().FindDict("group")->Set("key", 1);
++  for (auto& tab : *tabs) tab.GetDict().FindDict("split")->Set("pair", -1);
++  EXPECT_FALSE(ReadSnapshotLibrary(doc));
++}
+ TEST(SessionSnapshots, EmptyRegisteredPrefAndRoundTrip) {
+   EXPECT_TRUE(ReadSnapshotLibrary(base::DictValue())->saved.empty());
+   const auto raw = Document();
+@@ -120,7 +162,7 @@ TEST(SessionSnapshots, FutureMalformedAndUnknownFieldsFailClosed) {
+     EXPECT_FALSE(ReadSnapshotLibrary(raw));
+   }
+   auto future = Document();
+-  future.Set("version", 3);
++  future.Set("version", 4);
+   const auto preserved = future.Clone();
+   EXPECT_FALSE(ReadSnapshotLibrary(future));
+   EXPECT_EQ(future, preserved);
+-- 
+2.54.0 (Apple Git-157)
+

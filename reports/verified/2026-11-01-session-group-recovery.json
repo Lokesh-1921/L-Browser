@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Session snapshot group organization and split composition",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "3d238bf16d10bac96804a7d0ebbe41a13ecc8d24",
+  "native_tree": "1198c863fcef11216e1bae2d37e60bfb58902b65",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "patches": [
+    182,
+    183
+  ],
+  "automated": {
+    "model_review": "37tests PASS",
+    "store_admission": "11tests PASS",
+    "initial_failures": "182 compile shadow warning refused; then localized color-map lookup aborted without resource bundle. Both corrected; final48tests passed.",
+    "repair": "Pure model validates known color enums; native restoration checks current localized map. No static-analysis or resource CHECK bypass.",
+    "build182": "3steps25.25s PASS2jobs",
+    "build183": "3steps24.74s PASS2jobs",
+    "replay": "183patches PASS, exact native tree",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "create_source": "Created real Research182 space through existing controller; two real pages in its native group/split. Unrelated unnamed group remained outside focused scope.",
+    "capture": "Window review showed distinct groups; Focused group review saved exactly Research182 pair, name and native color6. Existing four earlier collections retained.",
+    "restore182": "Explicit restore opened new native Research182 group with both real pages in a split. Reopened review reported same group name/color and layout.",
+    "original_preserved": "Closing restored window returned to original selected Research182 space with both original real pages intact.",
+    "restart183": "Normal Quit/relaunch retained all five snapshots. Selected group snapshot showed Purple localized label and side-by-side50%. Restore created named group and split with both pages rendered.",
+    "private183": "Incognito Session snapshots search returned No matching results; private window closed normally.",
+    "visual": "Actual restored grouped split screenshot inspected and retained locally outsideGit."
+  },
+  "new_open_issue": "Original space reopened via saved-group backend with two ordinary tabs after normal Quit/relaunch; its split layout did not survive that path. Explicit snapshot retained/restored the split. Cause not yet established; space-reopen split recovery remains unfinished.",
+  "boundaries": [
+    "v1/v2 snapshots readable; explicit writes encode v3. Older apps must refuse newer library rather than overwrite it.",
+    "Restored groups get fresh native identities and reopen expanded. Original space IDs/icons/registry positions are not cloned or reassigned. Registration as a new space remains through existing controller.",
+    "Group names bounded48characters; unsupported names/metadata refuse without truncation.",
+    "Color review reflects native group metadata; frame theme may render its own accent.",
+    "No crash/permission/media/policy/teardown/VoiceOver or arbitrary ratio runtime matrix claimed.",
+    "No public release, active pin promotion, old-output deletion or private profile export."
+  ]
+}

@@ -5,7 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —181 native session split recovery verified; organization next
+## Live handoff —183 snapshot group/split recovery verified; space-reopen split gap next
+
+- Root0cd979f181 split checkpoint PUSH CONFIRMED. Native1833d238bf16d clean/captured
+  0182/0183; group v3 model/parser/adapter + localized review labels. Legacy v1/v2
+  admission retained; fresh native group IDs, expanded copies, no original space reuse.
+-48focused model/store tests PASS on182. Initial shadow compile failure and resource
+  bundle abort repaired, logs retained. Pure color validation + native color-map check.
+  Product1823steps25.25s and1833steps24.74s PASS2jobs. Exact183replay tree
+  1198c863fcef11216e1bae2d37e60bfb58902b65 PASS; project validator PASS.
+- Actual real Research182 space viaexistingcontroller, two real pages/split. Focused
+  group snapshot saved2, restored fresh named/color group +split in newwindow;
+  original selected space still2pages when copy closed. Normal Quit/relaunch retained
+  all5collections;183review Purple+side-by-side50%, restore rendered bothpages and
+  namedgroup. Private command excluded/closed. Screenshot inspected/ignored.
+- NEW OPEN GAP: original space's saved-group reopen returned2ordinary tabs after
+  normal quit/relaunch, losing split on that path. Explicit snapshot retains/restores
+  it. Do not declare whole session/space recovery complete. Next inspect saved-group
+  split persistence/support and fix only after architecture/lifecycle review.
+- App99734 exact owned port-156-80 profile running original-space window plus restored
+  grouped split. Fixture87856:53449 reused. No build/test/sync/replay active.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-{182,183}-*; latest stderr
+  engine-port-test-port-156-80-lrl_5i5z.stderr.log outsideGit. Screenshot ignored:
+  reports/local/session-group-183/grouped-split-restored.png. Root182/183 checkpoint
+  pending audit/push. Profiles/Keychain/old outputs preserved; no pin/release/license change.
+- Exactnext audit/push group checkpoint, then diagnose ordinary space reopen split
+  loss against upstream service model before adding any parallel tab store. Use
+  existing app/source/output, check processes, normalQuit before build. Launch onlyifidle:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —181 native session split recovery verified; organization next
 
 - Root32bd50e prior pushed. Native181 f338cfa93c clean/captured0181; exact181replay
   c19ef9194aa60da028be6d4da5264379a177c9f8 PASS. Snapshot/review33 and store11 tests

@@ -971,3 +971,21 @@ layout recovery, not recovery of forms, login state or arbitrary renderer state.
 Native group names, colors and space membership are the next organization adapter;
 they are not implied by split recovery. The UI must disclose that boundary until
 those fields are captured and replayed through the actual group controller.
+
+
+### Native group organization —version3,1 November2026
+
+Version3 adds optional snapshot-local group key, bounded name and validated native
+color to each member. v1/v2 remain readable; explicit writes upgrade. Membership
+must be contiguous and visual metadata consistent; split partners must share a
+group. The pure parser validates known color enums without localized UI resources;
+the native adapter checks Chromium's current color map. Groups restore through
+TabStripModel before splits, with fresh IDs and expanded state. Existing groups,
+space registry identities and account storage remain unchanged. Spaces can explicitly
+register copied groups through their existing controller; snapshots do not reuse
+original space UUIDs or imply independent cookies/logins. Group names longer than
+48characters or invalid metadata refuse, without truncating or replacing data.
+
+Actual explicit snapshot recovery works in bounded tests. Ordinary selected-space
+reopen after normal Quit currently returned unpaired tabs; upstream saved-group
+split persistence is a separate unresolved path, not qualified by these snapshots.

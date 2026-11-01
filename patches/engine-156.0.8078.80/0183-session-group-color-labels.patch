@@ -1,0 +1,29 @@
+From 3d238bf16d10bac96804a7d0ebbe41a13ecc8d24 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 08:58:39 +0530
+Subject: [PATCH] Show localized group colors in snapshot review
+
+---
+ chrome/browser/ui/views/frame/l_browser_sessions_view.cc | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 53858219a9..ea6bcde4b4 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -378,8 +378,11 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 3));
+     for (size_t i = 0; i < pages.size(); ++i) {
+       if (pages[i].group >= 0 && (i == 0 || pages[i - 1].group != pages[i].group)) {
++        const auto& colors = tab_groups::GetTabGroupColorLabelMap();
++        const auto color = colors.find(
++            static_cast<tab_groups::TabGroupColorId>(pages[i].group_color));
+         Label(body, u"Copied group · " + (pages[i].group_name.empty() ? u"Untitled" : pages[i].group_name) +
+-            u" · color " + base::NumberToString16(pages[i].group_color));
++            u" · " + (color == colors.end() ? u"Unsupported color" : color->second));
+       }
+       if (pages[i].split >= 0 && (i == 0 || pages[i - 1].split != pages[i].split)) {
+         Label(body, (pages[i].stacked ? u"Stacked split" : u"Side-by-side split") +
+-- 
+2.54.0 (Apple Git-157)
+

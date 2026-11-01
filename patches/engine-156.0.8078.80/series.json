@@ -1265,5 +1265,19 @@
     "tree": "c19ef9194aa60da028be6d4da5264379a177c9f8",
     "sha256": "811b612102ea0be54919912db175a93b426f3b79af67e21c456c542e017975b4",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0182-session-snapshot-group-recovery.patch",
+    "commit": "c9ce92f7679968ce26e0e20628d83aee63410f45",
+    "tree": "ea3e13a835c3b792cb1915793eb58ed86c339924",
+    "sha256": "bb4765ca571acb0987e6c6b119c6668c817bf38db7e9ddc8c010a7a118bdc89f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0183-session-group-color-labels.patch",
+    "commit": "3d238bf16d10bac96804a7d0ebbe41a13ecc8d24",
+    "tree": "1198c863fcef11216e1bae2d37e60bfb58902b65",
+    "sha256": "928753bcdc248bf20d3c8a7ee717f1f46c6e6103eb7378726c664cb03fb4a125",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

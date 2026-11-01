@@ -635,3 +635,16 @@ writes upgrade to v2. Future/malformed layouts refuse without data replacement.
 admission checks passed; nondefault ratio runtime remains unverified. Native group/
 space organization, full crash/media/permission/assistive matrix remain unfinished.
 [Evidence](../reports/verified/2026-11-01-session-split-recovery.json).
+
+
+### SESSION-GROUP-04 —copied group organization,1 November2026
+
+Bounded verified on156.80/182–183: focused group capture, names/native colors,
+fresh group restoration composed with native splits, original-owner preservation,
+legacy collection retention across v3 saves/restart, localized review and private
+entry exclusion.48 focused tests/build/replay and actual runtime checks recorded.
+Groups reopen expanded; original space IDs/icons/order are not copied. Existing
+Spaces controller can register copied groups manually. **Open defect:** normal
+selected-space saved-group reopen lost a split; explicit snapshot recovery kept it.
+That path and full crash/assistive/media/policy matrices remain unfinished.
+[Evidence](../reports/verified/2026-11-01-session-group-recovery.json).
