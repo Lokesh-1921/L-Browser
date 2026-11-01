@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Named session snapshot active page and keyboard focus",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "176e0ea88256d44185550d5946ff504a1a5719e2",
+  "native_tree": "e6b71bd08546e92b5cf15a478b05374731d46bc4",
+  "patches": [
+    187,
+    188
+  ],
+  "automated": {
+    "model_review": "39tests PASS",
+    "store_admission": "11tests PASS",
+    "product187": "3steps22.86s PASS2jobs; runtime exposed top-pane keyboard focus despite correct bottom origin",
+    "product188": "23.83s Build Succeeded: 3 steps - 0.13/s",
+    "exact_replay": "188patches applies_cleanly; exact native tree",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "save": "Focused real bottom pane, opened Session snapshots, Focused group review marked URL2 active when saved; saved Active bottom187 with3actual pages, native group and stacked split.",
+    "persistence": "Normal Quit187 \u2192 rebuilt188 reopened same owned profile; saved Active bottom187 retained active marker and all5older collections.",
+    "restore": "Restored Active bottom187 in fresh native window. Bottom origin/Arrange split view state and focused HTML content all match saved second page. Both pages rendered;3rd original group member retained.",
+    "keyboard": "Tab focused bottom Run privacy signal checks; Return updated bottom results while top remained Not run. No arbitrary JS injection. GPC wasOFF; this was an input-routing test, not new privacy qualification.",
+    "legacy": "Restored older Research182 snapshot without active marker; copied purple group and side-by-side2pages rendered; first/left URL and keyboard focus retained fallback.",
+    "private": "Incognito command query Session snapshots returned No matching results; private window closed normally.",
+    "visual": "Actual restored-bottom keyboard screenshot inspected, retained locally outsideGit. Source owner preserved after closing restored copies."
+  },
+  "schema": "Version4 optional per-tab boolean active, at mostone. Readers admit1\u20134; newer/malformed/multiple markers refused. Explicit writes upgrade; dedup transfers chosen duplicate to retained first exact URL. No forms/history/credentials copied.",
+  "limits": [
+    "Nondefault split ratios and broad crash/race/VoiceOver/media/permission matrix remain unqualified.",
+    "Actual dedup active-transfer is model-tested; GUI duplicate-active scenario remains to be qualified.",
+    "No saved original space identity cloning, cloud sync, engine pin promotion, output deletion or public release."
+  ]
+}

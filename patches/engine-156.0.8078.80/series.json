@@ -1300,5 +1300,19 @@
     "tree": "65381da3da86d491f94a0e1ff5ff72821c0fe4c0",
     "sha256": "0bcc069d74948e74902ee085ebdf91f6114da7788fae05d6c879cf0a47407e2c",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0187-session-active-page-recovery.patch",
+    "commit": "213e2fa87ab50502fb1a67b5a9979871e53024b0",
+    "tree": "93cef37eb96c0ad820891b8b983b4f3002f863e4",
+    "sha256": "d256ba071c87f8c1208c5cc6b8650ae44fc4ff0052275de018579d4e529e4f0e",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0188-snapshot-active-page-focus.patch",
+    "commit": "176e0ea88256d44185550d5946ff504a1a5719e2",
+    "tree": "e6b71bd08546e92b5cf15a478b05374731d46bc4",
+    "sha256": "eeeef47a1f1e2dd31626ab246c274b3ef5d51921f7a1736b4400f915c76911a6",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

@@ -1009,3 +1009,15 @@ adjacent unpinned members in this window; live user layouts take priority and no
 other window is modified. Missing/deleted references are never matched by URL or
 position. Native observer/model shutdown and broader crash/race cases remain subject
 to qualification; bounded normal-restart and intentional-unsplit checks now pass.
+
+### Snapshot active page —schema4 (native187)
+
+Snapshot tab metadata optionally marks one active page. Legacy1–3collections stay
+readable with first-page fallback. Explicit writes encode4; older builds must refuse
+newer data without overwriting it. Capture uses the real model active index, distinct
+from multiselection; filtering can leave no active marker. Exact-URL dedup transfers
+the marker to the retained first occurrence. Multiple/malformed markers are refused.
+After creating actual pages/groups/splits, restoration resolves the saved marker via
+the inserted weak WebContents and native ActivateTabAt, rather than assuming indices
+survive pin placement. Existing tabs/windows are not activated or rewritten.
+50focused model/store tests passed; runtime acceptance is recorded separately.

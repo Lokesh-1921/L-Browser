@@ -663,3 +663,14 @@ One controlled disposable-process crash now yields to native Restore and restore
 the real3member group/stacked pair after explicit confirmation, with one recovered
 fixture window. Broader crash/policy/assistive and arbitrary ratio remain open.
 [Evidence](../reports/verified/2026-11-01-space-split-recovery.json).
+
+### SESSION-ACTIVE-06 —saved active page,1 November2026
+
+Bounded verified156.80/187–188: schema4 retains optional active page, legacy1–3
+admission/fallback, at-most-one validation, exact dedup transfer and live stale-review
+checks. Native recovery resolves actual inserted pages after groups/splits and
+focuses the selected WebContents after showing the window.187 restored bottom
+origin but left keyboard focus top;188 repaired it.50focused tests, build/replay,
+actual bottom save/restart/restore/Tab/Return, legacy fallback and private exclusion
+passed. Dedup GUI/nondefault ratio/VoiceOver and broad lifecycle remain open.
+[Evidence](../reports/verified/2026-11-01-snapshot-active-page.json).
