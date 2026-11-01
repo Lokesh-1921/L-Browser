@@ -622,3 +622,16 @@ pages rendered in the existing process; saved3-entry collection and Escape focus
 restoration also passed in bounded scope. Repeated authorization remains unresolved. See
 [scoped evidence](../reports/verified/2026-10-31-snapshot-restore-keyboard.json).
 Full VoiceOver remains unqualified.
+
+
+### SESSION-SPLIT-03 —native split snapshot recovery,1 November2026
+
+Verified bounded on156.80/181: complete two-page side-by-side/stacked pairs now
+retain layout/ratio metadata in version2 snapshots. Native review shows layout;
+Chromium RestoreSplit creates fresh pair IDs in new regular windows. Scope/dedup
+filtering dissolves orphan metadata. v1 collections remain readable; explicit
+writes upgrade to v2. Future/malformed layouts refuse without data replacement.
+44 focused tests, product build/replay, real save/restore/dedup/restart/private
+admission checks passed; nondefault ratio runtime remains unverified. Native group/
+space organization, full crash/media/permission/assistive matrix remain unfinished.
+[Evidence](../reports/verified/2026-11-01-session-split-recovery.json).

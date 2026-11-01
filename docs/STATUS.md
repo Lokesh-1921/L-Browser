@@ -1,11 +1,39 @@
 # Current progress — L Browser
 
-Updated **2026-10-31**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-11-01**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —180 snapshot keyboard and integrated navigation verified
+## Live handoff —181 native session split recovery verified; organization next
+
+- Root32bd50e prior pushed. Native181 f338cfa93c clean/captured0181; exact181replay
+  c19ef9194aa60da028be6d4da5264379a177c9f8 PASS. Snapshot/review33 and store11 tests
+  PASS; product6steps21.91s2jobs PASS; project validator PASS.
+- Actual side-by-side and stacked pairs saved/reviewed/restored into new native
+  windows with both real pages. Existing3-tab collection retained through v2 writes.
+  Dedup of identical pair produced one ordinary rendered tab; saved pair unchanged.
+  Normal Quit/restart retained all4collections; stacked recovery rendered both
+  pages again. Private command excluded and private window closed normally.
+- Ratio50% actual; nondefault ratio model-tested only. Native Increment/automated
+  drag did not establish adjustment, not a pass. Broader layout/lifecycle/VoiceOver
+  remain open. Named native group/space recovery NOT implemented by181.
+- App95593 remains exact owned port-156-80 profile, original start window and restored
+  stacked2-tab window. Fixture87856:53449 retained; no build/test/sync/replay active.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-181-{build,tests,boundary-tests,
+  launch,restart,replay,sample,restart-sample} with .log/.json/.txt as appropriate.
+  Latest stderr engine-port-test-port-156-80-6763pxzm.stderr.log outsideGit. Screenshot
+  reports/local/session-split-181/stacked-restored.png ignored. No old output/data deletion.
+- User completed first launch local Keychain prompt; unchanged restart required no
+  additional prompt in observed scope. General development authorization remains
+  unqualified. Root181 checkpoint pending audit/push. No release/pin/visibility/license change.
+- Next: checkpoint181 then implement native group/space organization through existing
+  controller, fresh restored identities, no movement/reuse of original groups.
+  Preserve v1/v2 collections and fail closed on malformed/future data. Recheck app
+  before builds; use normal Quit. Existing isolated launch if app absent:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —180 snapshot keyboard and integrated navigation verified
 
 - Root4032bb8 PUSH CONFIRMED for178–179 snapshot selection/preview.177 product
   smoke f842f62 also pushed. Native180 now de103001e7 on existing156.80 port branch,

@@ -946,3 +946,28 @@ are recorded in reports/verified/2026-10-31-native-gpc.json. Platform preference
 resolution must preserve the embedder profile choice unless DevTools explicitly
 overrides it, including false. Existing Chromium licenses apply; no third-party engine/list/source
 was incorporated. Profiles/private contexts and updates still require testing.
+
+
+## Session snapshot split recovery —1 November 2026
+
+The existing local snapshot library admits version1 and version2. Version2 adds
+optional pair metadata to individual URL/pin entries: a bounded snapshot-local
+pair number, stacked/side-by-side choice and finite divider ratio (0.05–0.95).
+Exactly two adjacent, unpinned entries must agree on metadata. Unknown fields,
+malformed/incomplete pairs and future versions refuse without replacing stored
+data. Existing version1 libraries remain readable; explicit successful writes
+encode version2. Older applications must refuse that newer library rather than
+silently downgrade it. Keep development profiles separate during this transition.
+
+Capture reads Chromium TabStripModel/SplitTabData. Scope filtering and explicit
+URL deduplication dissolve orphaned pair metadata instead of pairing unrelated
+pages. Review/save compares the layout as well as URLs/pins to reject stale review.
+Restore creates ordinary browser-managed pages in a new regular-profile window,
+then uses Chromium RestoreSplit with fresh native IDs only for surviving exact
+page pairs. Existing windows/snapshots are untouched. If a pair cannot be restored,
+its available pages remain ordinary tabs and the user is informed. This is URL/
+layout recovery, not recovery of forms, login state or arbitrary renderer state.
+
+Native group names, colors and space membership are the next organization adapter;
+they are not implied by split recovery. The UI must disclose that boundary until
+those fields are captured and replayed through the actual group controller.
