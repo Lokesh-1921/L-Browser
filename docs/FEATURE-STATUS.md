@@ -71,7 +71,7 @@ The detailed feature IDs and dated evidence below remain authoritative.
 | 14 | Reading/research/capture | Partial | Local notebook/timer, native reader extraction/font/theme/restart and reading-list persistence checked. Earlier155 Save-panel failure is preserved in historical evidence. Candidate130 rendered/exported a PDF and reopened one page with bounded evidence; broader save-panel/OS qualification remains. One manual notebook source link now verified bounded160; tags, per-page notes/capture/offline/site block/speech incomplete. |
 | 15 | Media/downloads/panels | Partial | Download retry/pause/cancel/search/Finder/private lifetime bounded verified; recovery restarted from zero. Range/reconnect/disk/security/media matrix open. Web panels absent; RSS deferred. |
 | 16 | Compatibility/extensions | Partial | Native Chromium retained.27October156 no-permission popup checks cover normal/collapsed/focus/narrow overflow/fullscreen, both split panes/stacked focus and private exclusion; fixture removed. Store/update/host APIs/private opt-in, PWA/uploads/WebRTC/TCC/passwords/passkeys broad matrix unverified. |
-| 17 | Privacy reset | Custom flow not implemented | Upstream clearing retained;151 command-search discovery/review/Cancel and private exclusion verified bounded. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
+| 17 | Privacy reset | Scoped review implemented; clearing qualification pending | Upstream clearing retained;151 command-search discovery/review/Cancel and private exclusion verified bounded. Scoped explain/review/clear/retain workflow and preservation/exception fixtures still needed. |
 | 18 | macOS polish | Partial | Menus/frame/fullscreen/Retina and development identity/Keychain bounded verified. Candidate130 PDF export/reopen bounded verified; broader save-panel, signed TCC/upgrade/default/external/multi-display/VoiceOver gates remain. |
 | 19 | Optional services | External dependencies / deferred | No accounts/provider/cost/data collection selected. Each service needs architecture, terms, data/auth/cost/operations/failure decision before integration. |
 | 20 | Optional AI | Deferred / unconfigured | Unconfigured AI entry/eligibility gated;156 Lens entry now gated separately; built-in Gemini shortcut settings/keyword eligibility also gated with custom engines preserved in bounded checks. No AI subsystem or provider selected; no claim of working AI. |
@@ -739,3 +739,15 @@ fail. Callback uses original-window weak lifetime and current active tab before
 clipboard/preview. Build/replay passed. Actual active top-pane preview/download
 produced an inspected renderer-only fixture PNG; private command excluded. Full
 renderer timing, close/reload races and VoiceOver remain unqualified.
+
+### PRIVACY-RESET-02 — scoped native review196
+
+Command search opens an original native explanation before the upstream profile
+time/category dialog or exact current-origin settings. Internal pages omit site
+route. Review describes sign-out, download records versus actual files, bookmarks/
+password boundaries and no secure-erasure claim. Weak owner and active-site checks
+prevent stale routing; no custom deletion backend. Native screenshot inspected;
+both routes, site confirmation Cancel and profile Cancel observed. All four seeded
+storage markers remain after Cancel. Private command excluded. Build/exact replay
+PASS. Actual deletion, post-clear preservation, signed-out sessions, saved-password
+fixtures, exceptions and broader accessibility remain unverified.

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "feature": "Scoped privacy reset review",
+  "native_patch": 196,
+  "native_tree": "a8b00b5e70ed747d0de85a25e60ec310ad630c45",
+  "build": "PASS 5 steps 25.68s 2 jobs",
+  "replay": "196 patches apply exactly",
+  "runtime": [
+    "Internal-page profile-only review",
+    "HTTP exact-origin site controls route",
+    "Native site deletion confirmation inspected and Cancelled",
+    "All four seeded markers remained after Cancel",
+    "Profile time/category route opened and Cancelled",
+    "Private command excluded and private window closed",
+    "Synthetic bookmark present; downloaded 50-byte payload inspected"
+  ],
+  "download_sha256": "f5cddb67f3f4cfa76ce3053756ca6fd99a7be8fd3f0ed00d9fa70fd62db5183b",
+  "unverified": [
+    "Actual deletion awaits explicit approval",
+    "Post-clearing preservation, password store fixture and exceptions",
+    "Stale-site runtime race and broader accessibility"
+  ],
+  "data": "Fresh owned synthetic profile only; no profiles or marker payload committed"
+}

@@ -893,3 +893,12 @@ resulting temporary executable. It holds a callback, changes pane/window identit
 then releases delivery against the production predicate. Seven cases cover accepted
 unchanged context and refused changed/missing/closing contexts. This does not
 replace browser renderer timing, clipboard, or assistive-technology checks.
+
+Privacy reset fixture: run `python3 tests/fixtures/privacy_reset.py` in the project
+root; use its loopback URL only in a fresh owned test profile. Seed explicitly;
+inspect cookies, localStorage, IndexedDB and Cache Storage. Add the test bookmark
+and download the fixed marker. Verify Cancel in both reset routes preserves data.
+After required deletion approval, clear current-site data and inspect all markers;
+then reseed and clear selected profile categories/time scope. Inspect bookmark,
+download record, actual downloaded file and password fixtures independently. Do
+not infer password retention from an empty store. Never run this on a real profile.

@@ -1,0 +1,271 @@
+From c0686df4d7ef0042087184db9814dd5b209930db Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 19:51:17 +0530
+Subject: [PATCH] Add scoped privacy reset review before native data controls
+
+---
+ chrome/browser/ui/BUILD.gn                    |  2 +
+ .../ui/views/frame/l_browser_commands_view.cc | 15 +--
+ .../ui/views/frame/l_browser_commands_view.h  |  3 +-
+ .../views/frame/l_browser_privacy_review.cc   | 94 +++++++++++++++++++
+ .../ui/views/frame/l_browser_privacy_review.h |  9 ++
+ .../ui/views/frame/l_browser_rail_view.cc     | 23 ++++-
+ 6 files changed, 137 insertions(+), 9 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_privacy_review.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_privacy_review.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 66299bbb99..151a6f70e0 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3559,6 +3559,8 @@ static_library("ui") {
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_link_review.cc",
+       "views/frame/l_browser_link_review.h",
++      "views/frame/l_browser_privacy_review.cc",
++      "views/frame/l_browser_privacy_review.h",
+       "views/frame/l_browser_network_rules_view.cc",
+       "views/frame/l_browser_network_rules_view.h",
+       "views/frame/l_browser_peek.cc",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index a8e9a5e22a..8f034efbae 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -91,7 +91,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Open reading list", IDC_READING_LIST_MENU_SHOW_UI, true},
+     {u"Save page to reading list", IDC_READING_LIST_MENU_ADD_TAB, true},
+     {u"Browser settings", IDC_OPTIONS},
+-    {u"Review and clear browsing data", IDC_CLEAR_BROWSING_DATA, true},
++    {u"Privacy reset: review and clear browsing data", IDC_CLEAR_BROWSING_DATA, true},
+     {u"Memory saver and performance settings", IDC_PERFORMANCE, true},
+     {u"Task manager: memory and CPU (all windows)", IDC_TASK_MANAGER, true},
+     {u"Search engines and site search aliases", IDC_EDIT_SEARCH_ENGINES, true},
+@@ -135,11 +135,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+                  base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+                  base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+                  base::RepeatingClosure sessions,
+-                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules)
++                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules, base::RepeatingClosure privacy_reset)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+         shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
+-        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), manage_spaces_(std::move(manage_spaces)), network_rules_(std::move(network_rules)), spaces_(spaces) {
++        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), manage_spaces_(std::move(manage_spaces)), network_rules_(std::move(network_rules)), privacy_reset_(std::move(privacy_reset)), spaces_(spaces) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -647,7 +647,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       }
+       executed_ = true;
+       GetWidget()->Close();
+-      if (result.command == -1) customize_.Run();
++      if (result.command == IDC_CLEAR_BROWSING_DATA && !privacy_reset_.is_null()) privacy_reset_.Run();
++      else if (result.command == -1) customize_.Run();
+       else if (result.command == -2) shortcuts_.Run();
+       else if (result.command == -3) focus_.Run();
+       else if (result.command == -7) clean_link_.Run();
+@@ -693,7 +694,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+   }
+   raw_ptr<BrowserView> browser_;
+-  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_, manage_spaces_, network_rules_;
++  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_, manage_spaces_, network_rules_, privacy_reset_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+@@ -723,8 +724,8 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+     base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+                  base::RepeatingClosure sessions,
+-                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules) {
++                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules, base::RepeatingClosure privacy_reset) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+                                           std::move(shortcuts), std::move(focus),
+-                                          std::move(clean_link), spaces, std::move(sessions), std::move(manage_spaces), std::move(network_rules));
++                                          std::move(clean_link), spaces, std::move(sessions), std::move(manage_spaces), std::move(network_rules), std::move(privacy_reset));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index c0ce7998d3..d4d994c9f3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -20,5 +20,6 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     LBrowserSpacesView* spaces = nullptr,
+     base::RepeatingClosure sessions = {},
+     base::RepeatingClosure manage_spaces = {},
+-    base::RepeatingClosure network_rules = {});
++    base::RepeatingClosure network_rules = {},
++    base::RepeatingClosure privacy_reset = {});
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_privacy_review.cc b/chrome/browser/ui/views/frame/l_browser_privacy_review.cc
+new file mode 100644
+index 0000000000..899fdbbb37
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_privacy_review.cc
+@@ -0,0 +1,94 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_privacy_review.h"
++
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "content/public/browser/web_contents.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/widget/widget.h"
++#include "url/origin.h"
++
++namespace {
++class PrivacyReview : public views::BubbleDialogDelegate {
++ public:
++  PrivacyReview(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        owner_(browser->browser()->GetWeakPtr()) {
++    auto* page = browser->GetActiveWebContents();
++    if (page && page->GetLastCommittedURL().SchemeIsHTTPOrHTTPS()) {
++      page_ = page->GetWeakPtr();
++      origin_ = url::Origin::Create(page->GetLastCommittedURL());
++    }
++    SetTitle(u"Privacy reset");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    auto* body = SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 10));
++    Label(body, u"Choose a review scope. Nothing is deleted here.");
++    Label(body, u"Profile data: choose a time range and categories in the next dialog. Clearing cookies can sign you out. Download history removes records, not downloaded files. Bookmarks and saved passwords are not part of this clearing dialog.");
++    Button(body, u"Review time range and profile data", false);
++    if (page_) {
++      Label(body, u"Current site: " + base::UTF8ToUTF16(origin_.Serialize()));
++      Label(body, u"Inspect stored data and permissions for this origin. Review the site's available controls before confirming any removal or permission reset. This does not promise removal of every related domain or account session.");
++      Button(body, u"Review current site controls", true);
++    }
++    Label(body, u"Clearing browser data is not secure erasure from backups or storage devices. Cancel either review to keep the data.");
++    status_ = Label(body, u"");
++    cancel_ = body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating([](PrivacyReview* review) {
++          review->GetWidget()->Close();
++        }, base::Unretained(this)), u"Cancel"));
++  }
++  views::View* GetInitiallyFocusedView() override { return cancel_; }
++ private:
++  views::Label* Label(views::View* parent, const std::u16string& text) {
++    auto* label = parent->AddChildView(std::make_unique<views::Label>(text));
++    label->SetMultiLine(true);
++    label->SetMaximumWidth(460);
++    label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    return label;
++  }
++  void Button(views::View* parent, const std::u16string& text, bool site) {
++    parent->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&PrivacyReview::Open, base::Unretained(this), site), text));
++  }
++  void Open(bool site) {
++    if (!owner_ || owner_->IsDeleteScheduled() ||
++        owner_->GetProfile()->IsOffTheRecord()) return;
++    if (site && (!page_ ||
++        owner_->GetTabStripModel()->GetActiveWebContents() != page_.get() ||
++        url::Origin::Create(page_->GetLastCommittedURL()) != origin_)) {
++      status_->SetText(u"The active site changed. Close and review again.");
++      SizeToContents();
++      return;
++    }
++    auto owner = owner_;
++    GetWidget()->Close();
++    if (site) chrome::ShowSiteSettings(owner.get(), origin_.GetURL());
++    else chrome::ShowClearBrowsingDataDialog(owner.get());
++  }
++  base::WeakPtr<BrowserWindowInterface> owner_;
++  base::WeakPtr<content::WebContents> page_;
++  url::Origin origin_;
++  raw_ptr<views::Label> status_ = nullptr;
++  raw_ptr<views::MdTextButton> cancel_ = nullptr;
++};
++}  // namespace
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserPrivacyReview(
++    views::View* anchor, BrowserView* browser) {
++  if (browser->GetProfile()->IsOffTheRecord()) return nullptr;
++  return std::make_unique<PrivacyReview>(anchor, browser);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_privacy_review.h b/chrome/browser/ui/views/frame/l_browser_privacy_review.h
+new file mode 100644
+index 0000000000..e748a9d8ba
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_privacy_review.h
+@@ -0,0 +1,9 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PRIVACY_REVIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PRIVACY_REVIEW_H_
++#include <memory>
++class BrowserView;
++namespace views { class View; class BubbleDialogDelegate; }
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserPrivacyReview(
++    views::View* anchor, BrowserView* browser);
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index b57d2883b8..22dd056309 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_link_review.h"
++#include "chrome/browser/ui/views/frame/l_browser_privacy_review.h"
+ #include "chrome/browser/ui/views/frame/l_browser_sessions_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_network_rules_view.h"
+ #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+@@ -230,7 +231,8 @@ class LBrowserRail : public views::View {
+         base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()),
+         spaces_, base::BindRepeating(&LBrowserRail::ShowSessions, weak_factory_.GetWeakPtr()),
+         base::BindRepeating(&LBrowserRail::ShowSpaceManager, weak_factory_.GetWeakPtr()),
+-        base::BindRepeating(&LBrowserRail::ShowNetworkRules, weak_factory_.GetWeakPtr()));
++        base::BindRepeating(&LBrowserRail::ShowNetworkRules, weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&LBrowserRail::ShowPrivacyReview, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+@@ -314,6 +316,23 @@ class LBrowserRail : public views::View {
+     if (network_rules_pending_) runner->PostTask(FROM_HERE,
+         base::BindOnce(&LBrowserRail::OpenNetworkRules, weak_factory_.GetWeakPtr()));
+   }
++  void ShowPrivacyReview() {
++    if (privacy_widget_) { privacy_widget_->Activate(); return; }
++    auto* anchor = LBrowserBubbleAnchor(browser_, commands_);
++    if (!anchor) return;
++    privacy_delegate_ = CreateLBrowserPrivacyReview(anchor, browser_);
++    if (!privacy_delegate_) return;
++    privacy_widget_ = views::BubbleDialogDelegate::CreateBubble(
++        privacy_delegate_.get(), base::BindOnce(&LBrowserRail::OnPrivacyClosed,
++                                               weak_factory_.GetWeakPtr()));
++    privacy_widget_->Show();
++    privacy_widget_->Activate();
++  }
++  void OnPrivacyClosed(views::Widget::ClosedReason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(privacy_widget_));
++    runner->DeleteSoon(FROM_HERE, std::move(privacy_delegate_));
++  }
+   void ShowLinkReview() {
+     if (link_widget_) {
+       link_widget_->Activate();
+@@ -407,6 +426,8 @@ class LBrowserRail : public views::View {
+   std::unique_ptr<views::Widget> shortcuts_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> commands_delegate_;
+   std::unique_ptr<views::Widget> commands_widget_;
++  std::unique_ptr<views::BubbleDialogDelegate> privacy_delegate_;
++  std::unique_ptr<views::Widget> privacy_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> link_delegate_;
+   std::unique_ptr<views::Widget> link_widget_;
+   bool network_rules_pending_ = false;
+-- 
+2.54.0 (Apple Git-157)
+

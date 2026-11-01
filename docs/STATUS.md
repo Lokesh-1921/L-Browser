@@ -5,6 +5,32 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Live continuation —196 non-destructive privacy review verified; audit/push
+
+Native196 c0686df4d7ef0042087184db9814dd5b209930db captured0196 (see series for fullSHA), clean.
+Build PASS5steps25.68s2jobs; exact196replay PASS tree
+a8b00b5e70ed747d0de85a25e60ec310ad630c45. check_project/diffcheck PASS.
+Owned app41354 confirmed fresh privacy-reset-196 profile; original port-156-80
+profile retained untouched. Native Privacy reset command shows explanatory review;
+internal page has profile route only, HTTP fixture has exact-origin site route.
+Both routes opened actual native settings, screenshot visually inspected. Native
+site Delete confirmation inspected then Cancelled. Four markers (cookie/localStorage/
+IndexedDB/CacheStorage) remained true. Profile review opened time/category dialog,
+Cancelled without clearing. Private command search no results, private window closed.
+Test bookmark created;50-byte downloaded synthetic payload matches known SHA.
+No actual deletion or password preservation pass claimed. User approval for final
+synthetic-site/profile deletion requested and still pending. Do not treat silence
+as permission or clear either existing profile. Original3-tab profile preserved.
+Fixture40615/session3054 listens59880; original87856:53449 retained. No build/replay
+running. Logs ~/project-l-work/logs/engine-156-80-privacy-196-{build,replay,launch}.log;
+stderr engine-port-test-privacy-reset-196-xn7o3wrp.stderr.log. Fixture local marker
+file/media/profile stay outsideGit. Source/fixture/evidence/docs pending root audit.
+Latest confirmed push55f2a47. Next commit/push non-destructive review checkpoint;
+after explicit approval finish synthetic deletion/preservation tests, document
+actual limits, then next independent master item. No release/pin/license change.
+Launch only if absent:
+`python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
+
 ## Active continuation —195 checkpoint pushed; privacy reset inspection
 
 Native f02dff2c84002160cca498fc814e108ad4ed9f72 clean; patch0195/series

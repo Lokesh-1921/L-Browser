@@ -1363,5 +1363,12 @@
     "tree": "db2eca61e8eec4e8c40443666f05e07d32851e53",
     "sha256": "4a5c277b2c2e5b8863a3a343877160e23b3f3c8805b72de20704a6aebd483787",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0196-privacy-reset-review.patch",
+    "commit": "c0686df4d7ef0042087184db9814dd5b209930db",
+    "tree": "a8b00b5e70ed747d0de85a25e60ec310ad630c45",
+    "sha256": "37e36747677a54d21285f0f4744d34a899019cf1d7fbe5d908d96e733f26dd01",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
