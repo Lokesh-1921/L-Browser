@@ -659,5 +659,7 @@ ordinary after the next restart; private splits did not persist layout records.
 5new storage tests/build/exact replay passed. No URL copies, original-space UUID
 reassignment or cloud integration. Recoverable group Close/reopen and whole-group move to another window, close
 and rail reopen now retain the pair and all3 members in bounded runtime checks.
-Crash/policy/assistive and arbitrary ratio runtime remain unqualified.
+One controlled disposable-process crash now yields to native Restore and restores
+the real3member group/stacked pair after explicit confirmation, with one recovered
+fixture window. Broader crash/policy/assistive and arbitrary ratio remain open.
 [Evidence](../reports/verified/2026-11-01-space-split-recovery.json).

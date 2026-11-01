@@ -5,26 +5,27 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —186 recovery close/move qualification passed
+## Live handoff —186 controlled crash recovery verified
 
-- Root99c8017 push confirmed by remote branch SHA. Native186 dde07383ac remains
-  clean/captured; no rebuild needed for unchanged-app lifecycle checks.
-- Existing selected tabs formed a stacked pair through native context menu.
-  Recoverable Close group → rail reopen restored both exact rendered fixture pages
-  and retained third member. Move group to new window retained the pair; normal
-  close of that window followed by rail reopen restored the pair/pages again.
-  Actual screenshot inspected. Transient native bubble required one-call operation;
-  stale-element failure was automation only, not counted as a browser pass.
-- Single-member close dissolved the pair; Cmd+Shift+T restored exact page/group
-  as an ordinary tab and rendered it. App9836 owned port-156-80 remains Research182
-  with3ordinarytabs. Fixture87856:53449 retained. No build/download/test running.
-  Existing logs ~/project-l-work/logs/engine-156-80-space-layout-{184,185,186}-*;
-  stderr engine-port-test-port-156-80-yc91sybu.stderr.log. No user data/output removed.
-- Follow-up evidence/docs checkpoint pending commit/push. Next inspect remaining
-  session snapshot preservation gaps and native recovery policy; one-member close/
-  restore is now bounded observed. Crash/policy/VoiceOver/
-  nondefault-ratio matrices remain open; do not repeat proven normal restarts.
-- Exact launch only when app absent:
+- Root17993a6 normal push CONFIRMED (prior99c8017). Native186 dde07383ac remains
+  clean/captured. Close/reopen, whole-group new-window movement and close/reopen,
+  single-member close/Cmd+Shift+T now have bounded runtime evidence. No rebuild.
+- Controlled crash of exact owned disposable PID9836 only. Relaunch10754 showed
+  native Restore pages? and disabled spaces; no premature group reconstruction.
+  Explicit Restore recovered3members and native stacked split with both exact pages
+  rendered; Window menu listed one fixture window. Actual screenshot inspected.
+  One crash is not broad crash/corruption/renderer/media/policy qualification.
+- Second controlled crash11206: dismissing Restore left onlyNTP; explicit rail
+  activation then reopened correct3member group/stacked pair. Current app11206 owns port-156-80 synthetic profile, Research182 group3tabs with
+  stacked pair. Fixture87856:53449 retained. No build/sync/test running. Last launch
+  log ~/project-l-work/logs/engine-156-80-space-layout-186-crash-dismiss.log;
+  stderr engine-port-test-port-156-80-4ziqqxcg.stderr.log outsideGit. Old outputs,
+  original profiles and Keychain untouched. Storage133GiB free last check.
+- Recovery qualification checkpoint pending commit/push. Next inspect and implement
+  saved active-tab/active-pane recovery in named snapshots: currently pages/layout
+  return, but restoration always activates first tab. Preserve legacy collections,
+  dedup semantics, exact owner and private exclusion; test before native build.
+- Launch only when absent:
   python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 
 ## Previous handoff —183 snapshot group/split recovery verified; space-reopen split gap next
