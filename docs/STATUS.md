@@ -5,29 +5,30 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —191 visible viewport capture verified; checkpoint review
+## Live handoff —194 region recapture repaired; checkpoint audit
 
-- Rootc0eaf4d190capture PUSH CONFIRMED. Native1919964bad3d31f79e48715273d111e0588160b847a
- clean/captured0191, exactreplay tree142ef596df5a22788eb2e2d6ea2c3113c56fa5ddPASS.
- Build93steps3m13.35s2jobsPASS. Lokesh completed localprompt; existing21524 now
- rendersfixture, no duplicatebuild/relaunch/Keychain change.
-- Actual keyboard visible-page command/preview/Download: ordinary1824x2078PNG
- 56306bytes inspected, fixture content/no toolbarrail. Active stacked-bottom
- 1772x1002PNG inspected, bottomfixture results/no other pane; native close-view
- overlay visiblebottomright. Earlier blankviewport during Keychainwait notpassed.
- Private query noresults, privateclosed. Actual PNGs outsideGit.
-- Source space had3members at resume/start and retains3; original third ordinary
- plus stackedpair. Earlier4→3 synthetic change remains unexplained; no restore/
- overwrite guessed. One staleUIindex opened Spaces draft, Escaped unsaved; no
- source changes inferred from failedautomation. Currentapp21524 ownedport-156-80,
- bottompaneactive. Fixture87856:53449 retained. No build/test/replay active.
-- Logs ~/project-l-work/logs/engine-156-80-capture-191-*; lateststderr
- engine-port-test-port-156-80-iowjp9m0.stderr.log outsideGit. Root191patch/series/
- evidence/docs pendingaudit/commit/push. Next continue remainingmaster with existing
- reader/read-aloud capability inspection or capture lifecycle qualification; preserve
- existingregion/viewport checks, do not rebuild merely on resume. Fullmasteropen.
+- Root4d64014 last pushed. Native194 175f506b0feb80f20797a22bdb0d209464fc22ae
+  clean/captured0192–0194; exact194 replay PASS tree0b35c83e3150e25432dfd1b2227ad9544790eacc.
+  Build194 93steps3m10.55s2jobs PASS;192/193 builds also PASS.
+- Lokesh reported193 region repeatedly showed a previous image. Upstream screen-
+  reader fallback was a plausible cause, not proven.194 explicit region command
+  showed actual selection overlay under automation. Two separate drags produced
+  distinct actual 450x230 and 330x220 local fixture PNGs, inspected. Escape visibly
+  dismissed overlay; clipboard after cancellation untested. Keyboard visible-page
+  capture saved rendered1824x2078 fixture PNG; private command search returned no
+  capture action and private window closed.193 split-bottom page PNG excluded native
+  close control. No full-page scrolling capture claim.
+- Owned app31566 running port-156-80 test profile; ordinary fixture tab, original
+  Research1823members. Fixture87856:53449 retained. No build/replay active. Logs
+  ~/project-l-work/logs/engine-156-80-capture-{192,193,194}-*; latest stderr
+  engine-port-test-port-156-80-r_el9ohj.stderr.log outsideGit. Actual PNGs stay local.
+- Root0192–0194 patch/series/evidence/docs pending audit and normal commit/push.
+  Next: physically recheck region selection if feasible; qualify origin/visibility
+  races, VoiceOver, protected/unavailable surfaces and DPI. Continue remaining
+  master tasks after verified checkpoint. No public release/pin promotion or removal
+  of profiles, build outputs or Keychain data.
 - Launch onlywhenabsent:
- python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 
 ## Previous handoff —190 region capture physically confirmed; checkpoint audit
 

@@ -879,3 +879,9 @@ The ordinary fixture and active stacked-bottom output were inspected after local
 Keychain authorization; private entry is excluded. A native split close-view overlay
 can appear in its image. Keep captures outsideGit and distinguish earlier blank
 loading-page output from real rendered-page acceptance.
+
+Candidate194 explicitly opens region selection even when accessibility detection is
+active; use **Capture visible page** for the keyboard-accessible viewport path.
+Two separate fixture selections, Escape and private command exclusion have bounded
+runtime checks. Test screen-reader use, navigation races and unavailable surfaces
+separately; do not infer their acceptance from a successful PNG.

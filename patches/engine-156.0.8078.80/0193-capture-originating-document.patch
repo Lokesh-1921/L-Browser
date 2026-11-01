@@ -1,0 +1,55 @@
+From dfca42d4587a3315bfaf6817c94be5b7c5a14883 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 19:02:31 +0530
+Subject: [PATCH] Bind page capture to the originating document
+
+---
+ chrome/browser/image_editor/screenshot_flow.cc | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/image_editor/screenshot_flow.cc b/chrome/browser/image_editor/screenshot_flow.cc
+index 832c4d3a73..c3cfa56271 100644
+--- a/chrome/browser/image_editor/screenshot_flow.cc
++++ b/chrome/browser/image_editor/screenshot_flow.cc
+@@ -13,6 +13,7 @@
+ #include "base/supports_user_data.h"
+ #include "base/task/bind_post_task.h"
+ #include "components/viz/common/frame_sinks/copy_output_result.h"
++#include "content/public/browser/page.h"
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/render_widget_host_view.h"
+ #include "build/build_config.h"
+@@ -229,17 +230,20 @@ void ScreenshotFlow::CaptureAndRunScreenshotCompleteCallback(
+   // Copy only the renderer surface: native window overlays (including split
+   // controls) must never become part of the captured page.
+   const auto frame_id = frame->GetGlobalId();
++  const auto document = page->GetPrimaryPage().GetWeakPtr();
+   const auto url = page->GetLastCommittedURL();
+   const auto bounds = page->GetViewBounds();
+   view->CopyFromSurface(region, gfx::Size(), base::Seconds(5),
+       base::BindPostTaskToCurrentDefault(base::BindOnce(
+           [](base::WeakPtr<ScreenshotFlow> flow,
+              base::WeakPtr<content::WebContents> page,
++             base::WeakPtr<content::Page> document,
+              content::GlobalRenderFrameHostId frame_id, GURL url,
+              ScreenshotCaptureResultCode code, gfx::Rect bounds,
+              const content::CopyFromSurfaceResult& result) {
+             if (!flow) return;
+-            if (!page || !page->GetPrimaryMainFrame() ||
++            if (!page || !document || &page->GetPrimaryPage() != document.get() ||
++                !page->GetPrimaryMainFrame() ||
+                 page->GetPrimaryMainFrame()->GetGlobalId() != frame_id ||
+                 page->GetLastCommittedURL() != url ||
+                 page->GetVisibility() != content::Visibility::VISIBLE ||
+@@ -249,7 +253,7 @@ void ScreenshotFlow::CaptureAndRunScreenshotCompleteCallback(
+             }
+             flow->RunScreenshotCompleteCallback(
+                 code, bounds, gfx::Image::CreateFrom1xBitmap(result->bitmap));
+-          }, weak_this_, page->GetWeakPtr(), frame_id, url, result_code, bounds)));
++          }, weak_this_, page->GetWeakPtr(), document, frame_id, url, result_code, bounds)));
+ 
+ }
+ 
+-- 
+2.54.0 (Apple Git-157)
+

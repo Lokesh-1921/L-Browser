@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Renderer-only screenshots and explicit region selection",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "175f506b0feb80f20797a22bdb0d209464fc22ae",
+  "native_tree": "0b35c83e3150e25432dfd1b2227ad9544790eacc",
+  "patches": [
+    192,
+    193,
+    194
+  ],
+  "automated": {
+    "build192": "3 steps 14.86s PASS, 2 jobs",
+    "build193": "3 steps 15.81s PASS, 2 jobs",
+    "build194": "93 steps 3m10.55s PASS, 2 jobs",
+    "exact_replay": "194 patches apply cleanly; tree 0b35c83e3150e25432dfd1b2227ad9544790eacc",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "split": "Final193 real active stacked-bottom fixture captured and visually inspected; page results present and native close control absent. Same renderer implementation remains in194.",
+    "user_report": "Lokesh reported region command repeatedly showed a previous saved image on193. Not a pass; upstream accessibility-triggered whole-viewport fallback was identified as a plausible cause.",
+    "region": "194 exposed native darkened selection overlay while accessibility automation active. Two separate drags produced visually distinct 450x230 and 330x220 PNGs of their selected fixture areas; neither was the previous full viewport.",
+    "escape": "Selection overlay visibly active before Escape and absent afterward; no screenshot preview appeared. Clipboard state was not examined.",
+    "visible": "Separate keyboard visible-page command produced an actual rendered 1824x2078 fixture PNG, inspected.",
+    "private": "Private command search for Capture page returned no results; private test window closed normally.",
+    "data": "Only image metadata recorded; PNGs remain local. User profiles, outputs and Keychain retained."
+  },
+  "artifact_metadata": [
+    {
+      "bytes": 95823,
+      "width": 1772,
+      "height": 1002,
+      "sha256": "addcd807e1304597e534c8add5acdfc8ff69c51841451133ef38ef83ae014a92"
+    },
+    {
+      "bytes": 20092,
+      "width": 450,
+      "height": 230,
+      "sha256": "2c6ed966181b668c38013b6c289b2cbab91e2fcdaae93239db448bf5247b1c11"
+    },
+    {
+      "bytes": 5292,
+      "width": 330,
+      "height": 220,
+      "sha256": "3bb4fd73460a04ccf448387204296b00609039b0fa4b434996995feab0a9c609"
+    },
+    {
+      "bytes": 52132,
+      "width": 1824,
+      "height": 2078,
+      "sha256": "5f21689656252eda664ef8af45e3be40ce1ef25a23d41662fc9405d1a2f03c5a"
+    }
+  ],
+  "remaining": [
+    "Physical confirmation by Lokesh of the revised region interaction is welcome; two automated native drags succeeded on the final build.",
+    "Origin/document and visibility checks were inspected in source; same-URL reload and close/move races have not been deterministically exercised.",
+    "VoiceOver usability of region selection, fallback behavior for unavailable/protected surfaces, DPI and multi-display compatibility require additional checks.",
+    "No full-page scrolling capture, public release, active engine pin promotion or complete master-prompt acceptance claimed."
+  ]
+}

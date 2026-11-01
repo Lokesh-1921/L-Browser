@@ -716,3 +716,14 @@ Native split close-view overlay appears in pane image; no pure-page-only or full
 scrolling capture claim.93step build/exact replay/project check passed; initial
 blank viewport during Keychain wait was not accepted. Full lifecycle/VoiceOver open.
 [Evidence](../reports/verified/2026-11-01-native-visible-capture.json).
+
+### CAPTURE-03 —renderer surface and explicit region selection,1 November2026
+
+Bounded verified156.80/192–194: rendered split-bottom viewport excludes the native
+close control. Lokesh reported193 region command showing a previous image;194
+explicitly requests region mode even when accessibility detection is active. Two
+actual native drags produced distinct selected-area PNGs; Escape dismissed the
+overlay. Visible-page capture remained functional and private command search hid
+capture. Build/replay passed. Physical recheck, VoiceOver region use, race/error,
+protected media and broader DPI/multi-display checks remain open. Separate
+keyboard-visible-page capture remains available. [Evidence](../reports/verified/2026-11-01-renderer-page-capture.json).

@@ -1,0 +1,72 @@
+From 15af68557349fbc28373400c5ffc1830a36c6ee4 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 19:00:06 +0530
+Subject: [PATCH] Capture page surfaces without native split controls
+
+---
+ .../browser/image_editor/screenshot_flow.cc   | 42 ++++++++++++++++---
+ 1 file changed, 36 insertions(+), 6 deletions(-)
+
+diff --git a/chrome/browser/image_editor/screenshot_flow.cc b/chrome/browser/image_editor/screenshot_flow.cc
+index 4c30cfe9ca..832c4d3a73 100644
+--- a/chrome/browser/image_editor/screenshot_flow.cc
++++ b/chrome/browser/image_editor/screenshot_flow.cc
+@@ -11,6 +11,10 @@
+ #include "base/logging.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/supports_user_data.h"
++#include "base/task/bind_post_task.h"
++#include "components/viz/common/frame_sinks/copy_output_result.h"
++#include "content/public/browser/render_frame_host.h"
++#include "content/public/browser/render_widget_host_view.h"
+ #include "build/build_config.h"
+ #include "content/public/browser/render_widget_host.h"
+ #include "content/public/browser/web_contents.h"
+@@ -215,12 +219,38 @@ void ScreenshotFlow::CaptureAndRunScreenshotCompleteCallback(
+     return;
+   }
+ 
+-  gfx::Rect bounds = web_contents_->GetViewBounds();
+-  ui::GrabSnapshotImageCallback screenshot_callback =
+-      base::BindOnce(&ScreenshotFlow::RunScreenshotCompleteCallback, weak_this_,
+-                     result_code, bounds);
+-  ui::GrabViewSnapshot(web_contents_->GetNativeView(), region,
+-                       std::move(screenshot_callback));
++  auto* page = web_contents_.get();
++  auto* view = page ? page->GetRenderWidgetHostView() : nullptr;
++  auto* frame = page ? page->GetPrimaryMainFrame() : nullptr;
++  if (!view || !frame || !view->IsSurfaceAvailableForCopy()) {
++    RunScreenshotCompleteCallback(result_code, gfx::Rect(), gfx::Image());
++    return;
++  }
++  // Copy only the renderer surface: native window overlays (including split
++  // controls) must never become part of the captured page.
++  const auto frame_id = frame->GetGlobalId();
++  const auto url = page->GetLastCommittedURL();
++  const auto bounds = page->GetViewBounds();
++  view->CopyFromSurface(region, gfx::Size(), base::Seconds(5),
++      base::BindPostTaskToCurrentDefault(base::BindOnce(
++          [](base::WeakPtr<ScreenshotFlow> flow,
++             base::WeakPtr<content::WebContents> page,
++             content::GlobalRenderFrameHostId frame_id, GURL url,
++             ScreenshotCaptureResultCode code, gfx::Rect bounds,
++             const content::CopyFromSurfaceResult& result) {
++            if (!flow) return;
++            if (!page || !page->GetPrimaryMainFrame() ||
++                page->GetPrimaryMainFrame()->GetGlobalId() != frame_id ||
++                page->GetLastCommittedURL() != url ||
++                page->GetVisibility() != content::Visibility::VISIBLE ||
++                !result.has_value() || result->bitmap.drawsNothing()) {
++              flow->RunScreenshotCompleteCallback(code, gfx::Rect(), gfx::Image());
++              return;
++            }
++            flow->RunScreenshotCompleteCallback(
++                code, bounds, gfx::Image::CreateFrom1xBitmap(result->bitmap));
++          }, weak_this_, page->GetWeakPtr(), frame_id, url, result_code, bounds)));
++
+ }
+ 
+ void ScreenshotFlow::CancelCapture() {
+-- 
+2.54.0 (Apple Git-157)
+
