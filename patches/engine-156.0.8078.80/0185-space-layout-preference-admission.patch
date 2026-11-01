@@ -1,0 +1,35 @@
+From 1bad63a4b812a822ab591874982c204738484d8c Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 09:16:38 +0530
+Subject: [PATCH] Guard space layout preference admission through native pref
+ API
+
+---
+ chrome/browser/ui/views/frame/l_browser_spaces_view.cc | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index ab021958e9..17695d42e5 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -543,9 +543,15 @@ class SpacesView : public LBrowserSpacesView,
+         !model_->SupportsTabGroups() ||
+         browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession() ||
+         prefs_->ReadOnly()) return false;
++    const auto state = prefs_->GetInitializationStatus();
++    if (state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++        state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) return false;
+     const auto* pref = prefs_->FindPreference(l_browser::prefs::kSpaceSplitLayouts);
+-    const auto* user = prefs_->GetUserPref(l_browser::prefs::kSpaceSplitLayouts);
+-    return pref && pref->IsUserModifiable() && (!user || user->is_dict());
++    if (!pref || pref->GetType() != base::Value::Type::DICT || !pref->IsUserModifiable() ||
++        (!pref->IsDefaultValue() && !pref->IsUserControlled())) return false;
++    const auto* value = pref->GetValue();
++    return value && value->is_dict() && !(pref->HasUserSetting() &&
++        value == prefs_->GetDefaultPrefValue(l_browser::prefs::kSpaceSplitLayouts));
+   }
+   bool CaptureSpaceLayouts() {
+     if (!LayoutStorageAllowed() || restoring_layouts_) return true;
+-- 
+2.54.0 (Apple Git-157)
+

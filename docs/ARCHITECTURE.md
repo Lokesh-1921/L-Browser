@@ -989,3 +989,23 @@ original space UUIDs or imply independent cookies/logins. Group names longer tha
 Actual explicit snapshot recovery works in bounded tests. Ordinary selected-space
 reopen after normal Quit currently returned unpaired tabs; upstream saved-group
 split persistence is a separate unresolved path, not qualified by these snapshots.
+
+
+### Ordinary space reopen —local GUID layout references
+
+The saved-group model in this revision has tab/group references, URLs and visuals
+but no split-layout fields. L Browser now stores only pair references to its saved
+group/tab GUIDs with orientation/ratio in `l_browser.spaces.split_layouts`. Chromium
+remains the only tab/URL source of truth. The native adapter resolves the backend's
+LocalTabID using TabInterface handles, not session IDs. Strict version1 metadata is
+bounded to128pairs/64KiB; wrong-type, managed, malformed and future preferences are
+retained without overwrite. It is private local organization data, not theme data.
+
+Native split notifications update stable completed changes; intermediate divider
+updates and closing-all teardown are skipped. A delayed native mapping waits on
+existing service/model refresh events without timers or reloads. Explicit unsplit
+removes its stored references. Reopening applies only exact surviving same-group,
+adjacent unpinned members in this window; live user layouts take priority and no
+other window is modified. Missing/deleted references are never matched by URL or
+position. Native observer/model shutdown and broader crash/race cases remain subject
+to qualification; bounded normal-restart and intentional-unsplit checks now pass.

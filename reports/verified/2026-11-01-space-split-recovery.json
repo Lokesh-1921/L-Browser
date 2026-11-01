@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Automatic local space split recovery without copied URLs",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "dde07383aca62019f8aeaa1a52cb65eb9d687649",
+  "native_tree": "65381da3da86d491f94a0e1ff5ff72821c0fe4c0",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "patches": [
+    184,
+    185,
+    186
+  ],
+  "architecture": "Private profile-local dictionary contains saved group/tab GUID references plus orientation/ratio only. Actual native tab handles resolve local saved-group IDs; no parallel URL/tab store.",
+  "automated": {
+    "storage_model": "5tests PASS; bounds, bad GUIDs, duplicate members, future/unknown fields, nonfinite ratios and scoped replacement covered.",
+    "failures_repaired": "Exit-time-destructor test constants changed to constexpr chars; nonfinite ratio rejected before base::Value construction; PrefService adapter corrected; native tab-handle mapping verified against upstream listener before first runtime.",
+    "product_184": "FAILED native pref API compile; no runtime claim",
+    "product_185": "Compiled but not launched; local identity mapping corrected before runtime",
+    "product_186": "3steps25.72s PASS2jobs",
+    "exact_replay": "186patches PASS, exact native tree",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "seed": "Existing real Research182 space kept original tabs; a new real native split added. Owned preference read reported1pair with only group/first/second/stacked/ratio keys; no reference values printed.",
+    "orientation": "Native switch to stacked updated stored orientation true, ratio0.5.",
+    "normal_quit": "All test windows quit normally; saved pair count remained1.",
+    "automatic_reopen": "Unchanged build/profile reopened selected space with correct first and new-second real pages in stacked native split; third original ordinary tab retained.",
+    "explicit_unsplit": "Separate split into tabs produced3ordinary group members; stored pair count became0.",
+    "second_normal_restart": "Same selected space reopened with3ordinary tabs, no splitter or top/bottom labels. User intent not undone.",
+    "private": "Incognito native split rendered two synthetic pages; closing private window retained regular space and0saved pairs.",
+    "visual": "Actual automatic stacked reopen screenshot inspected; local ignored capture retained."
+  },
+  "remaining": [
+    "Explicit saved-group Close/reopen and cross-window movement not yet qualified.",
+    "Crash/interrupted writes, restore-policy/race/extension/media/permission/VoiceOver and nondefault ratio runtime matrices remain open.",
+    "Current cap128pairs/64KiB; unsupported/malformed/future values refuse instead of replacing existing data. Larger collections unqualified.",
+    "This local metadata is excluded from appearance exports; no cloud sync or account isolation added.",
+    "No old output/profile/Keychain deletion, active engine pin promotion or public release."
+  ]
+}

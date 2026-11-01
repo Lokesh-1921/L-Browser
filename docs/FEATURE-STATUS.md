@@ -648,3 +648,15 @@ Spaces controller can register copied groups manually. **Open defect:** normal
 selected-space saved-group reopen lost a split; explicit snapshot recovery kept it.
 That path and full crash/assistive/media/policy matrices remain unfinished.
 [Evidence](../reports/verified/2026-11-01-session-group-recovery.json).
+
+
+### SPACE-SPLIT-05 —ordinary selected-space split recovery,1 November2026
+
+Bounded verified on156.80/186. The saved-group reopen gap recorded under183 now
+has a GUID-only local layout adapter. Actual stacked pair persisted through normal
+Quit/reopen with correct pages and a third tab retained. Intentional unsplit stayed
+ordinary after the next restart; private splits did not persist layout records.
+5new storage tests/build/exact replay passed. No URL copies, original-space UUID
+reassignment or cloud integration. Explicit group Close/reopen, cross-window/crash/
+policy/assistive and arbitrary ratio runtime remain unqualified.
+[Evidence](../reports/verified/2026-11-01-space-split-recovery.json).
