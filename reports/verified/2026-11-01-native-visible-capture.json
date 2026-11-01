@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Keyboard-friendly capture of current visible page",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "9964bad3d31f79e48715273d111e0588160b847a",
+  "native_tree": "142ef596df5a22788eb2e2d6ea2c3113c56fa5dd",
+  "patches": [
+    191
+  ],
+  "automated": {
+    "build": "93steps3m13.35s PASS2jobs",
+    "exact_replay": "191patches applies_cleanly; exact native tree",
+    "project_validator": "PASS"
+  },
+  "implementation": "One command registry and upstream screenshot pipeline. Explicit viewport-only bool, defaultfalse, preserves existing region entry; regular-only/native enabled and weak/current/visible/active owner guards retained. Does not scroll page, capture other applications or upload.",
+  "observed": {
+    "authorization": "Existing owned test process21524 resumed rendering after Lokesh completed local Keychain prompt. No relaunch/rebuild/key replacement/bypass. Earlier saved blank viewport was not accepted as rendered-page verification.",
+    "ordinary": "Keyboard command Capture visible page \u2192 native Screenshot copied to clipboard preview \u2192 Download. Actual saved1824x2078PNG inspected: rendered local fixture viewport, no toolbar/rail.",
+    "split": "Bottom pane focused by explicit fixture button, top stayed Not run. Captured bottom viewport: actual1772x1002PNG inspected shows bottom results and no other pane content. Native close-view overlay is visible at bottomright; not pixel-pure webpage-only capture.",
+    "private": "Incognito command query Capture visible page \u2192 No matching results; private closed normally. Source retained same3members observed at start of this resume.",
+    "automation_limits": "One stale index opened Spaces draft; Escape cancelled without saving. Native app identity notice and transient panel dismissals required fresh state/batched action. Failed/incomplete attempts not passes.",
+    "data": "Local captures retained outsideGit; no profile/media/log included in checkpoint. Original source3tab space/split retained during this qualification."
+  },
+  "artifact_metadata": [
+    {
+      "bytes": 56306,
+      "width": 1824,
+      "height": 2078,
+      "sha256": "6d817533a93ffcecef37c7429c48b6f0297650ae9c795d1d5980e31ee66aaac6"
+    },
+    {
+      "bytes": 96629,
+      "width": 1772,
+      "height": 1002,
+      "sha256": "210e049fed628b7662a9c6754fcf4a316199abdcc4ba8f2f525a0d4e1e71f516"
+    }
+  ],
+  "limits": [
+    "Split close-view overlay can appear in viewport capture; no exclusion claim.",
+    "Preselection Escape, navigation/tab/window races, VoiceOver and broader screenshot/privacy matrix remain unqualified.",
+    "Previous4\u21923synthetic group-member change was already present before this resume; cause remains unexplained. No assumption of deletion or attempted overwrite/reconstruction.",
+    "No full-page scrolling capture, public release, engine pin promotion, licensing/visibility or Keychain identity changes."
+  ]
+}

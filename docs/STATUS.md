@@ -5,7 +5,31 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —190 region capture physically confirmed; checkpoint audit
+## Live handoff —191 visible viewport capture verified; checkpoint review
+
+- Rootc0eaf4d190capture PUSH CONFIRMED. Native1919964bad3d31f79e48715273d111e0588160b847a
+ clean/captured0191, exactreplay tree142ef596df5a22788eb2e2d6ea2c3113c56fa5ddPASS.
+ Build93steps3m13.35s2jobsPASS. Lokesh completed localprompt; existing21524 now
+ rendersfixture, no duplicatebuild/relaunch/Keychain change.
+- Actual keyboard visible-page command/preview/Download: ordinary1824x2078PNG
+ 56306bytes inspected, fixture content/no toolbarrail. Active stacked-bottom
+ 1772x1002PNG inspected, bottomfixture results/no other pane; native close-view
+ overlay visiblebottomright. Earlier blankviewport during Keychainwait notpassed.
+ Private query noresults, privateclosed. Actual PNGs outsideGit.
+- Source space had3members at resume/start and retains3; original third ordinary
+ plus stackedpair. Earlier4→3 synthetic change remains unexplained; no restore/
+ overwrite guessed. One staleUIindex opened Spaces draft, Escaped unsaved; no
+ source changes inferred from failedautomation. Currentapp21524 ownedport-156-80,
+ bottompaneactive. Fixture87856:53449 retained. No build/test/replay active.
+- Logs ~/project-l-work/logs/engine-156-80-capture-191-*; lateststderr
+ engine-port-test-port-156-80-iowjp9m0.stderr.log outsideGit. Root191patch/series/
+ evidence/docs pendingaudit/commit/push. Next continue remainingmaster with existing
+ reader/read-aloud capability inspection or capture lifecycle qualification; preserve
+ existingregion/viewport checks, do not rebuild merely on resume. Fullmasteropen.
+- Launch onlywhenabsent:
+ python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —190 region capture physically confirmed; checkpoint audit
 
 - Root45f9ee5 prior verified PUSH CONFIRMED. Native1903f024a56b40bf733057803fbf1b3dce5f6a369cb
  clean/captured0189–0190, exact190replay tree96272609635c422822b730e2fde44e8a72ee8b39PASS.

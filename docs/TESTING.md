@@ -872,3 +872,10 @@ windows. Automation can lose transient capture/panel state and selected page tex
 in earlier attempts; do not convert that into a drag pass. Still qualify Escape
 before capture, clipboard behavior, split-pane bounds, page navigation, tab/window
 movement/closure and VoiceOver separately. No scrolling full-page capture claim.
+
+Candidate191 also exposes **Capture visible page (copies image)**. Use it for
+keyboard-only capture of the current viewport, not a scrolling full-page export.
+The ordinary fixture and active stacked-bottom output were inspected after local
+Keychain authorization; private entry is excluded. A native split close-view overlay
+can appear in its image. Keep captures outsideGit and distinguish earlier blank
+loading-page output from real rendered-page acceptance.

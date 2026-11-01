@@ -24,6 +24,22 @@ Patches175–177 add opt-in GPC with bounded normal/private signal tests; broade
 DevTools override/reset and worker/redirect matrices remain unqualified. These
 facts do not imply that whole master sections10 or5 are complete.
 
+## Recovery and capture overlay —1 November2026
+
+The latest verified source checkpoint is190 on156.0.8078.80. Patches181–188 add
+validated group/split/active-page snapshot metadata and ordinary saved-space split
+recovery. Normal restart, intentional unsplit, recoverable group close/window move,
+one explicit crash Restore and one dismissed Restore, active-pane keyboard routing,
+restore-only active duplicate handling and snapshot delete/recovery have bounded
+evidence below. They do not establish full crash/corruption/VoiceOver qualification.
+190region capture has Lokesh's physical preview confirmation, inspected completed
+local fixture PNG and private command exclusion.191visible-page variant now has bounded keyboard preview/download, rendered ordinary
+viewport and active-bottom-pane PNG inspection plus private-entry exclusion after
+local Keychain authorization. Split close-view overlay remains visible in captures;
+full lifecycle/assistive qualification stays open. Captures remain outsideGit.
+The dated26-section snapshot below remains historical; later feature-ID overlays
+supply newer bounded results without claiming full section completion.
+
 ## All26 master sections — acceptance snapshot,27 October
 
 This table answers whether each **whole section** is finished. A partial row can
@@ -690,3 +706,13 @@ drag selected text; transient preview AX was later observed but dismissed betwee
 calls. Pre-selection Escape/split bounds/races/VoiceOver remain unqualified; no
 scrolling full-page capture claim. Captures stay outsideGit/theme export.
 [Evidence](../reports/verified/2026-11-01-native-region-capture.json).
+
+### CAPTURE-02 —keyboard-visible viewport capture,1 November2026
+
+Bounded verified156.80/191: explicit visible-page option in same native pipeline,
+keyboard command/preview/Download, ordinary rendered fixture1824x2078PNG and active
+bottom-pane1772x1002PNG visually inspected, private command absent/source retained.
+Native split close-view overlay appears in pane image; no pure-page-only or full
+scrolling capture claim.93step build/exact replay/project check passed; initial
+blank viewport during Keychain wait was not accepted. Full lifecycle/VoiceOver open.
+[Evidence](../reports/verified/2026-11-01-native-visible-capture.json).

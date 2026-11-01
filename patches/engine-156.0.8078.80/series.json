@@ -1328,5 +1328,12 @@
     "tree": "96272609635c422822b730e2fde44e8a72ee8b39",
     "sha256": "6778c88731d98765cb4843aa2766cecaa894f0cd7d32112ec11a9fc535833a95",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0191-native-visible-page-capture.patch",
+    "commit": "9964bad3d31f79e48715273d111e0588160b847a",
+    "tree": "142ef596df5a22788eb2e2d6ea2c3113c56fa5dd",
+    "sha256": "d8f8c66556008c48d49c73173ab291984f86dae5f158a20e05411ab30ad13c88",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]
