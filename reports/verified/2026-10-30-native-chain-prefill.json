@@ -1,0 +1,26 @@
+{
+  "feature": "compatible native chain form prefill",
+  "native_head": "743d62f912976e6d1924491fd8c4a471c6d50fbb",
+  "automated": [
+    "21 focused native tests passed3ms",
+    "174 product build passed5steps22.55s at2jobs",
+    "174 exact replay204007d61f2e15170f332378fb744764fcac8064",
+    "project validator passed"
+  ],
+  "observed": [
+    "Compatible picker excluded Flow and Guard sequences containing advanced new_tab actions",
+    "Workspace form restored name, existingspace, bothURLs, split/address flags; replacement remained unchecked",
+    "Updating same name without replacement refused",
+    "Loading focus-only reset URLs, space, split/address states and retained only focus action",
+    "Changed URLs with explicit replacement updated draft and explicit Save reported Nothing ran",
+    "Fresh owned-profile launch October30 retained edited exact name/ID/URLs",
+    "Explicit Run5/5 rendered both editedURLs in native split and kept prior6tabs (8afterrun)"
+  ],
+  "limitations": [
+    "Initial startup/command popup automation lost active owner; those attempts not counted",
+    "Previous split command-popup focus issue was observed but cause unproven; no suppression or workaround flags",
+    "Missing target disables Update implemented but not runtime-qualified",
+    "Full VoiceOver/concurrent stale references/policy matrix incomplete"
+  ],
+  "privacy": "Only synthetic fixture evidence; runtime space IDs, profiles, notes, imported media, logs and credentials excluded"
+}

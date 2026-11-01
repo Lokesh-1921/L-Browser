@@ -1,0 +1,937 @@
+From d711215d24e1f0d4caed738988bdef13bb6737b5 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 22:36:27 +0530
+Subject: [PATCH] Add bounded profile-local command chains with explicit run
+ review
+
+---
+ chrome/browser/ui/BUILD.gn                    |   3 +
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   1 +
+ .../ui/views/frame/l_browser_chains_view.cc   | 224 ++++++++++++++++++
+ .../ui/views/frame/l_browser_chains_view.h    |  13 +
+ .../ui/views/frame/l_browser_commands_view.cc |  88 +++++--
+ project_l/BUILD.gn                            |  27 +++
+ project_l/command_chains.cc                   | 219 +++++++++++++++++
+ project_l/command_chains.h                    |  39 +++
+ project_l/command_chains_unittest.cc          | 148 ++++++++++++
+ project_l/preference_names.h                  |   1 +
+ 10 files changed, 740 insertions(+), 23 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_chains_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_chains_view.h
+ create mode 100644 project_l/command_chains.cc
+ create mode 100644 project_l/command_chains.h
+ create mode 100644 project_l/command_chains_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index c881149599..a899f0b7a0 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1822,6 +1822,7 @@ static_library("ui") {
+     "//media",
+     "//net",
+     "//project_l:clean_link",
++    "//project_l:command_chains",
+     "//project_l:identity",
+     "//project_l:network_protection_store",
+     "//project_l:peek_policy",
+@@ -3548,6 +3549,8 @@ static_library("ui") {
+       "views/frame/l_browser_bubble_anchor.cc",
+       "views/frame/l_browser_bubble_anchor.h",
+       "views/frame/l_browser_commands_view.cc",
++      "views/frame/l_browser_chains_view.cc",
++      "views/frame/l_browser_chains_view.h",
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_link_review.cc",
+       "views/frame/l_browser_link_review.h",
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index 7fa75cc3a4..289effe0d6 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -41,6 +41,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterIntegerPref(l_browser::flow::kNotebookWidth, 336);
+   registry->RegisterIntegerPref(l_browser::flow::kNotebookHeight, 312);
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
++  registry->RegisterDictionaryPref(l_browser::prefs::kCommandChains);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSessionSnapshots);
+   // Profile-local, unsynced; empty means no network policy.
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+new file mode 100644
+index 0000000000..c945b87212
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -0,0 +1,224 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_chains_view.h"
++
++#include <algorithm>
++#include <memory>
++
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/utf_string_conversions.h"
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/navigator/browser_navigator.h"
++#include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "project_l/command_chains.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/textarea/textarea.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/widget/widget.h"
++#include "url/gurl.h"
++namespace {
++class ChainsBubble : public views::BubbleDialogDelegate {
++ public:
++  ChainsBubble(views::View* anchor, BrowserView* browser, std::string name)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        owner_(browser->browser()->GetWeakPtr()),
++        name_(std::move(name)) {
++    SetTitle(name_.empty() ? u"Command chains" : u"Review command chain");
++    SetShowCloseButton(true);
++    set_close_on_deactivate(false);
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    set_margins(gfx::Insets(16));
++    auto* body = SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    auto* help = body->AddChildView(std::make_unique<views::Label>(
++        name_.empty()
++            ? u"Up to 8 named chains, 8 steps each. Actions: new_tab, open_url "
++              u"(with url), focus_address. Save never runs a chain. URLs stay "
++              u"in this profile, outside theme exports. Run from Commands and "
++              u"review first."
++            : u"Review every action and full URL below. Run opens pages in new "
++              u"tabs in this window. It does not wait for loading, automate "
++              u"websites or close existing tabs."));
++    help->SetMultiLine(true);
++    help->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    help->SetMaximumWidth(500);
++    input_ = body->AddChildView(std::make_unique<views::Textarea>());
++    input_->SetPreferredSize(gfx::Size(500, 220));
++    input_->GetViewAccessibility().SetName(
++        name_.empty() ? u"Command chains JSON" : u"Reviewed chain actions");
++    input_->SetReadOnly(!name_.empty());
++    status_ = body->AddChildView(std::make_unique<views::Label>());
++    status_->SetMultiLine(true);
++    status_->SetMaximumWidth(500);
++    snapshot_ = Read();
++    if (snapshot_) {
++      auto document = snapshot_->document;
++      if (!name_.empty()) {
++        auto it = std::ranges::find(document.chains, name_,
++                                    &l_browser::CommandChain::name);
++        if (it == document.chains.end()) {
++          snapshot_.reset();
++        } else {
++          document.chains = {*it};
++        }
++      }
++      if (snapshot_) {
++        input_->SetText(
++            base::UTF8ToUTF16(*l_browser::WriteChainDocument(document)));
++      }
++    }
++    if (!snapshot_) {
++      status_->SetText(
++          u"Saved chains are unavailable, protected or unsupported. Stored "
++          u"data is retained. Close this window; do not replace it.");
++    }
++    if (snapshot_ && name_.empty() && snapshot_->document.chains.empty()) {
++      l_browser::ChainDocument starter{
++          {{"Writing tab", {{"new_tab", ""}, {"focus_address", ""}}}}};
++      input_->SetText(
++          base::UTF8ToUTF16(*l_browser::WriteChainDocument(starter)));
++      status_->SetText(
++          u"Starter draft only. Save explicitly to add it. Nothing has run.");
++    }
++    auto* row = body->AddChildView(std::make_unique<views::View>());
++    row->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++    action_ = row->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&ChainsBubble::Act, weak_factory_.GetWeakPtr()),
++        name_.empty() ? u"Save chains" : u"Run reviewed chain"));
++    action_->SetEnabled(snapshot_.has_value());
++    if (name_.empty()) {
++      auto* prior = row->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&ChainsBubble::Previous,
++                              weak_factory_.GetWeakPtr()),
++          u"Load previous as draft"));
++      prior->SetEnabled(snapshot_ && snapshot_->previous.has_value());
++    }
++    row->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&ChainsBubble::Close, weak_factory_.GetWeakPtr()),
++        u"Close without saving"));
++  }
++
++ private:
++  std::optional<l_browser::ChainSnapshot> Read() {
++    if (!owner_ || owner_->IsDeleteScheduled() ||
++        owner_->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
++        owner_->GetProfile()->IsOffTheRecord() ||
++        owner_->GetProfile()->IsGuestSession()) {
++      return std::nullopt;
++    }
++    return l_browser::ReadChainPreference(*owner_->GetProfile()->GetPrefs());
++  }
++  void Previous() {
++    if (snapshot_ && snapshot_->previous) {
++      input_->SetText(base::UTF8ToUTF16(
++          *l_browser::WriteChainDocument(*snapshot_->previous)));
++      status_->SetText(
++          u"Previous version loaded as a draft. Save keeps it; nothing has "
++          u"run.");
++    }
++  }
++  void Close() { GetWidget()->Close(); }
++  void Act() {
++    auto current = Read();
++    if (!snapshot_ || !current || current->stored != snapshot_->stored) {
++      status_->SetText(
++          u"Saved chains changed or the owner is unavailable. Reopen to "
++          u"review; nothing has run.");
++      action_->SetEnabled(false);
++      return;
++    }
++    auto doc =
++        l_browser::ParseChainDocument(base::UTF16ToUTF8(input_->GetText()));
++    if (!doc) {
++      status_->SetText(
++          u"Invalid version1 chain JSON. Use distinct visible names, up to 8 "
++          u"chains/8 actions, and explicit HTTP/HTTPS URLs without "
++          u"credentials. Unknown fields, actions and duplicate keys are "
++          u"refused.");
++      return;
++    }
++    if (name_.empty()) {
++      if (!l_browser::SaveChainPreference(*owner_->GetProfile()->GetPrefs(),
++                                          snapshot_->stored, *doc)) {
++        status_->SetText(u"Could not save. Stored chains are unchanged.");
++        return;
++      }
++      snapshot_ = Read();
++      status_->SetText(
++          u"Saved locally. Nothing ran. Find a chain by name in Commands; "
++          u"review and Run separately.");
++      return;
++    }
++    // The read-only review contains exactly one allowlisted chain. Recheck the
++    // whole stored version before dispatch; imports/editor saves never reach
++    // here.
++    if (doc->chains.size() != 1 || doc->chains[0].name != name_) {
++      return;
++    }
++    action_->SetEnabled(false);
++    auto self = weak_factory_.GetWeakPtr();
++    auto owner = owner_;
++    auto* profile = owner->GetProfile();
++    size_t dispatched = 0;
++    for (const auto& step : doc->chains[0].steps) {
++      if (!owner || owner->IsDeleteScheduled() ||
++          owner->GetProfile() != profile || profile->IsOffTheRecord()) {
++        break;
++      }
++      const int id =
++          step.action == "focus_address" ? IDC_FOCUS_LOCATION : IDC_NEW_TAB;
++      if (!chrome::IsCommandEnabled(owner.get(), id)) {
++        break;
++      }
++      if (step.action == "open_url") {
++        NavigateParams params(owner.get(), GURL(step.url),
++                              ui::PAGE_TRANSITION_TYPED);
++        params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
++        params.user_gesture = true;
++        Navigate(&params);
++      } else {
++        chrome::ExecuteCommand(owner.get(), id);
++      }
++      ++dispatched;
++    }
++    if (self) {
++      self->status_->SetText(
++          u"Dispatched " + base::NumberToString16(dispatched) + u" of " +
++          base::NumberToString16(doc->chains[0].steps.size()) +
++          u" actions. Pages may still be loading. Existing tabs were not "
++          u"closed; partial work is kept.");
++    }
++  }
++  base::WeakPtr<BrowserWindowInterface> owner_;
++  std::string name_;
++  std::optional<l_browser::ChainSnapshot> snapshot_;
++  raw_ptr<views::Textarea> input_;
++  raw_ptr<views::Label> status_;
++  raw_ptr<views::MdTextButton> action_;
++  base::WeakPtrFactory<ChainsBubble> weak_factory_{this};
++};
++}  // namespace
++void ShowLBrowserChains(views::View* anchor,
++                        BrowserView* browser,
++                        std::string name) {
++  if (!browser || browser->GetProfile()->IsOffTheRecord() ||
++      browser->GetProfile()->IsGuestSession()) {
++    return;
++  }
++  views::BubbleDialogDelegate::CreateBubble(
++      std::make_unique<ChainsBubble>(anchor, browser, std::move(name)))
++      ->Show();
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.h b/chrome/browser/ui/views/frame/l_browser_chains_view.h
+new file mode 100644
+index 0000000000..80ea34e93d
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.h
+@@ -0,0 +1,13 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_CHAINS_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_CHAINS_VIEW_H_
++#include <string>
++class BrowserView;
++namespace views {
++class View;
++}
++// Empty name opens the editor; a name opens a separate explicit run review.
++void ShowLBrowserChains(views::View* anchor,
++                        BrowserView* browser,
++                        std::string name = {});
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 26f8e6b4e5..0ed4f96b81 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -12,8 +12,8 @@
+ #include "base/i18n/case_conversion.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+-#include "base/strings/string_util.h"
+ #include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/task/cancelable_task_tracker.h"
+ #include "base/timer/timer.h"
+@@ -23,11 +23,12 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/browser_commands.h"
+-#include "chrome/browser/ui/chrome_pages.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/chrome_pages.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_chains_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_shortcuts_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
+ #include "components/bookmarks/browser/bookmark_model.h"
+@@ -38,9 +39,9 @@
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "content/public/browser/web_contents.h"
+-#include "url/origin.h"
+-#include "project_l/tab_duplicates.h"
++#include "project_l/command_chains.h"
+ #include "project_l/reviewed_site_target.h"
++#include "project_l/tab_duplicates.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -57,6 +58,7 @@
+ #include "ui/views/layout/box_layout.h"
+ #include "ui/views/view_tracker.h"
+ #include "ui/views/widget/widget.h"
++#include "url/origin.h"
+ 
+ namespace {
+ struct Command {
+@@ -117,6 +119,7 @@ struct Result {
+   bool is_tab = false;
+   std::string space{};
+   std::optional<l_browser::ReviewedSiteTarget> site_review{};
++  std::string chain{};
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -341,6 +344,22 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         ++count;
+       }
+     }
++    if (Scope(4) && !IsPrivateContext()) {
++      auto library = l_browser::ReadChainPreference(*profile->GetPrefs());
++      if (library) {
++        for (const auto& chain : library->document.chains) {
++          const auto name = base::UTF8ToUTF16(chain.name);
++          if (!Matches(u"Run chain " + name) ||
++              results_.size() == kMaxResults) {
++            continue;
++          }
++          Result result{
++              u"Chain · " + name + u" · Review before running", {}, {}, -14};
++          result.chain = chain.name;
++          results_.push_back(std::move(result));
++        }
++      }
++    }
+     if (Scope(4)) {
+       for (const auto& command : kCommands) {
+         // Profile editors and browser-wide inspectors are regular-only. Do not
+@@ -355,28 +374,41 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         results_.push_back({u"Action · " + std::u16string(command.text) + shortcut,
+             {}, {}, command.id, chrome::IsCommandEnabled(browser_->browser(), command.id)});
+       }
+-      for (const auto& extra : std::to_array<Command>({
+-            {u"Customize appearance and layout", -1},
+-            {u"Keyboard shortcuts", -2}, {u"Toggle focus mode", -3},
+-            {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+-            {u"Focus other split pane", -6}, {u"Copy clean link", -7},
+-            {u"Find duplicate tabs", -8}, {u"Session snapshots", -9},
+-            {u"Manage spaces", -10}, {u"Custom network rules", -11},
+-            {u"Review site permissions and data", -12}})) {
+-        const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+-            : extra.id == -2 ? !shortcuts_.is_null()
+-            : extra.id == -3 ? !focus_.is_null()
+-            : extra.id == -12 ? !IsPrivateContext() && browser_->GetActiveWebContents() &&
+-                SafeDestination(browser_->GetActiveWebContents()->GetLastCommittedURL())
++      for (const auto& extra :
++           std::to_array<Command>({{u"Customize appearance and layout", -1},
++                                   {u"Keyboard shortcuts", -2},
++                                   {u"Toggle focus mode", -3},
++                                   {u"Switch split layout", -4},
++                                   {u"Separate split into tabs", -5},
++                                   {u"Focus other split pane", -6},
++                                   {u"Copy clean link", -7},
++                                   {u"Find duplicate tabs", -8},
++                                   {u"Session snapshots", -9},
++                                   {u"Manage spaces", -10},
++                                   {u"Custom network rules", -11},
++                                   {u"Review site permissions and data", -12},
++                                   {u"Manage command chains", -13}})) {
++        const bool available =
++            extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
++            : extra.id == -2  ? !shortcuts_.is_null()
++            : extra.id == -3  ? !focus_.is_null()
++            : extra.id == -13 ? !IsPrivateContext()
++            : extra.id == -12
++                ? !IsPrivateContext() && browser_->GetActiveWebContents() &&
++                      SafeDestination(browser_->GetActiveWebContents()
++                                          ->GetLastCommittedURL())
+             : extra.id == -11 ? !network_rules_.is_null() && !IsPrivateContext()
+-            : extra.id == -10 ? spaces_ && spaces_->CanManageSpaces() && !IsPrivateContext() && !manage_spaces_.is_null()
++            : extra.id == -10
++                ? spaces_ && spaces_->CanManageSpaces() &&
++                      !IsPrivateContext() && !manage_spaces_.is_null()
+             : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+             : extra.id == -8 ? true
+-            : extra.id == -7 ? !clean_link_.is_null() &&
+-                browser_->GetActiveWebContents() &&
+-                SafeDestination(browser_->GetActiveWebContents()->GetVisibleURL()) &&
+-                chrome::CanCopyUrl(browser_->browser())
+-            : ActiveSplit().has_value();
++            : extra.id == -7
++                ? !clean_link_.is_null() && browser_->GetActiveWebContents() &&
++                      SafeDestination(
++                          browser_->GetActiveWebContents()->GetVisibleURL()) &&
++                      chrome::CanCopyUrl(browser_->browser())
++                : ActiveSplit().has_value();
+         if (available && Matches(extra.text)) {
+           std::u16string label = u"Action · " + std::u16string(extra.text);
+           if (extra.id == -3) {
+@@ -490,6 +522,16 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void Execute(size_t index) {
+     if (index >= results_.size() || !results_[index].enabled) return;
+     const Result result = results_[index];
++    if (result.command == -13 || result.command == -14) {
++      if (IsPrivateContext()) {
++        return;
++      }
++      auto* anchor = GetAnchorView();
++      executed_ = true;
++      GetWidget()->Close();
++      ShowLBrowserChains(anchor, browser_, result.chain);
++      return;
++    }
+     if (result.command == -12) {
+       // Review exactly the document/origin shown in the result, never a newly
+       // focused page or private parent profile. No permission/data is changed.
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 6808c3aa9a..93da3996fe 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -306,3 +306,30 @@ executable("tab_collection_accessibility_tests") {
+   ]
+   data_deps = [ "//ui/resources:ui_test_pak" ]
+ }
++
++source_set("command_chains") {
++  sources = [
++    "command_chains.cc",
++    "command_chains.h",
++  ]
++  public_deps = [
++    "//base",
++    "//components/prefs",
++  ]
++  deps = [
++    ":identity",
++    "//url",
++  ]
++}
++
++executable("command_chains_tests") {
++  testonly = true
++  sources = [ "command_chains_unittest.cc" ]
++  deps = [
++    ":command_chains",
++    ":identity",
++    "//components/prefs:test_support",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+new file mode 100644
+index 0000000000..2b7114f636
+--- /dev/null
++++ b/project_l/command_chains.cc
+@@ -0,0 +1,219 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/command_chains.h"
++
++#include <set>
++
++#include "base/json/json_reader.h"
++#include "base/json/json_writer.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "components/prefs/pref_service.h"
++#include "project_l/preference_names.h"
++#include "url/gurl.h"
++namespace l_browser {
++namespace {
++bool Name(std::string_view name) {
++  if (!base::IsStringUTF8(name)) {
++    return false;
++  }
++  const auto text = base::UTF8ToUTF16(name);
++  if (text.empty() || text.size() > 48 ||
++      base::TrimWhitespace(text, base::TRIM_ALL) != text) {
++    return false;
++  }
++  for (auto c : text) {
++    if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || (c >= 0x200b && c <= 0x200f) ||
++        (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x206f) ||
++        c == 0xfeff) {
++      return false;
++    }
++  }
++  return true;
++}
++bool URL(std::string_view value) {
++  if (value.empty() || value.size() > 2048 || value.find('\\') != value.npos) {
++    return false;
++  }
++  for (unsigned char c : value) {
++    if (c <= 0x20 || c == 0x7f) {
++      return false;
++    }
++  }
++  GURL url(value);
++  return url.is_valid() && url.SchemeIsHTTPOrHTTPS() && !url.host().empty() &&
++         !url.has_username() && !url.has_password() &&
++         (base::StartsWith(value, "http://",
++                           base::CompareCase::INSENSITIVE_ASCII) ||
++          base::StartsWith(value, "https://",
++                           base::CompareCase::INSENSITIVE_ASCII));
++}
++base::DictValue Dict(const ChainDocument& doc) {
++  base::ListValue chains;
++  for (const auto& chain : doc.chains) {
++    base::ListValue steps;
++    for (const auto& step : chain.steps) {
++      base::DictValue value;
++      value.Set("action", step.action);
++      if (step.action == "open_url") {
++        value.Set("url", step.url);
++      }
++      steps.Append(std::move(value));
++    }
++    base::DictValue value;
++    value.Set("name", chain.name);
++    value.Set("steps", std::move(steps));
++    chains.Append(std::move(value));
++  }
++  base::DictValue result;
++  result.Set("version", 1);
++  result.Set("chains", std::move(chains));
++  return result;
++}
++}  // namespace
++std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
++  if (json.empty() || json.size() > kChainJsonLimit) {
++    return std::nullopt;
++  }
++  auto root = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC, 8);
++  if (!root || root->size() != 2 || root->FindInt("version") != 1) {
++    return std::nullopt;
++  }
++  const auto* values = root->FindList("chains");
++  if (!values || values->size() > 8) {
++    return std::nullopt;
++  }
++  ChainDocument doc;
++  std::set<std::u16string> names;
++  size_t members = 2;
++  for (const auto& raw : *values) {
++    const auto* chain = raw.GetIfDict();
++    if (!chain || chain->size() != 2) {
++      return std::nullopt;
++    }
++    const auto* name = chain->FindString("name");
++    const auto* steps = chain->FindList("steps");
++    if (!name || !Name(*name) ||
++        !names.insert(base::ToLowerASCII(base::UTF8ToUTF16(*name))).second ||
++        !steps || steps->empty() || steps->size() > 8) {
++      return std::nullopt;
++    }
++    CommandChain result{*name, {}};
++    members += 2;
++    for (const auto& item : *steps) {
++      const auto* step = item.GetIfDict();
++      if (!step) {
++        return std::nullopt;
++      }
++      const auto* action = step->FindString("action");
++      if (!action) {
++        return std::nullopt;
++      }
++      const auto* url = step->FindString("url");
++      if (*action == "open_url") {
++        if (step->size() != 2 || !url || !URL(*url)) {
++          return std::nullopt;
++        }
++        members += 2;
++      } else if ((*action == "new_tab" || *action == "focus_address") &&
++                 step->size() == 1) {
++        ++members;
++      } else {
++        return std::nullopt;
++      }
++      result.steps.push_back({*action, url ? *url : std::string()});
++    }
++    doc.chains.push_back(std::move(result));
++  }
++  // The JSON reader normalizes duplicate keys. Count structural members in the
++  // original input so overwritten duplicates cannot pass the exact schema.
++  bool quoted = false, escaped = false;
++  size_t count = 0;
++  for (char c : json) {
++    if (quoted) {
++      if (escaped) {
++        escaped = false;
++      } else if (c == '\\') {
++        escaped = true;
++      } else if (c == '"') {
++        quoted = false;
++      }
++    } else if (c == '"') {
++      quoted = true;
++    } else if (c == ':') {
++      ++count;
++    }
++  }
++  return count == members ? std::optional(std::move(doc)) : std::nullopt;
++}
++std::optional<std::string> WriteChainDocument(const ChainDocument& doc) {
++  for (const auto& chain : doc.chains) {
++    for (const auto& step : chain.steps) {
++      if (step.action != "open_url" && !step.url.empty()) {
++        return std::nullopt;
++      }
++    }
++  }
++  auto json = base::WriteJson(Dict(doc));
++  if (!json || !ParseChainDocument(*json)) {
++    return std::nullopt;
++  }
++  return json;
++}
++std::optional<ChainSnapshot> ReadChainPreference(const PrefService& prefs) {
++  const auto state = prefs.GetInitializationStatus();
++  if ((state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++       state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) ||
++      prefs.ReadOnly()) {
++    return std::nullopt;
++  }
++  const auto* pref = prefs.FindPreference(prefs::kCommandChains);
++  if (!pref || pref->GetType() != base::Value::Type::DICT ||
++      !pref->IsUserModifiable() ||
++      (!pref->IsDefaultValue() && !pref->IsUserControlled())) {
++    return std::nullopt;
++  }
++  const auto* value = pref->GetValue();
++  if (!value || !value->is_dict() ||
++      (pref->HasUserSetting() &&
++       value == prefs.GetDefaultPrefValue(prefs::kCommandChains))) {
++    return std::nullopt;
++  }
++  const auto& stored = value->GetDict();
++  if (stored.empty()) {
++    return ChainSnapshot{stored.Clone(), {}, std::nullopt};
++  }
++  if (stored.size() != 3 || stored.FindInt("version") != 1) {
++    return std::nullopt;
++  }
++  const auto* current = stored.FindDict("document");
++  const auto* previous = stored.FindDict("previous");
++  if (!current || !previous) {
++    return std::nullopt;
++  }
++  auto json = base::WriteJson(*current), prior = base::WriteJson(*previous);
++  auto document = json ? ParseChainDocument(*json) : std::nullopt;
++  auto old = prior ? ParseChainDocument(*prior) : std::nullopt;
++  if (!document || !old) {
++    return std::nullopt;
++  }
++  return ChainSnapshot{stored.Clone(), std::move(*document), std::move(old)};
++}
++bool SaveChainPreference(PrefService& prefs,
++                         const base::DictValue& expected,
++                         const ChainDocument& next) {
++  auto current = ReadChainPreference(prefs);
++  auto json = WriteChainDocument(next);
++  if (!current || current->stored != expected || !json) {
++    return false;
++  }
++  if (json == WriteChainDocument(current->document)) {
++    return true;
++  }
++  base::DictValue stored;
++  stored.Set("version", 1);
++  stored.Set("document", Dict(next));
++  stored.Set("previous", Dict(current->document));
++  prefs.SetDict(prefs::kCommandChains, std::move(stored));
++  return true;
++}
++}  // namespace l_browser
+diff --git a/project_l/command_chains.h b/project_l/command_chains.h
+new file mode 100644
+index 0000000000..963645d47b
+--- /dev/null
++++ b/project_l/command_chains.h
+@@ -0,0 +1,39 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_COMMAND_CHAINS_H_
++#define PROJECT_L_COMMAND_CHAINS_H_
++#include <optional>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "base/values.h"
++class PrefService;
++namespace l_browser {
++inline constexpr size_t kChainJsonLimit = 32768;
++struct ChainStep {
++  std::string action;
++  std::string url;
++};
++struct CommandChain {
++  std::string name;
++  std::vector<ChainStep> steps;
++};
++struct ChainDocument {
++  std::vector<CommandChain> chains;
++};
++// Strict version1, max8 chains/8 actions each. Never execute during parsing.
++std::optional<ChainDocument> ParseChainDocument(std::string_view json);
++std::optional<std::string> WriteChainDocument(const ChainDocument& document);
++struct ChainSnapshot {
++  base::DictValue stored;
++  ChainDocument document;
++  std::optional<ChainDocument> previous;
++};
++std::optional<ChainSnapshot> ReadChainPreference(const PrefService& prefs);
++// Full-document compare plus one write, retaining one prior version for
++// recovery.
++bool SaveChainPreference(PrefService& prefs,
++                         const base::DictValue& expected,
++                         const ChainDocument& next);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+new file mode 100644
+index 0000000000..9c606d2561
+--- /dev/null
++++ b/project_l/command_chains_unittest.cc
+@@ -0,0 +1,148 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/command_chains.h"
++
++#include "components/prefs/pref_registry_simple.h"
++#include "components/prefs/testing_pref_service.h"
++#include "project_l/preference_names.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++constexpr char kExample[] =
++    R"({"version":1,"chains":[{"name":"Reading","steps":[{"action":"open_url","url":"https://example.test/a?required=1#part"},{"action":"focus_address"}]}]})";
++TEST(CommandChains, ValidRoundTripKeepsExplicitURL) {
++  auto doc = ParseChainDocument(kExample);
++  ASSERT_TRUE(doc);
++  EXPECT_EQ(doc->chains[0].steps[0].url,
++            "https://example.test/a?required=1#part");
++  auto json = WriteChainDocument(*doc);
++  ASSERT_TRUE(json);
++  EXPECT_TRUE(ParseChainDocument(*json));
++}
++TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
++  for (auto action : {"shell", "javascript", "close_tab", "clear_data",
++                      "download", "reader_mode"}) {
++    ChainDocument doc{{{"Bad", {{action, ""}}}}};
++    EXPECT_FALSE(WriteChainDocument(doc));
++  }
++}
++TEST(CommandChains, CredentialsPrivilegedRelativeMalformedURLsRefused) {
++  for (auto url : {"javascript:alert(1)", "file:///private/local",
++                   "chrome://settings/", "https://user:secret@example.test/",
++                   "//example.test/", "https:example.test/",
++                   "https://example.test/\\x", "https://example.test/\n"}) {
++    ChainDocument doc{{{"Bad", {{"open_url", url}}}}};
++    EXPECT_FALSE(WriteChainDocument(doc));
++  }
++}
++TEST(CommandChains, BoundedChainAndStepCounts) {
++  ChainDocument doc;
++  for (int i = 0; i < 8; ++i) {
++    doc.chains.push_back(
++        {std::to_string(i), std::vector<ChainStep>(8, {"new_tab", ""})});
++  }
++  EXPECT_TRUE(WriteChainDocument(doc));
++  doc.chains[0].steps.push_back({"new_tab", ""});
++  EXPECT_FALSE(WriteChainDocument(doc));
++  doc.chains[0].steps.pop_back();
++  doc.chains.push_back({"Extra", {{"new_tab", ""}}});
++  EXPECT_FALSE(WriteChainDocument(doc));
++}
++TEST(CommandChains, EmptyStepsAndDuplicateNamesRefused) {
++  EXPECT_FALSE(WriteChainDocument({{{"Empty", {}}}}));
++  EXPECT_FALSE(WriteChainDocument(
++      {{{"A", {{"new_tab", ""}}}, {"a", {{"focus_address", ""}}}}}));
++}
++TEST(CommandChains, NamesAreVisibleAndBounded) {
++  for (auto name :
++       {"", " leading", "trailing ", "line\nbreak", "\xE2\x80\xAEhidden"}) {
++    EXPECT_FALSE(WriteChainDocument({{{name, {{"new_tab", ""}}}}}));
++  }
++  EXPECT_FALSE(
++      WriteChainDocument({{{std::string(49, 'x'), {{"new_tab", ""}}}}}));
++  EXPECT_TRUE(
++      WriteChainDocument({{{"Lecture notes", {{"focus_address", ""}}}}}));
++}
++TEST(CommandChains, UnknownMembersVersionAndDuplicateKeysRefused) {
++  for (
++      auto json :
++      {R"({"version":2,"chains":[]})", R"({"version":1,"chains":[],"extra":1})",
++       R"({"version":1,"version":1,"chains":[]})",
++       R"({"version":1,"chains":[{"name":"A","steps":[{"action":"new_tab","action":"focus_address"}]}]})",
++       R"({"version":1,"chains":[{"name":"A","steps":[{"action":"new_tab","url":"https://example.test"}]}]})"}) {
++    EXPECT_FALSE(ParseChainDocument(json));
++  }
++}
++TEST(CommandChains, JsonAndURLByteLimits) {
++  EXPECT_FALSE(ParseChainDocument(std::string(kChainJsonLimit + 1, ' ')));
++  EXPECT_FALSE(WriteChainDocument(
++      {{{"Long",
++         {{"open_url", "https://example.test/" + std::string(2048, 'a')}}}}}));
++  EXPECT_TRUE(ParseChainDocument(R"({"version":1,"chains":[]})"));
++}
++class ChainStore : public testing::Test {
++ protected:
++  ChainStore() {
++    prefs.registry()->RegisterDictionaryPref(prefs::kCommandChains);
++  }
++  TestingPrefServiceSimple prefs;
++};
++TEST_F(ChainStore, SaveDoesNotRunAndRetainsPriorVersion) {
++  auto opening = ReadChainPreference(prefs);
++  ASSERT_TRUE(opening);
++  EXPECT_TRUE(opening->document.chains.empty());
++  auto doc = ParseChainDocument(kExample);
++  ASSERT_TRUE(doc);
++  EXPECT_TRUE(SaveChainPreference(prefs, opening->stored, *doc));
++  auto saved = ReadChainPreference(prefs);
++  ASSERT_TRUE(saved);
++  EXPECT_EQ(saved->document.chains[0].name, "Reading");
++  ASSERT_TRUE(saved->previous);
++  EXPECT_TRUE(saved->previous->chains.empty());
++  EXPECT_TRUE(SaveChainPreference(prefs, saved->stored, {}));
++  auto cleared = ReadChainPreference(prefs);
++  ASSERT_TRUE(cleared);
++  ASSERT_TRUE(cleared->previous);
++  EXPECT_EQ(cleared->previous->chains[0].name, "Reading");
++  EXPECT_TRUE(SaveChainPreference(prefs, cleared->stored, *cleared->previous));
++  EXPECT_EQ(ReadChainPreference(prefs)->document.chains[0].name, "Reading");
++}
++TEST_F(ChainStore, NoOpSaveRetainsRecovery) {
++  auto a = ReadChainPreference(prefs);
++  ASSERT_TRUE(a);
++  auto doc = ParseChainDocument(kExample);
++  ASSERT_TRUE(doc);
++  ASSERT_TRUE(SaveChainPreference(prefs, a->stored, *doc));
++  auto saved = ReadChainPreference(prefs);
++  ASSERT_TRUE(saved);
++  ASSERT_TRUE(SaveChainPreference(prefs, saved->stored, saved->document));
++  auto after = ReadChainPreference(prefs);
++  ASSERT_TRUE(after);
++  EXPECT_EQ(after->stored, saved->stored);
++}
++TEST_F(ChainStore, StaleEditorDoesNotOverwrite) {
++  auto a = ReadChainPreference(prefs), b = ReadChainPreference(prefs);
++  ASSERT_TRUE(a);
++  ASSERT_TRUE(b);
++  auto doc = ParseChainDocument(kExample);
++  ASSERT_TRUE(doc);
++  ASSERT_TRUE(SaveChainPreference(prefs, a->stored, *doc));
++  EXPECT_FALSE(SaveChainPreference(prefs, b->stored, {}));
++  EXPECT_EQ(ReadChainPreference(prefs)->document.chains.size(), 1u);
++}
++TEST_F(ChainStore, FutureCorruptAndWrongTypeRemainUntouched) {
++  for (const auto& raw :
++       {base::Value("wrong"), base::Value(base::DictValue().Set("version", 2)),
++        base::Value(base::DictValue().Set("version", 1))}) {
++    prefs.SetUserPref(prefs::kCommandChains, raw.Clone());
++    EXPECT_FALSE(ReadChainPreference(prefs));
++    EXPECT_FALSE(SaveChainPreference(prefs, {}, {}));
++    EXPECT_EQ(*prefs.GetUserPref(prefs::kCommandChains), raw);
++  }
++}
++TEST_F(ChainStore, ManagedPreferenceRefusesEditing) {
++  prefs.SetManagedPref(prefs::kCommandChains, base::DictValue());
++  EXPECT_FALSE(ReadChainPreference(prefs));
++  EXPECT_FALSE(SaveChainPreference(prefs, {}, {}));
++}
++}  // namespace
++}  // namespace l_browser
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+index 29df6d38f4..c92b37ebf1 100644
+--- a/project_l/preference_names.h
++++ b/project_l/preference_names.h
+@@ -2,6 +2,7 @@
+ #ifndef PROJECT_L_PREFERENCE_NAMES_H_
+ #define PROJECT_L_PREFERENCE_NAMES_H_
+ namespace l_browser::prefs {
++inline constexpr char kCommandChains[] = "l_browser.commands.chains";
+ inline constexpr char kKeyboardShortcuts[] = "l_browser.keyboard.shortcuts";
+ inline constexpr char kNetworkProtectionPolicy[] = "l_browser.protection.network_policy";
+ inline constexpr char kSessionSnapshots[] = "l_browser.sessions.snapshots";
+-- 
+2.54.0 (Apple Git-157)
+

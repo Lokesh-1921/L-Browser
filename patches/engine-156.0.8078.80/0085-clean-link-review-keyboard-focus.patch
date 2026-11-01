@@ -1,0 +1,50 @@
+From e28d2764881b989119f164664274371360ae3032 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 23 Oct 2026 23:18:49 +0530
+Subject: [PATCH] Give link review explicit keyboard focus and a safe default
+
+---
+ chrome/browser/ui/views/frame/l_browser_link_review.cc | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_link_review.cc b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+index d5814758c5..5ee8d70b21 100644
+--- a/chrome/browser/ui/views/frame/l_browser_link_review.cc
++++ b/chrome/browser/ui/views/frame/l_browser_link_review.cc
+@@ -61,19 +61,24 @@ class LinkReview : public views::BubbleDialogDelegate {
+         base::BindRepeating(&LinkReview::Copy, base::Unretained(this), false),
+         u"Copy original"));
+     original->SetEnabled(enabled);
++    original->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     if (!proposal_.removed.empty()) {
+       auto* reviewed = body->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&LinkReview::Copy, base::Unretained(this), true),
+           u"Copy reviewed link"));
+       reviewed->SetEnabled(enabled);
++      reviewed->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     }
+-    body->AddChildView(std::make_unique<views::MdTextButton>(
++    cancel_ = body->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(
+             [](LinkReview* view) { view->GetWidget()->Close(); },
+             base::Unretained(this)),
+         u"Cancel"));
++    cancel_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+   }
+ 
++  views::View* GetInitiallyFocusedView() override { return cancel_; }
++
+  private:
+   views::Label* AddLabel(views::View* parent, const std::u16string& text) {
+     auto* label = parent->AddChildView(std::make_unique<views::Label>(text));
+@@ -118,6 +123,7 @@ class LinkReview : public views::BubbleDialogDelegate {
+   raw_ptr<BrowserView> browser_;
+   l_browser::CleanLinkProposal proposal_;
+   raw_ptr<views::Label> status_ = nullptr;
++  raw_ptr<views::MdTextButton> cancel_ = nullptr;
+ };
+ }  // namespace
+ 
+-- 
+2.54.0 (Apple Git-157)
+

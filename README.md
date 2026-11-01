@@ -22,12 +22,15 @@ qualification remains open.
 **Engine update review open (23 October 2026):** the preserved product is
 155.0.8059.85. The 156.0.8078.48 clean baseline and native port compile/launch have
 bounded evidence; scoped normal-start Keychain/restart checks passed after the authorized development identity addition. A later relink required an authorized same-app identity refresh; two normal cookie restarts then passed. Broader identity coverage remains open; see STATUS. Broader runtime and security gates remain open.
-Candidate commands include real space search, read-only duplicate-tab discovery and explicit URL/campaign-link copying with native review;
+Candidate commands include real space search, read-only duplicate-tab discovery,
+explicit URL/campaign-link copying with native review, and the existing native
+Task Manager labelled as covering all windows;
 this is not a promoted engine pin or public release.
 The 156 candidate also has an explicit **Quick Peek link** context action: a real
 same-profile preview with native site identity, guarded close and promotion into a
 new tabbed window. Core normal/private interactions have bounded runtime evidence;
-modifier-click, split promotion and broader accessibility qualification remain open.
+source-split promotion now has bounded normal/private, moved-source and refusal
+checks; modifier-click and broader accessibility qualification remain open.
 The preview uses Chromium’s read-only popup address display; promote it to a normal
 tabbed window to edit the address. Cmd+L selects the real preview URL.
 See [the open review](docs/UPDATES.md#open-engine-review--22-october-2026).
@@ -92,9 +95,11 @@ merely to launch it. Keep component apps inside their complete output tree.
   order, real tab membership and selected-space restart restoration. Removing a
   space keeps its actual tabs/group. Spaces share the profile's cookies and logins.
 - Candidate156 native session snapshots: explicitly review/save a window, selected tabs or a focused group/space's web URLs
-  and pins, rename, delete/recover and restore into a new window. Private windows
-  cannot save snapshots; existing pages remain open. Forms, logins, page history,
-  spaces/groups and split layouts are not captured. Crash/corruption and wider
+  and pins, copied native group names/colors and complete two-page split layouts;
+  rename, delete/recover and restore into a new window. Private windows
+  cannot save snapshots; existing pages remain open. Forms, logins and page history are not captured. Original space registration
+  IDs/icons/order are not cloned. Normal saved-space split reopening also has bounded
+  evidence, including intentional unsplit, recoverable group close and window movement. Crash/corruption and wider
   session qualification remain open.
 - Candidate156 custom hostname network rules, accessed through site information or
   command search: draft Apply/Cancel, per-site exceptions and memory-only Pause/

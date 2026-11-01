@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "quick_peek_live_source_split",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "bb5705c0d5eb9adc314b2a53abf8ff611954502f",
+  "native_tree": "68aed1faf09fcffed28806007f851bc78b5cf77d",
+  "patch_count": 157,
+  "series_sha256": "15c525e591d567d1a8f34ff81860e60e561f358104f93314ff9f44c19182b72a",
+  "automated": {
+    "build": "PASS5steps24.30s, two jobs, full guarded provenance",
+    "replay": "157 patches exact tree PASS",
+    "project_validator": "PASS",
+    "fixture_safety": "5 PASS0.508s",
+    "existing_url_policy": "3 PASS; not a transfer-lifecycle unit suite"
+  },
+  "observed": {
+    "normal": "Parent and preview synthetic drafts retained in native split; preview beforeunload checkbox remained checked through transfer, then explicitly unchecked for testing. Per-pane focus changed native URL.",
+    "network": "Before and after promotion fixture counts identical: parent1,destination1,fixture.js1; no extra destination fetch.",
+    "private": "Same Incognito source/preview promoted; both drafts and native private indicator retained. Separate Views retained each document and draft.",
+    "already_split": "Source split action disabled; standalone promotion preserved preview draft.",
+    "pinned": "Source split action disabled; standalone still available.",
+    "closed": "Source closed normally. Initially stale enabled action refused at click, disabled with explanation; preview draft retained through standalone promotion.",
+    "moved": "Source moved using native Move Tab to New Window; promotion found current owner and retained both drafts in actual split.",
+    "history": "Separate pinned-source preview navigated to second page, standalone promotion retained enabled Back and returned to original destination. Not a live-split history qualification.",
+    "visual": "Actual private split screenshot inspected: true origin, divider, Incognito and both drafts visible. No concept image."
+  },
+  "remaining": [
+    "Full split navigation-history, permission/modal/fullscreen/media/extension/race/crash/VoiceOver qualification.",
+    "Source-close button may stay stale until execution recheck; safe refusal observed.",
+    "Modifier-click and broader product master requirements remain unfinished."
+  ],
+  "privacy": "Only synthetic local fixtures. No sensitive accounts or permission grant. Raw logs/screenshots/profiles/builds excluded from Git."
+}

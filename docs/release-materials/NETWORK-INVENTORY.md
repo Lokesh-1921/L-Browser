@@ -109,3 +109,17 @@ intercept TLS, decrypt browser storage or qualify network absence. Recheck the
 ported156 product, first start, idle repeats, private/search/suggestions/extensions/
 permissions/updates, outcomes and complete provider/data-retention terms before
 publishing a privacy policy.
+
+## Candidate177 GPC integration — bounded runtime31October2026
+
+The proposed explicit GPC control uses the existing profile boolean (default off)
+and Chromium's request/API paths. Enabling it is intended to send Sec-GPC:1 on web
+requests and expose the matching Navigator/WorkerNavigator value. The control
+states this is a preference signal, not request blocking or guaranteed honoring.
+The broader geographic eligibility/history service remains disabled. No new
+remote provider, account, filter update feed or credentials are introduced.
+Upstream GPC diagnostic/UMA hooks remain present; this change does not turn on
+metrics consent or upload. A full network/consent audit is still a release gate.
+Actual on/off/live changes, same-origin frame/worker/private and saved-on restart
+observations are recorded in reports/verified/2026-10-31-native-gpc.json. This
+bounded signal evidence is not general privacy or network-absence qualification.

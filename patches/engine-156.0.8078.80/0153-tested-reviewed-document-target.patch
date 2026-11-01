@@ -1,0 +1,354 @@
+From 8a7716696050a9cd2a02fd80c58fa90009eb0937 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 01:16:02 +0530
+Subject: [PATCH] Guard site review with a native-tested document and context
+ snapshot
+
+---
+ chrome/browser/ui/BUILD.gn                    |  1 +
+ .../ui/views/frame/l_browser_commands_view.cc | 24 +++---
+ project_l/BUILD.gn                            | 26 ++++++
+ project_l/reviewed_site_target.cc             | 54 ++++++++++++
+ project_l/reviewed_site_target.h              | 36 ++++++++
+ project_l/reviewed_site_target_test_main.cc   | 14 ++++
+ project_l/reviewed_site_target_unittest.cc    | 83 +++++++++++++++++++
+ 7 files changed, 224 insertions(+), 14 deletions(-)
+ create mode 100644 project_l/reviewed_site_target.cc
+ create mode 100644 project_l/reviewed_site_target.h
+ create mode 100644 project_l/reviewed_site_target_test_main.cc
+ create mode 100644 project_l/reviewed_site_target_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index d28c8245cb..29361ed073 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1825,6 +1825,7 @@ static_library("ui") {
+     "//project_l:identity",
+     "//project_l:network_protection_store",
+     "//project_l:peek_policy",
++    "//project_l:reviewed_site_target",
+     "//project_l:shortcut_menu_equivalence_mac",
+     "//project_l:shortcut_settings_store",
+     "//project_l:shortcut_transfer",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 9f07df4bd5..383953381f 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -3,6 +3,7 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <optional>
+ #include <string>
+ #include <utility>
+ #include <vector>
+@@ -37,10 +38,9 @@
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "content/public/browser/web_contents.h"
+-#include "content/public/browser/render_frame_host.h"
+-#include "content/public/browser/weak_document_ptr.h"
+ #include "url/origin.h"
+ #include "project_l/tab_duplicates.h"
++#include "project_l/reviewed_site_target.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -114,7 +114,7 @@ struct Result {
+   bool enabled = true;
+   bool is_tab = false;
+   std::string space{};
+-  content::WeakDocumentPtr document{};
++  std::optional<l_browser::ReviewedSiteTarget> site_review{};
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -384,11 +384,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+           Result result{std::move(label), {}, {}, extra.id};
+           if (extra.id == -12) {
+             auto* page = browser_->GetActiveWebContents();
+-            result.url = url::Origin::Create(page->GetLastCommittedURL()).GetURL();
++            result.site_review = l_browser::ReviewedSiteTarget::Capture(page, profile);
++            if (!result.site_review) continue;
++            result.url = result.site_review->origin();
+             result.label += u" · " + base::UTF8ToUTF16(
+                 url::Origin::Create(result.url).Serialize());
+-            result.tab = page->GetWeakPtr();
+-            result.document = page->GetPrimaryMainFrame()->GetWeakDocumentPtr();
+           }
+           results_.push_back(std::move(result));
+         }
+@@ -491,13 +491,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     if (result.command == -12) {
+       // Review exactly the document/origin shown in the result, never a newly
+       // focused page or private parent profile. No permission/data is changed.
+-      auto* page = result.tab.get();
+-      auto* document = result.document.AsRenderFrameHostIfValid();
+-      if (IsPrivateContext() || !page || !document ||
+-          page->GetBrowserContext() != browser_->GetProfile() ||
+-          document != page->GetPrimaryMainFrame() ||
+-          !SafeDestination(page->GetLastCommittedURL()) ||
+-          url::Origin::Create(page->GetLastCommittedURL()).GetURL() != result.url) {
++      auto* page = result.site_review
++          ? result.site_review->Resolve(browser_->GetProfile()) : nullptr;
++      if (IsPrivateContext() || !page) {
+         Search();
+         return;
+       }
+@@ -509,7 +505,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       }
+       executed_ = true;
+       GetWidget()->Close();
+-      chrome::ShowSiteSettings(owner, result.url);
++      chrome::ShowSiteSettings(owner, result.site_review->origin());
+       return;
+     }
+     if (result.command == -8) {
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 438e7abe3d..e48465817a 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -259,3 +259,29 @@ executable("shortcut_transfer_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("reviewed_site_target") {
++  sources = [
++    "reviewed_site_target.cc",
++    "reviewed_site_target.h",
++  ]
++  public_deps = [
++    "//base",
++    "//content/public/browser",
++    "//url",
++  ]
++}
++
++executable("reviewed_site_target_tests") {
++  testonly = true
++  sources = [
++    "reviewed_site_target_test_main.cc",
++    "reviewed_site_target_unittest.cc",
++  ]
++  deps = [
++    ":reviewed_site_target",
++    "//base/test:test_support",
++    "//content/test:test_support",
++    "//testing/gtest",
++  ]
++}
+diff --git a/project_l/reviewed_site_target.cc b/project_l/reviewed_site_target.cc
+new file mode 100644
+index 0000000000..b8bee5d5fb
+--- /dev/null
++++ b/project_l/reviewed_site_target.cc
+@@ -0,0 +1,54 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/reviewed_site_target.h"
++
++#include <utility>
++
++#include "content/public/browser/browser_context.h"
++#include "content/public/browser/render_frame_host.h"
++#include "content/public/browser/web_contents.h"
++#include "url/origin.h"
++namespace l_browser {
++namespace {
++bool CanReview(content::WebContents* page, content::BrowserContext* context) {
++  if (!context || context->IsOffTheRecord() || !page ||
++      page->GetBrowserContext() != context || !page->GetPrimaryMainFrame()) {
++    return false;
++  }
++  const auto& url = page->GetLastCommittedURL();
++  return url.is_valid() && url.SchemeIsHTTPOrHTTPS() && !url.has_username() &&
++         !url.has_password();
++}
++}  // namespace
++ReviewedSiteTarget::ReviewedSiteTarget(const ReviewedSiteTarget&) = default;
++ReviewedSiteTarget& ReviewedSiteTarget::operator=(const ReviewedSiteTarget&) =
++    default;
++ReviewedSiteTarget::ReviewedSiteTarget(ReviewedSiteTarget&&) = default;
++ReviewedSiteTarget& ReviewedSiteTarget::operator=(ReviewedSiteTarget&&) =
++    default;
++ReviewedSiteTarget::~ReviewedSiteTarget() = default;
++ReviewedSiteTarget::ReviewedSiteTarget(content::WebContents* page, GURL origin)
++    : page_(page->GetWeakPtr()),
++      document_(page->GetPrimaryMainFrame()->GetWeakDocumentPtr()),
++      origin_(std::move(origin)) {}
++std::optional<ReviewedSiteTarget> ReviewedSiteTarget::Capture(
++    content::WebContents* page,
++    content::BrowserContext* context) {
++  if (!CanReview(page, context)) {
++    return std::nullopt;
++  }
++  return ReviewedSiteTarget(
++      page, url::Origin::Create(page->GetLastCommittedURL()).GetURL());
++}
++content::WebContents* ReviewedSiteTarget::Resolve(
++    content::BrowserContext* context) const {
++  if (!CanReview(page_.get(), context)) {
++    return nullptr;
++  }
++  auto* document = document_.AsRenderFrameHostIfValid();
++  return document && document == page_->GetPrimaryMainFrame() &&
++                 url::Origin::Create(page_->GetLastCommittedURL()).GetURL() ==
++                     origin_
++             ? page_.get()
++             : nullptr;
++}
++}  // namespace l_browser
+diff --git a/project_l/reviewed_site_target.h b/project_l/reviewed_site_target.h
+new file mode 100644
+index 0000000000..9176ccb8a1
+--- /dev/null
++++ b/project_l/reviewed_site_target.h
+@@ -0,0 +1,36 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_REVIEWED_SITE_TARGET_H_
++#define PROJECT_L_REVIEWED_SITE_TARGET_H_
++#include <optional>
++
++#include "base/memory/weak_ptr.h"
++#include "content/public/browser/weak_document_ptr.h"
++#include "url/gurl.h"
++namespace content {
++class BrowserContext;
++class WebContents;
++}  // namespace content
++namespace l_browser {
++// A review identifies one live document, not an address to reopen after a race.
++// Browser/window ownership is independently resolved at action execution.
++class ReviewedSiteTarget {
++ public:
++  ReviewedSiteTarget(const ReviewedSiteTarget&);
++  ReviewedSiteTarget& operator=(const ReviewedSiteTarget&);
++  ReviewedSiteTarget(ReviewedSiteTarget&&);
++  ReviewedSiteTarget& operator=(ReviewedSiteTarget&&);
++  ~ReviewedSiteTarget();
++  static std::optional<ReviewedSiteTarget> Capture(
++      content::WebContents* page,
++      content::BrowserContext* context);
++  content::WebContents* Resolve(content::BrowserContext* context) const;
++  const GURL& origin() const { return origin_; }
++
++ private:
++  ReviewedSiteTarget(content::WebContents* page, GURL origin);
++  base::WeakPtr<content::WebContents> page_;
++  content::WeakDocumentPtr document_;
++  GURL origin_;
++};
++}  // namespace l_browser
++#endif  // PROJECT_L_REVIEWED_SITE_TARGET_H_
+diff --git a/project_l/reviewed_site_target_test_main.cc b/project_l/reviewed_site_target_test_main.cc
+new file mode 100644
+index 0000000000..78f365dbf4
+--- /dev/null
++++ b/project_l/reviewed_site_target_test_main.cc
+@@ -0,0 +1,14 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "base/functional/bind.h"
++#include "base/test/launcher/unit_test_launcher.h"
++#include "content/public/test/unittest_test_suite.h"
++#include "content/test/content_test_suite.h"
++int main(int argc, char** argv) {
++  content::UnitTestTestSuite suite(
++      new content::ContentTestSuite(argc, argv),
++      base::BindRepeating(
++          content::UnitTestTestSuite::CreateTestContentClients));
++  return base::LaunchUnitTests(argc, argv,
++                               base::BindOnce(&content::UnitTestTestSuite::Run,
++                                              base::Unretained(&suite)));
++}
+diff --git a/project_l/reviewed_site_target_unittest.cc b/project_l/reviewed_site_target_unittest.cc
+new file mode 100644
+index 0000000000..62db09124b
+--- /dev/null
++++ b/project_l/reviewed_site_target_unittest.cc
+@@ -0,0 +1,83 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/reviewed_site_target.h"
++
++#include "content/public/browser/web_contents.h"
++#include "content/public/test/navigation_simulator.h"
++#include "content/public/test/test_browser_context.h"
++#include "content/public/test/test_renderer_host.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++class ReviewedSiteTargetTest : public content::RenderViewHostTestHarness {};
++TEST_F(ReviewedSiteTargetTest, CapturesOnlyOriginAndRejectsOtherContext) {
++  NavigateAndCommit(
++      GURL("https://one.test:8443/path?private=fixture#fragment"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  EXPECT_EQ(GURL("https://one.test:8443/"), review->origin());
++  EXPECT_EQ(web_contents(), review->Resolve(browser_context()));
++  content::TestBrowserContext other;
++  EXPECT_FALSE(review->Resolve(&other));
++  EXPECT_FALSE(ReviewedSiteTarget::Capture(web_contents(), &other));
++  EXPECT_FALSE(review->Resolve(nullptr));
++}
++TEST_F(ReviewedSiteTargetTest, SameOriginNewDocumentInvalidatesReview) {
++  NavigateAndCommit(GURL("https://one.test/first"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  NavigateAndCommit(GURL("https://one.test/second"));
++  EXPECT_FALSE(review->Resolve(browser_context()));
++  auto fresh = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(fresh);
++  NavigateAndCommit(GURL("https://one.test/second"));
++  EXPECT_FALSE(fresh->Resolve(browser_context()));
++}
++TEST_F(ReviewedSiteTargetTest, CrossOriginReplacementInvalidatesReview) {
++  NavigateAndCommit(GURL("https://one.test/"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  NavigateAndCommit(GURL("https://two.test/"));
++  EXPECT_FALSE(review->Resolve(browser_context()));
++}
++TEST_F(ReviewedSiteTargetTest, SameDocumentFragmentRetainsReview) {
++  NavigateAndCommit(GURL("https://one.test/"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  auto navigation = content::NavigationSimulator::CreateRendererInitiated(
++      GURL("https://one.test/#section"), main_rfh());
++  navigation->CommitSameDocument();
++  EXPECT_EQ(web_contents(), review->Resolve(browser_context()));
++}
++TEST_F(ReviewedSiteTargetTest, ClosedTabCannotRetargetReplacement) {
++  NavigateAndCommit(GURL("https://one.test/"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  DeleteContents();
++  EXPECT_FALSE(review->Resolve(browser_context()));
++  SetContents(CreateTestWebContents());
++  NavigateAndCommit(GURL("https://one.test/"));
++  EXPECT_FALSE(review->Resolve(browser_context()));
++  EXPECT_TRUE(ReviewedSiteTarget::Capture(web_contents(), browser_context()));
++}
++TEST_F(ReviewedSiteTargetTest, UnsupportedAndCredentialOriginsRefused) {
++  EXPECT_FALSE(ReviewedSiteTarget::Capture(nullptr, browser_context()));
++  EXPECT_FALSE(ReviewedSiteTarget::Capture(web_contents(), browser_context()));
++  for (const auto* url :
++       {"file:///fixture.html", "https://user:secret@one.test/"}) {
++    NavigateAndCommit(GURL(url));
++    EXPECT_FALSE(
++        ReviewedSiteTarget::Capture(web_contents(), browser_context()));
++  }
++}
++class PrivateReviewedSiteTargetTest : public ReviewedSiteTargetTest {
++ protected:
++  std::unique_ptr<content::BrowserContext> CreateBrowserContext() override {
++    auto context = std::make_unique<content::TestBrowserContext>();
++    context->set_is_off_the_record(true);
++    return context;
++  }
++};
++TEST_F(PrivateReviewedSiteTargetTest, NoPrivateCapture) {
++  NavigateAndCommit(GURL("https://one.test/"));
++  EXPECT_FALSE(ReviewedSiteTarget::Capture(web_contents(), browser_context()));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

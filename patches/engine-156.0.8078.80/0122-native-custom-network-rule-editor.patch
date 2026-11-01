@@ -1,0 +1,689 @@
+From 5dfff6138a73230cd84f65dcc42fd223e44232d4 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 22:41:51 +0530
+Subject: [PATCH] Add native custom network rule drafts with explicit apply and
+ engine status
+
+---
+ chrome/browser/ui/BUILD.gn                    |   3 +
+ .../ui/views/frame/l_browser_commands_view.cc |  14 +-
+ .../ui/views/frame/l_browser_commands_view.h  |   3 +-
+ .../frame/l_browser_network_rules_view.cc     | 472 ++++++++++++++++++
+ .../frame/l_browser_network_rules_view.h      |  13 +
+ .../ui/views/frame/l_browser_rail_view.cc     |  41 +-
+ 6 files changed, 538 insertions(+), 8 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_network_rules_view.h
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index cd66e7066f..e76379b637 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1823,6 +1823,7 @@ static_library("ui") {
+     "//net",
+     "//project_l:clean_link",
+     "//project_l:identity",
++    "//project_l:network_protection_store",
+     "//project_l:session_snapshot_store",
+     "//project_l:session_snapshots",
+     "//project_l:tab_duplicates",
+@@ -3545,6 +3546,8 @@ static_library("ui") {
+       "views/frame/l_browser_commands_view.h",
+       "views/frame/l_browser_link_review.cc",
+       "views/frame/l_browser_link_review.h",
++      "views/frame/l_browser_network_rules_view.cc",
++      "views/frame/l_browser_network_rules_view.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
+       "views/frame/l_browser_sessions_view.cc",
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 987ecf684c..daa5827be3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -113,11 +113,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+                  base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+                  base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+                  base::RepeatingClosure sessions,
+-                 base::RepeatingClosure manage_spaces)
++                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules)
+       : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
+         browser_(browser), customize_(std::move(customize)),
+         shortcuts_(std::move(shortcuts)), focus_(std::move(focus)),
+-        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), manage_spaces_(std::move(manage_spaces)), spaces_(spaces) {
++        clean_link_(std::move(clean_link)), sessions_(std::move(sessions)), manage_spaces_(std::move(manage_spaces)), network_rules_(std::move(network_rules)), spaces_(spaces) {
+     SetTitle(u"Go anywhere");
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+@@ -347,10 +347,11 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+             {u"Focus other split pane", -6}, {u"Copy clean link", -7},
+             {u"Find duplicate tabs", -8}, {u"Session snapshots", -9},
+-            {u"Manage spaces", -10}})) {
++            {u"Manage spaces", -10}, {u"Custom network rules", -11}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -11 ? !network_rules_.is_null() && !IsPrivateContext()
+             : extra.id == -10 ? spaces_ && spaces_->CanManageSpaces() && !IsPrivateContext() && !manage_spaces_.is_null()
+             : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+             : extra.id == -8 ? true
+@@ -534,6 +535,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       else if (result.command == -7) clean_link_.Run();
+       else if (result.command == -9) sessions_.Run();
+       else if (result.command == -10) manage_spaces_.Run();
++      else if (result.command == -11) network_rules_.Run();
+       else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+@@ -573,7 +575,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     }
+   }
+   raw_ptr<BrowserView> browser_;
+-  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_, manage_spaces_;
++  base::RepeatingClosure customize_, shortcuts_, focus_, clean_link_, sessions_, manage_spaces_, network_rules_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+   views::ViewTracker previous_focus_;
+   raw_ptr<views::Textfield> search_ = nullptr;
+@@ -602,8 +604,8 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     base::RepeatingClosure shortcuts, base::RepeatingClosure focus,
+     base::RepeatingClosure clean_link, LBrowserSpacesView* spaces,
+                  base::RepeatingClosure sessions,
+-                 base::RepeatingClosure manage_spaces) {
++                 base::RepeatingClosure manage_spaces, base::RepeatingClosure network_rules) {
+   return std::make_unique<CommandsBubble>(anchor, browser, std::move(customize),
+                                           std::move(shortcuts), std::move(focus),
+-                                          std::move(clean_link), spaces, std::move(sessions), std::move(manage_spaces));
++                                          std::move(clean_link), spaces, std::move(sessions), std::move(manage_spaces), std::move(network_rules));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.h b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+index 061a1deb3a..c0ce7998d3 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.h
+@@ -19,5 +19,6 @@ std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserCommands(
+     base::RepeatingClosure clean_link = {},
+     LBrowserSpacesView* spaces = nullptr,
+     base::RepeatingClosure sessions = {},
+-    base::RepeatingClosure manage_spaces = {});
++    base::RepeatingClosure manage_spaces = {},
++    base::RepeatingClosure network_rules = {});
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+new file mode 100644
+index 0000000000..34bb4f295d
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -0,0 +1,472 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_network_rules_view.h"
++
++#include <algorithm>
++#include <optional>
++#include <string>
++#include <vector>
++
++#include "base/functional/bind.h"
++#include "base/memory/raw_ptr.h"
++#include "base/memory/weak_ptr.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/string_util.h"
++#include "base/strings/utf_string_conversions.h"
++#include "base/task/single_thread_task_runner.h"
++#include "chrome/browser/extensions/component_loader.h"
++#include "chrome/browser/extensions/l_browser_network_policy.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "components/prefs/pref_change_registrar.h"
++#include "content/public/browser/web_contents.h"
++#include "project_l/network_protection_store.h"
++#include "project_l/preference_names.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/color/color_id.h"
++#include "ui/display/screen.h"
++#include "ui/events/keycodes/keyboard_codes.h"
++#include "ui/gfx/text_constants.h"
++#include "ui/views/accessibility/view_accessibility.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/button/radio_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/controls/scroll_view.h"
++#include "ui/views/controls/textfield/textfield.h"
++#include "ui/views/controls/textfield/textfield_controller.h"
++#include "ui/views/focus/focus_manager.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/view_tracker.h"
++#include "ui/views/widget/widget.h"
++#include "url/origin.h"
++
++namespace {
++using Policy = l_browser::NetworkProtectionPolicy;
++using Engine = extensions::LBrowserNetworkPolicy;
++views::View* Row(views::View* parent) {
++  auto* row = parent->AddChildView(std::make_unique<views::View>());
++  row->SetLayoutManager(std::make_unique<views::BoxLayout>(
++      views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 8));
++  return row;
++}
++views::Label* Label(views::View* parent, const std::u16string& text) {
++  auto* label = parent->AddChildView(std::make_unique<views::Label>(text));
++  label->SetMultiLine(true);
++  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++  label->SetEnabledColor(ui::kColorLabelForeground);
++  label->SizeToFit(480);
++  return label;
++}
++class DomainEditor : public views::View, public views::TextfieldController {
++ public:
++  DomainEditor(const std::u16string& title,
++               std::vector<std::string>* values,
++               bool exception,
++               base::RepeatingCallback<bool(std::string, bool)> add,
++               base::RepeatingClosure changed)
++      : values_(values),
++        exception_(exception),
++        add_(std::move(add)),
++        changed_(std::move(changed)) {
++    SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
++    count_ = Label(this, title);
++    title_ = title;
++    auto* row = Row(this);
++    input_ = row->AddChildView(std::make_unique<views::Textfield>());
++    input_->SetPreferredSize(gfx::Size(330, 32));
++    input_->SetPlaceholderText(u"Enter or filter hostnames");
++    input_->GetViewAccessibility().SetName(title + u" hostname");
++    input_->set_controller(this);
++    row->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&DomainEditor::Add, weak_factory_.GetWeakPtr()),
++        u"Add"));
++    auto* scroll = AddChildView(std::make_unique<views::ScrollView>());
++    scroll->ClipHeightTo(0, 112);
++    scroll->SetHorizontalScrollBarMode(
++        views::ScrollView::ScrollBarMode::kDisabled);
++    rows_ = scroll->SetContents(std::make_unique<views::View>());
++    rows_->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 3));
++    rows_->GetViewAccessibility().SetName(title);
++  }
++  void Refresh() {
++    if (refresh_pending_) {
++      return;
++    }
++    refresh_pending_ = true;
++    // A remove button may own the current event. Rebuild after it returns.
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(&DomainEditor::RefreshRows, weak_factory_.GetWeakPtr()));
++  }
++  void ContentsChanged(views::Textfield*, const std::u16string&) override {
++    Refresh();
++  }
++  bool HandleKeyEvent(views::Textfield*, const ui::KeyEvent& event) override {
++    if (event.key_code() == ui::VKEY_RETURN && !event.IsControlDown() &&
++        !event.IsCommandDown() && !event.IsAltDown()) {
++      Add();
++      return true;
++    }
++    return false;
++  }
++
++ private:
++  void Add() {
++    auto value = base::ToLowerASCII(base::UTF16ToUTF8(input_->GetText()));
++    base::TrimWhitespaceASCII(value, base::TRIM_ALL, &value);
++    if (add_.Run(std::move(value), exception_)) {
++      input_->SetText(u"");
++      input_->RequestFocus();
++      Refresh();
++    }
++  }
++  void Remove(std::string value) {
++    std::erase(*values_, value);
++    input_->RequestFocus();
++    changed_.Run();
++    Refresh();
++  }
++  void RefreshRows() {
++    refresh_pending_ = false;
++    rows_->RemoveAllChildViews();
++    auto query = base::ToLowerASCII(base::UTF16ToUTF8(input_->GetText()));
++    base::TrimWhitespaceASCII(query, base::TRIM_ALL, &query);
++    size_t found = 0;
++    for (const auto& value : *values_) {
++      if (value.find(query) == std::string::npos) {
++        continue;
++      }
++      ++found;
++      if (found > 8) {
++        continue;
++      }
++      auto* row = Row(rows_);
++      auto* text = row->AddChildView(
++          std::make_unique<views::Label>(base::UTF8ToUTF16(value)));
++      text->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++      text->SetElideBehavior(gfx::ELIDE_MIDDLE);
++      text->SetPreferredSize(gfx::Size(330, 28));
++      text->SetTooltipText(base::UTF8ToUTF16(value));
++      auto* remove = row->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&DomainEditor::Remove, weak_factory_.GetWeakPtr(),
++                              value),
++          u"Remove"));
++      remove->GetViewAccessibility().SetName(u"Remove " +
++                                             base::UTF8ToUTF16(value));
++    }
++    count_->SetText(title_ + u" · " + base::NumberToString16(values_->size()) +
++                    (found > 8
++                         ? u" · showing first 8 matches; filter to find others"
++                         : u""));
++    if (!found) {
++      Label(rows_, query.empty() ? u"No hosts added." : u"No matching hosts.");
++    }
++    PreferredSizeChanged();
++  }
++  raw_ptr<std::vector<std::string>> values_;
++  bool exception_;
++  bool refresh_pending_ = false;
++  base::RepeatingCallback<bool(std::string, bool)> add_;
++  base::RepeatingClosure changed_;
++  std::u16string title_;
++  raw_ptr<views::Label> count_;
++  raw_ptr<views::Textfield> input_;
++  raw_ptr<views::View> rows_;
++  base::WeakPtrFactory<DomainEditor> weak_factory_{this};
++};
++class NetworkRulesBubble : public views::BubbleDialogDelegate {
++ public:
++  NetworkRulesBubble(views::View* anchor, BrowserView* browser)
++      : BubbleDialogDelegate(anchor, views::BubbleBorder::LEFT_TOP),
++        browser_(browser) {
++    if (browser_->GetFocusManager()) {
++      previous_focus_.SetView(browser_->GetFocusManager()->GetFocusedView());
++    }
++    set_close_on_deactivate(false);
++    SetTitle(u"Custom network rules");
++    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    SetShowCloseButton(true);
++    set_margins(gfx::Insets(16));
++    auto* viewport = SetContentsView(std::make_unique<views::ScrollView>());
++    const auto area =
++        display::Screen::Get()
++            ->GetDisplayNearestWindow(browser_->GetWidget()->GetNativeWindow())
++            .work_area();
++    viewport->SetUseContentsPreferredSize(true);
++    viewport->ClipHeightTo(0, std::clamp(area.height() - 160, 240, 660));
++    viewport->SetHorizontalScrollBarMode(
++        views::ScrollView::ScrollBarMode::kDisabled);
++    auto* body = viewport->SetContents(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical,
++        gfx::Insets::TLBR(0, 0, 0, 12), 8));
++    Label(body,
++          u"Block domains you choose. No third-party filter list is bundled. "
++          u"Private "
++          u"windows, main-page navigation and generated/cached worker "
++          u"responses are outside these rules.");
++    engine_status_ = Label(body, u"Checking network matcher…");
++    if (auto* page = browser_->GetActiveWebContents()) {
++      const auto& url = page->GetLastCommittedURL();
++      if (url.SchemeIsHTTPOrHTTPS()) {
++        reviewed_host_ = url.host();
++        Label(body,
++              u"Reviewed page: " +
++                  base::UTF8ToUTF16(url::Origin::Create(url).Serialize()));
++      }
++    }
++    editable_ = body->AddChildView(std::make_unique<views::View>());
++    editable_->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
++    auto* modes = Row(editable_);
++    int index = 0;
++    for (const auto* name : {u"Off", u"Third-party", u"All subresources"}) {
++      auto* button =
++          modes->AddChildView(std::make_unique<views::RadioButton>(name, 1));
++      button->SetCallback(base::BindRepeating(
++          &NetworkRulesBubble::Mode, weak_factory_.GetWeakPtr(), index++));
++      modes_.push_back(button);
++    }
++    Label(
++        editable_,
++        u"Third-party limits matching to cross-site requests. All subresources "
++        u"also blocks first-party resources and can break sites. Exceptions "
++        u"cover each hostname and its subdomains on every port.");
++    blocked_ = editable_->AddChildView(std::make_unique<DomainEditor>(
++        u"Blocked hosts", &draft_.blocked_domains, false,
++        base::BindRepeating(&NetworkRulesBubble::Add,
++                            weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&NetworkRulesBubble::Changed,
++                            weak_factory_.GetWeakPtr())));
++    exceptions_ = editable_->AddChildView(std::make_unique<DomainEditor>(
++        u"Host exceptions", &draft_.site_exceptions, true,
++        base::BindRepeating(&NetworkRulesBubble::Add,
++                            weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&NetworkRulesBubble::Changed,
++                            weak_factory_.GetWeakPtr())));
++    if (!reviewed_host_.empty()) {
++      editable_->AddChildView(std::make_unique<views::MdTextButton>(
++          base::BindRepeating(&NetworkRulesBubble::AllowReviewed,
++                              weak_factory_.GetWeakPtr()),
++          u"Add reviewed host to exceptions"));
++    }
++    message_ = Label(body, u"");
++    auto* actions = Row(body);
++    apply_ = actions->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&NetworkRulesBubble::Apply,
++                            weak_factory_.GetWeakPtr()),
++        u"Apply"));
++    refresh_ = actions->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&NetworkRulesBubble::RefreshReview,
++                            weak_factory_.GetWeakPtr()),
++        u"Refresh review"));
++    reset_ = actions->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&NetworkRulesBubble::Reset,
++                            weak_factory_.GetWeakPtr()),
++        u"Reset draft"));
++    actions->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&NetworkRulesBubble::Cancel,
++                            weak_factory_.GetWeakPtr()),
++        u"Cancel"));
++    Label(body,
++          u"Apply saves rules for new requests across this regular profile. It "
++          u"does not reload pages. Cancel or Escape discards only unapplied "
++          u"edits. These controls do not report blocked-ad statistics.");
++    registrar_.Init(browser_->GetProfile()->GetPrefs());
++    registrar_.Add(l_browser::prefs::kNetworkProtectionPolicy,
++                   base::BindRepeating(&NetworkRulesBubble::PreferenceChanged,
++                                       weak_factory_.GetWeakPtr()));
++    RefreshReview();
++  }
++  views::View* GetInitiallyFocusedView() override {
++    return apply_->GetEnabled() ? apply_.get() : refresh_.get();
++  }
++  void WindowClosing() override {
++    const auto reason = GetWidget()->closed_reason();
++    if (reason == views::Widget::ClosedReason::kEscKeyPressed ||
++        reason == views::Widget::ClosedReason::kCloseButtonClicked) {
++      auto* owner = browser_->GetWidget();
++      if (owner && owner->IsActive() && owner->IsVisible()) {
++        if (auto* focus = previous_focus_.view(); focus && focus->IsDrawn()) {
++          focus->RequestFocus();
++        } else if (auto* page = browser_->GetActiveWebContents()) {
++          page->Focus();
++        }
++      }
++    }
++  }
++
++ private:
++  void RefreshReview() {
++    stale_ = false;
++    snapshot_ = l_browser::ReadNetworkProtectionPreference(
++        *browser_->GetProfile()->GetPrefs());
++    editable_->SetVisible(snapshot_.has_value());
++    editable_->SetEnabled(snapshot_ && snapshot_->user_editable);
++    reset_->SetEnabled(snapshot_ && snapshot_->user_editable);
++    apply_->SetEnabled(snapshot_ && snapshot_->user_editable);
++    if (snapshot_) {
++      draft_ = snapshot_->policy;
++      UpdateDraft();
++      message_->SetText(
++          snapshot_->user_editable
++              ? u"Review your draft, then Apply."
++              : u"Managed or read-only rules cannot be changed here.");
++    } else {
++      message_->SetText(
++          u"Saved rules are unavailable. Existing data has been kept; editing "
++          u"is disabled. No automatic reset was performed.");
++    }
++    backend_subscription_ = {};
++    backend_ = nullptr;
++    if (auto* loader =
++            extensions::ComponentLoader::Get(browser_->GetProfile())) {
++      if (auto* backend = loader->l_browser_network_policy()) {
++        backend_ = backend->GetWeakPtr();
++        backend_subscription_ = backend->Observe(
++            base::BindRepeating(&NetworkRulesBubble::UpdateEngineStatus,
++                                weak_factory_.GetWeakPtr()));
++      }
++    }
++    UpdateEngineStatus();
++  }
++  void UpdateEngineStatus() {
++    auto state = backend_ ? backend_->status() : Engine::Status::kUnavailable;
++    const char16_t* text =
++        u"Network matcher unavailable; no protection state is confirmed.";
++    switch (state) {
++      case Engine::Status::kOff:
++        text = u"Custom network blocking is off.";
++        break;
++      case Engine::Status::kApplying:
++        text = u"Applying custom rules…";
++        break;
++      case Engine::Status::kActive:
++        text = u"Custom rules are active in regular windows.";
++        break;
++      case Engine::Status::kInvalid:
++        text =
++            u"Policy unavailable; previous rules may remain in this session.";
++        break;
++      case Engine::Status::kFailed:
++        text = u"Rules could not be confirmed; previous rules may remain.";
++        break;
++      case Engine::Status::kUnavailable:
++        break;
++    }
++    engine_status_->SetText(text);
++  }
++  void PreferenceChanged() {
++    if (!writing_) {
++      stale_ = true;
++      apply_->SetEnabled(false);
++      message_->SetText(
++          u"Saved rules changed while this draft was open. Refresh review "
++          u"before applying; your draft has not overwritten them.");
++    }
++  }
++  void Changed() {
++    if (stale_) {
++      message_->SetText(
++          u"Saved rules changed. Refresh review before applying this draft.");
++      return;
++    }
++    message_->SetText(u"Draft changes are not applied. Review, then Apply.");
++  }
++  void UpdateDraft() {
++    for (size_t i = 0; i < modes_.size(); ++i) {
++      modes_[i]->SetChecked(static_cast<size_t>(draft_.mode) == i);
++    }
++    blocked_->Refresh();
++    exceptions_->Refresh();
++  }
++  void Mode(int mode) {
++    draft_.mode = static_cast<Policy::Mode>(mode);
++    Changed();
++  }
++  bool Add(std::string domain, bool exception) {
++    Policy candidate = draft_;
++    auto& list =
++        exception ? candidate.site_exceptions : candidate.blocked_domains;
++    if (std::ranges::find(list, domain) != list.end()) {
++      message_->SetText(u"That hostname is already included.");
++      return false;
++    }
++    list.push_back(std::move(domain));
++    const auto encoded = l_browser::WriteNetworkProtectionPolicy(candidate);
++    if (!encoded) {
++      message_->SetText(
++          u"Use a valid hostname or canonical IPv4, without a URL, port or "
++          u"wildcard. Registry-wide names and oversized lists are not "
++          u"accepted.");
++      return false;
++    }
++    auto parsed =
++        l_browser::ReadNetworkProtectionPolicy(base::Value(encoded->Clone()));
++    if (!parsed) {
++      return false;
++    }
++    draft_ = std::move(*parsed);
++    Changed();
++    UpdateDraft();
++    return true;
++  }
++  void AllowReviewed() { Add(reviewed_host_, true); }
++  void Reset() {
++    draft_ = {};
++    Changed();
++    UpdateDraft();
++  }
++  void Apply() {
++    if (!snapshot_ || !snapshot_->user_editable) {
++      return;
++    }
++    writing_ = true;
++    const bool accepted = l_browser::WriteNetworkProtectionPreference(
++        *browser_->GetProfile()->GetPrefs(), snapshot_->document, draft_);
++    writing_ = false;
++    if (!accepted) {
++      apply_->SetEnabled(false);
++      message_->SetText(
++          u"Rules were not saved. Data, control or availability changed; "
++          u"Refresh review before applying. Existing values were preserved.");
++      return;
++    }
++    RefreshReview();
++    message_->SetText(
++        u"Saved. Check matcher status above; reload a page yourself if "
++        u"needed.");
++  }
++  void Cancel() {
++    GetWidget()->CloseWithReason(
++        views::Widget::ClosedReason::kCloseButtonClicked);
++  }
++  raw_ptr<BrowserView> browser_;
++  std::optional<l_browser::NetworkProtectionSnapshot> snapshot_;
++  Policy draft_;
++  std::string reviewed_host_;
++  raw_ptr<views::View> editable_;
++  raw_ptr<views::Label> engine_status_, message_;
++  raw_ptr<views::MdTextButton> apply_, reset_, refresh_;
++  raw_ptr<DomainEditor> blocked_, exceptions_;
++  std::vector<raw_ptr<views::RadioButton>> modes_;
++  views::ViewTracker previous_focus_;
++  PrefChangeRegistrar registrar_;
++  base::WeakPtr<Engine> backend_;
++  base::CallbackListSubscription backend_subscription_;
++  bool writing_ = false;
++  bool stale_ = false;
++  base::WeakPtrFactory<NetworkRulesBubble> weak_factory_{this};
++};
++}  // namespace
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserNetworkRules(
++    views::View* anchor,
++    BrowserView* browser) {
++  if (!browser || !browser->GetProfile()->IsRegularProfile() ||
++      browser->GetProfile()->IsOffTheRecord()) {
++    return nullptr;
++  }
++  return std::make_unique<NetworkRulesBubble>(anchor, browser);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.h b/chrome/browser/ui/views/frame/l_browser_network_rules_view.h
+new file mode 100644
+index 0000000000..a9a8881d3b
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.h
+@@ -0,0 +1,13 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_NETWORK_RULES_VIEW_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_NETWORK_RULES_VIEW_H_
++#include <memory>
++namespace views {
++class View;
++class BubbleDialogDelegate;
++}  // namespace views
++class BrowserView;
++std::unique_ptr<views::BubbleDialogDelegate> CreateLBrowserNetworkRules(
++    views::View* anchor,
++    BrowserView* browser);
++#endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 949f85582c..22bf0a01e6 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_link_review.h"
+ #include "chrome/browser/ui/views/frame/l_browser_sessions_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_network_rules_view.h"
+ #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+ #include "ui/views/view_utils.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+@@ -181,7 +182,8 @@ class LBrowserRail : public views::View {
+             : base::RepeatingClosure(),
+         base::BindRepeating(&LBrowserRail::ShowLinkReview, weak_factory_.GetWeakPtr()),
+         spaces_, base::BindRepeating(&LBrowserRail::ShowSessions, weak_factory_.GetWeakPtr()),
+-        base::BindRepeating(&LBrowserRail::ShowSpaceManager, weak_factory_.GetWeakPtr()));
++        base::BindRepeating(&LBrowserRail::ShowSpaceManager, weak_factory_.GetWeakPtr()),
++        base::BindRepeating(&LBrowserRail::ShowNetworkRules, weak_factory_.GetWeakPtr()));
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+         base::BindOnce(&LBrowserRail::OnCommandsClosed, weak_factory_.GetWeakPtr()));
+@@ -232,6 +234,39 @@ class LBrowserRail : public views::View {
+     runner->DeleteSoon(FROM_HERE, std::move(sessions_delegate_));
+     if (sessions_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
+   }
++  void ShowNetworkRules() {
++    network_rules_pending_ = true;
++    if (commands_widget_) {
++      if (!commands_widget_->IsClosed()) commands_widget_->Close();
++      return;
++    }
++    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
++        base::BindOnce(&LBrowserRail::OpenNetworkRules, weak_factory_.GetWeakPtr()));
++  }
++  void OpenNetworkRules() {
++    if (!browser_->GetProfile()->IsRegularProfile() || browser_->GetProfile()->IsOffTheRecord()) {
++      network_rules_pending_ = false; return;
++    }
++    if (network_rules_widget_) {
++      if (network_rules_widget_->IsClosed()) { network_rules_pending_ = true; return; }
++      network_rules_pending_ = false; network_rules_widget_->Activate(); return;
++    }
++    network_rules_pending_ = false;
++    auto* anchor = LBrowserBubbleAnchor(browser_, commands_);
++    if (!anchor) return;
++    network_rules_delegate_ = CreateLBrowserNetworkRules(anchor, browser_);
++    if (!network_rules_delegate_) return;
++    network_rules_widget_ = views::BubbleDialogDelegate::CreateBubble(network_rules_delegate_.get(),
++        base::BindOnce(&LBrowserRail::OnNetworkRulesClosed, weak_factory_.GetWeakPtr()));
++    network_rules_widget_->Show(); network_rules_widget_->Activate();
++  }
++  void OnNetworkRulesClosed(views::Widget::ClosedReason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(network_rules_widget_));
++    runner->DeleteSoon(FROM_HERE, std::move(network_rules_delegate_));
++    if (network_rules_pending_) runner->PostTask(FROM_HERE,
++        base::BindOnce(&LBrowserRail::OpenNetworkRules, weak_factory_.GetWeakPtr()));
++  }
+   void ShowLinkReview() {
+     if (link_widget_) {
+       link_widget_->Activate();
+@@ -310,6 +345,7 @@ class LBrowserRail : public views::View {
+     runner->DeleteSoon(FROM_HERE, std::move(commands_delegate_));
+     if (spaces_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSpaceManager, weak_factory_.GetWeakPtr()));
+     if (sessions_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenSessions, weak_factory_.GetWeakPtr()));
++    if (network_rules_pending_) runner->PostTask(FROM_HERE, base::BindOnce(&LBrowserRail::OpenNetworkRules, weak_factory_.GetWeakPtr()));
+   }
+   raw_ptr<BrowserView> browser_;
+   raw_ptr<LBrowserSpacesView> spaces_ = nullptr;
+@@ -326,6 +362,9 @@ class LBrowserRail : public views::View {
+   std::unique_ptr<views::Widget> commands_widget_;
+   std::unique_ptr<views::BubbleDialogDelegate> link_delegate_;
+   std::unique_ptr<views::Widget> link_widget_;
++  bool network_rules_pending_ = false;
++  std::unique_ptr<views::BubbleDialogDelegate> network_rules_delegate_;
++  std::unique_ptr<views::Widget> network_rules_widget_;
+   bool sessions_pending_ = false;
+   std::unique_ptr<views::BubbleDialogDelegate> sessions_delegate_;
+   std::unique_ptr<views::Widget> sessions_widget_;
+-- 
+2.54.0 (Apple Git-157)
+

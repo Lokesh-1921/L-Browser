@@ -1,0 +1,111 @@
+From d69158319fd4e6cbdd2383e0d32fd1abde0ff418 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 18:26:55 +0530
+Subject: [PATCH] Add shared Midnight Glass and Porcelain appearance presets
+
+---
+ .../new_tab_page_third_party/BUILD.gn         |  1 +
+ .../built_in_presets.ts                       | 22 +++++++++++++++++++
+ .../new_tab_page_third_party.html             |  2 +-
+ .../new_tab_page_third_party.ts               | 15 ++++---------
+ 4 files changed, 28 insertions(+), 12 deletions(-)
+ create mode 100644 chrome/browser/resources/new_tab_page_third_party/built_in_presets.ts
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 3621b5e9fe..33da10b193 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
++++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+@@ -12,6 +12,7 @@ build_webui("build") {
+   static_files = [ "new_tab_page_third_party.html" ]
+   ts_files = [
+     "appearance_schema.ts",
++    "built_in_presets.ts",
+     "appearance_color.ts",
+     "flow_scene.ts",
+     "flow_widgets.ts",
+diff --git a/chrome/browser/resources/new_tab_page_third_party/built_in_presets.ts b/chrome/browser/resources/new_tab_page_third_party/built_in_presets.ts
+new file mode 100644
+index 0000000000..a4fa4a74d7
+--- /dev/null
++++ b/chrome/browser/resources/new_tab_page_third_party/built_in_presets.ts
+@@ -0,0 +1,22 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++import type {Appearance} from './appearance_schema.js';
++export const essentialLayout:Partial<Appearance>={density:0,toolbarActions:[],toolbarLabels:false,sidebarWidth:248,
++  sidebarCollapsed:true,showBookmarksBar:false,contentRadius:8,reduceMotion:false};
++// Presets change the existing appearance state; never notebook/media contents or a
++// separate theme store. Solid surfaces remain the supported transparency fallback.
++const presets:Record<string,Partial<Appearance>>={
++  crimson:{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showNotebook:true,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0},
++  midnight:{visualStyle:0,colorScheme:2,accentColor:'#8d9bff',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:true,showShortcuts:true,backgroundStyle:1},
++  porcelain:{visualStyle:0,colorScheme:1,accentColor:'#6651bd',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:true,showShortcuts:true,backgroundStyle:0},
++  focus:{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false},
++  essential:{...essentialLayout,showNotebook:false,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0},
++  workspace:{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0},
++  personal:{density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,showBookmarksBar:false,contentRadius:12,showClock:true,showShortcuts:true,showGreeting:true,backgroundStyle:1},
++};
++export function builtInPreset(name:string):Partial<Appearance>|null {
++  return Object.prototype.hasOwnProperty.call(presets,name)?structuredClone(presets[name]!):null;
++}
++export function matchesBuiltInPreset(name:string,state:Appearance):boolean {
++  const preset=builtInPreset(name);
++  return !!preset&&Object.entries(preset).every(([key,value])=>JSON.stringify(state[key as keyof Appearance])===JSON.stringify(value));
++}
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 943272ba08..6e78b0c243 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -241,7 +241,7 @@
+   </dialog>
+   <dialog id="studio" aria-labelledby="studio-title">
+     <header class="studio-header"><div><h2 id="studio-title">Customize</h2><p>Shape a browser that feels like yours.</p></div></header>
+-    <div class="flow-presets" role="group" aria-label="Scene presets"><button data-preset="crimson"><strong>Crimson Flow</strong><span>Obsidian · currents · focus</span></button><button data-preset="focus"><strong>Focus</strong><span>Still · minimal · calm</span></button></div>
++    <div class="flow-presets" role="group" aria-label="Scene presets"><button data-preset="crimson"><strong>Crimson Flow</strong><span>Obsidian · currents · focus</span></button><button data-preset="midnight"><strong>Midnight Glass</strong><span>Cool dark · still · solid fallback</span></button><button data-preset="porcelain"><strong>Porcelain</strong><span>Soft light · iris · still</span></button><button data-preset="focus"><strong>Focus</strong><span>Still · minimal · calm</span></button></div>
+     <div class="presets" role="group" aria-label="Starting presets">
+       <button data-preset="essential"><strong>Essential</strong><span>Quiet and compact</span></button>
+       <button data-preset="workspace"><strong>Workspace</strong><span>Tabs and tools in reach</span></button>
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index a6f75a5083..8f055253ee 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -8,6 +8,7 @@ import type {VideoAsset} from './local_video.js';
+ import {WidgetEditor} from './widget_editor.js';
+ import {NotebookView} from './notebook_view.js';
+ import {PresetView} from './preset_view.js';
++import {builtInPreset,essentialLayout,matchesBuiltInPreset} from './built_in_presets.js';
+ import {resolveAccent} from './appearance_color.js';
+ import {FlowScene} from './flow_scene.js';
+ import {FocusTimer} from './flow_widgets.js';
+@@ -151,7 +152,7 @@ function render(state:Appearance) {
+   notebook.setWidgetEnabled(state.showNotebook);
+   element('scene-label').textContent=state.visualStyle===1?'CRIMSON FLOW':'YOUR PERSONAL CANVAS';
+   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+-    button.setAttribute('aria-pressed',String(button.dataset['preset']==='crimson'&&state.visualStyle===1&&state.sceneMode===1 || button.dataset['preset']==='focus'&&state.visualStyle===1&&state.sceneQuality===0));
++    button.setAttribute('aria-pressed',String(matchesBuiltInPreset(button.dataset['preset']||'',state)));
+   }
+   for(const [name,value] of [['scheme',state.colorScheme],['density',state.density],['radius',state.contentRadius]] as const) {
+     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach(input=>{ input.checked=Number(input.value)===value; });
+@@ -353,18 +354,10 @@ for(const [id,key] of [['show-clock','showClock'],['show-timer','showTimer'],['s
+ }
+ for(const [id,key] of [['visual-style','visualStyle'],['scene-mode','sceneMode'],['scene-quality','sceneQuality']] as const) {element(id).addEventListener('change',()=>void preview({...current,[key]:Number(element<HTMLSelectElement>(id).value)}));}
+ element('background-style').addEventListener('change',()=>void preview({...current,backgroundStyle:Number(element<HTMLSelectElement>('background-style').value)}));
+-const essentialLayout={density:0,toolbarActions:[],toolbarLabels:false,sidebarWidth:248,
+-  sidebarCollapsed:true,showBookmarksBar:false,contentRadius:8,reduceMotion:false};
+ element('restore-layout').addEventListener('click',()=>void preview({...current,...essentialLayout}));
+ document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+-  const name=button.dataset['preset'];
+-  const changes=name==='crimson'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:1,sceneQuality:1,reduceMotion:false,showNotebook:true,showClock:true,showTimer:true,showGreeting:true,showShortcuts:true,backgroundStyle:0}:
+-    name==='focus'?{visualStyle:1,colorScheme:2,accentColor:'#e53950',sceneMode:0,sceneQuality:0,reduceMotion:true,showNotebook:false,showClock:true,showTimer:false,showGreeting:false,showShortcuts:false}:
+-    name==='essential'?{...essentialLayout,showNotebook:false,showClock:false,showShortcuts:false,showGreeting:false,backgroundStyle:0}:
+-    name==='workspace'?{density:1,sidebarWidth:300,sidebarCollapsed:false,toolbarActions:['bookmarks','history','downloads'],toolbarLabels:false,
+-      showBookmarksBar:false,contentRadius:8,showClock:false,showShortcuts:true,showGreeting:true,backgroundStyle:0}:
+-    {density:1,sidebarWidth:280,sidebarCollapsed:false,toolbarActions:['downloads','copy-url'],toolbarLabels:false,
+-      showBookmarksBar:false,contentRadius:12,showClock:true,showShortcuts:true,showGreeting:true,backgroundStyle:1};
++  const changes=builtInPreset(button.dataset['preset']||'');
++  if(!changes){return;}
+   void preview({...current,...changes}); announce(`${button.querySelector('strong')!.textContent} is previewed. Apply to keep it, or Cancel.`);
+ }));
+ element('edit-layout').addEventListener('click',async()=>{
+-- 
+2.54.0 (Apple Git-157)
+

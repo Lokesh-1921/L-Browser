@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "ddd096766d3cf77483cb260e6a6e599a71bc6bb2",
+  "native_tree": "f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "build": {
+    "jobs": 2,
+    "steps": 1763,
+    "elapsed_seconds": 1302.44,
+    "architecture": "arm64"
+  },
+  "scope": "Owned synthetic profile; bounded native upgrade smoke, not release qualification.",
+  "observed": {
+    "identity": "Project L Browser156.0.8078.80 arm64, expected executable and isolated profile in chrome://version. Revision UI remains zero-filled.",
+    "https": "example.com rendered; site info Connection is secure; custom-rule entry present.",
+    "tabs": "Cmd+T, close and Cmd+Shift+T restored real HTTPS page.",
+    "commands": "Native categories, actual tabs and actions populated. Full execution matrix not repeated.",
+    "customize": "Porcelain preview then Cancel restored dark/Crimson. Crimson Apply updated modules in fresh new tab. Screenshot inspected.",
+    "restart": "Normal menu Quit exited; same-profile relaunch retained Crimson and notebook module. Default startup opened a fresh tab; no session-restoration pass claimed.",
+    "private": "HTTPS example.org rendered with Incognito indicator; private window closed normally.",
+    "site_isolation": "Site Per Process in actual internal diagnostics.",
+    "gpu": "Hardware accelerated compositing, ANGLE Metal Apple M4. Sandboxed row present but value not captured; no true-value pass claimed.",
+    "gpc_default_off": "Page, frames including cross-site, dedicated worker and service worker APIs false; navigation/fetch headers absent.",
+    "gpc_live_on": "All tested APIs true and fetch headers1 without reload; historical navigation remains absent.",
+    "gpc_reload_on": "Page and both frame navigation headers1; all APIs true and fetch headers1.",
+    "gpc_private_on": "Same bounded enabled signals observed with Incognito identity.",
+    "cleanup": "Private closed; synthetic profile GPC restored off. Regular user data untouched."
+  },
+  "unverified": [
+    "Space creation: automated input dismissed native panel; prior156.48 physical-input evidence retained but not transferred as156.80 pass.",
+    "No new password/cookie encryption or broad Keychain access-control qualification. No local prompt was observed during these launches.",
+    "Animation lifecycle/performance and complete accessibility/extension/split/session matrix not repeated on156.80.",
+    "Component stderr contains duplicate Objective-C class warnings and parent-exit rendezvous errors; root cause and broader implications unqualified.",
+    "No active pin promotion, old-output deletion or public release."
+  ],
+  "screenshots": "Actual start page and real normal/private websites inspected; local captures excluded from Git."
+}

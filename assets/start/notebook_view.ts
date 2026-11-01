@@ -14,6 +14,7 @@ export class NotebookView {
   constructor(root:HTMLDialogElement,changed:()=>void){
     this.root=root;this.changed=changed;
     this.el('notebook-note').addEventListener('input',()=>{this.draft.note=this.el<HTMLTextAreaElement>('notebook-note').value;this.controls();});
+    this.el('notebook-source').addEventListener('input',()=>{this.draft.source=this.el<HTMLInputElement>('notebook-source').value;this.controls();});
     this.el('notebook-save').addEventListener('click',()=>void this.save(false));
     this.el('notebook-overwrite').addEventListener('click',()=>void this.save(true));
     this.el('notebook-latest').addEventListener('click',()=>{
@@ -57,7 +58,7 @@ export class NotebookView {
   async open(){
     if(this.root.open){this.el('notebook-note').focus();return;}
     this.refresh.invalidate();this.root.showModal();this.ready=false;this.busy=true;this.conflict=null;this.held=null;this.controls();this.changed();
-    try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Save changes explicitly.');}
+    try{this.record=await readNotebook();this.draft=structuredClone(this.record.current.content);this.ready=true;this.render();this.note('Local to this profile. Source links are saved only when you choose Save.');}
     catch(e){this.note(e instanceof Error?e.message:'Could not load notebook.');}
     finally{this.busy=false;this.controls();if(this.ready&&this.root.open&&document.hasFocus()){this.el('notebook-note').focus();}}
     this.lifecycle();this.flushRefresh();
@@ -86,10 +87,17 @@ export class NotebookView {
     this.root.close();this.el(this.el('open-notebook').hidden?'customize':'open-notebook').focus();
   }
   private render(){
-    this.el<HTMLTextAreaElement>('notebook-note').value=this.draft.note;this.renderTasks();
+    this.el<HTMLTextAreaElement>('notebook-note').value=this.draft.note;
+    this.el<HTMLInputElement>('notebook-source').value=this.draft.source;this.renderSource();this.renderTasks();
     const select=this.el<HTMLSelectElement>('notebook-versions');select.replaceChildren();
     this.record.history.forEach((item,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`Version ${item.revision} · ${new Date(item.savedAt).toLocaleString()}`;select.append(o);});
     this.controls();this.renderWidget();
+  }
+  private renderSource(){
+    const link=this.el<HTMLAnchorElement>('notebook-open-source');
+    const source=this.record.current.content.source;
+    link.hidden=!source;link.removeAttribute('href');
+    if(source){link.href=source;link.textContent=`Open saved source · ${new URL(source).origin}`;}
   }
   private renderTasks(){
     const list=this.el('notebook-tasks');list.replaceChildren();
@@ -111,6 +119,7 @@ export class NotebookView {
   private controls(){
     const disabled=this.busy||!this.ready;
     this.el<HTMLTextAreaElement>('notebook-note').disabled=disabled;
+    this.el<HTMLInputElement>('notebook-source').disabled=disabled;
     this.el<HTMLFieldSetElement>('notebook-fields').disabled=disabled;
     this.el<HTMLButtonElement>('notebook-save').disabled=disabled||!this.dirty()||!!this.conflict;
     this.el<HTMLButtonElement>('notebook-clear').disabled=disabled;
@@ -123,7 +132,7 @@ export class NotebookView {
     this.el<HTMLButtonElement>('notebook-latest').disabled=disabled;
     this.el<HTMLButtonElement>('notebook-held').disabled=disabled;
     const other=this.conflict?.current.content;
-    this.el('notebook-saved-preview').textContent=other?other.note+'\n\n'+other.tasks.map(t=>(t.done?'☑ ':'☐ ')+t.text).join('\n'):'';
+    this.el('notebook-saved-preview').textContent=other?other.note+(other.source?'\nSource: '+other.source:'')+'\n\n'+other.tasks.map(t=>(t.done?'☑ ':'☐ ')+t.text).join('\n'):'';
     this.el('notebook-count').textContent=`${this.draft.note.length.toLocaleString()} / 8,192 characters · ${this.draft.tasks.length} / 32 tasks${this.dirty()?' · Unsaved':''}`;
   }
 }

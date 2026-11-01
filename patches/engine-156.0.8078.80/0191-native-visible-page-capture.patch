@@ -1,0 +1,140 @@
+From 9964bad3d31f79e48715273d111e0588160b847a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 17:14:26 +0530
+Subject: [PATCH] Offer explicit keyboard-friendly visible page capture
+
+---
+ chrome/browser/ui/browser_commands.cc                  |  4 ++--
+ chrome/browser/ui/browser_commands.h                   |  4 +++-
+ .../screenshot_captured_bubble_controller.cc           |  4 ++--
+ .../screenshot/screenshot_captured_bubble_controller.h |  2 +-
+ .../browser/ui/views/frame/l_browser_commands_view.cc  | 10 +++++++---
+ 5 files changed, 15 insertions(+), 9 deletions(-)
+
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index 14f5a7598d..1ec2c086e4 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -2391,12 +2391,12 @@ void SharingHub(BrowserWindowInterface* browser) {
+   controller->ShowBubble(share::ShareAttempt(web_contents));
+ }
+ 
+-void ScreenshotCapture(BrowserWindowInterface* browser) {
++void ScreenshotCapture(BrowserWindowInterface* browser, bool visible_page_only) {
+   WebContents* web_contents =
+       browser->GetTabStripModel()->GetActiveWebContents();
+   sharing_hub::ScreenshotCapturedBubbleController* controller =
+       sharing_hub::ScreenshotCapturedBubbleController::Get(web_contents);
+-  controller->Capture(browser);
++  controller->Capture(browser, visible_page_only);
+ }
+ 
+ void ShowTtcMenuItem(BrowserWindowInterface* browser) {
+diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
+index d0afaefd21..2271cb90fb 100644
+--- a/chrome/browser/ui/browser_commands.h
++++ b/chrome/browser/ui/browser_commands.h
+@@ -274,7 +274,9 @@ void SendTabToSelf(BrowserWindowInterface* browser);
+ bool CanGenerateQrCode(BrowserWindowInterface* browser);
+ void GenerateQRCode(BrowserWindowInterface* browser);
+ void SharingHub(BrowserWindowInterface* browser);
+-void ScreenshotCapture(BrowserWindowInterface* browser);
++// Explicit visible-page mode reuses the native capture/preview/save pipeline.
++void ScreenshotCapture(BrowserWindowInterface* browser,
++                       bool visible_page_only = false);
+ void ShowTtcMenuItem(BrowserWindowInterface* browser);
+ void SavePage(BrowserWindowInterface* browser);
+ bool CanSavePage(const BrowserWindowInterface* browser);
+diff --git a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
+index aa5b737f41..c138a2ae9d 100644
+--- a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
++++ b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.cc
+@@ -52,7 +52,7 @@ void ScreenshotCapturedBubbleController::OnBubbleClosed() {
+ }
+ 
+ void ScreenshotCapturedBubbleController::Capture(
+-    BrowserWindowInterface* browser) {
++    BrowserWindowInterface* browser, bool visible_page_only) {
+   content::WebContents* web_contents =
+       browser->GetTabStripModel()->GetActiveWebContents();
+   screenshot_flow_ =
+@@ -72,7 +72,7 @@ void ScreenshotCapturedBubbleController::Capture(
+           },
+           web_contents->GetWeakPtr());
+ 
+-  if (ui::AXPlatform::GetInstance().IsScreenReaderActive()) {
++  if (visible_page_only || ui::AXPlatform::GetInstance().IsScreenReaderActive()) {
+     screenshot_flow_->StartFullscreenCapture(std::move(callback));
+   } else {
+     screenshot_flow_->Start(std::move(callback));
+diff --git a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h
+index a038621647..1612cc3134 100644
+--- a/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h
++++ b/chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h
+@@ -39,7 +39,7 @@ class ScreenshotCapturedBubbleController
+   void HideBubble();
+ 
+   // Start the capture flow.
+-  void Capture(BrowserWindowInterface* browser);
++  void Capture(BrowserWindowInterface* browser, bool visible_page_only = false);
+ 
+   // Handler for when the bubble is dismissed.
+   void OnBubbleClosed();
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 5f174e3a0b..fdc9c5ee37 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -66,6 +66,7 @@ struct Command {
+   const char16_t* text;
+   int id;
+   bool regular_only = false;
++  bool capture_visible_page = false;
+ };
+ constexpr auto kCommands = std::to_array<Command>({
+     {u"Address and search", IDC_FOCUS_LOCATION},
+@@ -82,6 +83,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Find in page", IDC_FIND},
+     {u"Print or save as PDF", IDC_PRINT},
+     {u"Capture page region (copies image)", IDC_SHARING_HUB_SCREENSHOT, true},
++    {u"Capture visible page (copies image)", IDC_SHARING_HUB_SCREENSHOT, true, true},
+     {u"Zoom in", IDC_ZOOM_PLUS},
+     {u"Zoom out", IDC_ZOOM_MINUS},
+     {u"Reset page zoom", IDC_ZOOM_NORMAL},
+@@ -122,6 +124,7 @@ struct Result {
+   std::string space{};
+   std::optional<l_browser::ReviewedSiteTarget> site_review{};
+   std::string chain{};
++  bool capture_visible_page = false;
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -378,6 +381,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+           shortcut = u"    " + accelerator.GetShortcutText();
+         results_.push_back({u"Action · " + std::u16string(command.text) + shortcut,
+             {}, {}, command.id, chrome::IsCommandEnabled(browser_->browser(), command.id)});
++        results_.back().capture_visible_page = command.capture_visible_page;
+       }
+       for (const auto& extra :
+            std::to_array<Command>({{u"Customize appearance and layout", -1},
+@@ -628,15 +632,15 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         // selection only after that lifecycle completes, not with a timer.
+         after_close_ = base::BindOnce(
+             [](base::WeakPtr<BrowserWindowInterface> owner,
+-               base::WeakPtr<content::WebContents> page) {
++               base::WeakPtr<content::WebContents> page, bool visible_page_only) {
+               if (!owner || owner->IsDeleteScheduled() || !page ||
+                   !owner->GetWindow()->IsActive() ||
+                   owner->GetTabStripModel()->GetActiveWebContents() != page.get() ||
+                   page->GetVisibility() != content::Visibility::VISIBLE ||
+                   !chrome::IsCommandEnabled(owner.get(), IDC_SHARING_HUB_SCREENSHOT)) return;
+               page->Focus();
+-              chrome::ExecuteCommand(owner.get(), IDC_SHARING_HUB_SCREENSHOT);
+-            }, browser_->browser()->GetWeakPtr(), page->GetWeakPtr());
++              chrome::ScreenshotCapture(owner.get(), visible_page_only);
++            }, browser_->browser()->GetWeakPtr(), page->GetWeakPtr(), result.capture_visible_page);
+         executed_ = true;
+         GetWidget()->Close();
+         return;
+-- 
+2.54.0 (Apple Git-157)
+

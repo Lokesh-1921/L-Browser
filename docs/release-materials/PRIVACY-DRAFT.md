@@ -54,3 +54,19 @@ and Resume affect new requests immediately; Cancel does not undo those actions.
 A valid saved-rule change, restart or component reload clears them. Rejected
 invalid policies may retain prior session rules; the UI reports unavailable. No
 pause state or domain lists belong in appearance exports, telemetry or source Git.
+
+Candidate156 permission observations (27October): Chromium can apply restrictive
+regular-profile permission rules in private windows. In an owned local fixture,
+a private-only location denial did not change the normal Ask rule; after the
+tested private window closed, a fresh private window prompted again. Resetting a
+normal Block to Ask required another explicit request and native origin-labelled
+prompt. No location was granted/read during these tests; the original normalBlock
+was restored. This does not qualify every permission, OS/TCC state, previously
+granted-access revocation or all private-window lifetimes.
+
+Custom-rule count snapshots read only our component's existing per-tab aggregate.
+They exclude allow actions, remain memory-only and do not export request URLs or
+history through this UI. Explicit Refresh updates the displayed snapshot. A new
+page/restart begins a new count; changing rules need not clear earlier blocks.
+These numbers are custom-rule actions, not an ad/tracker taxonomy or protection
+rating. Wider network/extension auditing remains required.

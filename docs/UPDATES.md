@@ -26,7 +26,140 @@ verification failed or the pinned tag does not match. A matching immutable tag
 alone is not a freshness pass. The small release sample is not a vulnerability
 applicability assessment or proof of security. The command never changes the lock.
 
-### Latest review —27 October 2026
+### Candidate-scoped recovery records
+
+The manual source/build tooling now stores new transitions in
+`.project-l-engine-update-VERSION.json` under the local work directory. The
+legacy `.project-l-engine-update.json` stays byte-for-byte unchanged. A matching
+legacy record is read as a fallback; a later guarded write creates the separate
+version record. Inspect alone never migrates or writes. Both engine_update.py and
+engine_port.py share this reader. This is not an application auto-updater.
+
+State schema remains1. Version, commit, branch, output and prior recovery identity
+are validated. The same version cannot be reused with another commit or prior
+checkpoint. Conflicting, corrupt, unknown-schema, oversized, symlink and nonregular
+records refuse safely. A valid legacy record for a different candidate remains
+untouched; an invalid legacy record is never silently ignored. Writes are owner-only,
+atomic, fsynced, and clean up temporary files after failure. The existing shared
+operation lock still serializes all candidates in the one source checkout.
+
+Real read-only updater/port inspect passed against156.48, with unchanged legacy
+marker and compiled product record and no new state file. Temporary-workspace tests
+cover coexistence, first-write migration, identity conflicts and interrupted writes.
+No candidate was switched or source/dependency sync started by this change.
+
+Explicit reviewed candidates live under `config/engine-candidates/VERSION.json`.
+Both tools accept `--candidate-version`; omitting it retains156.48. The selector
+checks exact version/filename/commit/platform/schema and does not download or
+promote anything. An unknown or unreviewed version refuses rather than guessing.
+
+A new transition can be prepared from a captured, compiled port:
+
+```sh
+python3 scripts/engine_port.py prepare-update --candidate-version 156.0.8078.80 --from-candidate-version 156.0.8078.48
+python3 scripts/engine_update.py inspect --candidate-version 156.0.8078.80
+```
+
+Preparation validates the existing baseline association, ordered patches, exact
+source branch, compiled record/executable, SDK, free space and idle output. It
+creates only the target's recovery record. It does not switch source or fetch.
+Repeating matching preparation is a byte-preserving no-op; conflicts refuse.
+Before checkout, sync rechecks predecessor record/series/executable hashes, source
+branch and exact fetched tag. Keep all existing baseline associations and artifacts.
+
+After reviewing current storage/network/build budgets, the guarded acquisition
+step is:
+
+```sh
+python3 scripts/engine_update.py fetch --candidate-version 156.0.8078.80 --allow-downloads
+```
+
+It uses the shared operation lock, requires prepared recovery, checks the active
+pin/predecessor/disk/SDK and fetches only the exact tag from official Chromium.
+It does not check out source or run dependency sync. An existing matching tag
+avoids another download; a different tag is never force-replaced. Network failure
+or commit mismatch preserves recovery/source for inspection. Further guarded sync
+and clean-baseline build remain separate steps and require `--allow-downloads`.
+A product port still requires a newly built and observed clean baseline.
+
+Do not overwrite legacy state or change the default candidate to evade a refusal.
+Current preserved156.48 launch remains:
+`python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`
+only if that test app is absent.
+
+### 156.80 clean baseline —31 October
+
+[Build and bounded runtime evidence](../reports/verified/2026-10-31-engine-156-80-baseline.json)
+records the successful unmodified arm64 build and owned-profile launch. Actual
+HTTPS/secure site info, version/profile, tab restore, private browsing and GPU/site
+isolation diagnostics passed in the recorded scope. The macOS sandbox route is
+unavailable and the revision field is zero-filled; neither is treated as positive
+provenance. Git/source/build hashes establish the exact revision separately.
+
+The new port's baseline association is captured under
+`patches/engine-156.0.8078.80/baseline.json`. Preserve a complete clean output
+checkpoint before applying patches. Broader runtime/security/release gates remain
+open; this is permission to proceed with the native port, not a release claim.
+Old output cleanup is authorized only after the new branded L Browser works,
+while preserving profiles, credentials, source, patches and required evidence.
+
+### 156.80 staging —31 October
+
+[Actual acquisition/sync/patch assessment](../reports/verified/2026-10-31-engine-156-80-staging.json)
+records successful guarded exact-tag acquisition and dependency sync in the existing
+checkout. The preserved156.48 port branch and compiled-record/series/executable
+hashes still match the preparation checkpoint. No recovery marker was overwritten.
+An isolated index accepted all177 captured patches without changing working source;
+this is applicability assessment, not a port build or runtime pass.
+
+The clean baseline completed and passed the bounded gate above. All177 downstream
+commits now apply to the reviewed156.80 revision and are captured in
+`patches/engine-156.0.8078.80/series.json`. Exact isolated-index replay matches
+product tree `f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91`; source SHA256 checks pass.
+The branded product build is running with two jobs in the existing output tree;
+check STATUS and its log before starting anything. Product runtime remains pending.
+The complete clean baseline output is separately preserved. Default156.48 and
+active155 pins remain unchanged; no release or automatic update is claimed.
+
+### Latest review —31 October 2026
+
+[Public advisory/tag/SDK assessment](../reports/verified/2026-10-31-engine-security-review.json)
+confirms the29October desktop announcement for156.0.8078.79/.80, including21 fixes
+and a critical MediaStream issue (CVE-2026-76024). Applicability/backport clearance
+for retained155 and candidate156.48 is unresolved and blocks release. The official
+156.80 tag resolves to fb096c0011f9d50f0a264a9376420cdea9c421e3; its SDK metadata
+still specifies26.5/25F70. Installed27.2 requires fresh real build evidence for the
+new revision, not an assumed certification. The metadata's deployment target13.0
+is not minimum-runtime qualification. Current Macarm64 metadata shows156.80 serving;
+157 remains a small early rollout and is not automatically selected.
+
+Recommend156.80 as the next stable maintenance candidate for review. This does not
+promote a lock or prove individual fixes. GPC177 and cross-site checks are now
+checkpointed. The existing update script's singleton state deliberately refuses
+another candidate; preserve156.48 state/provenance while extending that guarded
+workflow before another sync. Do not overwrite its recovery marker to bypass it.
+149GiB free and12GiB per observed candidate/preserved-clean output were measured;
+new transfer/output size is not yet bounded. Recheck resources and explain budget
+before any substantial download. No new source fetch/sync/build/deletion occurred.
+
+### Previous review —30 October 2026
+
+[Official metadata and tag evidence](../reports/verified/2026-10-30-upstream-security-refresh.json)
+records a checker timeout (exit1), followed by a successful bounded HTTPS fallback
+against the same official endpoints. The active Mac arm64 sample includes
+156.0.8078.80 at fraction1 and157.0.8103.26 at fraction0.005, alongside other156
+variants. Neither retained155.0.8059.85 nor candidate156.0.8078.48 appears in this
+active sample. The immutable156.48 tag still matches its recorded base; that is
+not a security-freshness pass. Advisory applicability remains unresolved and blocks
+public release. No new version is automatically selected from rollout fractions.
+
+The SDK27.2-triggered GPC rebuild remains in progress in the existing output. Do
+not interrupt it, sync dependencies under it or start a second build. After bounded
+GPC qualification, review current official advisories and stable serving metadata,
+then choose and execute the next engine-update drill. No pin promotion, additional
+source download, signing or publication occurred in this review.
+
+### Previous review —27 October 2026
 
 [Fresh official metadata/tag check](../reports/verified/2026-10-27-upstream-security-refresh.json)
 returned review-required(exit2) for retained155.0.8059.85; its immutable tag matches.

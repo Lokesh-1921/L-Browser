@@ -1,0 +1,45 @@
+From acabcc10e1f065752230f50f371074fcf2086ae2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:43:42 +0530
+Subject: [PATCH] Route preview controls Escape through guarded browser close
+
+---
+ chrome/browser/ui/views/frame/l_browser_peek.cc | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index 0343ded896..cd077d39d6 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -163,6 +163,18 @@ class PeekController : public ui::AcceleratorTarget,
+     delegate_->set_close_on_deactivate(false);
+     delegate_->SetTitle(u"Quick Peek");
+     delegate_->SetShowCloseButton(false);
++    // The controls have no standard Cancel button. Route their Escape through
++    // the same guarded browser close as page-focused Escape, rather than
++    // consuming it by only dismissing this utility bubble.
++    delegate_->set_esc_should_cancel_dialog_override(true);
++    delegate_->SetCancelCallbackWithClose(base::BindRepeating(
++        [](base::WeakPtr<PeekController> self) {
++          if (self && self->CanDismissWithEscape()) {
++            base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++                FROM_HERE, base::BindOnce(&PeekController::Dismiss, self));
++          }
++          return false;
++        }, weak_factory_.GetWeakPtr()));
+     delegate_->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     auto* body = delegate_->SetContentsView(std::make_unique<views::View>());
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+@@ -265,7 +277,8 @@ void OpenLBrowserPeek(BrowserWindowInterface* owner,
+           [](base::WeakPtr<BrowserWindowInterface> popup,
+              base::WeakPtr<BrowserWindowInterface> owner) {
+             auto* view =
+-                popup ? BrowserView::GetBrowserViewForBrowser(popup.get())
++                popup && !popup->IsDeleteScheduled()
++                    ? BrowserView::GetBrowserViewForBrowser(popup.get())
+                       : nullptr;
+             if (view && view->GetWidget() && !view->GetWidget()->IsClosed() &&
+                 view->GetFocusManager() &&
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,43 @@
+From aa555c026c3bb4eaf72c948392387edc03dc02ec Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 18:43:36 +0530
+Subject: [PATCH] Include concrete color recipes and keep Still heartbeat free
+ of redraws
+
+---
+ .../resources/new_tab_page_third_party/flow_scene.ts        | 6 +++++-
+ chrome/browser/themes/l_browser_theme_supplier.cc           | 1 +
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts b/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
+index c5d754c851..4899166e4c 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/flow_scene.ts
+@@ -45,7 +45,11 @@ export class FlowScene {
+     if(!visible) {return;}
+     this.tick();this.draw(0);
+     if(animated) {this.frame=requestAnimationFrame(t=>this.animate(t));}
+-    else {this.heartbeat=window.setTimeout(()=>this.refresh(),1000);}
++    else {this.heartbeat=window.setTimeout(()=>this.tickStill(),1000);}
++  }
++  private tickStill() {
++    if(document.visibilityState!=='visible'||!document.hasFocus()) {this.refresh();return;}
++    this.tick();this.heartbeat=window.setTimeout(()=>this.tickStill(),1000);
+   }
+   private animate(time:number) {
+     if(document.visibilityState!=='visible'||!document.hasFocus()) {this.refresh();return;}
+diff --git a/chrome/browser/themes/l_browser_theme_supplier.cc b/chrome/browser/themes/l_browser_theme_supplier.cc
+index 07bd476abc..17e77734c7 100644
+--- a/chrome/browser/themes/l_browser_theme_supplier.cc
++++ b/chrome/browser/themes/l_browser_theme_supplier.cc
+@@ -6,6 +6,7 @@
+ #include "ui/color/color_id.h"
+ #include "ui/color/color_mixer.h"
+ #include "ui/color/color_provider.h"
++#include "ui/color/color_recipe.h"
+ #include "ui/gfx/color_utils.h"
+ namespace {
+ class CrimsonTheme final : public ui::ColorProviderKey::ThemeInitializerSupplier {
+-- 
+2.54.0 (Apple Git-157)
+

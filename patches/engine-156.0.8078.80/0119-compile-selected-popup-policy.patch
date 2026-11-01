@@ -1,0 +1,38 @@
+From e6958ff9547afbe9fca2714a9a523151aa962587 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 22:02:16 +0530
+Subject: [PATCH] Compile only the selected omnibox presentation policy per
+ platform
+
+---
+ chrome/browser/ui/views/location_bar/location_bar_view.cc | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 6701c31ca9..6debae7074 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -196,9 +196,9 @@ bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
+   // L Browser uses Chromium's native Views omnibox on macOS. The WebUI
+   // presentation has an unqualified cold-navigation popup-state failure.
+   // Keep the existing controller, providers and state validation unchanged.
+-  if (BUILDFLAG(IS_MAC)) {
+-    return false;
+-  }
++#if BUILDFLAG(IS_MAC)
++  return false;
++#else
+   if (is_popup_mode) {
+     return false;
+   }
+@@ -207,6 +207,7 @@ bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
+   }
+   return !web_app::AppBrowserController::IsWebApp(browser) &&
+          browser->GetType() != BrowserWindowInterface::Type::TYPE_DEVTOOLS;
++#endif
+ }
+ }  // namespace
+ 
+-- 
+2.54.0 (Apple Git-157)
+

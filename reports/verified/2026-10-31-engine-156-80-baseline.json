@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-31",
+  "kind": "unmodified_native_macos_arm64_candidate_baseline",
+  "baseline_basic_gate_accepted": true,
+  "build": {
+    "chromium_version": "156.0.8078.80",
+    "chromium_commit": "fb096c0011f9d50f0a264a9376420cdea9c421e3",
+    "depot_tools_commit": "adc980f99321774eacdec2efe93308d7b23a6c12",
+    "executable_sha256": "1bfb9baaf57aa46f54e6be4bb7beb185978efd9050c8974cfa783c898ae8cb80",
+    "deps_sha256": "c4d60cae7b46d4ae476e3409226d89bf72c1fd61e1d97d64027ebae4356f23ae",
+    "dependency_revisions_sha256": "f50cb35a4c4b2ee26b718f85ad4b3a947a71fa82e9b06158aeb80fd0929705bc",
+    "jobs": 2,
+    "gn_args": "# Native arm64, optimized component development build; not a distributable app.\ntarget_os = \"mac\"\ntarget_cpu = \"arm64\"\nis_debug = false\nis_component_build = true\nuse_remoteexec = false\nsymbol_level = 1\n",
+    "architecture": "arm64",
+    "component_build": true,
+    "started_utc": "2026-10-31T07:00:08.910773+00:00",
+    "finished_utc": "2026-10-31T13:47:24.692542+00:00"
+  },
+  "build_result": {
+    "succeeded": true,
+    "reported_elapsed": "6h47m05.04s",
+    "completed_actions": 56893,
+    "host": "Apple Silicon, macOS27.2, SDK27.2",
+    "source_clean": true,
+    "product_patches_applied": false
+  },
+  "observed": [
+    "Owned engine-baseline156.80 process rendered HTTPS example.com; site-info reported Connection is secure.",
+    "chrome://version reported156.0.8078.80 Developer Build arm64, exact expected executable and isolated baseline profile.",
+    "Cmd+T, close and Cmd+Shift+T restored actual process-internals tab.",
+    "GPU diagnostics reported Sandboxed true, hardware accelerated compositing and ANGLE Metal Apple M4. Process internals reported Site Per Process. Diagnostic observations are not a full sandbox audit.",
+    "Private window rendered HTTPS example.org with Incognito identity; closed normally back to the original normal window.",
+    "Actual screenshot of rendered private page inspected. Owned baseline quit normally and process exit confirmed."
+  ],
+  "limitations": [
+    "chrome://sandbox is unavailable on macOS (ERR_INVALID_URL); this route was not counted as a security pass.",
+    "Runtime revision field is zero-filled; exact Git/source/dependency/build hashes establish provenance separately.",
+    "Initial UI binding while dyld initialized opened an extra default-profile instance. Requested normal quit; both had Keychain waits. User completed local authorization, extra instance exited, and all qualification observations used the confirmed owned baseline process/profile. No personal browsing data inspected.",
+    "No new storage-isolation, crash/restart, full accessibility/extension/media/permission compatibility matrix performed in this bounded baseline check.",
+    "Duplicate Objective-C component-class warnings remain; no full security audit or public-release qualification claimed.",
+    "No product port yet and no old-output deletion."
+  ],
+  "raw_evidence": "Ignored local baseline screenshots and logs outside Git; no profiles or compiled outputs committed."
+}

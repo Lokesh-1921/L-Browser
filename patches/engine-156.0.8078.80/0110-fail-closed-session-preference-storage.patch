@@ -1,0 +1,378 @@
+From a3979aa9f6432748fc8d5416aab59dadef0a643a Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 00:31:35 +0530
+Subject: [PATCH] Preserve unavailable or malformed snapshot preferences
+ without overwriting data
+
+---
+ chrome/browser/ui/BUILD.gn                    |   1 +
+ .../ui/views/frame/l_browser_sessions_view.cc |  16 +-
+ project_l/BUILD.gn                            |  24 +++
+ project_l/session_snapshot_store.cc           |  51 ++++++
+ project_l/session_snapshot_store.h            |  20 +++
+ project_l/session_snapshot_store_unittest.cc  | 164 ++++++++++++++++++
+ 6 files changed, 267 insertions(+), 9 deletions(-)
+ create mode 100644 project_l/session_snapshot_store.cc
+ create mode 100644 project_l/session_snapshot_store.h
+ create mode 100644 project_l/session_snapshot_store_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 036a32f2b4..cd66e7066f 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1823,6 +1823,7 @@ static_library("ui") {
+     "//net",
+     "//project_l:clean_link",
+     "//project_l:identity",
++    "//project_l:session_snapshot_store",
+     "//project_l:session_snapshots",
+     "//project_l:tab_duplicates",
+     "//services/device/public/cpp:device_features",
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 1a63d10bd0..cf944708d0 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -30,6 +30,7 @@
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/preference_names.h"
+ #include "project_l/session_snapshot_review.h"
++#include "project_l/session_snapshot_store.h"
+ #include "project_l/session_snapshots.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -366,8 +367,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     }
+   }
+   void Refresh() {
+-    library_ = l_browser::ReadSnapshotLibrary(
+-        prefs_->GetDict(l_browser::prefs::kSessionSnapshots));
++    library_ = l_browser::ReadSnapshotPreference(*prefs_);
+     selected_id_.clear();
+     deleted_id_.clear();
+     Populate(chooser_,
+@@ -389,7 +389,8 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     }
+     if (!library_) {
+       Note(
+-          u"Snapshot data is unavailable or a newer version. It was retained "
++          u"Snapshot storage is unavailable, read-only or a newer version. "
++          u"Data was retained "
+           u"without changes.");
+     }
+   }
+@@ -449,8 +450,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+       ReviewCurrent();
+       return;
+     }
+-    auto data = l_browser::ReadSnapshotLibrary(
+-        prefs_->GetDict(l_browser::prefs::kSessionSnapshots));
++    auto data = l_browser::ReadSnapshotPreference(*prefs_);
+     if (!data || !library_) {
+       Note(u"Stored snapshot data needs review. No changes were made.");
+       return;
+@@ -536,15 +536,13 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+       }
+       changed = l_browser::RecoverSessionSnapshot(*data, data->revision, id);
+     }
+-    auto encoded =
+-        changed ? l_browser::WriteSnapshotLibrary(*changed) : std::nullopt;
+-    if (!encoded) {
++    if (!changed || !l_browser::WriteSnapshotPreference(
++                        *prefs_, data->revision, *changed)) {
+       Note(
+           u"The snapshot could not be changed. Check its limits, name and "
+           u"selection. Existing data was retained.");
+       return;
+     }
+-    prefs_->SetDict(l_browser::prefs::kSessionSnapshots, std::move(*encoded));
+     prefs_->CommitPendingWrite();
+     Refresh();
+     ReviewCurrent();
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index b88f5ab4ac..e02a5f7966 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -74,3 +74,27 @@ executable("session_snapshots_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("session_snapshot_store") {
++  sources = [
++    "session_snapshot_store.cc",
++    "session_snapshot_store.h",
++  ]
++  public_deps = [
++    ":session_snapshots",
++    "//components/prefs",
++  ]
++  deps = [ ":identity" ]
++}
++
++executable("session_snapshot_store_tests") {
++  testonly = true
++  sources = [ "session_snapshot_store_unittest.cc" ]
++  deps = [
++    ":identity",
++    ":session_snapshot_store",
++    "//components/prefs:test_support",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/session_snapshot_store.cc b/project_l/session_snapshot_store.cc
+new file mode 100644
+index 0000000000..49319c2fdd
+--- /dev/null
++++ b/project_l/session_snapshot_store.cc
+@@ -0,0 +1,51 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshot_store.h"
++
++#include <limits>
++
++#include "components/prefs/pref_service.h"
++#include "project_l/preference_names.h"
++namespace l_browser {
++std::optional<SnapshotLibrary> ReadSnapshotPreference(
++    const PrefService& prefs) {
++  const auto state = prefs.GetInitializationStatus();
++  if ((state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++       state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) ||
++      prefs.ReadOnly()) {
++    return std::nullopt;
++  }
++  const auto* pref = prefs.FindPreference(prefs::kSessionSnapshots);
++  if (!pref || pref->GetType() != base::Value::Type::DICT ||
++      !pref->IsUserModifiable() ||
++      (!pref->IsDefaultValue() && !pref->IsUserControlled())) {
++    return std::nullopt;
++  }
++  const auto* value = pref->GetValue();
++  // PrefService ignores a stored wrong type and returns the registered default.
++  // Check that fallback before a typed read. GetUserPrefValue on a wrong type
++  // would itself issue a diagnostic dump; it is not a corruption probe.
++  if (!value || !value->is_dict() ||
++      (pref->HasUserSetting() &&
++       value == prefs.GetDefaultPrefValue(prefs::kSessionSnapshots))) {
++    return std::nullopt;
++  }
++  return ReadSnapshotLibrary(value->GetDict());
++}
++bool WriteSnapshotPreference(PrefService& prefs,
++                             int expected_revision,
++                             const SnapshotLibrary& next) {
++  const auto current = ReadSnapshotPreference(prefs);
++  if (!current || expected_revision < 0 ||
++      expected_revision == std::numeric_limits<int>::max() ||
++      current->revision != expected_revision ||
++      next.revision != expected_revision + 1) {
++    return false;
++  }
++  auto value = WriteSnapshotLibrary(next);
++  if (!value) {
++    return false;
++  }
++  prefs.SetDict(prefs::kSessionSnapshots, std::move(*value));
++  return true;
++}
++}  // namespace l_browser
+diff --git a/project_l/session_snapshot_store.h b/project_l/session_snapshot_store.h
+new file mode 100644
+index 0000000000..eaf6be3ca9
+--- /dev/null
++++ b/project_l/session_snapshot_store.h
+@@ -0,0 +1,20 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SESSION_SNAPSHOT_STORE_H_
++#define PROJECT_L_SESSION_SNAPSHOT_STORE_H_
++#include <optional>
++
++#include "project_l/session_snapshots.h"
++class PrefService;
++namespace l_browser {
++// Admit only initialized, writable, user-controlled/default local preferences.
++// A stored wrong type must not be mistaken for a new empty library. Read
++// failure never repairs, clears or replaces existing data. Profile admission is
++// the caller's responsibility; private/guest callers must not use this adapter.
++std::optional<SnapshotLibrary> ReadSnapshotPreference(const PrefService& prefs);
++// Revalidate at the write boundary, refuse stale/nonsequential revisions and
++// malformed documents. Caller schedules the normal PrefService disk write.
++bool WriteSnapshotPreference(PrefService& prefs,
++                             int expected_revision,
++                             const SnapshotLibrary& next);
++}  // namespace l_browser
++#endif  // PROJECT_L_SESSION_SNAPSHOT_STORE_H_
+diff --git a/project_l/session_snapshot_store_unittest.cc b/project_l/session_snapshot_store_unittest.cc
+new file mode 100644
+index 0000000000..c63de82960
+--- /dev/null
++++ b/project_l/session_snapshot_store_unittest.cc
+@@ -0,0 +1,164 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshot_store.h"
++
++#include <limits>
++
++#include "base/uuid.h"
++#include "components/prefs/pref_registry_simple.h"
++#include "components/prefs/pref_service_factory.h"
++#include "components/prefs/testing_pref_service.h"
++#include "project_l/preference_names.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++SnapshotLibrary Next(int revision = 1) {
++  return {revision,
++          {{base::Uuid::GenerateRandomV4().AsLowercaseString(),
++            u"Synthetic",
++            {{GURL("https://example.test/a?x=1#fragment"), true}}}},
++          {}};
++}
++class SnapshotStore : public testing::Test {
++ protected:
++  SnapshotStore() {
++    prefs.registry()->RegisterDictionaryPref(prefs::kSessionSnapshots);
++  }
++  void RefusesAndPreserves(const base::Value& raw) {
++    prefs.SetUserPref(prefs::kSessionSnapshots, raw.Clone());
++    EXPECT_TRUE(
++        prefs.FindPreference(prefs::kSessionSnapshots)->HasUserSetting());
++    EXPECT_FALSE(ReadSnapshotPreference(prefs));
++    EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++    const auto* kept = prefs.GetUserPref(prefs::kSessionSnapshots);
++    ASSERT_TRUE(kept);
++    EXPECT_EQ(*kept, raw);
++  }
++  TestingPrefServiceSimple prefs;
++};
++}  // namespace
++TEST_F(SnapshotStore, NewDefaultAndExplicitEmptyDictionaryAreWritable) {
++  EXPECT_EQ(ReadSnapshotPreference(prefs)->revision, 0);
++  prefs.SetUserPref(prefs::kSessionSnapshots, base::DictValue());
++  EXPECT_EQ(ReadSnapshotPreference(prefs)->revision, 0);
++  EXPECT_TRUE(WriteSnapshotPreference(prefs, 0, Next()));
++  auto read = ReadSnapshotPreference(prefs);
++  ASSERT_TRUE(read);
++  ASSERT_EQ(read->saved.size(), 1u);
++  EXPECT_EQ(read->revision, 1);
++  EXPECT_TRUE(read->saved[0].tabs[0].pinned);
++  EXPECT_EQ(read->saved[0].tabs[0].url.spec(),
++            "https://example.test/a?x=1#fragment");
++}
++TEST_F(SnapshotStore, WrongStoredTypesNeverBecomeAnEmptyLibrary) {
++  RefusesAndPreserves(base::Value());
++  RefusesAndPreserves(base::Value(true));
++  RefusesAndPreserves(base::Value(7));
++  RefusesAndPreserves(base::Value(2.5));
++  RefusesAndPreserves(base::Value("damaged"));
++  RefusesAndPreserves(base::Value(base::ListValue()));
++}
++TEST_F(SnapshotStore, FutureMalformedAndUnexpectedFieldsRemainUntouched) {
++  auto doc = *WriteSnapshotLibrary(Next());
++  doc.Set("version", 2);
++  RefusesAndPreserves(base::Value(doc.Clone()));
++  doc.Set("version", 1);
++  doc.Set("revision", "wrong");
++  RefusesAndPreserves(base::Value(doc.Clone()));
++  doc.Set("revision", 1);
++  doc.Set("unexpected", "retained");
++  RefusesAndPreserves(base::Value(std::move(doc)));
++}
++TEST_F(SnapshotStore, StaleAndNonSequentialWritesCannotReplaceNewerData) {
++  ASSERT_TRUE(WriteSnapshotPreference(prefs, 0, Next()));
++  const auto kept = prefs.GetUserPref(prefs::kSessionSnapshots)->Clone();
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 1, Next(1)));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 1, Next(3)));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, -1, Next()));
++  EXPECT_FALSE(
++      WriteSnapshotPreference(prefs, std::numeric_limits<int>::max(), Next()));
++  auto invalid = Next(2);
++  invalid.saved[0].tabs[0].url = GURL("file:///private/local");
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 1, invalid));
++  EXPECT_EQ(*prefs.GetUserPref(prefs::kSessionSnapshots), kept);
++  EXPECT_TRUE(WriteSnapshotPreference(prefs, 1, Next(2)));
++}
++TEST_F(SnapshotStore, PolicyAndExtensionOverridesAreNotLocalLibraries) {
++  ASSERT_TRUE(WriteSnapshotPreference(prefs, 0, Next()));
++  const auto kept = prefs.GetUserPref(prefs::kSessionSnapshots)->Clone();
++  prefs.SetManagedPref(prefs::kSessionSnapshots, base::DictValue());
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++  prefs.RemoveManagedPref(prefs::kSessionSnapshots);
++  prefs.SetExtensionPref(prefs::kSessionSnapshots, base::DictValue());
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++  EXPECT_EQ(*prefs.GetUserPref(prefs::kSessionSnapshots), kept);
++  prefs.RemoveExtensionPref(prefs::kSessionSnapshots);
++  EXPECT_TRUE(ReadSnapshotPreference(prefs));
++}
++TEST_F(SnapshotStore, ReadOnlyStoreRefusesWithoutMutation) {
++  ASSERT_TRUE(WriteSnapshotPreference(prefs, 0, Next()));
++  const auto kept = prefs.GetUserPref(prefs::kSessionSnapshots)->Clone();
++  prefs.user_prefs_store()->set_read_only(true);
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 1, Next(2)));
++  EXPECT_EQ(*prefs.GetUserPref(prefs::kSessionSnapshots), kept);
++}
++TEST(SnapshotStoreAdmission, MissingAndWrongRegistrationRefuse) {
++  TestingPrefServiceSimple prefs;
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  prefs.registry()->RegisterStringPref(prefs::kSessionSnapshots, "");
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++}
++TEST_F(SnapshotStore, RecommendedDataIsNotUserData) {
++  prefs.SetRecommendedPref(prefs::kSessionSnapshots, base::DictValue());
++  EXPECT_FALSE(ReadSnapshotPreference(prefs));
++  EXPECT_FALSE(WriteSnapshotPreference(prefs, 0, Next()));
++  EXPECT_FALSE(prefs.GetUserPref(prefs::kSessionSnapshots));
++}
++TEST(SnapshotStoreAdmission, ReadErrorRetainsExistingRawData) {
++  auto store = base::MakeRefCounted<TestingPrefStore>();
++  const auto document = *WriteSnapshotLibrary(Next());
++  store->SetValue(prefs::kSessionSnapshots, base::Value(document.Clone()), 0);
++  store->set_read_error(PersistentPrefStore::PREF_READ_ERROR_JSON_PARSE);
++  auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++  registry->RegisterDictionaryPref(prefs::kSessionSnapshots);
++  PrefServiceFactory factory;
++  factory.set_user_prefs(store);
++  auto service = factory.Create(registry);
++  EXPECT_FALSE(ReadSnapshotPreference(*service));
++  EXPECT_FALSE(WriteSnapshotPreference(*service, 1, Next(2)));
++  const base::Value* retained = nullptr;
++  ASSERT_TRUE(store->GetValue(prefs::kSessionSnapshots, &retained));
++  EXPECT_EQ(retained->GetDict(), document);
++}
++TEST(SnapshotStoreAdmission, NewFileIsValidAfterInitialization) {
++  auto store = base::MakeRefCounted<TestingPrefStore>();
++  store->set_read_error(PersistentPrefStore::PREF_READ_ERROR_NO_FILE);
++  auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++  registry->RegisterDictionaryPref(prefs::kSessionSnapshots);
++  PrefServiceFactory factory;
++  factory.set_user_prefs(store);
++  auto service = factory.Create(registry);
++  EXPECT_TRUE(ReadSnapshotPreference(*service));
++  EXPECT_TRUE(WriteSnapshotPreference(*service, 0, Next()));
++}
++TEST(SnapshotStoreAdmission, AsyncPendingReadRefusesUntilComplete) {
++  auto store = base::MakeRefCounted<TestingPrefStore>();
++  store->SetBlockAsyncRead(true);
++  auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++  registry->RegisterDictionaryPref(prefs::kSessionSnapshots);
++  PrefServiceFactory factory;
++  factory.set_user_prefs(store);
++  factory.set_async(true);
++  auto service = factory.Create(registry);
++  EXPECT_FALSE(ReadSnapshotPreference(*service));
++  EXPECT_FALSE(WriteSnapshotPreference(*service, 0, Next()));
++  const base::Value* retained = nullptr;
++  EXPECT_FALSE(store->GetValue(prefs::kSessionSnapshots, &retained));
++  store->SetBlockAsyncRead(false);
++  EXPECT_TRUE(ReadSnapshotPreference(*service));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

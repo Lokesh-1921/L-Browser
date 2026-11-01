@@ -1,0 +1,85 @@
+From ac8107c9797daaa014655b72c8a6a6f339b41c54 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:21:32 +0530
+Subject: [PATCH] Keep the private preview action local to its context menu
+
+---
+ chrome/app/chrome_command_ids.h                    |  3 ---
+ .../render_view_context_menu.cc                    | 14 +++++++++-----
+ 2 files changed, 9 insertions(+), 8 deletions(-)
+
+diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index 893ad7cc5d..a9f146ad74 100644
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -634,7 +634,4 @@
+ #define IDC_CONTENT_CONTEXT_CONTEXTUAL_TASKS_SUBMENU 57309
+ 
+ 
+-// L Browser original context action; not a Chrome telemetry enum.
+-#define IDC_CONTENT_CONTEXT_L_BROWSER_PEEK 50390
+-
+ #endif  // CHROME_APP_CHROME_COMMAND_IDS_H_
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index 6484f33cb1..af6c0472ff 100644
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -415,6 +415,10 @@ using extensions::MenuItem;
+ using extensions::MenuManager;
+ 
+ namespace {
++// Translation-unit-local action; no public command-header dependency or vendor
++// telemetry enum.50390 is unused in this pinned Chromium context-command range.
++constexpr int kLBrowserPeekCommand = 50390;
++
+ 
+ constexpr int kMaxContentCustomCommands = 1000;
+ constexpr int IDC_CONTENT_CONTEXT_CUSTOM_LAST =
+@@ -1659,7 +1663,7 @@ std::u16string RenderViewContextMenu::GetImageSearchProviderName(
+ 
+ void RenderViewContextMenu::RecordUsedItem(int id) {
+   // Original local action: do not mislabel it as a vendor histogram event.
+-  if (id == IDC_CONTENT_CONTEXT_L_BROWSER_PEEK) return;
++  if (id == kLBrowserPeekCommand) return;
+   // Log general ID.
+ 
+   int enum_id =
+@@ -1776,7 +1780,7 @@ void RenderViewContextMenu::RecordUsedItem(int id) {
+ }
+ 
+ void RenderViewContextMenu::RecordShownItem(int id, bool is_submenu) {
+-  if (id == IDC_CONTENT_CONTEXT_L_BROWSER_PEEK) return;
++  if (id == kLBrowserPeekCommand) return;
+   // The "RenderViewContextMenu.Shown" histogram is not recorded for submenus.
+   if (is_submenu) {
+     return;
+@@ -2001,7 +2005,7 @@ void RenderViewContextMenu::AppendLinkItems() {
+ 
+     if (show_open_in_new_window &&
+         CanOpenLBrowserPeek(GetBrowser(), params_.link_url)) {
+-      menu_model_.AddItem(IDC_CONTENT_CONTEXT_L_BROWSER_PEEK, u"Quick Peek link");
++      menu_model_.AddItem(kLBrowserPeekCommand, u"Quick Peek link");
+     }
+ 
+     if (show_open_in_new_window) {
+@@ -3521,7 +3525,7 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+     case IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE:
+       return navigation_allowed;
+ 
+-    case IDC_CONTENT_CONTEXT_L_BROWSER_PEEK:
++    case kLBrowserPeekCommand:
+       return CanOpenLBrowserPeek(GetBrowser(), params_.link_url) &&
+              IsCommandIdEnabled(IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW);
+ 
+@@ -3889,7 +3893,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+       break;
+     }
+ 
+-    case IDC_CONTENT_CONTEXT_L_BROWSER_PEEK:
++    case kLBrowserPeekCommand:
+       if (IsCommandIdEnabled(id)) {
+         OpenLBrowserPeek(GetBrowser(), GetOpenURLParamsWithExtraHeaders(
+             params_.link_url, params_.frame_url, params_.frame_origin,
+-- 
+2.54.0 (Apple Git-157)
+

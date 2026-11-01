@@ -1,0 +1,231 @@
+From aee70de622ce9ab38cc9314c75172edffad3a33e Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 11:03:04 +0530
+Subject: [PATCH] Keep native tab accessibility children in model order
+
+---
+ .../views/tabs/common/tab_collection_node.cc  | 18 +++++++
+ .../common/tab_collection_z_order_manager.cc  | 28 +++++++++++
+ .../common/tab_collection_z_order_manager.h   |  7 +++
+ ...tab_collection_z_order_manager_unittest.cc | 47 +++++++++++++++++++
+ project_l/BUILD.gn                            | 21 +++++++++
+ .../tab_collection_accessibility_test_main.cc |  8 ++++
+ 6 files changed, 129 insertions(+)
+ create mode 100644 project_l/tab_collection_accessibility_test_main.cc
+
+diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
+index 37b753fbc7..a7aef0893d 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
+@@ -10,6 +10,7 @@
+ #include "base/notreached.h"
+ #include "chrome/browser/ui/views/tabs/common/pinned_tab_container_view.h"
+ #include "chrome/browser/ui/views/tabs/common/split_tab_view.h"
++#include "chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_group_view.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_strip_view.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_view.h"
+@@ -19,6 +20,7 @@
+ #include "components/tabs/public/tab_interface.h"
+ #include "ui/views/focus/focus_manager.h"
+ #include "ui/views/view.h"
++#include "ui/views/view_utils.h"
+ 
+ namespace {
+ 
+@@ -396,6 +398,22 @@ void TabCollectionNode::EnsureFocusOrder(size_t child_index) {
+     return;
+   }
+ 
++  // Layout and focus follow the collection model, but native accessibility
++  // traverses View::children(). Keep that order in sync after insertion/moves.
++  // The root has scroll-view wrappers and is deliberately excluded above.
++  if (auto* container =
++          views::AsViewClass<TabCollectionZOrderManager>(node_view_)) {
++    if (child_index > 0) {
++      container->PlaceChildRelativeTo(children_[child_index]->node_view_,
++                                      children_[child_index - 1]->node_view_,
++                                      /*after=*/true);
++    } else if (children_.size() > 1) {
++      container->PlaceChildRelativeTo(children_[0]->node_view_,
++                                      children_[1]->node_view_,
++                                      /*after=*/false);
++    }
++  }
++
+   if (child_index > 0) {
+     children_[child_index]->node_view_->InsertAfterInFocusList(
+         children_[child_index - 1]->node_view_);
+diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.cc b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.cc
+index fb17759a33..7c9fd4bd79 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.cc
+@@ -6,7 +6,9 @@
+ 
+ #include <algorithm>
+ 
++#include "ui/accessibility/ax_enums.mojom.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
++#include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/view_utils.h"
+ 
+ DEFINE_UI_CLASS_PROPERTY_TYPE(TabCollectionZOrderManager::ZOrderLevel)
+@@ -25,6 +27,32 @@ void TabCollectionZOrderManager::InvalidateZOrder() {
+   UpdateOwnZOrderProperty();
+ }
+ 
++bool TabCollectionZOrderManager::PlaceChildRelativeTo(views::View* child,
++                                                      views::View* anchor,
++                                                      bool after) {
++  if (!child || !anchor || child == anchor) {
++    return false;
++  }
++  const auto child_index = GetIndexOf(child);
++  const auto anchor_index = GetIndexOf(anchor);
++  if (!child_index || !anchor_index) {
++    return false;
++  }
++  size_t target = *anchor_index + (after ? 1 : 0);
++  if (*child_index < target) {
++    --target;
++  }
++  if (*child_index == target) {
++    return false;
++  }
++  // ReorderChildView can immediately reorder layers. Invalidate first so that
++  // stable painting ties use the new natural order, not the previous cache.
++  InvalidateZOrder();
++  ReorderChildView(child, target);
++  GetViewAccessibility().NotifyEvent(ax::mojom::Event::kChildrenChanged, true);
++  return true;
++}
++
+ void TabCollectionZOrderManager::OnChildZOrderChanged(views::View* child) {
+   z_order_dirty_ = true;
+   UpdateOwnZOrderProperty();
+diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h
+index ba353f42c8..c0403ae1ce 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h
++++ b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h
+@@ -42,6 +42,13 @@ class TabCollectionZOrderManager : public views::View {
+   // Called when a child view's kTabZOrderKey changes.
+   void OnChildZOrderChanged(views::View* child);
+ 
++  // Keep model-relative order in the actual child list used by accessibility.
++  // Returns false for a no-op or views outside this container. Paint priority
++  // remains independently controlled by kTabZOrderKey.
++  bool PlaceChildRelativeTo(views::View* child,
++                            views::View* anchor,
++                            bool after);
++
+   // views::View:
+   views::View::Views GetChildrenInZOrder() override;
+   void ViewHierarchyChanged(
+diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager_unittest.cc b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager_unittest.cc
+index 224e52155c..679c62c13f 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager_unittest.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager_unittest.cc
+@@ -11,6 +11,7 @@
+ #include "testing/gtest/include/gtest/gtest.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
++#include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/test/views_test_base.h"
+ #include "ui/views/view.h"
+ 
+@@ -392,3 +393,49 @@ TEST_F(TabCollectionZOrderManagerTest, MultiSelectionWithActiveTabHandoff) {
+ }
+ 
+ }  // namespace
++
++TEST_F(TabCollectionZOrderManagerTest,
++       ModelRelativePlacementUpdatesAccessibility) {
++  TestZOrderContainer container;
++  auto* header = container.AddChildView(CreateChild());
++  auto* first = container.AddChildView(CreateChild());
++  auto* second = container.AddChildView(CreateChild());
++  auto* third = container.AddChildView(CreateChild());
++  // A transferred tab is appended physically, then placed before its model
++  // peer.
++  EXPECT_TRUE(container.PlaceChildRelativeTo(third, first, /*after=*/false));
++  EXPECT_THAT(container.children(), ElementsAre(header, third, first, second));
++  const auto accessible = container.GetViewAccessibility().GetChildren();
++  ASSERT_EQ(4u, accessible.size());
++  EXPECT_EQ(&third->GetViewAccessibility(), accessible[1].get());
++  EXPECT_EQ(&first->GetViewAccessibility(), accessible[2].get());
++  EXPECT_EQ(&second->GetViewAccessibility(), accessible[3].get());
++  EXPECT_TRUE(container.PlaceChildRelativeTo(third, second, /*after=*/true));
++  EXPECT_THAT(container.children(), ElementsAre(header, first, second, third));
++  EXPECT_FALSE(container.PlaceChildRelativeTo(third, second, /*after=*/true));
++}
++
++TEST_F(TabCollectionZOrderManagerTest,
++       PlacementRefreshesCachedStablePaintOrder) {
++  TestZOrderContainer container;
++  auto* first = container.AddChildView(CreateChild());
++  auto* second = container.AddChildView(CreateChild());
++  EXPECT_THAT(container.GetChildrenInZOrder(), ElementsAre(first, second));
++  EXPECT_TRUE(container.PlaceChildRelativeTo(second, first, /*after=*/false));
++  EXPECT_THAT(container.GetChildrenInZOrder(), ElementsAre(second, first));
++  second->SetProperty(kTabZOrderKey, ZOrderLevel::kActive);
++  container.OnChildZOrderChanged(second);
++  EXPECT_THAT(container.children(), ElementsAre(second, first));
++  EXPECT_THAT(container.GetChildrenInZOrder(), ElementsAre(first, second));
++}
++
++TEST_F(TabCollectionZOrderManagerTest, PlacementRefusesUnrelatedViews) {
++  TestZOrderContainer container;
++  views::View other;
++  auto* child = container.AddChildView(CreateChild());
++  EXPECT_FALSE(container.PlaceChildRelativeTo(child, &other, /*after=*/false));
++  EXPECT_FALSE(container.PlaceChildRelativeTo(&other, child, /*after=*/true));
++  EXPECT_FALSE(container.PlaceChildRelativeTo(child, child, /*after=*/false));
++  EXPECT_FALSE(container.PlaceChildRelativeTo(nullptr, child, /*after=*/true));
++  EXPECT_THAT(container.children(), ElementsAre(child));
++}
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index e48465817a..6808c3aa9a 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -285,3 +285,24 @@ executable("reviewed_site_target_tests") {
+     "//testing/gtest",
+   ]
+ }
++
++executable("tab_collection_accessibility_tests") {
++  testonly = true
++  sources = [
++    "//chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.cc",
++    "//chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager.h",
++    "//chrome/browser/ui/views/tabs/common/tab_collection_z_order_manager_unittest.cc",
++    "tab_collection_accessibility_test_main.cc",
++  ]
++  deps = [
++    "//base",
++    "//mojo/core/embedder",
++    "//testing/gmock",
++    "//testing/gtest",
++    "//ui/accessibility",
++    "//ui/base",
++    "//ui/views",
++    "//ui/views:test_support",
++  ]
++  data_deps = [ "//ui/resources:ui_test_pak" ]
++}
+diff --git a/project_l/tab_collection_accessibility_test_main.cc b/project_l/tab_collection_accessibility_test_main.cc
+new file mode 100644
+index 0000000000..5531cde39f
+--- /dev/null
++++ b/project_l/tab_collection_accessibility_test_main.cc
+@@ -0,0 +1,8 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "mojo/core/embedder/embedder.h"
++#include "ui/views/views_test_suite.h"
++
++int main(int argc, char** argv) {
++  mojo::core::Init();
++  return views::ViewsTestSuite(argc, argv).RunTests();
++}
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,135 @@
+From 5be12a87caf5b2891aeed9546501400ac6c8433d Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 03:12:31 +0530
+Subject: [PATCH] Bound and validate memory-only site pause rules
+
+---
+ project_l/network_protection_policy.cc        | 25 +++++++++
+ project_l/network_protection_policy.h         |  6 +++
+ .../network_protection_policy_unittest.cc     | 51 +++++++++++++++++++
+ 3 files changed, 82 insertions(+)
+
+diff --git a/project_l/network_protection_policy.cc b/project_l/network_protection_policy.cc
+index 1e52867a3f..2cf2f25f64 100644
+--- a/project_l/network_protection_policy.cc
++++ b/project_l/network_protection_policy.cc
+@@ -145,6 +145,31 @@ std::optional<base::DictValue> WriteNetworkProtectionPolicy(
+       .Set("blocked_domains", std::move(*list(canonical->blocked_domains)))
+       .Set("site_exceptions", std::move(*list(canonical->site_exceptions)));
+ }
++std::optional<NetworkProtectionPolicy> WithNetworkProtectionSitePauses(
++    const NetworkProtectionPolicy& policy,
++    const std::vector<std::string>& paused_sites) {
++  if (paused_sites.size() > kProtectionSitePauseLimit ||
++      !WriteNetworkProtectionPolicy(policy)) {
++    return std::nullopt;
++  }
++  // Validate pauses independently, even when a saved exception would hide a
++  // duplicate or malformed input. Never trust an imported hostname here.
++  NetworkProtectionPolicy pauses;
++  pauses.site_exceptions = paused_sites;
++  if (!WriteNetworkProtectionPolicy(pauses)) {
++    return std::nullopt;
++  }
++  auto merged = policy;
++  for (const auto& host : paused_sites) {
++    if (std::ranges::find(merged.site_exceptions, host) ==
++        merged.site_exceptions.end()) {
++      merged.site_exceptions.push_back(host);
++    }
++  }
++  auto encoded = WriteNetworkProtectionPolicy(merged);
++  return encoded ? ReadNetworkProtectionPolicy(base::Value(std::move(*encoded)))
++                 : std::nullopt;
++}
+ base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy) {
+   base::ListValue rules;
+   if (policy.mode == NetworkProtectionPolicy::Mode::kOff ||
+diff --git a/project_l/network_protection_policy.h b/project_l/network_protection_policy.h
+index 360b680a04..2cacd61d07 100644
+--- a/project_l/network_protection_policy.h
++++ b/project_l/network_protection_policy.h
+@@ -11,6 +11,7 @@
+ namespace l_browser {
+ inline constexpr size_t kProtectionDomainLimit = 4096;
+ inline constexpr size_t kProtectionExceptionLimit = 128;
++inline constexpr size_t kProtectionSitePauseLimit = 32;
+ // Browser-owned local policy only. No list provider, downloader, executable
+ // filters, main-frame blocking, cosmetic filtering or private-window support.
+ struct NetworkProtectionPolicy {
+@@ -27,6 +28,11 @@ std::optional<NetworkProtectionPolicy> ReadNetworkProtectionPolicy(
+ // Validate and encode only this policy schema; never unrelated profile data.
+ std::optional<base::DictValue> WriteNetworkProtectionPolicy(
+     const NetworkProtectionPolicy& policy);
++// Merge memory-only site pauses without changing the saved policy. Both inputs
++// are validated and their combined exceptions retain the normal policy bound.
++std::optional<NetworkProtectionPolicy> WithNetworkProtectionSitePauses(
++    const NetworkProtectionPolicy& policy,
++    const std::vector<std::string>& paused_sites);
+ // Fixed declarative block schema, never arbitrary imported DNR operations.
+ base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy);
+ }  // namespace l_browser
+diff --git a/project_l/network_protection_policy_unittest.cc b/project_l/network_protection_policy_unittest.cc
+index 5d662c56fa..242fcae0f5 100644
+--- a/project_l/network_protection_policy_unittest.cc
++++ b/project_l/network_protection_policy_unittest.cc
+@@ -152,5 +152,56 @@ TEST(NetworkProtectionPolicy, DisabledPolicyStillValidatesEntireDocument) {
+   value.GetDict().Set("blocked_domains", base::ListValue().Append("*.test"));
+   EXPECT_FALSE(ReadNetworkProtectionPolicy(value));
+ }
++TEST(NetworkProtectionPolicy, SitePausesDoNotMutateSavedPolicy) {
++  const NetworkProtectionPolicy saved{
++      NetworkProtectionPolicy::Mode::kThirdParty,
++      {"localhost"},
++      {"saved.test"}};
++  auto merged = WithNetworkProtectionSitePauses(saved, {"127.0.0.1"});
++  ASSERT_TRUE(merged);
++  EXPECT_EQ(saved.site_exceptions, std::vector<std::string>{"saved.test"});
++  EXPECT_EQ(merged->site_exceptions,
++            (std::vector<std::string>{"127.0.0.1", "saved.test"}));
++  const auto rules = NetworkProtectionRules(*merged);
++  ASSERT_EQ(rules.size(), 1u);
++  const auto* exceptions =
++      rules[0].GetDict().FindListByDottedPath("condition.excludedTopDomains");
++  ASSERT_TRUE(exceptions);
++  EXPECT_EQ(exceptions->size(), 2u);
++  EXPECT_EQ(merged->blocked_domains, saved.blocked_domains);
++  EXPECT_EQ(merged->mode, saved.mode);
++}
++TEST(NetworkProtectionPolicy, SitePausesDeduplicateOnlyAgainstSavedExceptions) {
++  NetworkProtectionPolicy saved;
++  saved.site_exceptions = {"saved.test"};
++  auto merged = WithNetworkProtectionSitePauses(saved, {"saved.test"});
++  ASSERT_TRUE(merged);
++  EXPECT_EQ(merged->site_exceptions, saved.site_exceptions);
++  EXPECT_TRUE(NetworkProtectionRules(*merged).empty());
++  EXPECT_FALSE(
++      WithNetworkProtectionSitePauses(saved, {"saved.test", "saved.test"}));
++}
++TEST(NetworkProtectionPolicy, SitePausesRejectInvalidAndExcessiveInputs) {
++  NetworkProtectionPolicy saved;
++  for (const auto* host :
++       {"co.uk", "github.io", "*.example.test", "https://a.test", "UPPER.test",
++        "a.test:80", "127.1"}) {
++    EXPECT_FALSE(WithNetworkProtectionSitePauses(saved, {host}));
++  }
++  EXPECT_FALSE(WithNetworkProtectionSitePauses(
++      saved,
++      std::vector<std::string>(kProtectionSitePauseLimit + 1, "a.test")));
++  saved.mode = static_cast<NetworkProtectionPolicy::Mode>(99);
++  EXPECT_FALSE(WithNetworkProtectionSitePauses(saved, {}));
++}
++TEST(NetworkProtectionPolicy, SitePausesCannotExceedCombinedExceptionBound) {
++  NetworkProtectionPolicy saved;
++  for (size_t i = 0; i < kProtectionExceptionLimit; ++i) {
++    saved.site_exceptions.push_back("s" + std::to_string(i) + ".test");
++  }
++  EXPECT_TRUE(WithNetworkProtectionSitePauses(saved, {"s0.test"}));
++  EXPECT_FALSE(WithNetworkProtectionSitePauses(saved, {"other.test"}));
++  EXPECT_EQ(saved.site_exceptions.size(), kProtectionExceptionLimit);
++}
+ }  // namespace
+ }  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

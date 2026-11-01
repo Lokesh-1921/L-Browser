@@ -1,0 +1,27 @@
+From 176e0ea88256d44185550d5946ff504a1a5719e2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 16:52:11 +0530
+Subject: [PATCH] Focus active restored page after showing snapshot window
+
+---
+ chrome/browser/ui/views/frame/l_browser_sessions_view.cc | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index acb6387dd8..930f46a7f8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -229,6 +229,10 @@ void RestorePages(SessionSnapshot snapshot,
+   } else {
+     window->GetWindow()->Show();
+     window->GetWindow()->Activate();
++    if (!owner || owner->IsDeleteScheduled()) return;
++    // Showing a new window can restore its initial focus view (the first pane).
++    // Route actual keyboard focus to the real selected page after activation.
++    if (auto* active = model->GetActiveWebContents()) active->Focus();
+   }
+   if (added != snapshot.tabs.size()) {
+     chrome::ShowWarningMessageBoxAsync(
+-- 
+2.54.0 (Apple Git-157)
+

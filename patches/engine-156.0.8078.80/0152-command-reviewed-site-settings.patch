@@ -1,0 +1,107 @@
+From 9c1161ab86964bf60c7dcab12bc4081e034436ed Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 00:21:02 +0530
+Subject: [PATCH] Review the exact site document through upstream permission
+ and data settings
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc | 45 ++++++++++++++++++-
+ 1 file changed, 43 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 1181b8b96f..9f07df4bd5 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/chrome_pages.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -36,6 +37,9 @@
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/url_formatter/url_formatter.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/browser/render_frame_host.h"
++#include "content/public/browser/weak_document_ptr.h"
++#include "url/origin.h"
+ #include "project_l/tab_duplicates.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+@@ -110,6 +114,7 @@ struct Result {
+   bool enabled = true;
+   bool is_tab = false;
+   std::string space{};
++  content::WeakDocumentPtr document{};
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -354,10 +359,13 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             {u"Switch split layout", -4}, {u"Separate split into tabs", -5},
+             {u"Focus other split pane", -6}, {u"Copy clean link", -7},
+             {u"Find duplicate tabs", -8}, {u"Session snapshots", -9},
+-            {u"Manage spaces", -10}, {u"Custom network rules", -11}})) {
++            {u"Manage spaces", -10}, {u"Custom network rules", -11},
++            {u"Review site permissions and data", -12}})) {
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
++            : extra.id == -12 ? !IsPrivateContext() && browser_->GetActiveWebContents() &&
++                SafeDestination(browser_->GetActiveWebContents()->GetLastCommittedURL())
+             : extra.id == -11 ? !network_rules_.is_null() && !IsPrivateContext()
+             : extra.id == -10 ? spaces_ && spaces_->CanManageSpaces() && !IsPrivateContext() && !manage_spaces_.is_null()
+             : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+@@ -373,7 +381,16 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+             label += u"    " + GetLBrowserShortcuts(
+                 profile->GetOriginalProfile()->GetPrefs())[1].GetShortcutText();
+           }
+-          results_.push_back({std::move(label), {}, {}, extra.id});
++          Result result{std::move(label), {}, {}, extra.id};
++          if (extra.id == -12) {
++            auto* page = browser_->GetActiveWebContents();
++            result.url = url::Origin::Create(page->GetLastCommittedURL()).GetURL();
++            result.label += u" · " + base::UTF8ToUTF16(
++                url::Origin::Create(result.url).Serialize());
++            result.tab = page->GetWeakPtr();
++            result.document = page->GetPrimaryMainFrame()->GetWeakDocumentPtr();
++          }
++          results_.push_back(std::move(result));
+         }
+       }
+     }
+@@ -471,6 +488,30 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void Execute(size_t index) {
+     if (index >= results_.size() || !results_[index].enabled) return;
+     const Result result = results_[index];
++    if (result.command == -12) {
++      // Review exactly the document/origin shown in the result, never a newly
++      // focused page or private parent profile. No permission/data is changed.
++      auto* page = result.tab.get();
++      auto* document = result.document.AsRenderFrameHostIfValid();
++      if (IsPrivateContext() || !page || !document ||
++          page->GetBrowserContext() != browser_->GetProfile() ||
++          document != page->GetPrimaryMainFrame() ||
++          !SafeDestination(page->GetLastCommittedURL()) ||
++          url::Origin::Create(page->GetLastCommittedURL()).GetURL() != result.url) {
++        Search();
++        return;
++      }
++      auto* owner = ProfileBrowserCollection::GetForProfile(browser_->GetProfile())
++                        ->FindBrowserWithTab(page);
++      if (!owner) {
++        Search();
++        return;
++      }
++      executed_ = true;
++      GetWidget()->Close();
++      chrome::ShowSiteSettings(owner, result.url);
++      return;
++    }
+     if (result.command == -8) {
+       duplicate_search_ = true;
+       selected_scope_ = 1;
+-- 
+2.54.0 (Apple Git-157)
+

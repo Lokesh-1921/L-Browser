@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_chain_focus_and_independent_selection",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "9158918dd215cc01e86487c812b551b5f3ec05c2",
+  "native_tree": "aa694b037c0ccfb718ac764f0e2ff4f31cf217f9",
+  "patch_count": 166,
+  "series_sha256": "975b2c0afa0fe510f09349f9e8bbf997afd419ebd1197bb8a8b4c23fa5226188",
+  "feature": "enter_focus sets the existing native per-window mode true through the weak rail action and updates its existing recovery label. All steps receive availability/layout preflight before any tab-opening action; no automatic switch to vertical tabs. Existing bounded chain preference and private admission retained.",
+  "reproduced_failure": "165 selected second saved chain displayed its name but no action. Review was closed without Run. Constructor invalidated a vector iterator by filtering the document before copying that selected element. Introduced164; earlier bounded UI evidence covered first chain.",
+  "repair166": "FindCommandChain returns an independent value before any filtering. Review owns captured action data; copy survives source mutation/destruction. No history rewriting or suppression.",
+  "automated": {
+    "tests165": "14 native model/store PASS6ms, focused build3steps5.03s",
+    "tests166": "15 native tests PASS5ms, adds actual production selection helper regression for second/third entries and source retirement",
+    "build165": "PASS6steps27.85s,two jobs",
+    "build166": "PASS4steps22.52s,two jobs",
+    "replay166": "166 exact tree PASS",
+    "project_validator": "PASS"
+  },
+  "observed166": {
+    "repair": "Second chain review showed one Enter focus action; third chain review showed both New tab and Enter focus. Three saved definitions from normal165Quit retained across166launch.",
+    "entry": "ExplicitRun of second chain dispatched1/1, hid actual vertical tab collection, retained true fixture address/rendered page and synthetic draft, and changed existing rail control to Exit focus mode.",
+    "idempotence_exit": "Second explicit focus entry stayed focused with Exit label. Existing rail Exit restored same single tab and unchanged draft/origin; Enter label returned.",
+    "horizontal_preflight": "Native Switch tab layout retained real page/draft. Third chain had new_tab before enter_focus; Run refused with Nothing ran, retained one tab/no layout change. Native action restored original vertical mode and same page/draft.",
+    "private": "Actual Incognito new window query for saved Focus-only name returned no matches; owned private window closed normally.",
+    "protection_opener": "Existing site-information Custom network rules route opened correct reviewed-origin panel after shared rail-action refactor. Cancel left rules unchanged. Does not qualify blocking/counters.",
+    "visual": "Actual focus layout and horizontal refusal screenshots inspected, readable real page/origin and recovery control. Saved source URLs/configuration and screenshots remain local/ignored.",
+    "authorization": "User completed165local Keychain prompt.166 launched under exact owned test profile with no new prompt observed during checks; broader recurring development authorization remains unresolved."
+  },
+  "limitations": [
+    "Chain focus is vertical-only and per-window; horizontal action preflight refuses without starting earlier steps. No new focus persistence or global tab-layout preference was added.",
+    "No new full VoiceOver, crash, concurrent layout/window teardown, private manual focus, split-focus or multi-display qualification.",
+    "Space creation and split arrangement remain unsupported chain actions; no scripts/shell/close/clear/import-auto-run or service integration.",
+    "All26 brief and release/security gates remain partial. No promoted engine pin, visibility/license change or public release."
+  ]
+}

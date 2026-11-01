@@ -1,0 +1,57 @@
+From 204681b13b87cf2ec8680a0fa8e9ab58302d50d3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 19:00:27 +0530
+Subject: [PATCH] Use neutral command labels and make timer arrangement
+ directly accessible
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.ts      | 4 ++++
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc      | 3 +++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index b1c6d33f89..291dd53375 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+@@ -428,6 +428,10 @@ function positionTimer() {
+ }
+ new ResizeObserver(positionTimer).observe(element('widget-canvas'));
+ const handle=element('timer-handle');
++handle.addEventListener('click',()=>{if(!canvasEditing) {void beginCanvas();}});
++document.addEventListener('keydown',event=>{
++  if(event.key==='Escape'&&canvasEditing&&!drag) {event.preventDefault();void finish(false);}
++});
+ let drag:{x:number;y:number}|null=null;
+ handle.addEventListener('pointerdown',event=>{
+   if(!canvasEditing) {return;}event.preventDefault();handle.setPointerCapture(event.pointerId);
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 8597d717b3..a347c14926 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -36,6 +36,7 @@
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/color/color_id.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/background.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+@@ -129,6 +130,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+           base::BindRepeating(&CommandsBubble::SelectScope,
+                               base::Unretained(this), kind), names[kind]));
+       button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
++      button->SetEnabledTextColors(ui::kColorSysOnSurface);
+       button->SetCustomPadding(gfx::Insets::VH(6, 8));
+       button->SetCornerRadius(8);
+       button->GetViewAccessibility().SetName(std::u16string(names[kind]) + u" category");
+@@ -146,6 +148,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       auto* button = rows_->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&CommandsBubble::Execute, base::Unretained(this), i)));
+       button->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
++      button->SetEnabledTextColors(ui::kColorSysOnSurface);
+       button->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+       button->SetMaxSize(gfx::Size(420, 36));
+       button->SetPreferredSize(gfx::Size(420, 36));
+-- 
+2.54.0 (Apple Git-157)
+

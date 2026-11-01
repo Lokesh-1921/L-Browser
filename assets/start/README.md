@@ -35,7 +35,11 @@ VP8/VP9 coverage; no proprietary codec or arbitrary local-file-reading claim.
 
 The production scene, widget layout/editor, local-media and notebook modules are
 separate authoring files. Notebook contents use a versioned, transactional profile
-store with conflict detection and eight previous versions; they are never theme
+store with conflict detection and eight previous versions. Notebook record v2 adds
+one optional, validated HTTP/HTTPS source link; reading v1 migrates current and
+history in memory without writing until an explicit edit/save. Unknown versions
+are refused. Old binaries cannot read v2, so this is not a downgrade guarantee.
+Source links are private notebook data, opened only by an explicit click; they are never theme
 exports or Git inputs. Normal/private access and complete storage/OS qualification
 are described in the dated evidence, not established by a Node test.
 
@@ -54,3 +58,8 @@ is separate from native compilation, decoder/storage/GUI and accessibility evide
 
 Original contributions are copyright 2026 Lokesh, all rights reserved. Retained
 Chromium portions and imported Chromium components keep their upstream licenses.
+
+Built-in scene/layout presets share `built_in_presets.ts` and the existing
+appearance schema/native adapter. Midnight Glass and Porcelain currently use
+solid static surfaces; named preset selection never creates a separate store,
+changes notebook contents or deletes local media.

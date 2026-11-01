@@ -1,0 +1,406 @@
+From cfb62347c25886061ac073fd60b82979173174de Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 09:14:07 +0530
+Subject: [PATCH] Retain local space split layouts through saved tab GUIDs
+
+---
+ chrome/browser/ui/BUILD.gn                    |   1 +
+ chrome/browser/ui/tabs/tab_strip_prefs.cc     |   1 +
+ .../ui/views/frame/l_browser_spaces_view.cc   | 124 +++++++++++++++++-
+ project_l/BUILD.gn                            |  10 ++
+ project_l/preference_names.h                  |   1 +
+ project_l/space_split_layouts.cc              |  59 +++++++++
+ project_l/space_split_layouts.h               |  21 +++
+ project_l/space_split_layouts_unittest.cc     |  45 +++++++
+ 8 files changed, 259 insertions(+), 3 deletions(-)
+ create mode 100644 project_l/space_split_layouts.cc
+ create mode 100644 project_l/space_split_layouts.h
+ create mode 100644 project_l/space_split_layouts_unittest.cc
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index a1c5aaff83..66299bbb99 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1832,6 +1832,7 @@ static_library("ui") {
+     "//project_l:shortcut_transfer",
+     "//project_l:session_snapshot_store",
+     "//project_l:session_snapshots",
++    "//project_l:space_split_layouts",
+     "//project_l:tab_duplicates",
+     "//services/device/public/cpp:device_features",
+     "//services/device/public/cpp/geolocation",
+diff --git a/chrome/browser/ui/tabs/tab_strip_prefs.cc b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+index 289effe0d6..48d4655382 100644
+--- a/chrome/browser/ui/tabs/tab_strip_prefs.cc
++++ b/chrome/browser/ui/tabs/tab_strip_prefs.cc
+@@ -43,6 +43,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterDictionaryPref(l_browser::prefs::kKeyboardShortcuts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kCommandChains);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSpaces);
++  registry->RegisterDictionaryPref(l_browser::prefs::kSpaceSplitLayouts);
+   registry->RegisterDictionaryPref(l_browser::prefs::kSessionSnapshots);
+   // Profile-local, unsynced; empty means no network policy.
+   registry->RegisterDictionaryPref(l_browser::prefs::kNetworkProtectionPolicy);
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index e1daf5ed46..ab021958e9 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -37,6 +37,9 @@
+ #include "components/saved_tab_groups/public/saved_tab_group.h"
+ #include "components/saved_tab_groups/public/tab_group_sync_service.h"
+ #include "components/tab_groups/tab_group_visual_data.h"
++#include "components/tabs/public/split_tab_data.h"
++#include "components/sessions/content/session_tab_helper.h"
++#include "project_l/space_split_layouts.h"
+ #include "project_l/preference_names.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/models/simple_combobox_model.h"
+@@ -360,6 +363,8 @@ class SpacesView : public LBrowserSpacesView,
+       }
+       data->push_back(space);
+       WriteSpaces(prefs_, *data);
++      pending_layout_capture_ = !CaptureSpaceLayouts();
++      if (pending_layout_capture_) ScheduleRefresh();
+       return Select(space.id);
+     }
+     if (it == data->end()) {
+@@ -484,6 +489,14 @@ class SpacesView : public LBrowserSpacesView,
+     service_ = nullptr;
+     ready_ = false;
+   }
++  void OnSplitTabChanged(const SplitTabChange& change) override {
++    if (!model_ || model_->closing_all() || restoring_layouts_ || RecoveryPending()) return;
++    if (change.type == SplitTabChange::Type::kVisualsChanged &&
++        change.GetVisualsChange()->is_intermediate()) return;
++    pending_layout_restore_.clear();  // A user's live layout takes priority.
++    pending_layout_capture_ = !CaptureSpaceLayouts();
++    if (pending_layout_capture_) ScheduleRefresh();
++  }
+   void OnTabGroupAdded(const tab_groups::TabGroupId&) override { ScheduleRefresh(); }
+   void OnTabGroupAdded(const tab_groups::SavedTabGroup&,
+                        tab_groups::TriggerSource) override { ScheduleRefresh(); }
+@@ -503,7 +516,12 @@ class SpacesView : public LBrowserSpacesView,
+     }
+     ScheduleRefresh();
+   }
+-  void OnTabGroupRemoved(const base::Uuid&, tab_groups::TriggerSource) override {
++  void OnTabGroupRemoved(const base::Uuid& guid, tab_groups::TriggerSource) override {
++    if (LayoutStorageAllowed()) {
++      auto next = l_browser::ReplaceSpaceSplitLayouts(
++          prefs_->GetDict(l_browser::prefs::kSpaceSplitLayouts), guid.AsLowercaseString(), {});
++      if (next) prefs_->SetDict(l_browser::prefs::kSpaceSplitLayouts, std::move(*next));
++    }
+     ScheduleRefresh();  // Keep the empty space's identity and fallback metadata.
+   }
+   void OnTabGroupLocalIdChanged(const base::Uuid&,
+@@ -520,6 +538,89 @@ class SpacesView : public LBrowserSpacesView,
+   void OnTabStripModelDestroyed(TabStripModel*) override { model_ = nullptr; }
+ 
+  private:
++  bool LayoutStorageAllowed() const {
++    if (!prefs_ || !model_ || !service_ || !ready_ || model_->closing_all() ||
++        !model_->SupportsTabGroups() ||
++        browser_->GetProfile()->IsOffTheRecord() || browser_->GetProfile()->IsGuestSession() ||
++        prefs_->ReadOnly()) return false;
++    const auto* pref = prefs_->FindPreference(l_browser::prefs::kSpaceSplitLayouts);
++    const auto* user = prefs_->GetUserPref(l_browser::prefs::kSpaceSplitLayouts);
++    return pref && pref->IsUserModifiable() && (!user || user->is_dict());
++  }
++  bool CaptureSpaceLayouts() {
++    if (!LayoutStorageAllowed() || restoring_layouts_) return true;
++    const auto spaces = ReadSpaces(prefs_);
++    if (!spaces) return true;
++    const auto& original = prefs_->GetDict(l_browser::prefs::kSpaceSplitLayouts);
++    if (!l_browser::ReadSpaceSplitLayouts(original)) return true;
++    auto document = original.Clone();
++    bool complete = true;
++    for (const auto& space : *spaces) {
++      if (space.group.empty()) continue;
++      auto group = service_->GetGroup(base::Uuid::ParseLowercase(space.group));
++      if (!group || group->is_shared_tab_group() || !group->local_group_id() ||
++          !model_->group_model()->ContainsTabGroup(*group->local_group_id())) continue;
++      std::vector<l_browser::SpaceSplitLayout> rows;
++      bool mapped = true;
++      for (const auto id : model_->ListSplits()) {
++        const auto* split = model_->GetSplitData(id);
++        if (!split || split->ListTabs().size() != 2) continue;
++        const int first = split->GetIndexRange().start(), second = first + 1;
++        if (!model_->ContainsIndex(second) || model_->GetTabGroupForTab(first) != group->local_group_id() ||
++            model_->GetTabGroupForTab(second) != group->local_group_id()) continue;
++        const auto* a = group->GetTab(sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(first)).id());
++        const auto* b = group->GetTab(sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(second)).id());
++        if (!a || !b) {mapped = false; break;}
++        rows.push_back({space.group, a->saved_tab_guid().AsLowercaseString(), b->saved_tab_guid().AsLowercaseString(),
++            split->visual_data()->split_layout() == split_tabs::SplitTabLayout::kStacked,
++            split->visual_data()->split_ratio()});
++      }
++      if (!mapped) {complete = false; continue;}
++      auto next = l_browser::ReplaceSpaceSplitLayouts(document, space.group, rows);
++      if (next) document = std::move(*next);
++    }
++    if (document != original) {
++      prefs_->SetDict(l_browser::prefs::kSpaceSplitLayouts, std::move(document));
++      prefs_->CommitPendingWrite();
++    }
++    return complete;
++  }
++  bool RestoreSpaceLayouts(const std::string& guid) {
++    if (!LayoutStorageAllowed() || RecoveryPending()) return true;
++    const auto rows = l_browser::ReadSpaceSplitLayouts(prefs_->GetDict(l_browser::prefs::kSpaceSplitLayouts));
++    auto group = service_->GetGroup(base::Uuid::ParseLowercase(guid));
++    if (!rows || !group || group->is_shared_tab_group() || !group->local_group_id() ||
++        !model_->group_model()->ContainsTabGroup(*group->local_group_id())) return true;
++    for (const auto& row : *rows) {
++      if (row.group != guid) continue;
++      const tab_groups::SavedTabGroupTab* first = nullptr;
++      const tab_groups::SavedTabGroupTab* second = nullptr;
++      for (const auto& tab : group->saved_tabs()) {
++        if (tab.saved_tab_guid().AsLowercaseString() == row.first) first = &tab;
++        if (tab.saved_tab_guid().AsLowercaseString() == row.second) second = &tab;
++      }
++      if (!first || !second) continue;  // Deleted saved members are never guessed.
++      if (!first->local_tab_id() || !second->local_tab_id()) return false;
++      int a = -1, b = -1;
++      for (int i = 0; i < model_->count(); ++i) {
++        const auto local = sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(i)).id();
++        if (local == *first->local_tab_id()) a = i;
++        if (local == *second->local_tab_id()) b = i;
++      }
++      if (!model_->ContainsIndex(a) || !model_->ContainsIndex(b)) return false;
++      if (b != a + 1 || model_->GetTabGroupForTab(a) != group->local_group_id() ||
++          model_->GetTabGroupForTab(b) != group->local_group_id() || model_->IsTabPinned(a) || model_->IsTabPinned(b) ||
++          model_->GetSplitForTab(a) || model_->GetSplitForTab(b)) continue;
++      auto alive = weak_factory_.GetWeakPtr();
++      restoring_layouts_ = true;
++      model_->RestoreSplit(split_tabs::SplitTabId::GenerateNew(), {a,b},
++          split_tabs::SplitTabVisualData(row.stacked ? split_tabs::SplitTabLayout::kStacked :
++              split_tabs::SplitTabLayout::kSideBySide, row.ratio));
++      if (!alive) return true;
++      restoring_layouts_ = false;
++    }
++    return true;
++  }
+   bool RecoveryPending() const {
+     auto* exit = ExitTypeService::GetInstanceForProfile(browser_->GetProfile());
+     return (exit && exit->waiting_for_user_to_ack_crash()) ||
+@@ -534,9 +635,15 @@ class SpacesView : public LBrowserSpacesView,
+       if (group->is_shared_tab_group()) {
+         return std::nullopt;  // No collaboration/account integration here.
+       }
+-      return tab_groups::SavedTabGroupUtils::OpenSavedTabGroup(
++      auto alive = weak_factory_.GetWeakPtr();
++      const auto local = tab_groups::SavedTabGroupUtils::OpenSavedTabGroup(
+           browser_->browser(), guid, tab_groups::OpeningSource::kOpenedFromRevisitUi,
+           service_);
++      if (!alive) return local;
++      pending_layout_restore_ = space.group;
++      if (RestoreSpaceLayouts(space.group)) pending_layout_restore_.clear();
++      else ScheduleRefresh();
++      return local;
+     }
+     // Explicit activation of a new/empty space. Existing tab data is never read
+     // from preferences or duplicated; Chromium creates and persists a real group.
+@@ -582,8 +689,16 @@ class SpacesView : public LBrowserSpacesView,
+     if (!service_ || !model_ || model_->closing_all()) {
+       return;
+     }
+-    const auto spaces = Spaces();
+     const bool recovery_pending = RecoveryPending();
++    if (!recovery_pending && !pending_layout_restore_.empty()) {
++      auto alive = weak_factory_.GetWeakPtr();
++      const bool done = RestoreSpaceLayouts(pending_layout_restore_);
++      if (!alive) return;
++      if (done) pending_layout_restore_.clear();
++    }
++    if (!recovery_pending && pending_layout_capture_ && pending_layout_restore_.empty())
++      pending_layout_capture_ = !CaptureSpaceLayouts();
++    const auto spaces = Spaces();
+     if (ready_ && !restore_done_ && !recovery_pending) {
+       const auto selected = prefs_->GetString(l_browser::prefs::kSelectedSpace);
+       if (selected.empty()) {
+@@ -697,6 +812,9 @@ class SpacesView : public LBrowserSpacesView,
+   raw_ptr<views::MdTextButton> manage_ = nullptr;
+   std::unique_ptr<SpacesBubble> bubble_;
+   std::unique_ptr<views::Widget> widget_;
++  bool restoring_layouts_ = false;
++  bool pending_layout_capture_ = false;
++  std::string pending_layout_restore_;
+   base::WeakPtrFactory<SpacesView> weak_factory_{this};
+ };
+ 
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 69f953f99b..95e5cce8c6 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -334,3 +334,13 @@ executable("command_chains_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("space_split_layouts") {
++  sources = [ "space_split_layouts.cc", "space_split_layouts.h" ]
++  public_deps = [ "//base" ]
++}
++executable("space_split_layouts_tests") {
++  testonly = true
++  sources = [ "space_split_layouts_unittest.cc" ]
++  deps = [ ":space_split_layouts", "//testing/gtest", "//testing/gtest:gtest_main" ]
++}
+diff --git a/project_l/preference_names.h b/project_l/preference_names.h
+index c92b37ebf1..e9736c4394 100644
+--- a/project_l/preference_names.h
++++ b/project_l/preference_names.h
+@@ -6,6 +6,7 @@ inline constexpr char kCommandChains[] = "l_browser.commands.chains";
+ inline constexpr char kKeyboardShortcuts[] = "l_browser.keyboard.shortcuts";
+ inline constexpr char kNetworkProtectionPolicy[] = "l_browser.protection.network_policy";
+ inline constexpr char kSessionSnapshots[] = "l_browser.sessions.snapshots";
++inline constexpr char kSpaceSplitLayouts[] = "l_browser.spaces.split_layouts";
+ inline constexpr char kSpaces[] = "l_browser.spaces.registry";
+ inline constexpr char kSelectedSpace[] = "l_browser.spaces.selected";
+ inline constexpr char kStartShowClock[] = "l_browser.start.show_clock";
+diff --git a/project_l/space_split_layouts.cc b/project_l/space_split_layouts.cc
+new file mode 100644
+index 0000000000..c6c4a03273
+--- /dev/null
++++ b/project_l/space_split_layouts.cc
+@@ -0,0 +1,59 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/space_split_layouts.h"
++#include <algorithm>
++#include <cmath>
++#include <set>
++#include "base/json/json_writer.h"
++#include "base/uuid.h"
++namespace l_browser {
++namespace {
++bool Guid(const std::string& id) { return base::Uuid::ParseLowercase(id).is_valid(); }
++}
++std::optional<std::vector<SpaceSplitLayout>> ReadSpaceSplitLayouts(const base::DictValue& data) {
++  if (data.empty()) return std::vector<SpaceSplitLayout>{};
++  const auto* items = data.FindList("items");
++  if (data.size() != 2 || data.FindInt("version") != 1 || !items || items->size() > 128) return std::nullopt;
++  std::string encoded;
++  if (!base::JSONWriter::Write(data, &encoded) || encoded.size() > 64 * 1024) return std::nullopt;
++  std::set<std::pair<std::string, std::string>> members;
++  std::vector<SpaceSplitLayout> rows;
++  for (const auto& value : *items) {
++    const auto* row = value.GetIfDict();
++    if (!row || row->size() != 5) return std::nullopt;
++    const auto* group = row->FindString("group");
++    const auto* first = row->FindString("first");
++    const auto* second = row->FindString("second");
++    const auto stacked = row->FindBool("stacked");
++    const auto ratio = row->FindDouble("ratio");
++    if (!group || !first || !second || !stacked || !ratio || !Guid(*group) ||
++        !Guid(*first) || !Guid(*second) || *first == *second ||
++        !std::isfinite(*ratio) || *ratio < 0.05 || *ratio > 0.95 ||
++        !members.emplace(*group, *first).second || !members.emplace(*group, *second).second)
++      return std::nullopt;
++    rows.push_back({*group, *first, *second, *stacked, *ratio});
++  }
++  return rows;
++}
++std::optional<base::DictValue> WriteSpaceSplitLayouts(const std::vector<SpaceSplitLayout>& rows) {
++  if (rows.size() > 128) return std::nullopt;
++  for (const auto& row : rows) {
++    if (!Guid(row.group) || !Guid(row.first) || !Guid(row.second) ||
++        !std::isfinite(row.ratio) || row.ratio < 0.05 || row.ratio > 0.95)
++      return std::nullopt;  // Reject before constructing base::Value(double).
++  }
++  base::ListValue items;
++  for (const auto& row : rows) items.Append(base::DictValue().Set("group", row.group)
++      .Set("first", row.first).Set("second", row.second).Set("stacked", row.stacked).Set("ratio", row.ratio));
++  auto data = base::DictValue().Set("version", 1).Set("items", std::move(items));
++  return ReadSpaceSplitLayouts(data) ? std::make_optional(std::move(data)) : std::nullopt;
++}
++std::optional<base::DictValue> ReplaceSpaceSplitLayouts(const base::DictValue& data,
++    const std::string& group, const std::vector<SpaceSplitLayout>& rows) {
++  auto current = ReadSpaceSplitLayouts(data);
++  if (!current || !Guid(group) || std::ranges::any_of(rows, [&](const auto& row){return row.group != group;}))
++    return std::nullopt;
++  std::erase_if(*current, [&](const auto& row){return row.group == group;});
++  current->insert(current->end(), rows.begin(), rows.end());
++  return WriteSpaceSplitLayouts(*current);
++}
++}  // namespace l_browser
+diff --git a/project_l/space_split_layouts.h b/project_l/space_split_layouts.h
+new file mode 100644
+index 0000000000..b26d6a66ec
+--- /dev/null
++++ b/project_l/space_split_layouts.h
+@@ -0,0 +1,21 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SPACE_SPLIT_LAYOUTS_H_
++#define PROJECT_L_SPACE_SPLIT_LAYOUTS_H_
++#include <optional>
++#include <string>
++#include <vector>
++#include "base/values.h"
++namespace l_browser {
++struct SpaceSplitLayout {
++  std::string group, first, second;
++  bool stacked = false;
++  double ratio = 0.5;
++};
++// Local saved-group/tab GUID references only; no duplicate URL/tab store.
++std::optional<std::vector<SpaceSplitLayout>> ReadSpaceSplitLayouts(const base::DictValue& data);
++std::optional<base::DictValue> WriteSpaceSplitLayouts(const std::vector<SpaceSplitLayout>& rows);
++std::optional<base::DictValue> ReplaceSpaceSplitLayouts(
++    const base::DictValue& data, const std::string& group,
++    const std::vector<SpaceSplitLayout>& rows);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/space_split_layouts_unittest.cc b/project_l/space_split_layouts_unittest.cc
+new file mode 100644
+index 0000000000..4401021024
+--- /dev/null
++++ b/project_l/space_split_layouts_unittest.cc
+@@ -0,0 +1,45 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/space_split_layouts.h"
++#include "testing/gtest/include/gtest/gtest.h"
++#include <limits>
++namespace l_browser {
++namespace {
++constexpr char group[] = "00000000-0000-4000-8000-000000000001";
++constexpr char first[] = "00000000-0000-4000-8000-000000000002";
++constexpr char second[] = "00000000-0000-4000-8000-000000000003";
++SpaceSplitLayout Sample() {return {group, first, second, true, 0.35};}
++}
++TEST(SpaceSplitLayouts, EmptyAndRoundTrip) {
++  EXPECT_TRUE(ReadSpaceSplitLayouts(base::DictValue())->empty());
++  auto data = WriteSpaceSplitLayouts({Sample()}); ASSERT_TRUE(data);
++  auto rows = ReadSpaceSplitLayouts(*data); ASSERT_TRUE(rows); ASSERT_EQ(rows->size(), 1u);
++  EXPECT_EQ(rows->front().first, first); EXPECT_TRUE(rows->front().stacked);
++  EXPECT_DOUBLE_EQ(rows->front().ratio, 0.35);
++}
++TEST(SpaceSplitLayouts, BadReferencesRatiosAndRepeatedMembersRefused) {
++  auto row = Sample(); row.second = first; EXPECT_FALSE(WriteSpaceSplitLayouts({row}));
++  row = Sample(); row.first = "https://example.test/"; EXPECT_FALSE(WriteSpaceSplitLayouts({row}));
++  row = Sample(); row.ratio = 0; EXPECT_FALSE(WriteSpaceSplitLayouts({row}));
++  EXPECT_FALSE(WriteSpaceSplitLayouts({Sample(), Sample()}));
++}
++TEST(SpaceSplitLayouts, FutureUnknownAndMalformedRetained) {
++  auto data = *WriteSpaceSplitLayouts({Sample()}); data.Set("version", 2);
++  EXPECT_FALSE(ReadSpaceSplitLayouts(data)); EXPECT_FALSE(ReplaceSpaceSplitLayouts(data, group, {}));
++  data.Set("version", 1); data.Set("extra", true); EXPECT_FALSE(ReadSpaceSplitLayouts(data));
++}
++TEST(SpaceSplitLayouts, ReplaceOnlyRequestedGroup) {
++  auto row = Sample(); row.group = "00000000-0000-4000-8000-000000000004";
++  auto data = *WriteSpaceSplitLayouts({Sample(), row});
++  auto next = ReplaceSpaceSplitLayouts(data, group, {}); ASSERT_TRUE(next);
++  auto rows = *ReadSpaceSplitLayouts(*next); ASSERT_EQ(rows.size(), 1u); EXPECT_EQ(rows.front().group, row.group);
++  EXPECT_FALSE(ReplaceSpaceSplitLayouts(data, group, {row}));
++}
++TEST(SpaceSplitLayouts, NonfiniteUnknownFieldsAndStorageBoundRefused) {
++  auto row = Sample(); row.ratio = std::numeric_limits<double>::infinity();
++  EXPECT_FALSE(WriteSpaceSplitLayouts({row}));
++  auto data = *WriteSpaceSplitLayouts({Sample()});
++  data.FindList("items")->front().GetDict().Set("url", "https://not-stored.test/");
++  EXPECT_FALSE(ReadSpaceSplitLayouts(data));
++  EXPECT_FALSE(WriteSpaceSplitLayouts(std::vector<SpaceSplitLayout>(129, Sample())));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,426 @@
+From 1fad966b12214a3661796e4c64556e2ea4b24ae9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 22:38:27 +0530
+Subject: [PATCH] Guard network policy edits against invalid data and stale
+ review
+
+---
+ project_l/BUILD.gn                            |  24 ++
+ project_l/network_protection_policy.cc        |  51 +++++
+ project_l/network_protection_policy.h         |   3 +
+ project_l/network_protection_store.cc         |  47 ++++
+ project_l/network_protection_store.h          |  26 +++
+ .../network_protection_store_unittest.cc      | 206 ++++++++++++++++++
+ 6 files changed, 357 insertions(+)
+ create mode 100644 project_l/network_protection_store.cc
+ create mode 100644 project_l/network_protection_store.h
+ create mode 100644 project_l/network_protection_store_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 25d24bfc65..d86ee07243 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -134,3 +134,27 @@ executable("network_protection_policy_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++source_set("network_protection_store") {
++  sources = [
++    "network_protection_store.cc",
++    "network_protection_store.h",
++  ]
++  public_deps = [
++    ":network_protection_policy",
++    "//components/prefs",
++  ]
++  deps = [ ":identity" ]
++}
++
++executable("network_protection_store_tests") {
++  testonly = true
++  sources = [ "network_protection_store_unittest.cc" ]
++  deps = [
++    ":identity",
++    ":network_protection_store",
++    "//components/prefs:test_support",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/network_protection_policy.cc b/project_l/network_protection_policy.cc
+index aae72d7cc7..1e52867a3f 100644
+--- a/project_l/network_protection_policy.cc
++++ b/project_l/network_protection_policy.cc
+@@ -94,6 +94,57 @@ std::optional<NetworkProtectionPolicy> ReadNetworkProtectionPolicy(
+   }
+   return result;
+ }
++std::optional<base::DictValue> WriteNetworkProtectionPolicy(
++    const NetworkProtectionPolicy& policy) {
++  if (policy.blocked_domains.size() > kProtectionDomainLimit ||
++      policy.site_exceptions.size() > kProtectionExceptionLimit) {
++    return std::nullopt;
++  }
++  const char* mode;
++  switch (policy.mode) {
++    case NetworkProtectionPolicy::Mode::kOff:
++      mode = "off";
++      break;
++    case NetworkProtectionPolicy::Mode::kThirdParty:
++      mode = "third-party";
++      break;
++    case NetworkProtectionPolicy::Mode::kSubresources:
++      mode = "subresources";
++      break;
++    default:
++      return std::nullopt;
++  }
++  auto list = [](const std::vector<std::string>& input)
++      -> std::optional<base::ListValue> {
++    base::ListValue result;
++    for (const auto& domain : input) {
++      if (domain.size() > 253) {
++        return std::nullopt;
++      }
++      result.Append(domain);
++    }
++    return result;
++  };
++  auto domains = list(policy.blocked_domains);
++  auto exceptions = list(policy.site_exceptions);
++  if (!domains || !exceptions) {
++    return std::nullopt;
++  }
++  base::Value candidate(base::DictValue()
++                            .Set("version", 1)
++                            .Set("mode", mode)
++                            .Set("blocked_domains", std::move(*domains))
++                            .Set("site_exceptions", std::move(*exceptions)));
++  const auto canonical = ReadNetworkProtectionPolicy(candidate);
++  if (!canonical) {
++    return std::nullopt;
++  }
++  return base::DictValue()
++      .Set("version", 1)
++      .Set("mode", mode)
++      .Set("blocked_domains", std::move(*list(canonical->blocked_domains)))
++      .Set("site_exceptions", std::move(*list(canonical->site_exceptions)));
++}
+ base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy) {
+   base::ListValue rules;
+   if (policy.mode == NetworkProtectionPolicy::Mode::kOff ||
+diff --git a/project_l/network_protection_policy.h b/project_l/network_protection_policy.h
+index ef474da170..360b680a04 100644
+--- a/project_l/network_protection_policy.h
++++ b/project_l/network_protection_policy.h
+@@ -24,6 +24,9 @@ struct NetworkProtectionPolicy {
+ // rules.
+ std::optional<NetworkProtectionPolicy> ReadNetworkProtectionPolicy(
+     const base::Value& value);
++// Validate and encode only this policy schema; never unrelated profile data.
++std::optional<base::DictValue> WriteNetworkProtectionPolicy(
++    const NetworkProtectionPolicy& policy);
+ // Fixed declarative block schema, never arbitrary imported DNR operations.
+ base::ListValue NetworkProtectionRules(const NetworkProtectionPolicy& policy);
+ }  // namespace l_browser
+diff --git a/project_l/network_protection_store.cc b/project_l/network_protection_store.cc
+new file mode 100644
+index 0000000000..1f93adf2dc
+--- /dev/null
++++ b/project_l/network_protection_store.cc
+@@ -0,0 +1,47 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/network_protection_store.h"
++
++#include "components/prefs/pref_service.h"
++#include "project_l/preference_names.h"
++namespace l_browser {
++std::optional<NetworkProtectionSnapshot> ReadNetworkProtectionPreference(
++    const PrefService& prefs) {
++  const auto state = prefs.GetInitializationStatus();
++  if (state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
++      state != PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE) {
++    return std::nullopt;
++  }
++  const auto* pref = prefs.FindPreference(prefs::kNetworkProtectionPolicy);
++  if (!pref || pref->GetType() != base::Value::Type::DICT) {
++    return std::nullopt;
++  }
++  const auto* value = pref->GetValue();
++  if (!value || !value->is_dict() ||
++      (pref->HasUserSetting() &&
++       value == prefs.GetDefaultPrefValue(prefs::kNetworkProtectionPolicy))) {
++    return std::nullopt;
++  }
++  auto policy = ReadNetworkProtectionPolicy(*value);
++  if (!policy) {
++    return std::nullopt;
++  }
++  return NetworkProtectionSnapshot{
++      value->GetDict().Clone(), std::move(*policy),
++      !prefs.ReadOnly() && pref->IsUserModifiable() &&
++          (pref->IsDefaultValue() || pref->IsUserControlled())};
++}
++bool WriteNetworkProtectionPreference(PrefService& prefs,
++                                      const base::DictValue& expected,
++                                      const NetworkProtectionPolicy& next) {
++  const auto current = ReadNetworkProtectionPreference(prefs);
++  if (!current || !current->user_editable || current->document != expected) {
++    return false;
++  }
++  auto value = WriteNetworkProtectionPolicy(next);
++  if (!value) {
++    return false;
++  }
++  prefs.SetDict(prefs::kNetworkProtectionPolicy, std::move(*value));
++  return true;
++}
++}  // namespace l_browser
+diff --git a/project_l/network_protection_store.h b/project_l/network_protection_store.h
+new file mode 100644
+index 0000000000..cacdb58f36
+--- /dev/null
++++ b/project_l/network_protection_store.h
+@@ -0,0 +1,26 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_NETWORK_PROTECTION_STORE_H_
++#define PROJECT_L_NETWORK_PROTECTION_STORE_H_
++#include <optional>
++
++#include "base/values.h"
++#include "project_l/network_protection_policy.h"
++class PrefService;
++namespace l_browser {
++struct NetworkProtectionSnapshot {
++  base::DictValue document;
++  NetworkProtectionPolicy policy;
++  bool user_editable;
++};
++// Reads effective policy, including managed/read-only values, without replacing
++// damaged/future data or mistaking wrong-type fallback for an empty policy.
++std::optional<NetworkProtectionSnapshot> ReadNetworkProtectionPreference(
++    const PrefService& prefs);
++// Compare the exact reviewed document before accepting a complete replacement.
++// True means the preference write was accepted, not that rules were installed
++// or the on-disk file durably flushed; the native matcher reports separately.
++bool WriteNetworkProtectionPreference(PrefService& prefs,
++                                      const base::DictValue& expected,
++                                      const NetworkProtectionPolicy& next);
++}  // namespace l_browser
++#endif  // PROJECT_L_NETWORK_PROTECTION_STORE_H_
+diff --git a/project_l/network_protection_store_unittest.cc b/project_l/network_protection_store_unittest.cc
+new file mode 100644
+index 0000000000..223bb5562a
+--- /dev/null
++++ b/project_l/network_protection_store_unittest.cc
+@@ -0,0 +1,206 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/network_protection_store.h"
++
++#include "components/prefs/pref_registry_simple.h"
++#include "components/prefs/pref_service_factory.h"
++#include "components/prefs/testing_pref_service.h"
++#include "project_l/preference_names.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++NetworkProtectionPolicy Enabled() {
++  return {NetworkProtectionPolicy::Mode::kThirdParty,
++          {"z.example.test", "a.example.test"},
++          {"allowed.test"}};
++}
++class NetworkPolicyStore : public testing::Test {
++ protected:
++  NetworkPolicyStore() {
++    prefs.registry()->RegisterDictionaryPref(prefs::kNetworkProtectionPolicy);
++  }
++  void RefusesAndPreserves(base::Value value) {
++    prefs.SetUserPref(prefs::kNetworkProtectionPolicy, value.Clone());
++    EXPECT_FALSE(ReadNetworkProtectionPreference(prefs));
++    EXPECT_FALSE(
++        WriteNetworkProtectionPreference(prefs, base::DictValue(), Enabled()));
++    ASSERT_TRUE(prefs.GetUserPref(prefs::kNetworkProtectionPolicy));
++    EXPECT_EQ(*prefs.GetUserPref(prefs::kNetworkProtectionPolicy), value);
++  }
++  TestingPrefServiceSimple prefs;
++};
++TEST_F(NetworkPolicyStore, NewDefaultIsWritableAndWritesOnlyCanonicalPolicy) {
++  const auto first = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(first);
++  EXPECT_TRUE(first->document.empty());
++  EXPECT_TRUE(first->user_editable);
++  EXPECT_EQ(first->policy.mode, NetworkProtectionPolicy::Mode::kOff);
++  ASSERT_TRUE(
++      WriteNetworkProtectionPreference(prefs, first->document, Enabled()));
++  const auto current = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(current);
++  EXPECT_EQ(current->document.size(), 4u);
++  EXPECT_EQ(current->policy.blocked_domains[0], "a.example.test");
++  EXPECT_EQ(current->policy.site_exceptions[0], "allowed.test");
++  EXPECT_EQ(current->policy.mode, NetworkProtectionPolicy::Mode::kThirdParty);
++}
++TEST_F(NetworkPolicyStore, StaleWindowCannotOverwriteNewerDocument) {
++  const auto first = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(first);
++  ASSERT_TRUE(
++      WriteNetworkProtectionPreference(prefs, first->document, Enabled()));
++  const auto current = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(current);
++  EXPECT_FALSE(WriteNetworkProtectionPreference(prefs, first->document, {}));
++  EXPECT_EQ(ReadNetworkProtectionPreference(prefs)->document,
++            current->document);
++  EXPECT_TRUE(WriteNetworkProtectionPreference(prefs, current->document, {}));
++  EXPECT_EQ(ReadNetworkProtectionPreference(prefs)->policy.mode,
++            NetworkProtectionPolicy::Mode::kOff);
++}
++TEST_F(NetworkPolicyStore, InvalidReplacementNeverPartiallyMutates) {
++  const auto first = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(first);
++  ASSERT_TRUE(
++      WriteNetworkProtectionPreference(prefs, first->document, Enabled()));
++  const auto current = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(current);
++  auto invalid = Enabled();
++  invalid.blocked_domains.push_back("https://private.test/path");
++  EXPECT_FALSE(
++      WriteNetworkProtectionPreference(prefs, current->document, invalid));
++  invalid = Enabled();
++  invalid.mode = static_cast<NetworkProtectionPolicy::Mode>(99);
++  EXPECT_FALSE(
++      WriteNetworkProtectionPreference(prefs, current->document, invalid));
++  invalid = Enabled();
++  invalid.site_exceptions = {"co.uk"};
++  EXPECT_FALSE(
++      WriteNetworkProtectionPreference(prefs, current->document, invalid));
++  invalid = Enabled();
++  invalid.blocked_domains.assign(kProtectionDomainLimit + 1, "example.test");
++  EXPECT_FALSE(
++      WriteNetworkProtectionPreference(prefs, current->document, invalid));
++  EXPECT_EQ(ReadNetworkProtectionPreference(prefs)->document,
++            current->document);
++}
++TEST_F(NetworkPolicyStore, WrongStoredTypesNeverBecomeAnEmptyEditablePolicy) {
++  RefusesAndPreserves(base::Value());
++  RefusesAndPreserves(base::Value(true));
++  RefusesAndPreserves(base::Value(7));
++  RefusesAndPreserves(base::Value(2.5));
++  RefusesAndPreserves(base::Value("retained"));
++  RefusesAndPreserves(base::Value(base::ListValue()));
++}
++TEST_F(NetworkPolicyStore, FutureAndUnexpectedDocumentsRemainIntact) {
++  auto value = *WriteNetworkProtectionPolicy(Enabled());
++  value.Set("version", 2);
++  RefusesAndPreserves(base::Value(value.Clone()));
++  value.Set("version", 1);
++  value.Set("extra", "retained");
++  RefusesAndPreserves(base::Value(std::move(value)));
++}
++TEST_F(NetworkPolicyStore,
++       ManagedExtensionAndRecommendedAreReadableButNotWritable) {
++  const auto document = *WriteNetworkProtectionPolicy(Enabled());
++  prefs.SetUserPref(prefs::kNetworkProtectionPolicy, document.Clone());
++  for (int kind : {0, 1, 2}) {
++    if (kind == 0) {
++      prefs.SetManagedPref(prefs::kNetworkProtectionPolicy, base::DictValue());
++    }
++    if (kind == 1) {
++      prefs.SetExtensionPref(prefs::kNetworkProtectionPolicy,
++                             base::DictValue());
++    }
++    if (kind == 2) {
++      prefs.SetRecommendedPref(prefs::kNetworkProtectionPolicy,
++                               base::DictValue());
++    }
++    if (kind == 2) {
++      prefs.RemoveUserPref(prefs::kNetworkProtectionPolicy);
++    }
++    const auto controlled = ReadNetworkProtectionPreference(prefs);
++    ASSERT_TRUE(controlled);
++    EXPECT_FALSE(controlled->user_editable);
++    EXPECT_FALSE(WriteNetworkProtectionPreference(prefs, controlled->document,
++                                                  Enabled()));
++    if (kind != 2) {
++      EXPECT_EQ(prefs.GetUserPref(prefs::kNetworkProtectionPolicy)->GetDict(),
++                document);
++    }
++    if (kind == 0) {
++      prefs.RemoveManagedPref(prefs::kNetworkProtectionPolicy);
++    }
++    if (kind == 1) {
++      prefs.RemoveExtensionPref(prefs::kNetworkProtectionPolicy);
++    }
++    if (kind == 2) {
++      prefs.RemoveRecommendedPref(prefs::kNetworkProtectionPolicy);
++    }
++  }
++}
++TEST_F(NetworkPolicyStore, ReadOnlyPolicyStaysReadableButWritesRefused) {
++  prefs.SetUserPref(prefs::kNetworkProtectionPolicy,
++                    *WriteNetworkProtectionPolicy(Enabled()));
++  const auto before = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(before);
++  prefs.user_prefs_store()->set_read_only(true);
++  const auto current = ReadNetworkProtectionPreference(prefs);
++  ASSERT_TRUE(current);
++  EXPECT_FALSE(current->user_editable);
++  EXPECT_FALSE(WriteNetworkProtectionPreference(prefs, current->document, {}));
++  EXPECT_EQ(current->document, before->document);
++}
++TEST(NetworkPolicyStoreAdmission, MissingAndWrongRegistrationRefuse) {
++  TestingPrefServiceSimple prefs;
++  EXPECT_FALSE(ReadNetworkProtectionPreference(prefs));
++  prefs.registry()->RegisterStringPref(prefs::kNetworkProtectionPolicy, "");
++  EXPECT_FALSE(ReadNetworkProtectionPreference(prefs));
++  EXPECT_FALSE(
++      WriteNetworkProtectionPreference(prefs, base::DictValue(), Enabled()));
++}
++TEST(NetworkPolicyStoreAdmission,
++     PendingReadAndErrorRefuseWithoutReplacingData) {
++  for (bool pending : {false, true}) {
++    auto store = base::MakeRefCounted<TestingPrefStore>();
++    const auto doc = *WriteNetworkProtectionPolicy(Enabled());
++    store->SetValue(prefs::kNetworkProtectionPolicy, base::Value(doc.Clone()),
++                    0);
++    auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++    registry->RegisterDictionaryPref(prefs::kNetworkProtectionPolicy);
++    PrefServiceFactory factory;
++    factory.set_user_prefs(store);
++    if (pending) {
++      store->SetBlockAsyncRead(true);
++      factory.set_async(true);
++    } else {
++      store->set_read_error(PersistentPrefStore::PREF_READ_ERROR_JSON_PARSE);
++    }
++    auto service = factory.Create(registry);
++    EXPECT_FALSE(ReadNetworkProtectionPreference(*service));
++    EXPECT_FALSE(WriteNetworkProtectionPreference(*service, doc, {}));
++    const base::Value* retained = nullptr;
++    ASSERT_TRUE(store->GetValue(prefs::kNetworkProtectionPolicy, &retained));
++    EXPECT_EQ(retained->GetDict(), doc);
++    if (pending) {
++      store->SetBlockAsyncRead(false);
++      EXPECT_TRUE(ReadNetworkProtectionPreference(*service));
++    }
++  }
++}
++TEST(NetworkPolicyStoreAdmission,
++     NewMissingFileBecomesWritableAfterInitialization) {
++  auto store = base::MakeRefCounted<TestingPrefStore>();
++  store->set_read_error(PersistentPrefStore::PREF_READ_ERROR_NO_FILE);
++  auto registry = base::MakeRefCounted<PrefRegistrySimple>();
++  registry->RegisterDictionaryPref(prefs::kNetworkProtectionPolicy);
++  PrefServiceFactory factory;
++  factory.set_user_prefs(store);
++  auto service = factory.Create(registry);
++  const auto first = ReadNetworkProtectionPreference(*service);
++  ASSERT_TRUE(first);
++  EXPECT_TRUE(first->user_editable);
++  EXPECT_TRUE(
++      WriteNetworkProtectionPreference(*service, first->document, Enabled()));
++}
++}  // namespace
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

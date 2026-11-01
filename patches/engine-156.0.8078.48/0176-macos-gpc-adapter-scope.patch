@@ -1,0 +1,57 @@
+From b57b3264a94216ae10f9ca4a049f574e68ffb601 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 30 Oct 2026 21:46:07 +0530
+Subject: [PATCH] Scope downstream explicit GPC adapter to macOS
+
+---
+ chrome/browser/renderer_preferences_util.cc          | 12 ++++++++++++
+ chrome/browser/renderer_preferences_util_unittest.cc |  2 ++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
+index 54cba2e18e..7e36516f3b 100644
+--- a/chrome/browser/renderer_preferences_util.cc
++++ b/chrome/browser/renderer_preferences_util.cc
+@@ -155,10 +155,22 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+   prefs->enable_referrers = pref_service->GetBoolean(prefs::kEnableReferrers);
+   prefs->enable_do_not_track =
+       pref_service->GetBoolean(prefs::kEnableDoNotTrack);
++#if BUILDFLAG(IS_MAC)
+   // L Browser exposes an explicit, off-by-default GPC choice. Do not enable
+   // geographic eligibility/history collection merely to make this choice work.
+   prefs->is_global_privacy_control_setting_enabled = pref_service->GetBoolean(
+       universal_optout::prefs::kUniversalOptOutEnabled);
++#else
++  // TODO(crbug.com/40745270): Clean up kGlobalPrivacyControlForce &
++  // kGlobalPrivacyControlDevToolsOverridest.
++  if (base::FeatureList::IsEnabled(
++          universal_optout::features::kUniversalOptOut) &&
++      base::FeatureList::IsEnabled(
++          universal_optout::features::kUniversalOptOutSettings)) {
++    prefs->is_global_privacy_control_setting_enabled = pref_service->GetBoolean(
++        universal_optout::prefs::kUniversalOptOutEnabled);
++  }
++#endif
+   prefs->enable_encrypted_media =
+       pref_service->GetBoolean(prefs::kEnableEncryptedMedia);
+ 
+diff --git a/chrome/browser/renderer_preferences_util_unittest.cc b/chrome/browser/renderer_preferences_util_unittest.cc
+index 5234824ecb..a54c7a6651 100644
+--- a/chrome/browser/renderer_preferences_util_unittest.cc
++++ b/chrome/browser/renderer_preferences_util_unittest.cc
+@@ -201,6 +201,7 @@ TEST_F(RendererPreferencesUtilTest, GlobalPrivacyControlSettingEnabled) {
+             true);
+ }
+ 
++#if BUILDFLAG(IS_MAC)
+ TEST_F(RendererPreferencesUtilTest,
+        LBrowserExplicitGPCWithoutEligibilityService) {
+   base::test::ScopedFeatureList features;
+@@ -216,3 +217,4 @@ TEST_F(RendererPreferencesUtilTest,
+     EXPECT_EQ(preferences.is_global_privacy_control_setting_enabled, enabled);
+   }
+ }
++#endif
+-- 
+2.54.0 (Apple Git-157)
+

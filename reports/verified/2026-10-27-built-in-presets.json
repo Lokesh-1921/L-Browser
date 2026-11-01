@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "shared_builtin_appearance_presets",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "d69158319fd4e6cbdd2383e0d32fd1abde0ff418",
+  "native_tree": "32eab461c429d8e214cf4616275dfc1f7ea38b8e",
+  "patch_count": 161,
+  "series_sha256": "31c53c55bb40a7e4e18bc79a5bcb9667593e349db20d376364acbb2dd964ab78",
+  "implementation": "Seven existing/new preset definitions in one pure module; adds Midnight Glass and Porcelain. Existing appearance schema/native adapter/live preview/Apply/Cancel remain authoritative. Exact subset matching for selected state. Unknown names refused; no default fallback to Personal. New named presets use still scenes and solid supported surfaces; no new native transparency material.",
+  "automated": {
+    "preset_model": "38 PASS schema, unknown IDs/prototype names, independent clones, selected matching, no note/source contents, new accent/background and filled-action contrast at least4.5:1 through existing resolver",
+    "build": "PASS15steps8.59s,two jobs/native TypeScript and lint/GN checks",
+    "replay": "161 exact tree PASS",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "midnight": "Preview changed existing native style to Classic, dark mode and cool accent; pressed-state matched. Apply/reload retained it.",
+    "cancel": "Cancel from Midnight preview restored opening Crimson selected/native style.",
+    "porcelain": "Preview set light mode/iris accent; Apply/reload retained selected Porcelain and exact custom color.",
+    "real_page": "After user local Keychain completion, actual local parent fixture rendered under Porcelain native frame. Site information retained exact origin and correctly identified HTTP as not secure.",
+    "private_data": "Existing synthetic notebook source and note unchanged after preset changes; returned to actual Crimson/dark preset after testing. Presets only change appearance fields.",
+    "visual": "Synchronized actual screenshots inspected: Porcelain start page, Midnight start page, and real webpage with Porcelain native controls. All retained local/ignored."
+  },
+  "limitations": [
+    "Midnight Glass is a preset name; this version deliberately uses solid surfaces, not a new native glass/material implementation.",
+    "New presets checked through Apply/Cancel and reload; full OS restart/multi-display/high-contrast/VoiceOver/private-window and unsupported-media matrix not newly qualified.",
+    "Saved media is not changed or deleted; active local media can still overlay a chosen preset according to existing wallpaper settings.",
+    "Repeated development Keychain prompts remain unresolved. No full26 completion, promoted engine pin or release claim."
+  ]
+}

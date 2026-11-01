@@ -1,0 +1,45 @@
+From dde07383aca62019f8aeaa1a52cb65eb9d687649 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 09:18:43 +0530
+Subject: [PATCH] Map space layout GUIDs through native tab handles
+
+---
+ chrome/browser/ui/views/frame/l_browser_spaces_view.cc | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 17695d42e5..71dafaaded 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -38,7 +38,6 @@
+ #include "components/saved_tab_groups/public/tab_group_sync_service.h"
+ #include "components/tab_groups/tab_group_visual_data.h"
+ #include "components/tabs/public/split_tab_data.h"
+-#include "components/sessions/content/session_tab_helper.h"
+ #include "project_l/space_split_layouts.h"
+ #include "project_l/preference_names.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+@@ -574,8 +573,9 @@ class SpacesView : public LBrowserSpacesView,
+         const int first = split->GetIndexRange().start(), second = first + 1;
+         if (!model_->ContainsIndex(second) || model_->GetTabGroupForTab(first) != group->local_group_id() ||
+             model_->GetTabGroupForTab(second) != group->local_group_id()) continue;
+-        const auto* a = group->GetTab(sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(first)).id());
+-        const auto* b = group->GetTab(sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(second)).id());
++        // Saved-group LocalTabID is the native TabInterface handle, not SessionID.
++        const auto* a = group->GetTab(model_->GetTabAtIndex(first)->GetHandle().raw_value());
++        const auto* b = group->GetTab(model_->GetTabAtIndex(second)->GetHandle().raw_value());
+         if (!a || !b) {mapped = false; break;}
+         rows.push_back({space.group, a->saved_tab_guid().AsLowercaseString(), b->saved_tab_guid().AsLowercaseString(),
+             split->visual_data()->split_layout() == split_tabs::SplitTabLayout::kStacked,
+@@ -609,7 +609,7 @@ class SpacesView : public LBrowserSpacesView,
+       if (!first->local_tab_id() || !second->local_tab_id()) return false;
+       int a = -1, b = -1;
+       for (int i = 0; i < model_->count(); ++i) {
+-        const auto local = sessions::SessionTabHelper::IdForTab(model_->GetWebContentsAt(i)).id();
++        const auto local = model_->GetTabAtIndex(i)->GetHandle().raw_value();
+         if (local == *first->local_tab_id()) a = i;
+         if (local == *second->local_tab_id()) b = i;
+       }
+-- 
+2.54.0 (Apple Git-157)
+

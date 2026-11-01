@@ -1,0 +1,104 @@
+From 9158918dd215cc01e86487c812b551b5f3ec05c2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 23:11:03 +0530
+Subject: [PATCH] Copy selected chains before filtering the review document
+
+---
+ .../ui/views/frame/l_browser_chains_view.cc   |  8 +++-----
+ project_l/command_chains.cc                   |  6 ++++++
+ project_l/command_chains.h                    |  3 +++
+ project_l/command_chains_unittest.cc          | 19 +++++++++++++++++++
+ 4 files changed, 31 insertions(+), 5 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+index f34d7319c1..1299cca8e7 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chains_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -107,13 +107,11 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     if (snapshot_) {
+       auto document = snapshot_->document;
+       if (!name_.empty()) {
+-        auto it = std::ranges::find(document.chains, name_,
+-                                    &l_browser::CommandChain::name);
+-        if (it == document.chains.end()) {
++        reviewed_ = l_browser::FindCommandChain(document, name_);
++        if (!reviewed_) {
+           snapshot_.reset();
+         } else {
+-          document.chains = {*it};
+-          reviewed_ = *it;
++          document.chains = {*reviewed_};
+         }
+       }
+       if (snapshot_) {
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+index 3bd0ae0a03..c3f468aaa8 100644
+--- a/project_l/command_chains.cc
++++ b/project_l/command_chains.cc
+@@ -1,6 +1,7 @@
+ // Copyright 2026 Lokesh. Original contributions: all rights reserved.
+ #include "project_l/command_chains.h"
+ 
++#include <algorithm>
+ #include <set>
+ 
+ #include "base/json/json_reader.h"
+@@ -160,6 +161,11 @@ std::optional<std::string> WriteChainDocument(const ChainDocument& doc) {
+   }
+   return json;
+ }
++std::optional<CommandChain> FindCommandChain(const ChainDocument& document,
++                                             std::string_view name) {
++  auto it = std::ranges::find(document.chains, name, &CommandChain::name);
++  return it == document.chains.end() ? std::nullopt : std::optional(*it);
++}
+ std::optional<ChainSnapshot> ReadChainPreference(const PrefService& prefs) {
+   const auto state = prefs.GetInitializationStatus();
+   if ((state != PrefService::INITIALIZATION_STATUS_SUCCESS &&
+diff --git a/project_l/command_chains.h b/project_l/command_chains.h
+index 963645d47b..575451341a 100644
+--- a/project_l/command_chains.h
++++ b/project_l/command_chains.h
+@@ -24,6 +24,9 @@ struct ChainDocument {
+ // Strict version1, max8 chains/8 actions each. Never execute during parsing.
+ std::optional<ChainDocument> ParseChainDocument(std::string_view json);
+ std::optional<std::string> WriteChainDocument(const ChainDocument& document);
++// Returns an independent copy before callers replace/filter library entries.
++std::optional<CommandChain> FindCommandChain(const ChainDocument& document,
++                                             std::string_view name);
+ struct ChainSnapshot {
+   base::DictValue stored;
+   ChainDocument document;
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+index 00f66cea90..c35f699edd 100644
+--- a/project_l/command_chains_unittest.cc
++++ b/project_l/command_chains_unittest.cc
+@@ -23,6 +23,25 @@ TEST(CommandChains, FocusEntryIsExplicitBoundedAndHasNoURL) {
+   EXPECT_FALSE(WriteChainDocument(
+       {{{"Focus", {{"enter_focus", "https://example.test/"}}}}}));
+ }
++TEST(CommandChains, LaterSelectionSurvivesFilteringAndSourceDestruction) {
++  ChainDocument library{{{"First", {{"new_tab", ""}}},
++                         {"Second", {{"enter_focus", ""}}},
++                         {"Third", {{"focus_address", ""}}}}};
++  for (auto name : {"Second", "Third"}) {
++    auto copy = library;
++    auto selected = FindCommandChain(copy, name);
++    ASSERT_TRUE(selected);
++    copy.chains = {*selected};
++    ASSERT_EQ(copy.chains.size(), 1u);
++    EXPECT_EQ(copy.chains[0].name, name);
++    copy.chains.clear();
++    EXPECT_EQ(selected->name, name);
++    ASSERT_EQ(selected->steps.size(), 1u);
++    EXPECT_EQ(selected->steps[0].action,
++              std::string(name) == "Second" ? "enter_focus" : "focus_address");
++  }
++  EXPECT_FALSE(FindCommandChain(library, "Missing"));
++}
+ TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
+   for (auto action : {"shell", "javascript", "close_tab", "clear_data",
+                       "download", "reader_mode"}) {
+-- 
+2.54.0 (Apple Git-157)
+

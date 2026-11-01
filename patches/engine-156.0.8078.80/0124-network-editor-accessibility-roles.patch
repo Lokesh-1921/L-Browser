@@ -1,0 +1,42 @@
+From a62fccd30fa72c8202ea15ab07890f2c3cf179e4 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 23:06:33 +0530
+Subject: [PATCH] Give named network-rule editor groups explicit accessibility
+ roles
+
+---
+ chrome/browser/ui/views/frame/l_browser_network_rules_view.cc | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+index 1639caa639..8fa05ca6e8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_network_rules_view.cc
+@@ -21,6 +21,7 @@
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/network_protection_store.h"
+ #include "project_l/preference_names.h"
++#include "ui/accessibility/ax_enums.mojom.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -73,6 +74,8 @@ class DomainEditor : public views::View, public views::TextfieldController {
+         changed_(std::move(changed)) {
+     SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
++    GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
++    GetViewAccessibility().SetName(title + u" editor");
+     count_ = Label(this, title);
+     title_ = title;
+     auto* row = Row(this);
+@@ -91,6 +94,7 @@ class DomainEditor : public views::View, public views::TextfieldController {
+     rows_ = scroll->SetContents(std::make_unique<views::View>());
+     rows_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 3));
++    rows_->GetViewAccessibility().SetRole(ax::mojom::Role::kGroup);
+     rows_->GetViewAccessibility().SetName(title);
+   }
+   void Refresh() {
+-- 
+2.54.0 (Apple Git-157)
+

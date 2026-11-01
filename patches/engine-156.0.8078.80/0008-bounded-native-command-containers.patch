@@ -1,0 +1,54 @@
+From 512fd8ddb49afde2ea9406a1db886e7956f2d122 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 20 Oct 2026 17:17:32 +0530
+Subject: [PATCH] Use bounded native command containers and an explicit bubble
+ anchor
+
+---
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 7e46cf75c3..6836ee0dd9 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -39,7 +39,7 @@
+ 
+ namespace {
+ struct Command { const char16_t* text; int id; };
+-constexpr Command kCommands[] = {
++constexpr auto kCommands = std::to_array<Command>({
+     {u"Address and search     ⌘L", IDC_FOCUS_LOCATION},
+     {u"New tab     ⌘T", IDC_NEW_TAB},
+     {u"Reopen closed tab     ⇧⌘T", IDC_RESTORE_TAB},
+@@ -51,7 +51,7 @@ constexpr Command kCommands[] = {
+     {u"Find in page     ⌘F", IDC_FIND},
+     {u"Browser settings", IDC_OPTIONS},
+     {u"Enter or leave fullscreen", IDC_FULLSCREEN},
+-};
++});
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+                        public views::TextfieldController {
+@@ -175,7 +175,7 @@ class AppearanceBubble : public views::BubbleDialogDelegate {
+     Theme()->SetBrowserColorScheme(static_cast<ThemeService::BrowserColorScheme>(scheme_->GetSelectedIndex().value()));
+   }
+   void SetWidth() {
+-    constexpr int widths[] = {248, 288, 336};
++    constexpr std::array<int, 3> widths = {248, 288, 336};
+     Controller()->SetUncollapsedWidth(widths[width_->GetSelectedIndex().value()]);
+     browser_->InvalidateLayout();
+   }
+@@ -242,7 +242,8 @@ class LBrowserRail : public views::View {
+       commands_widget_->Activate();
+       return;
+     }
+-    views::View* anchor = IsDrawn() ? commands_.get() : browser_->toolbar();
++    views::View* anchor = IsDrawn() ? static_cast<views::View*>(commands_.get())
++                                     : static_cast<views::View*>(browser_->toolbar());
+     commands_delegate_ = std::make_unique<CommandsBubble>(anchor, browser_);
+     commands_widget_ = views::BubbleDialogDelegate::CreateBubble(
+         commands_delegate_.get(),
+-- 
+2.54.0 (Apple Git-157)
+

@@ -702,3 +702,180 @@ Before UI binding after launch, wait for launcher exit0 and verify exact owned
 --user-data-dir process arguments; selecting a not-yet-running app can open its
 regular profile. After screenshot capture, reread current focus before keyboard
 execution. Never reinterpret an input-dismissed popup as a completed action.
+
+## Permission reset/private denial and reviewed-tab races
+
+Use the owned53445 fixture only; record initial Location value and restore it.
+Do not grant location. Block→Ask→reload→explicit request→NeverAllow should prompt
+with correct origin, deny and restoreBlock. Private may inherit restrictive normal
+settings. For private-only override testing, use normalAsk, deny privately, close
+that private session, verify normalAsk unaffected and a fresh private session asks
+again; finally restore original normalBlock and reopen settings to confirm it.
+This tests reset/re-prompt/denial isolation, not revocation of previously granted
+sensor access. Avoid ResetAll and preserve other origins.
+
+For closed-tab review, create a new disposable tab; open custom network rules,
+then nativeFileCloseTab and RefreshCount. It must refuse the now-dead reviewed
+document without referring to the newly selected tab. For movement, move only a
+new fixture tab to a new window, verify actual one-tab ownership/page, then review
+its exact origin. Native menus/popup AX indices can expire between calls; use a
+fresh snapshot, verify resulting state, and do not count input attempts as passes.
+The timed `/review-race` fixture is a control for actual document replacement;
+internal guard execution requires separate native lifecycle evidence.
+
+## Focused reviewed-site native tests
+
+In the pinned Chromium source tree with its documented pinned depot_tools
+build environment, the executed target commands are:
+
+```sh
+gn gen out/UpstreamArm64-156.0.8078.48 --fail-on-unused-args
+gn check out/UpstreamArm64-156.0.8078.48 //project_l:reviewed_site_target_tests
+autoninja -C out/UpstreamArm64-156.0.8078.48 -j2 reviewed_site_target_tests
+out/UpstreamArm64-156.0.8078.48/reviewed_site_target_tests --test-launcher-jobs=1
+```
+
+First build includes substantial content-test support; it is not another engine
+checkout. Preserve these incremental outputs. The first attempt caught required
+out-of-line lifecycle declarations; fixing them retained compiler analysis. Seven
+cases cover origin/context, new documents (including same-address reload), fragment
+navigation, destruction/replacement, unsupported URLs and OTR admission. These
+harness checks are separate from the dated live permission/window observations.
+
+
+The27October follow-up extends this target to nine cases: an in-flight redirected
+navigation still reviews the currently committed document/origin until commit;
+commit invalidates both old snapshots and a fresh capture identifies the final
+origin. Renderer cancellation before commit retains the original live review.
+These use NavigationSimulator, not real HTTP redirects or arbitrary timing sleeps.
+The follow-up changes test source only; product output must not be described as
+rebuilt if preflight refuses it. Xcode27.1 first-launch status returned69 during
+this follow-up; complete its local setup before the next guarded build.
+
+
+## Quick Peek → source split acceptance (candidate157)
+
+Use only the marked test profile and existing bounded Quick Peek fixture53445.
+Before changing code/builds inspect current processes; never launch a duplicate.
+
+1. Open a fresh fixture parent, type a synthetic parent draft, explicitly Quick
+   Peek its destination, and type a different preview draft. Record `/counts`
+   before promotion. The split button must become available after the ordinary
+   page commits, without reload/reopening Customize.
+2. Choose Open beside source tab. Verify the popup disappears, actual original
+   and preview WebContents appear in a native two-pane split, both drafts remain,
+   each pane has its true origin/navigation focus, and destination request count
+   did not increase merely from promotion. Navigate/back retains preview history.
+3. Separate the split normally; both documents and drafts must remain. Check the
+   existing new-window promotion and Escape remain available in a separate peek.
+4. Repeat privately, checking private native labels and same private profile.
+   Never grant location/camera/microphone or access sensitive accounts.
+5. Pin source or put it in an existing split before preview: source-split action
+   must be unavailable and standalone promotion preserved. Close source while
+   preview remains: action must refuse it without reopening its URL or targeting
+   another tab. Move source to another owned normal window: promotion must resolve
+   the current owner, preserve state and create split there, or safely refuse.
+6. Permission/modal/fullscreen transitions must retain normal upstream handling.
+   Do not bypass a prompt to force a pass. Record all untested cases separately.
+
+This matrix tests a real browser-managed transfer; source files, a button, or a
+successful link do not establish runtime acceptance. Avoid permanent fixture-group
+removal; retain/cancel if the native UI warns of irreversible deletion.
+
+
+## Reader command acceptance (candidate158)
+
+Use the existing owned synthetic profile; inspect running process/build first.
+Search Commands for `reader mode`; Return must open Chromium's actual Reading
+Mode panel, not a duplicate document store. Verify a real fixture's extracted
+content, original URL/site identity, close and original page focus. Repeat in a
+private window with the native private indicator retained. Existing typography
+controls are upstream, with separate earlier evidence; do not infer speech/voice
+availability, universal extraction, offline saving or broad privacy qualification.
+A build or panel containing only a pending old page is not a loaded-fixture pass.
+
+
+## Notebook source link acceptance (candidate160)
+
+Use only an owned disposable regular profile. Preserve existing note/tasks and
+versions. Enable the existing Local notebook widget only if hidden. Reject a
+JavaScript/credential-bearing source without saving; enter an ordinary local
+fixture HTTP URL with query/fragment and synthetic note, Save, then explicitly
+Open saved source. Verify actual exact URL/content in a normal tab, no iframe.
+Change source without saving; Close must warn and Close without saving must restore
+the saved link/note. Reload and normal restart must retain them. Inspect the dialog
+and keyboard labels. Private new tabs must not offer this regular notebook.
+Model tests cover v1→v2 current/history preservation, future rejection and malformed
+sources; do not equate those with actual quota/corrupt database/private leakage tests.
+Never commit test notebook contents, browser profiles, URLs or raw storage dumps.
+
+
+## Built-in preset acceptance (candidate161)
+
+Preview Midnight Glass, Cancel and verify the opening native style returns.
+Apply Porcelain and Midnight separately; reload and reopen Customize to verify
+the matching pressed state, native light/dark and accent. Inspect actual frame
+with a real page and site-information entry. Restore opening Crimson and check
+existing notebook/media remain; never imply hidden widgets were deleted. Shared
+model tests check unknown IDs, matching, clone isolation and resolved accent
+contrast; these are not VoiceOver/OS contrast or general wallpaper tests.
+
+
+## Bounded command chain acceptance (candidate162/163)
+
+Use only the guarded disposable regular profile and existing local fixture.
+Open Manage command chains through Commands. Initial starter text is an unsaved
+draft. Save invalid actions, duplicate keys and credential/non-web URLs: refuse
+without replacing stored chains. Save a valid named chain of new_tab, two local
+open_url actions and focus_address: verify saving does not change tabs or fetch
+the targets. Search its name: review must show full actions/URLs, with no execution
+until a separate explicit Run. Verify original window/pages retained, new tabs
+render actual expected URLs, final native address focus and truthful dispatched
+count. No shell, script, clear, close or website-ready waiting is supported.
+
+Reopen editor and close an unsaved draft; saved chain remains. Save a later version,
+load previous as draft and confirm nothing runs before Save/Run. Open an editor in
+another owned window; saving the newer version must make the older editor/review
+refuse. Restart normally and inspect saved names/actions; no automatic execution.
+Private search must expose neither names nor Manage entry. Do not inspect user
+accounts, grant permissions or delete earlier fixtures. Record exact runtime and
+UI limits separately from model/storage test passes. Chain URLs, previous versions
+and all runtime logs/profiles stay outside Git and appearance exports.
+
+
+## Focus chain and multi-chain selection (candidate166)
+
+Keep a first saved chain and add second focus-only and third newtab+enter_focus
+fixtures. Review second/third: all numbered actions must remain after selection.
+The prior iterator failure omitted later actions; never Run an incomplete review.
+Native independent-copy regression must pass before GUI checks.
+
+On a real page, run focus-only explicitly, confirm source/draft/origin and railExit
+label, run again to establish idempotence, then Exit to restore same tabs. Switch
+horizontal through upstream action; third chain must refuse before its first tab
+creation, retaining tab count and draft. Restore original vertical mode. Check
+private exclusion and existing protection-panel opener without changing rules.
+Keep these bounded checks separate from full VoiceOver/split/crash/race coverage.
+
+### Native page-region capture (candidate156.80/190)
+
+Use an owned disposable regular-profile fixture tab. Open command search (⇧⌘P),
+choose **Capture page region (copies image)**, and physically drag a rectangle.
+Successful native capture copies the image to the system clipboard; review its
+preview before choosing Download. Inspect the saved PNG locally and retain it
+outside Git. Do not use sensitive accounts/pages for fixture evidence. The upstream
+screen-reader fallback captures the visible page instead of rectangle selection.
+
+Bounded evidence: Lokesh confirmed the preview; the completed native download and
+actual selected fixture PNG were inspected. The command is excluded from private
+windows. Automation can lose transient capture/panel state and selected page text
+in earlier attempts; do not convert that into a drag pass. Still qualify Escape
+before capture, clipboard behavior, split-pane bounds, page navigation, tab/window
+movement/closure and VoiceOver separately. No scrolling full-page capture claim.
+
+Candidate191 also exposes **Capture visible page (copies image)**. Use it for
+keyboard-only capture of the current viewport, not a scrolling full-page export.
+The ordinary fixture and active stacked-bottom output were inspected after local
+Keychain authorization; private entry is excluded. A native split close-view overlay
+can appear in its image. Keep captures outsideGit and distinguish earlier blank
+loading-page output from real rendered-page acceptance.

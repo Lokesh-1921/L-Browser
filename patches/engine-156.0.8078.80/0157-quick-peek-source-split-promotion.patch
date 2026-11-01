@@ -1,0 +1,373 @@
+From 43399f186c05ac5f4a6e48eb1e3f3705aee607f7 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 17:37:41 +0530
+Subject: [PATCH] Promote live Quick Peek pages into a split beside their
+ source
+
+---
+ .../render_view_context_menu.cc               |  10 +-
+ chrome/browser/ui/BUILD.gn                    |   2 +
+ .../browser/ui/views/frame/l_browser_peek.cc  |  88 +++++++++++++--
+ .../browser/ui/views/frame/l_browser_peek.h   |   2 +
+ .../ui/views/frame/l_browser_peek_split.cc    | 106 ++++++++++++++++++
+ .../ui/views/frame/l_browser_peek_split.h     |  14 +++
+ 6 files changed, 210 insertions(+), 12 deletions(-)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_peek_split.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_peek_split.h
+
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index af6c0472ff..34e66d4a28 100644
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -3895,10 +3895,12 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+ 
+     case kLBrowserPeekCommand:
+       if (IsCommandIdEnabled(id)) {
+-        OpenLBrowserPeek(GetBrowser(), GetOpenURLParamsWithExtraHeaders(
+-            params_.link_url, params_.frame_url, params_.frame_origin,
+-            WindowOpenDisposition::CURRENT_TAB, ui::PAGE_TRANSITION_LINK,
+-            std::string(), true));
++        OpenLBrowserPeek(
++            GetBrowser(), GetWebContents(),
++            GetOpenURLParamsWithExtraHeaders(
++                params_.link_url, params_.frame_url, params_.frame_origin,
++                WindowOpenDisposition::CURRENT_TAB, ui::PAGE_TRANSITION_LINK,
++                std::string(), true));
+       }
+       break;
+ 
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 29361ed073..c881149599 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3555,6 +3555,8 @@ static_library("ui") {
+       "views/frame/l_browser_network_rules_view.h",
+       "views/frame/l_browser_peek.cc",
+       "views/frame/l_browser_peek.h",
++      "views/frame/l_browser_peek_split.cc",
++      "views/frame/l_browser_peek_split.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
+       "views/frame/l_browser_sessions_view.cc",
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index 2cf95e3e06..64b1270a4a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/functional/bind.h"
+ #include "base/functional/callback.h"
++#include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "base/scoped_observation.h"
+ #include "base/task/single_thread_task_runner.h"
+@@ -18,9 +19,13 @@
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
++#include "chrome/browser/ui/views/frame/l_browser_peek_split.h"
+ #include "components/permissions/permission_request_manager.h"
+ #include "components/web_modal/web_contents_modal_dialog_manager.h"
++#include "content/public/browser/navigation_handle.h"
+ #include "content/public/browser/page_navigator.h"
++#include "content/public/browser/web_contents.h"
++#include "content/public/browser/web_contents_observer.h"
+ #include "project_l/peek_policy.h"
+ #include "ui/base/accelerators/accelerator.h"
+ #include "ui/base/accelerators/accelerator_manager.h"
+@@ -57,10 +62,17 @@ class PeekControlsView : public views::View {
+ };
+ 
+ class PeekController : public ui::AcceleratorTarget,
+-                       public views::WidgetObserver {
++                       public views::WidgetObserver,
++                       public content::WebContentsObserver {
+  public:
+-  PeekController(BrowserView* view, base::WeakPtr<BrowserWindowInterface> owner)
+-      : browser_(view->browser()->GetWeakPtr()), owner_(std::move(owner)) {
++  PeekController(BrowserView* view,
++                 base::WeakPtr<BrowserWindowInterface> owner,
++                 base::WeakPtr<content::WebContents> source)
++      : content::WebContentsObserver(
++            view->browser()->GetTabStripModel()->GetActiveWebContents()),
++        browser_(view->browser()->GetWeakPtr()),
++        owner_(std::move(owner)),
++        source_(std::move(source)) {
+     observation_.Observe(view->GetWidget());
+     view->GetFocusManager()->RegisterAccelerator(
+         ui::Accelerator(ui::VKEY_ESCAPE, ui::EF_NONE),
+@@ -91,6 +103,16 @@ class PeekController : public ui::AcceleratorTarget,
+     Dismiss();
+     return true;
+   }
++  void DidFinishNavigation(content::NavigationHandle* navigation) override {
++    if (navigation->HasCommitted() && navigation->IsInPrimaryMainFrame()) {
++      RefreshSplitAvailability();
++    }
++  }
++  void OnWidgetActivationChanged(views::Widget*, bool active) override {
++    if (active) {
++      RefreshSplitAvailability();
++    }
++  }
+   void OnWidgetShowStateChanged(views::Widget* widget) override {
+     UpdateVisibility(widget);
+   }
+@@ -156,6 +178,35 @@ class PeekController : public ui::AcceleratorTarget,
+     chrome::ExecuteCommand(browser_.get(), IDC_SHOW_AS_TAB);
+     // The popup and this controller may have been destroyed. No further access.
+   }
++  void RefreshSplitAvailability() {
++    if (split_button_ && !closing_) {
++      split_button_->SetEnabled(
++          CanPromoteLBrowserPeekToSplit(browser_.get(), source_.get()));
++    }
++  }
++  void PromoteBesideSource() {
++    if (!CanDismissWithEscape()) {
++      split_status_->SetText(
++          u"Finish the current prompt or leave fullscreen first.");
++      return;
++    }
++    if (!CanPromoteLBrowserPeekToSplit(browser_.get(), source_.get())) {
++      split_button_->SetEnabled(false);
++      split_status_->SetText(
++          u"Source unavailable. Open the preview in a new window instead.");
++      return;
++    }
++    auto self = weak_factory_.GetWeakPtr();
++    promoting_ = true;
++    const bool joined =
++        PromoteLBrowserPeekToSplit(browser_.get(), source_.get());
++    if (self && !joined) {
++      self->promoting_ = false;
++      self->split_button_->SetEnabled(false);
++      self->split_status_->SetText(
++          u"Source changed. The preview has been kept.");
++    }
++  }
+   void UpdateVisibility(views::Widget* widget) {
+     if (closing_) {
+       return;
+@@ -224,6 +275,18 @@ class PeekController : public ui::AcceleratorTarget,
+         base::BindRepeating(&PeekController::Promote,
+                             weak_factory_.GetWeakPtr()),
+         u"Open tab in new window"));
++    split_button_ = body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&PeekController::PromoteBesideSource,
++                            weak_factory_.GetWeakPtr()),
++        u"Open beside source tab"));
++    split_button_->SetEnabled(
++        CanPromoteLBrowserPeekToSplit(browser_.get(), source_.get()));
++    split_button_->SetTooltipText(
++        u"Requires an open, unpinned web source tab that is not already "
++        u"split.");
++    split_status_ = body->AddChildView(std::make_unique<views::Label>());
++    split_status_->SetMultiLine(true);
++    split_status_->SizeToFit(240);
+     body->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&PeekController::Dismiss,
+                             weak_factory_.GetWeakPtr()),
+@@ -249,6 +312,9 @@ class PeekController : public ui::AcceleratorTarget,
+                                                weak_factory_.GetWeakPtr()));
+   }
+   base::WeakPtr<BrowserWindowInterface> browser_, owner_;
++  base::WeakPtr<content::WebContents> source_;
++  raw_ptr<views::MdTextButton> split_button_ = nullptr;
++  raw_ptr<views::Label> split_status_ = nullptr;
+   base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{
+       this};
+   std::unique_ptr<views::BubbleDialogDelegate> delegate_;
+@@ -273,10 +339,15 @@ bool CanOpenLBrowserPeek(BrowserWindowInterface* owner, const GURL& url) {
+              BrowserWindowInterface::CreationStatus::kOk;
+ }
+ void OpenLBrowserPeek(BrowserWindowInterface* owner,
++                      content::WebContents* source,
+                       const content::OpenURLParams& params) {
+   if (!CanOpenLBrowserPeek(owner, params.url)) {
+     return;
+   }
++  auto source_page =
++      source && source->GetBrowserContext() == owner->GetProfile()
++          ? source->GetWeakPtr()
++          : base::WeakPtr<content::WebContents>();
+   auto* window = owner->GetWindow();
+   const auto area = display::Screen::Get()
+                         ->GetDisplayNearestWindow(window->GetNativeWindow())
+@@ -313,7 +384,8 @@ void OpenLBrowserPeek(BrowserWindowInterface* owner,
+       FROM_HERE,
+       base::BindOnce(
+           [](base::WeakPtr<BrowserWindowInterface> popup,
+-             base::WeakPtr<BrowserWindowInterface> owner) {
++             base::WeakPtr<BrowserWindowInterface> owner,
++             base::WeakPtr<content::WebContents> source) {
+             auto* view =
+                 popup && !popup->IsDeleteScheduled()
+                     ? BrowserView::GetBrowserViewForBrowser(popup.get())
+@@ -321,10 +393,10 @@ void OpenLBrowserPeek(BrowserWindowInterface* owner,
+             if (view && view->GetWidget() && !view->GetWidget()->IsClosed() &&
+                 view->GetFocusManager() &&
+                 !view->GetProperty(kPeekController)) {
+-              view->SetProperty(
+-                  kPeekController,
+-                  std::make_unique<PeekController>(view, std::move(owner)));
++              view->SetProperty(kPeekController,
++                                std::make_unique<PeekController>(
++                                    view, std::move(owner), std::move(source)));
+             }
+           },
+-          popup->GetWeakPtr(), owner->GetWeakPtr()));
++          popup->GetWeakPtr(), owner->GetWeakPtr(), std::move(source_page)));
+ }
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.h b/chrome/browser/ui/views/frame/l_browser_peek.h
+index 3fd04fc7a9..7229768fd7 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.h
++++ b/chrome/browser/ui/views/frame/l_browser_peek.h
+@@ -5,10 +5,12 @@ class BrowserWindowInterface;
+ class GURL;
+ namespace content {
+ struct OpenURLParams;
++class WebContents;
+ }
+ bool CanOpenLBrowserPeek(BrowserWindowInterface* owner, const GURL& url);
+ // Explicit context-menu navigation only. Keeps Chromium's sanitized referrer,
+ // initiator and normal browser-managed page lifecycle. Never invoked on hover.
+ void OpenLBrowserPeek(BrowserWindowInterface* owner,
++                      content::WebContents* source,
+                       const content::OpenURLParams& params);
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek_split.cc b/chrome/browser/ui/views/frame/l_browser_peek_split.cc
+new file mode 100644
+index 0000000000..de984920b3
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_peek_split.cc
+@@ -0,0 +1,106 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_peek_split.h"
++
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/tabs/split_tab_metrics.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "components/split_tabs/split_tab_visual_data.h"
++#include "content/public/browser/web_contents.h"
++#include "project_l/peek_policy.h"
++#include "ui/base/base_window.h"
++
++namespace {
++BrowserWindowInterface* SourceOwner(BrowserWindowInterface* preview,
++                                    content::WebContents* source) {
++  if (!preview || preview->IsDeleteScheduled() || !source ||
++      preview->GetType() != BrowserWindowInterface::TYPE_POPUP ||
++      source->GetBrowserContext() != preview->GetProfile() ||
++      !l_browser::CanPeekAtURL(source->GetLastCommittedURL())) {
++    return nullptr;
++  }
++  auto* popup_model = preview->GetTabStripModel();
++  auto* page = popup_model->GetActiveWebContents();
++  if (popup_model->count() != 1 || !page || page == source ||
++      page->GetBrowserContext() != source->GetBrowserContext() ||
++      !l_browser::CanPeekAtURL(page->GetLastCommittedURL())) {
++    return nullptr;
++  }
++  auto* owner = ProfileBrowserCollection::GetForProfile(preview->GetProfile())
++                    ->FindBrowserWithTab(source);
++  if (!owner || owner == preview || owner->IsDeleteScheduled() ||
++      owner->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
++      owner->GetProfile() != preview->GetProfile() ||
++      !chrome::IsCommandEnabled(owner, IDC_NEW_SPLIT_TAB)) {
++    return nullptr;
++  }
++  auto* model = owner->GetTabStripModel();
++  const int index = model->GetIndexOfWebContents(source);
++  return model->ContainsIndex(index) && !model->IsTabPinned(index) &&
++                 !model->GetSplitForTab(index)
++             ? owner
++             : nullptr;
++}
++}  // namespace
++
++bool CanPromoteLBrowserPeekToSplit(BrowserWindowInterface* preview,
++                                   content::WebContents* source) {
++  return SourceOwner(preview, source) != nullptr;
++}
++
++bool PromoteLBrowserPeekToSplit(BrowserWindowInterface* preview,
++                                content::WebContents* source) {
++  auto* owner = SourceOwner(preview, source);
++  if (!owner) {
++    return false;
++  }
++  auto target = owner->GetWeakPtr();
++  auto source_page = source->GetWeakPtr();
++  auto preview_page =
++      preview->GetTabStripModel()->GetActiveWebContents()->GetWeakPtr();
++  const int index = preview->GetTabStripModel()->active_index();
++  // Use the upstream detach/insert path, never a second navigation or URL
++  // clone.
++  chrome::MoveTabsToExistingWindow(preview, owner, {index});
++  // The popup/controller may already be gone. Only independent weak owners
++  // remain usable; observer-driven changes cannot retarget a different tab.
++  if (!target || target->IsDeleteScheduled() || !source_page || !preview_page ||
++      source_page->GetBrowserContext() != target->GetProfile() ||
++      preview_page->GetBrowserContext() != target->GetProfile()) {
++    return false;
++  }
++  auto* model = target->GetTabStripModel();
++  const int source_index = model->GetIndexOfWebContents(source_page.get());
++  const int page_index = model->GetIndexOfWebContents(preview_page.get());
++  if (!model->ContainsIndex(source_index) ||
++      !model->ContainsIndex(page_index) || model->IsTabPinned(source_index) ||
++      model->IsTabPinned(page_index) || model->GetSplitForTab(source_index) ||
++      model->GetSplitForTab(page_index)) {
++    return false;  // Transferred page remains a normal tab; neither page is
++                   // closed.
++  }
++  model->AddToNewSplit(
++      {source_index, page_index},
++      split_tabs::SplitTabVisualData(split_tabs::SplitTabLayout::kSideBySide),
++      split_tabs::SplitTabCreatedSource::kLinkContextMenu);
++  if (!target || target->IsDeleteScheduled() || !preview_page) {
++    return false;
++  }
++  auto* live_model = target->GetTabStripModel();
++  const int live_index = live_model->GetIndexOfWebContents(preview_page.get());
++  if (!live_model->ContainsIndex(live_index)) {
++    return false;
++  }
++  live_model->ActivateTabAt(live_index);
++  if (!target || target->IsDeleteScheduled() || !preview_page) {
++    return false;
++  }
++  target->GetWindow()->Activate();
++  if (preview_page) {
++    preview_page->Focus();
++  }
++  return true;
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek_split.h b/chrome/browser/ui/views/frame/l_browser_peek_split.h
+new file mode 100644
+index 0000000000..953d67cd41
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_peek_split.h
+@@ -0,0 +1,14 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PEEK_SPLIT_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PEEK_SPLIT_H_
++class BrowserWindowInterface;
++namespace content {
++class WebContents;
++}
++bool CanPromoteLBrowserPeekToSplit(BrowserWindowInterface* preview,
++                                   content::WebContents* source);
++// Transfers the live page. May destroy the preview window and its controller.
++// If a split cannot be formed after transfer, the page remains a normal tab.
++bool PromoteLBrowserPeekToSplit(BrowserWindowInterface* preview,
++                                content::WebContents* source);
++#endif
+-- 
+2.54.0 (Apple Git-157)
+

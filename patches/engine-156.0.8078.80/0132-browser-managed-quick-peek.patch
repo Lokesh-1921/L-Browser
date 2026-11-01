@@ -1,0 +1,424 @@
+From 34fdd9a9c66f9315b0d9d5572169f991ee1f7542 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 14:14:17 +0530
+Subject: [PATCH] Add explicit browser-managed Quick Peek popup lifecycle and
+ tab promotion
+
+---
+ chrome/app/chrome_command_ids.h               |   3 +
+ .../render_view_context_menu.cc               |  22 ++
+ chrome/browser/ui/BUILD.gn                    |   3 +
+ .../browser/ui/views/frame/l_browser_peek.cc  | 278 ++++++++++++++++++
+ .../browser/ui/views/frame/l_browser_peek.h   |  14 +
+ 5 files changed, 320 insertions(+)
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_peek.cc
+ create mode 100644 chrome/browser/ui/views/frame/l_browser_peek.h
+
+diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index a9f146ad74..893ad7cc5d 100644
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -634,4 +634,7 @@
+ #define IDC_CONTENT_CONTEXT_CONTEXTUAL_TASKS_SUBMENU 57309
+ 
+ 
++// L Browser original context action; not a Chrome telemetry enum.
++#define IDC_CONTENT_CONTEXT_L_BROWSER_PEEK 50390
++
+ #endif  // CHROME_APP_CHROME_COMMAND_IDS_H_
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index b55c138d48..6484f33cb1 100644
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -106,6 +106,7 @@
+ #include "chrome/browser/translate/chrome_translate_client.h"
+ #include "chrome/browser/translate/translate_service.h"
+ #include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/views/frame/l_browser_peek.h"
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -1657,6 +1658,8 @@ std::u16string RenderViewContextMenu::GetImageSearchProviderName(
+ }
+ 
+ void RenderViewContextMenu::RecordUsedItem(int id) {
++  // Original local action: do not mislabel it as a vendor histogram event.
++  if (id == IDC_CONTENT_CONTEXT_L_BROWSER_PEEK) return;
+   // Log general ID.
+ 
+   int enum_id =
+@@ -1773,6 +1776,7 @@ void RenderViewContextMenu::RecordUsedItem(int id) {
+ }
+ 
+ void RenderViewContextMenu::RecordShownItem(int id, bool is_submenu) {
++  if (id == IDC_CONTENT_CONTEXT_L_BROWSER_PEEK) return;
+   // The "RenderViewContextMenu.Shown" histogram is not recorded for submenus.
+   if (is_submenu) {
+     return;
+@@ -1995,6 +1999,11 @@ void RenderViewContextMenu::AppendLinkItems() {
+                  : IDS_CONTENT_CONTEXT_OPENLINKNEWTAB);
+     }
+ 
++    if (show_open_in_new_window &&
++        CanOpenLBrowserPeek(GetBrowser(), params_.link_url)) {
++      menu_model_.AddItem(IDC_CONTENT_CONTEXT_L_BROWSER_PEEK, u"Quick Peek link");
++    }
++
+     if (show_open_in_new_window) {
+       AddItemWithOptionalIcon(IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW,
+                               IDS_CONTENT_CONTEXT_OPENLINKNEWWINDOW,
+@@ -3512,6 +3521,10 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+     case IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE:
+       return navigation_allowed;
+ 
++    case IDC_CONTENT_CONTEXT_L_BROWSER_PEEK:
++      return CanOpenLBrowserPeek(GetBrowser(), params_.link_url) &&
++             IsCommandIdEnabled(IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW);
++
+     case IDC_CONTENT_CONTEXT_OPENLINKBOOKMARKAPP:
+     case IDC_CONTENT_CONTEXT_OPENLINKINPROFILE:
+     case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB:
+@@ -3876,6 +3889,15 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+       break;
+     }
+ 
++    case IDC_CONTENT_CONTEXT_L_BROWSER_PEEK:
++      if (IsCommandIdEnabled(id)) {
++        OpenLBrowserPeek(GetBrowser(), GetOpenURLParamsWithExtraHeaders(
++            params_.link_url, params_.frame_url, params_.frame_origin,
++            WindowOpenDisposition::CURRENT_TAB, ui::PAGE_TRANSITION_LINK,
++            std::string(), true));
++      }
++      break;
++
+     case IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW:
+       DCHECK(!IsInProgressiveWebApp());
+       OpenURLWithExtraHeaders(
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index e76379b637..c31438081e 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1824,6 +1824,7 @@ static_library("ui") {
+     "//project_l:clean_link",
+     "//project_l:identity",
+     "//project_l:network_protection_store",
++    "//project_l:peek_policy",
+     "//project_l:session_snapshot_store",
+     "//project_l:session_snapshots",
+     "//project_l:tab_duplicates",
+@@ -3548,6 +3549,8 @@ static_library("ui") {
+       "views/frame/l_browser_link_review.h",
+       "views/frame/l_browser_network_rules_view.cc",
+       "views/frame/l_browser_network_rules_view.h",
++      "views/frame/l_browser_peek.cc",
++      "views/frame/l_browser_peek.h",
+       "views/frame/l_browser_rail_view.cc",
+       "views/frame/l_browser_rail_view.h",
+       "views/frame/l_browser_sessions_view.cc",
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+new file mode 100644
+index 0000000000..ec6b254089
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -0,0 +1,278 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "chrome/browser/ui/views/frame/l_browser_peek.h"
++
++#include <algorithm>
++#include <memory>
++
++#include "base/functional/bind.h"
++#include "base/memory/weak_ptr.h"
++#include "base/scoped_observation.h"
++#include "base/task/single_thread_task_runner.h"
++#include "chrome/app/chrome_command_ids.h"
++#include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_commands.h"
++#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/l_browser_bubble_anchor.h"
++#include "components/permissions/permission_request_manager.h"
++#include "components/web_modal/web_contents_modal_dialog_manager.h"
++#include "content/public/browser/open_url_params.h"
++#include "project_l/peek_policy.h"
++#include "ui/base/accelerators/accelerator.h"
++#include "ui/base/accelerators/accelerator_manager.h"
++#include "ui/base/base_window.h"
++#include "ui/base/class_property.h"
++#include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/display/screen.h"
++#include "ui/events/keycodes/keyboard_codes.h"
++#include "ui/gfx/geometry/vector2d.h"
++#include "ui/views/bubble/bubble_dialog_delegate_view.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/controls/label.h"
++#include "ui/views/focus/focus_manager.h"
++#include "ui/views/layout/box_layout.h"
++#include "ui/views/widget/widget.h"
++#include "ui/views/widget/widget_observer.h"
++
++namespace {
++class PeekController : public ui::AcceleratorTarget,
++                       public views::WidgetObserver {
++ public:
++  PeekController(BrowserView* view, base::WeakPtr<BrowserWindowInterface> owner)
++      : browser_(view->browser()->GetWeakPtr()), owner_(std::move(owner)) {
++    observation_.Observe(view->GetWidget());
++    view->GetFocusManager()->RegisterAccelerator(
++        ui::Accelerator(ui::VKEY_ESCAPE, ui::EF_NONE),
++        ui::AcceleratorManager::kNormalPriority, this);
++    close_cancelled_ =
++        browser_->RegisterBrowserCloseCancelled(base::BindRepeating(
++            [](base::WeakPtr<PeekController> self, BrowserWindowInterface*,
++               BrowserWindowInterface::ClosingStatus) {
++              if (self) {
++                self->restore_owner_ = false;
++              }
++            },
++            weak_factory_.GetWeakPtr()));
++    ShowControls();
++  }
++  ~PeekController() override {
++    if (auto* widget = observation_.GetSource()) {
++      widget->GetFocusManager()->UnregisterAccelerators(this);
++    }
++  }
++  bool CanHandleAccelerators() const override {
++    return browser_ && browser_->GetWindow()->IsActive();
++  }
++  bool AcceleratorPressed(const ui::Accelerator&) override {
++    if (!CanDismissWithEscape()) {
++      return false;
++    }
++    Dismiss();
++    return true;
++  }
++  void OnWidgetShowStateChanged(views::Widget* widget) override {
++    UpdateVisibility(widget);
++  }
++  void OnWidgetVisibilityChanged(views::Widget* widget, bool) override {
++    UpdateVisibility(widget);
++  }
++  void OnWidgetDestroying(views::Widget* widget) override {
++    closing_ = true;
++    widget->GetFocusManager()->UnregisterAccelerators(this);
++    observation_.Reset();
++    if (controls_ && !controls_->IsClosed()) {
++      controls_->Close();
++    }
++    if (restore_owner_ && !promoting_ && owner_ &&
++        !owner_->IsDeleteScheduled() && owner_->GetWindow()->IsVisible() &&
++        !owner_->GetWindow()->IsMinimized()) {
++      owner_->GetWindow()->Activate();
++    }
++  }
++
++ private:
++  bool CanDismissWithEscape() const {
++    if (!browser_ || browser_->GetWindow()->IsFullscreen()) {
++      return false;
++    }
++    auto* page = browser_->GetTabStripModel()->GetActiveWebContents();
++    if (!page) {
++      return false;
++    }
++    auto* modal =
++        web_modal::WebContentsModalDialogManager::FromWebContents(page);
++    auto* permissions =
++        permissions::PermissionRequestManager::FromWebContents(page);
++    return !(modal && modal->IsDialogActive()) &&
++           !(permissions && permissions->IsRequestInProgress());
++  }
++  void Dismiss() {
++    if (!browser_) {
++      return;
++    }
++    restore_owner_ = true;
++    // Normal browser close preserves beforeunload, download and shutdown
++    // checks.
++    browser_->GetWindow()->Close();
++  }
++  void Promote() {
++    if (!browser_ ||
++        !chrome::IsCommandEnabled(browser_.get(), IDC_SHOW_AS_TAB)) {
++      return;
++    }
++    promoting_ = true;
++    // Upstream transfer keeps the WebContents, document and history. It creates
++    // a regular tabbed window in this same profile before closing the popup.
++    chrome::ExecuteCommand(browser_.get(), IDC_SHOW_AS_TAB);
++    // The popup and this controller may have been destroyed. No further access.
++  }
++  void UpdateVisibility(views::Widget* widget) {
++    if (closing_) {
++      return;
++    }
++    if (!widget->IsVisible() || widget->IsMinimized() ||
++        widget->IsFullscreen()) {
++      if (controls_ && !controls_->IsClosed()) {
++        controls_->Hide();
++      }
++      return;
++    }
++    ShowControls();
++  }
++  void ShowControls() {
++    if (!browser_ || closing_ || browser_->GetWindow()->IsFullscreen() ||
++        browser_->GetWindow()->IsMinimized()) {
++      return;
++    }
++    if (controls_) {
++      if (!controls_->IsClosed()) {
++        controls_->ShowInactive();
++      }
++      return;
++    }
++    auto* view = BrowserView::GetBrowserViewForBrowser(browser_.get());
++    auto* anchor = view ? LBrowserBubbleAnchor(view, nullptr) : nullptr;
++    if (!anchor) {
++      return;
++    }
++    delegate_ = std::make_unique<views::BubbleDialogDelegate>(
++        anchor, views::BubbleBorder::TOP_RIGHT);
++    delegate_->set_close_on_deactivate(false);
++    delegate_->SetTitle(u"Quick Peek");
++    delegate_->SetShowCloseButton(false);
++    delegate_->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
++    auto* body = delegate_->SetContentsView(std::make_unique<views::View>());
++    body->SetLayoutManager(std::make_unique<views::BoxLayout>(
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(12), 8));
++    auto* scope = body->AddChildView(
++        std::make_unique<views::Label>(u"Temporary window · same profile. Site "
++                                       u"identity stays in the address bar."));
++    scope->SetMultiLine(true);
++    scope->SizeToFit(280);
++    body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&PeekController::Promote,
++                            weak_factory_.GetWeakPtr()),
++        u"Open as tab in new window"));
++    body->AddChildView(std::make_unique<views::MdTextButton>(
++        base::BindRepeating(&PeekController::Dismiss,
++                            weak_factory_.GetWeakPtr()),
++        u"Close preview (Esc)"));
++    controls_ = views::BubbleDialogDelegate::CreateBubble(
++        delegate_.get(), base::BindOnce(&PeekController::OnControlsClosed,
++                                        weak_factory_.GetWeakPtr()));
++    controls_->ShowInactive();
++  }
++  void OnControlsClosed(views::Widget::ClosedReason reason) {
++    auto* runner = base::SingleThreadTaskRunner::GetCurrentDefault().get();
++    runner->DeleteSoon(FROM_HERE, std::move(controls_));
++    runner->DeleteSoon(FROM_HERE, std::move(delegate_));
++    if (closing_) {
++      return;
++    }
++    if (reason == views::Widget::ClosedReason::kEscKeyPressed &&
++        CanDismissWithEscape()) {
++      Dismiss();
++      return;
++    }
++    runner->PostTask(FROM_HERE, base::BindOnce(&PeekController::ShowControls,
++                                               weak_factory_.GetWeakPtr()));
++  }
++  base::WeakPtr<BrowserWindowInterface> browser_, owner_;
++  base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{
++      this};
++  std::unique_ptr<views::BubbleDialogDelegate> delegate_;
++  std::unique_ptr<views::Widget> controls_;
++  base::CallbackListSubscription close_cancelled_;
++  bool closing_ = false;
++  bool promoting_ = false;
++  bool restore_owner_ = false;
++  base::WeakPtrFactory<PeekController> weak_factory_{this};
++};
++}  // namespace
++DEFINE_UI_CLASS_PROPERTY_TYPE(PeekController*)
++namespace {
++DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(PeekController, kPeekController)
++}
++
++bool CanOpenLBrowserPeek(BrowserWindowInterface* owner, const GURL& url) {
++  return owner && !owner->IsDeleteScheduled() &&
++         !owner->GetProfile()->IsGuestSession() &&
++         l_browser::CanPeekAtURL(url) &&
++         GetBrowserWindowCreationStatusForProfile(*owner->GetProfile()) ==
++             BrowserWindowInterface::CreationStatus::kOk;
++}
++void OpenLBrowserPeek(BrowserWindowInterface* owner,
++                      const content::OpenURLParams& params) {
++  if (!CanOpenLBrowserPeek(owner, params.url)) {
++    return;
++  }
++  auto* window = owner->GetWindow();
++  const auto area = display::Screen::Get()
++                        ->GetDisplayNearestWindow(window->GetNativeWindow())
++                        .work_area();
++  gfx::Rect bounds(0, 0, std::min(900, area.width()),
++                   std::min(720, area.height()));
++  bounds.set_origin(window->GetBounds().CenterPoint() -
++                    gfx::Vector2d(bounds.width() / 2, bounds.height() / 2));
++  bounds.AdjustToFit(area);
++  BrowserWindowCreateParams create(BrowserWindowInterface::TYPE_POPUP,
++                                   owner->GetProfile(), true);
++  create.omit_from_session_restore = true;
++  create.should_trigger_session_restore = false;
++  create.is_trusted_source = false;
++  create.user_title = "Quick Peek";
++  create.initial_bounds = bounds;
++  auto* popup = CreateBrowserWindow(std::move(create));
++  if (!popup) {
++    return;
++  }
++  auto navigation = params;
++  navigation.disposition = WindowOpenDisposition::CURRENT_TAB;
++  if (!popup->OpenURL(navigation, {})) {
++    popup->GetWindow()->Close();
++    return;
++  }
++  popup->GetWindow()->Show();
++  popup->GetWindow()->Activate();
++  // UI creation/layout may be queued by the platform. Initialize on its next
++  // task with weak owners; never sleep or capture a closing context-menu view.
++  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++      FROM_HERE,
++      base::BindOnce(
++          [](base::WeakPtr<BrowserWindowInterface> popup,
++             base::WeakPtr<BrowserWindowInterface> owner) {
++            auto* view =
++                popup ? BrowserView::GetBrowserViewForBrowser(popup.get())
++                      : nullptr;
++            if (view && view->GetWidget() && view->GetFocusManager() &&
++                !view->GetProperty(kPeekController)) {
++              view->SetProperty(
++                  kPeekController,
++                  std::make_unique<PeekController>(view, std::move(owner)));
++            }
++          },
++          popup->GetWeakPtr(), owner->GetWeakPtr()));
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.h b/chrome/browser/ui/views/frame/l_browser_peek.h
+new file mode 100644
+index 0000000000..3fd04fc7a9
+--- /dev/null
++++ b/chrome/browser/ui/views/frame/l_browser_peek.h
+@@ -0,0 +1,14 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PEEK_H_
++#define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_PEEK_H_
++class BrowserWindowInterface;
++class GURL;
++namespace content {
++struct OpenURLParams;
++}
++bool CanOpenLBrowserPeek(BrowserWindowInterface* owner, const GURL& url);
++// Explicit context-menu navigation only. Keeps Chromium's sanitized referrer,
++// initiator and normal browser-managed page lifecycle. Never invoked on hover.
++void OpenLBrowserPeek(BrowserWindowInterface* owner,
++                      const content::OpenURLParams& params);
++#endif
+-- 
+2.54.0 (Apple Git-157)
+

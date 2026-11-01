@@ -1,0 +1,39 @@
+From 85724282a80b4b9af7f40f25049bf0b68e97bfd1 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Thu, 22 Oct 2026 00:56:33 +0530
+Subject: [PATCH] Reject oversized video dimensions at metadata parsing before
+ poster decoding
+
+---
+ .../resources/new_tab_page_third_party/local_video.ts     | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/local_video.ts b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+index d644265ccd..d91b607d23 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/local_video.ts
++++ b/chrome/browser/resources/new_tab_page_third_party/local_video.ts
+@@ -23,7 +23,7 @@ export function validateVideoHeader(bytes:Uint8Array,size:number) {
+       !new TextDecoder().decode(bytes).includes('webm')) {throw new Error('Choose a WebM video. MP4, MOV and other containers are not enabled here.');}
+ }
+ export function validateVideoMetadata(width:number,height:number,duration:number) {
+-  if(!Number.isFinite(duration)||duration<=0||duration>180||width<=0||height<=0||
++  if(!Number.isInteger(width)||!Number.isInteger(height)||!Number.isFinite(duration)||duration<=0||duration>180||width<=0||height<=0||
+       width>1920||height>1920||width*height>1920*1080) {
+     throw new Error('Use a video up to 3 minutes and 1920 × 1080 pixels (portrait allowed).');
+   }
+@@ -75,7 +75,11 @@ export async function importVideo(file:File):Promise<VideoAsset> {
+   try {
+     await new Promise<void>((resolve,reject)=>{
+       const timer=window.setTimeout(()=>{cleanup();reject(new Error('Video decoding timed out. Try a shorter or simpler WebM.'));},15000);
+-      const cleanup=()=>{clearTimeout(timer);video.onloadeddata=null;video.onerror=null;};
++      const cleanup=()=>{clearTimeout(timer);video.onloadedmetadata=null;video.onloadeddata=null;video.onerror=null;};
++      video.onloadedmetadata=()=>{
++        try {validateVideoMetadata(video.videoWidth,video.videoHeight,video.duration);}
++        catch(e){cleanup();reject(e);}
++      };
+       video.onloadeddata=()=>{cleanup();resolve();};
+       video.onerror=()=>{cleanup();reject(new Error('Unsupported or damaged WebM. Use VP8 or VP9 video; no proprietary codecs were added.'));};
+       video.src=url;
+-- 
+2.54.0 (Apple Git-157)
+

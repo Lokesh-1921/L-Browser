@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "scope": "Reviewed tag acquisition, dependency sync, preserved recovery and isolated-index patch assessment. Not baseline build/runtime acceptance.",
+  "candidate_version": "156.0.8078.80",
+  "candidate_commit": "fb096c0011f9d50f0a264a9376420cdea9c421e3",
+  "actual_acquisition": "Guarded exact official tag fetch succeeded; post-fetch source branch/HEAD and recovery unchanged.",
+  "actual_sync": "Guarded sync succeeded; selected clean baseline branch codex/engine-baseline-156.0.8078.80, dependencies checked clean.",
+  "preserved_predecessor": {
+    "version": "156.0.8078.48",
+    "native_branch_head": "efb0024d87d7e6eac5840fc35a199113f796f9c3",
+    "record_series_executable_match_prepared_hashes": {
+      "product_record_sha256": true,
+      "series_sha256": true,
+      "executable_sha256": true
+    },
+    "legacy_state_policy": "Read-only; new transitions use separate versioned record."
+  },
+  "patch_assessment": {
+    "candidate_commit": "fb096c0011f9d50f0a264a9376420cdea9c421e3",
+    "patch_count": 177,
+    "applied_patch_count": 177,
+    "working_tree_changed": false,
+    "build_run": false,
+    "result": "applies_cleanly",
+    "candidate_product_tree": "f8f9b7e68d2305fccd09596729c6d8ddb7b8ef91",
+    "conclusion": "assessment_only_not_build_or_runtime_qualification"
+  },
+  "baseline": {
+    "state": "building",
+    "compiled": false,
+    "launched": false,
+    "acceptance": "Pending the single two-job build; no product patches applied to working source."
+  },
+  "requirements_checked": {
+    "mac": "https://chromium.googlesource.com/chromium/src/+/fb096c0011f9d50f0a264a9376420cdea9c421e3/docs/mac_build_instructions.md",
+    "arm": "https://chromium.googlesource.com/chromium/src/+/fb096c0011f9d50f0a264a9376420cdea9c421e3/docs/mac_arm64.md",
+    "method": "Read exact fetched Git objects. Native Apple Silicon/APFS supported; official SDK26.5, installed27.2 requires actual build verification."
+  },
+  "not_changed": [
+    "Active155 lock and default156.48 candidate metadata.",
+    "Product profile data, credentials, licensing, repository visibility and release state."
+  ],
+  "remaining": [
+    "Verify actual baseline completion and provenance; launch on owned baseline profile and observe browsing.",
+    "Only after clean baseline runtime acceptance, create target port branch and capture177 native patches against new base.",
+    "No security applicability clearance, updater signing, notarization or public release claimed."
+  ]
+}

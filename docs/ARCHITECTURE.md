@@ -826,3 +826,198 @@ ownership before ShowSiteSettings. Only regularHTTP/S credential-free committed
 URLs qualify. No URL path/query/fragment is passed as a permission origin; no new
 permission store, data remover or silent reset is introduced. These routes improve
 review discoverability; they do not complete the custom privacy-reset requirement.
+
+## Reviewed-site lifecycle regression boundary —27 October
+
+Patch153 moves the command adapter's passive snapshot into `ReviewedSiteTarget`.
+The only captured state is weak WebContents, WeakDocumentPtr and canonical origin.
+Capture/Resolve require the exact live non-OTR BrowserContext and credential-free
+HTTP/S; Resolve also requires the original document to remain primary. Window
+ownership stays in the native adapter and is looked up immediately before opening
+upstream settings. A closed tab never falls back to reopening a saved URL; a
+same-origin reload invalidates review while a same-document fragment may retain it.
+There is no observer/timer/persistence or new permission grant. Seven tests exercise
+real WebContents/document lifecycle in Chromium's content harness; they do not
+constitute live renderer, window-drag, sensor or accessibility qualification.
+The current integrated-app acceptance state is in STATUS and the dated report.
+
+
+## Resource inspection command —27 October
+
+Candidate155 exposes upstream IDC_TASK_MANAGER through the same native command
+registry and command enablement/dispatch as other browsing actions. The label
+explicitly says all windows: this inspector is browser-wide, not profile-isolated.
+Private/guest command results omit it using the existing regular-only admission.
+No background sampler, custom resource meter, stored history or resource cap is
+introduced. Existing upstream action/lifecycle metrics hooks remain; effective
+network/telemetry behavior still needs the existing broader audit. Native process
+termination controls remain upstream; qualification used only reading and closing,
+never End Task. Instantaneous samples are not controlled performance comparisons.
+
+
+## Quick Peek promotion into source split — candidate157, bounded verification
+
+The explicit context menu passes its actual source WebContents; the controller
+retains a weak reference rather than whichever tab happens to be active later.
+`l_browser_peek_split` resolves the current source owner through the exact profile's
+browser collection. Admission requires a normal tabbed owner, matching actual
+BrowserContext/Profile, ordinary credential-free web pages, and an open unpinned
+source that is not already split. Private contexts retain their exact private
+profile; no parent-profile substitution or URL-based source lookup is allowed.
+
+Promotion uses upstream detach/insert to transfer the live preview tab, then forms
+a two-page native split with the source as pivot. No second navigation, iframe or
+saved URL recreation occurs. Weak owners/pages are checked after transfer and
+split/activation callbacks. If the split cannot be formed after transfer, the
+preview remains a normal tab; neither page is intentionally closed. The existing
+standalone new-window promotion remains available. Pending preview permissions,
+modal dialogs and fullscreen prevent this action until resolved normally.
+
+The preview observes committed primary navigation and widget activation to update
+button admission; initial loading must not leave the button permanently disabled.
+Execution repeats admission. Closing/moving/pinning the source cannot retarget a
+newly active tab. Original Chromium sandbox, origin UI, permission anchoring,
+profile/session and split ownership remain authoritative. Normal/private live transfer,
+closed/moved/pinned/already-split source guards and native separation have bounded
+runtime evidence in reports/verified/2026-10-27-quick-peek-source-split.json.
+Source-close enablement can remain stale until activation; execution rechecks and
+explains refusal without transferring the page. Broader lifecycle checks remain open.
+
+
+## Bounded command chains — candidate164, bounded verification
+
+The first native chain adapter supports only `new_tab`, `open_url` and
+`focus_address`. The existing native command updater/dispatcher and navigator
+remain authoritative. This deliberately excludes website scripting, shell access,
+permissions, closing/clearing, background execution and service-backed automation.
+Actions dispatch synchronously; URLs load normally afterward, without invented
+page-ready delays. Partial dispatch keeps pages already opened and reports its count.
+
+One profile preference stores a strict version1 document and one prior document
+in a single write. The editor compares the full opening value before saving,
+retains unsupported or managed state, and can load the prior version as a draft.
+Eight chains/eight actions each and32KiB JSON bound work; URLs require explicit
+HTTP/HTTPS without credentials, controls or backslashes. Structural-member counting
+rejects duplicate JSON keys after normal parser validation. Saving/importing text
+never executes it. An unsaved starter draft only demonstrates native actions.
+
+Command search exposes saved names and opens a separate read-only numbered review of canonical origins/full URLs.
+The review text is display-only; execution uses an immutable captured validated
+chain and repeats equality with the current saved model. Run revalidates the saved document and exact regular-profile owner,
+then checks a weak original window and command availability between steps. Private
+and guest entry points are omitted and refused by the adapter; no private-parent
+substitution. Chain URLs are private configuration, outside appearance/shortcut
+exports, source control and logs. No new remote provider or privileges are added.
+
+This is not the full command-registry/space/split/focus automation milestone. Native
+model tests are separate from UI, navigation, restart, private and race evidence.
+
+Normal/private admission, explicit Save/review/Run, true local navigation, prior
+version recovery, stale editor/review refusal, owner teardown and saved definition
+restart checks have dated bounded evidence in
+`reports/verified/2026-10-27-bounded-command-chains.json`. Broader lifecycle,
+accessibility and expanded action sets remain open.
+
+
+Candidate166 adds `enter_focus` through the existing rail's weak window action.
+Entry sets the native mode true and updates its existing Exit label; it is not a
+toggle or second preference. Availability is checked for all steps before dispatch
+and again at execution. Horizontal layout is refused without starting earlier
+steps or switching the user's layout. Independent value selection fixes the
+non-first-chain iterator invalidation found in165; actual second/third reviews
+and idempotence/recovery/preflight have bounded evidence in the dated166 report.
+Older binaries refuse unsupported action documents and preserve them; no downgrade
+readability guarantee is made. Space/split actions remain unavailable.
+
+## Explicit GPC integration decision (candidate175; 30 October 2026)
+
+Use Chromium156's existing Global Privacy Control request/API implementation and
+its registered universal_optout.enabled preference, default false. Its existing
+preference watcher updates renderer preferences. Do not enable the geographic
+eligibility/history service merely to expose a deliberate privacy choice. Enable
+the setting-controlled core through normal feature overrides, preserving explicit
+engine override precedence; never use the Force signal path. The native settings
+control explains that a signal is not request blocking or guaranteed compliance.
+
+The official project site links [the W3C specification](https://w3c.github.io/gpc/),
+checked30October2026. HTTP Sec-GPC and Navigator/WorkerNavigator behavior require
+actual loopback verification. The177 repair and bounded normal/private evidence
+are recorded in reports/verified/2026-10-31-native-gpc.json. Platform preference
+resolution must preserve the embedder profile choice unless DevTools explicitly
+overrides it, including false. Existing Chromium licenses apply; no third-party engine/list/source
+was incorporated. Profiles/private contexts and updates still require testing.
+
+
+## Session snapshot split recovery —1 November 2026
+
+The existing local snapshot library admits version1 and version2. Version2 adds
+optional pair metadata to individual URL/pin entries: a bounded snapshot-local
+pair number, stacked/side-by-side choice and finite divider ratio (0.05–0.95).
+Exactly two adjacent, unpinned entries must agree on metadata. Unknown fields,
+malformed/incomplete pairs and future versions refuse without replacing stored
+data. Existing version1 libraries remain readable; explicit successful writes
+encode version2. Older applications must refuse that newer library rather than
+silently downgrade it. Keep development profiles separate during this transition.
+
+Capture reads Chromium TabStripModel/SplitTabData. Scope filtering and explicit
+URL deduplication dissolve orphaned pair metadata instead of pairing unrelated
+pages. Review/save compares the layout as well as URLs/pins to reject stale review.
+Restore creates ordinary browser-managed pages in a new regular-profile window,
+then uses Chromium RestoreSplit with fresh native IDs only for surviving exact
+page pairs. Existing windows/snapshots are untouched. If a pair cannot be restored,
+its available pages remain ordinary tabs and the user is informed. This is URL/
+layout recovery, not recovery of forms, login state or arbitrary renderer state.
+
+Native group names, colors and space membership are the next organization adapter;
+they are not implied by split recovery. The UI must disclose that boundary until
+those fields are captured and replayed through the actual group controller.
+
+
+### Native group organization —version3,1 November2026
+
+Version3 adds optional snapshot-local group key, bounded name and validated native
+color to each member. v1/v2 remain readable; explicit writes upgrade. Membership
+must be contiguous and visual metadata consistent; split partners must share a
+group. The pure parser validates known color enums without localized UI resources;
+the native adapter checks Chromium's current color map. Groups restore through
+TabStripModel before splits, with fresh IDs and expanded state. Existing groups,
+space registry identities and account storage remain unchanged. Spaces can explicitly
+register copied groups through their existing controller; snapshots do not reuse
+original space UUIDs or imply independent cookies/logins. Group names longer than
+48characters or invalid metadata refuse, without truncating or replacing data.
+
+Actual explicit snapshot recovery works in bounded tests. Ordinary selected-space
+reopen after normal Quit currently returned unpaired tabs; upstream saved-group
+split persistence is a separate unresolved path, not qualified by these snapshots.
+
+
+### Ordinary space reopen —local GUID layout references
+
+The saved-group model in this revision has tab/group references, URLs and visuals
+but no split-layout fields. L Browser now stores only pair references to its saved
+group/tab GUIDs with orientation/ratio in `l_browser.spaces.split_layouts`. Chromium
+remains the only tab/URL source of truth. The native adapter resolves the backend's
+LocalTabID using TabInterface handles, not session IDs. Strict version1 metadata is
+bounded to128pairs/64KiB; wrong-type, managed, malformed and future preferences are
+retained without overwrite. It is private local organization data, not theme data.
+
+Native split notifications update stable completed changes; intermediate divider
+updates and closing-all teardown are skipped. A delayed native mapping waits on
+existing service/model refresh events without timers or reloads. Explicit unsplit
+removes its stored references. Reopening applies only exact surviving same-group,
+adjacent unpinned members in this window; live user layouts take priority and no
+other window is modified. Missing/deleted references are never matched by URL or
+position. Native observer/model shutdown and broader crash/race cases remain subject
+to qualification; bounded normal-restart and intentional-unsplit checks now pass.
+
+### Snapshot active page —schema4 (native187)
+
+Snapshot tab metadata optionally marks one active page. Legacy1–3collections stay
+readable with first-page fallback. Explicit writes encode4; older builds must refuse
+newer data without overwriting it. Capture uses the real model active index, distinct
+from multiselection; filtering can leave no active marker. Exact-URL dedup transfers
+the marker to the retained first occurrence. Multiple/malformed markers are refused.
+After creating actual pages/groups/splits, restoration resolves the saved marker via
+the inserted weak WebContents and native ActivateTabAt, rather than assuming indices
+survive pin placement. Existing tabs/windows are not activated or rewritten.
+50focused model/store tests passed; runtime acceptance is recorded separately.

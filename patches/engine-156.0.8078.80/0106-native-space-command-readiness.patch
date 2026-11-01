@@ -1,0 +1,73 @@
+From 79158c5e115da0e00c459f71b75852f117efb4a3 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 19:12:54 +0530
+Subject: [PATCH] Revalidate space-manager readiness for command execution
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 2 +-
+ chrome/browser/ui/views/frame/l_browser_rail_view.cc     | 2 +-
+ chrome/browser/ui/views/frame/l_browser_spaces_view.cc   | 2 ++
+ chrome/browser/ui/views/frame/l_browser_spaces_view.h    | 1 +
+ 4 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 8b7703513f..c6ba95c518 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -342,7 +342,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+         const bool available = extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2 ? !shortcuts_.is_null()
+             : extra.id == -3 ? !focus_.is_null()
+-            : extra.id == -10 ? spaces_ && !IsPrivateContext() && !manage_spaces_.is_null()
++            : extra.id == -10 ? spaces_ && spaces_->CanManageSpaces() && !IsPrivateContext() && !manage_spaces_.is_null()
+             : extra.id == -9 ? !sessions_.is_null() && !IsPrivateContext()
+             : extra.id == -8 ? true
+             : extra.id == -7 ? !clean_link_.is_null() &&
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 9826739d81..949f85582c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -199,7 +199,7 @@ class LBrowserRail : public views::View {
+   }
+   void OpenSpaceManager() {
+     spaces_pending_ = false;
+-    if (spaces_ && !browser_->GetProfile()->IsOffTheRecord() &&
++    if (spaces_ && spaces_->CanManageSpaces() && !browser_->GetProfile()->IsOffTheRecord() &&
+         !browser_->GetProfile()->IsGuestSession()) spaces_->OpenManager();
+   }
+   void ShowSessions() {
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 69bef1a1cf..54fab28ea7 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -226,6 +226,7 @@ class SpacesView : public LBrowserSpacesView,
+     return result;
+   }
+   bool SelectSpace(const std::string& id) override { return Select(id); }
++  bool CanManageSpaces() const override { return ready_ && service_ && model_; }
+   void OpenManager() override { ShowManager(); }
+   std::string Selected() const {
+     if (!model_ || !model_->GetFocusedGroup()) {
+@@ -617,6 +618,7 @@ class SpacesView : public LBrowserSpacesView,
+     InvalidateLayout();
+   }
+   void ShowManager() {
++    if (!CanManageSpaces()) return;
+     if (widget_) {
+       widget_->Activate();
+       return;
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+index d0035979b1..67d4c951eb 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -23,6 +23,7 @@ class LBrowserSpacesView : public views::View {
+  public:
+   virtual std::vector<LBrowserSpaceResult> SearchableSpaces() const = 0;
+   virtual bool SelectSpace(const std::string& id) = 0;
++  virtual bool CanManageSpaces() const = 0;
+   virtual void OpenManager() = 0;
+ };
+ 
+-- 
+2.54.0 (Apple Git-157)
+

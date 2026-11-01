@@ -1,0 +1,175 @@
+From 8750339c7459d08422dc039f813536b28d254233 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 22:51:07 +0530
+Subject: [PATCH] Review captured chain actions with readable native colors and
+ keyboard access
+
+---
+ .../ui/views/frame/l_browser_chains_view.cc   | 69 ++++++++++++++++---
+ 1 file changed, 58 insertions(+), 11 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+index 4e3a4715cc..0aca90052c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chains_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -5,6 +5,8 @@
+ #include <memory>
+ 
+ #include "base/functional/bind.h"
++#include "base/json/json_reader.h"
++#include "base/json/json_writer.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+ #include "base/strings/string_number_conversions.h"
+@@ -21,6 +23,8 @@
+ #include "project_l/command_chains.h"
+ #include "ui/base/class_property.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_variant.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+ #include "ui/views/controls/button/md_text_button.h"
+@@ -29,7 +33,36 @@
+ #include "ui/views/layout/box_layout.h"
+ #include "ui/views/widget/widget.h"
+ #include "url/gurl.h"
++#include "url/origin.h"
+ namespace {
++std::u16string EditorText(const l_browser::ChainDocument& document) {
++  auto json = l_browser::WriteChainDocument(document);
++  if (!json) {
++    return {};
++  }
++  auto value = base::JSONReader::Read(*json, base::JSON_PARSE_RFC, 8);
++  auto pretty =
++      value ? base::WriteJsonWithOptions(*value, base::OPTIONS_PRETTY_PRINT)
++            : std::nullopt;
++  return base::UTF8ToUTF16(pretty.value_or(*json));
++}
++std::u16string ReviewText(const l_browser::CommandChain& chain) {
++  std::u16string text = base::UTF8ToUTF16(chain.name) + u"\n\n";
++  size_t i = 0;
++  for (const auto& step : chain.steps) {
++    text += base::NumberToString16(++i) + u". ";
++    if (step.action == "open_url") {
++      const GURL destination(step.url);
++      text += u"Open new tab · " +
++              base::UTF8ToUTF16(url::Origin::Create(destination).Serialize()) +
++              u"\n" + base::UTF8ToUTF16(destination.spec());
++    } else {
++      text += step.action == "new_tab" ? u"New tab" : u"Focus address bar";
++    }
++    text += u"\n\n";
++  }
++  return text;
++}
+ class ChainsBubble : public views::BubbleDialogDelegate {
+  public:
+   ChainsBubble(views::View* anchor, BrowserView* browser, std::string name)
+@@ -61,6 +94,8 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     input_->GetViewAccessibility().SetName(
+         name_.empty() ? u"Command chains JSON" : u"Reviewed chain actions");
+     input_->SetReadOnly(!name_.empty());
++    input_->SetTextColorId(ui::kColorTextfieldForeground);
++    input_->SetBackgroundColor(ui::ColorVariant(ui::kColorTextfieldBackground));
+     status_ = body->AddChildView(std::make_unique<views::Label>());
+     status_->SetMultiLine(true);
+     status_->SetMaximumWidth(500);
+@@ -74,11 +109,12 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+           snapshot_.reset();
+         } else {
+           document.chains = {*it};
++          reviewed_ = *it;
+         }
+       }
+       if (snapshot_) {
+-        input_->SetText(
+-            base::UTF8ToUTF16(*l_browser::WriteChainDocument(document)));
++        input_->SetText(name_.empty() ? EditorText(document)
++                                      : ReviewText(*reviewed_));
+       }
+     }
+     if (!snapshot_) {
+@@ -89,8 +125,7 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     if (snapshot_ && name_.empty() && snapshot_->document.chains.empty()) {
+       l_browser::ChainDocument starter{
+           {{"Writing tab", {{"new_tab", ""}, {"focus_address", ""}}}}};
+-      input_->SetText(
+-          base::UTF8ToUTF16(*l_browser::WriteChainDocument(starter)));
++      input_->SetText(EditorText(starter));
+       status_->SetText(
+           u"Starter draft only. Save explicitly to add it. Nothing has run.");
+     }
+@@ -101,16 +136,19 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+         base::BindRepeating(&ChainsBubble::Act, weak_factory_.GetWeakPtr()),
+         name_.empty() ? u"Save chains" : u"Run reviewed chain"));
+     action_->SetEnabled(snapshot_.has_value());
++    action_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     if (name_.empty()) {
+       auto* prior = row->AddChildView(std::make_unique<views::MdTextButton>(
+           base::BindRepeating(&ChainsBubble::Previous,
+                               weak_factory_.GetWeakPtr()),
+           u"Load previous as draft"));
+       prior->SetEnabled(snapshot_ && snapshot_->previous.has_value());
++      prior->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     }
+-    row->AddChildView(std::make_unique<views::MdTextButton>(
++    auto* close = row->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&ChainsBubble::Close, weak_factory_.GetWeakPtr()),
+-        u"Close without saving"));
++        name_.empty() ? u"Close without saving" : u"Close"));
++    close->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+   }
+ 
+  private:
+@@ -125,8 +163,7 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+   }
+   void Previous() {
+     if (snapshot_ && snapshot_->previous) {
+-      input_->SetText(base::UTF8ToUTF16(
+-          *l_browser::WriteChainDocument(*snapshot_->previous)));
++      input_->SetText(EditorText(*snapshot_->previous));
+       status_->SetText(
+           u"Previous version loaded as a draft. Save keeps it; nothing has "
+           u"run.");
+@@ -142,8 +179,13 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+       action_->SetEnabled(false);
+       return;
+     }
+-    auto doc =
+-        l_browser::ParseChainDocument(base::UTF16ToUTF8(input_->GetText()));
++    if (!name_.empty() && !reviewed_) {
++      return;
++    }
++    auto doc = name_.empty()
++                   ? l_browser::ParseChainDocument(
++                         base::UTF16ToUTF8(input_->GetText()))
++                   : std::optional(l_browser::ChainDocument{{*reviewed_}});
+     if (!doc) {
+       status_->SetText(
+           u"Invalid version1 chain JSON. Use distinct visible names, up to 8 "
+@@ -167,7 +209,11 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     // The read-only review contains exactly one allowlisted chain. Recheck the
+     // whole stored version before dispatch; imports/editor saves never reach
+     // here.
+-    if (doc->chains.size() != 1 || doc->chains[0].name != name_) {
++    auto saved = std::ranges::find(current->document.chains, name_,
++                                   &l_browser::CommandChain::name);
++    if (doc->chains.size() != 1 || saved == current->document.chains.end() ||
++        l_browser::WriteChainDocument(*doc) !=
++            l_browser::WriteChainDocument(l_browser::ChainDocument{{*saved}})) {
+       return;
+     }
+     action_->SetEnabled(false);
+@@ -207,6 +253,7 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+   base::WeakPtr<BrowserWindowInterface> owner_;
+   std::string name_;
+   std::optional<l_browser::ChainSnapshot> snapshot_;
++  std::optional<l_browser::CommandChain> reviewed_;
+   raw_ptr<views::Textarea> input_;
+   raw_ptr<views::Label> status_;
+   raw_ptr<views::MdTextButton> action_;
+-- 
+2.54.0 (Apple Git-157)
+

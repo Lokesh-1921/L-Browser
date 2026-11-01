@@ -1,65 +1,531 @@
 # Current progress — L Browser
 
-Updated **2026-10-27**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-11-01**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —152 pushed; bounded audio regression verified,27 October
+## Live handoff —191 visible viewport capture verified; checkpoint review
 
-- Root4c0e004151 and ce012cc150 PUSHED privately on existing feature branch.
-  Continue all26 sections; do not repeat completed bounded milestones. Preserve
-  active155/candidate156/data/Keychain/license/security and2jobs, no release.
-- Native152f090770c73/tree99b9125f8632209e2234f952dff03e5346865753 captured;
-  clean source, exact152replay PASS. Guarded3steps24.39s/fullGN/provenance PASS;
- 178 root tests10.814s PASS and validator PASS (not browser/runtime inference).
-- Actual realHTTPS and loopbackHTTP+port command→correct siteDetails origin/native
-  permissions; original pages retained, private/internal action omitted. No data
-  or permissions changed. Native screenshot site-review-settings-152.png inspected,
-  ignored/local. [Evidence](../reports/verified/2026-10-27-site-settings-review.json).
-- Initial152 UI binding before launcher completed auto-opened regular68250;
-  launcher refused duplicate. No regular interactions. User quit it normally;
-  subsequent isolated launcher exit0 + actual --user-data-dir verified before UI.
-  User completed local Keychain request; owned68647 renders pages normally.
-  Always wait for launcher exit0 and inspect process args BEFORE CUA binding.
-- Extra existing-denial fixture returned denied/native blocked-location indicator.
-  Later command typing/activation intermittently dismissed bubble; revocation and
-  this extra interaction unverified. No location grant/settings change. Earlier
-  exactHTTP/HTTPS checks retained; no browser-bug diagnosis from input failures.
-- No build/download/test/replay active. Owned68647 quick-peek-134 candidate remains;
-  private closed. Two original fixture servers had exited; absence checked before
-  starting own68766 protection:53443 and68904 QuickPeek:53445 (recheck actualPID).
-  Logs ~/project-l-work/logs/engine-156-site-review-{build,replay,root-tests,launch,
-  isolated-launch}.log/json; stderr engine-port-test-quick-peek-134-i_8qso0b.stderr.log.
-  Local fixture logs site-review-{protection,permission}-fixture.log. Raw stays local.
-- Root4ab7e76 bounded152 checkpoint PUSHED privately.
-  Fresh27October official metadata checker exit2: active155 tag matches, newer
-  nonzero156.48/.47 and155.86. Candidate156.48 official tag verified; selected
-  critical engine prefixes unchanged. No pin promotion/per-fix/release pass.
-  Security refresh5e218f8 PUSHED privately; immutable tag matched, no pin change.
-  Unchanged152 then passed bounded real local-file tab audio: playing indicator,
-  context Mute Site→muted, Unmute/Stop→stopped; CmdShiftT restored silent fixture.
-  Only new fixture tab closed; original test tabs retained. Glyph was disabled,
-  context-menu route worked; no device-output/private/media compatibility claim.
-  Audio regressiona6aebe8 PUSHED privately; this handoff captures its result.
-  Root/native worktrees clean at process audit; no build/test/download/Keychain
-  agent running. Owned68647 remains on the denied local fixture; audio tab closed.
-- Exact next: continue permission review/revocation and stale/moved/closed-document
-  qualification in existing owned app. Use native PageInfo/site settings and
-  fixture53445; do not grant location or reset other origins for the denial test.
-  If input remains unreliable, record skipped cases and work independently on
-  cookie/HTTPS/DNS qualification or maintained-filter integration licensing/trust.
-  Do not redo152/audio/security checkpoints or start another build/checkout.
-  Stale/moved/closed-document races, actual revocation and fullVoiceOver remain open.
-  Other major gaps remain in FEATURE-STATUS: maintained filters/cosmetics/update
-  trust, scoped privacy reset, wider tab/session/split/preview behavior, command
-  chains and all release/service gates. Full26-section task remains incomplete.
+- Rootc0eaf4d190capture PUSH CONFIRMED. Native1919964bad3d31f79e48715273d111e0588160b847a
+ clean/captured0191, exactreplay tree142ef596df5a22788eb2e2d6ea2c3113c56fa5ddPASS.
+ Build93steps3m13.35s2jobsPASS. Lokesh completed localprompt; existing21524 now
+ rendersfixture, no duplicatebuild/relaunch/Keychain change.
+- Actual keyboard visible-page command/preview/Download: ordinary1824x2078PNG
+ 56306bytes inspected, fixture content/no toolbarrail. Active stacked-bottom
+ 1772x1002PNG inspected, bottomfixture results/no other pane; native close-view
+ overlay visiblebottomright. Earlier blankviewport during Keychainwait notpassed.
+ Private query noresults, privateclosed. Actual PNGs outsideGit.
+- Source space had3members at resume/start and retains3; original third ordinary
+ plus stackedpair. Earlier4→3 synthetic change remains unexplained; no restore/
+ overwrite guessed. One staleUIindex opened Spaces draft, Escaped unsaved; no
+ source changes inferred from failedautomation. Currentapp21524 ownedport-156-80,
+ bottompaneactive. Fixture87856:53449 retained. No build/test/replay active.
+- Logs ~/project-l-work/logs/engine-156-80-capture-191-*; lateststderr
+ engine-port-test-port-156-80-iowjp9m0.stderr.log outsideGit. Root191patch/series/
+ evidence/docs pendingaudit/commit/push. Next continue remainingmaster with existing
+ reader/read-aloud capability inspection or capture lifecycle qualification; preserve
+ existingregion/viewport checks, do not rebuild merely on resume. Fullmasteropen.
+- Launch onlywhenabsent:
+ python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
 
-- Isolated launch ONLY if no app running:
-  python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr
-  Regular: python3 scripts/engine_port.py launch
-  Quit normally before build; check PID before UI after Quit. Repeated devKeychain
-  prompts/signing/security/release gates remain, no ACL/key edits. Full26 incomplete.
+## Previous handoff —190 region capture physically confirmed; checkpoint audit
+
+- Root45f9ee5 prior verified PUSH CONFIRMED. Native1903f024a56b40bf733057803fbf1b3dce5f6a369cb
+ clean/captured0189–0190, exact190replay tree96272609635c422822b730e2fde44e8a72ee8b39PASS.
+ Both app builds2jobs PASS (18918.54s,19031.52s). No rebuild needed on this reply.
+- Lokesh physically confirmed capture preview. Native Downloads shows completed
+ chrome_screenshot.png32.6KB; exact local33388byte PNG visually inspected and shows
+ actual fixture crop. File stays local. Later AX Screenshot copied to clipboard
+ window/Download observed, dismissed at next tool observation. Automated drags had
+ selected text; automation is not a region-selection pass. Cause not conclusively
+ diagnosed. Escape sequence reached transient preview then page; preselection
+ cancellation and clipboard preservation NOT proven. Split/race/VoiceOver open.
+- App18758 remains exact owned port-156-80 profile, Research1824tabs; fourth ordinary
+ fixture selected. Fixture87856:53449 retained. No build/test/download/replay active.
+ Logs ~/project-l-work/logs/engine-156-80-capture-{189,190}-*; latest stderr
+ engine-port-test-port-156-80-vnawf63j.stderr.log outsideGit. No media/profile deleted.
+- Capture source/series/evidence/registry/status pending reviewed commit/push.
+ Private query Capture page region → No matching results; private window
+ closed, original4tabs retained. Next qualify native source-page lifecycle guards,
+ then choose next independent master item. Do not count fullcapture/accessibility
+ complete from this bounded pass. No enginepin/license/visibility/release change.
+- Launch onlywhenabsent:
+ python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —188 active snapshot page verified; follow-up qualification
+
+- Root6285b15 active-page checkpoint PUSH CONFIRMED (prior db7f687). Native188176e0ea88256d44185550d5946ff504a1a5719e2
+ clean/captured0187–0188; exact188replay treee6b71bd08546e92b5cf15a478b05374731d46bc4PASS.
+- Snapshot schema4 active page capture/validation/dedup transfer/legacy admission.
+ 39model/review +11store tests PASS.187app3steps22.86s; runtime wrong keyboard pane
+ repaired188 (actual origin was correct).188build/replay PASS2jobs. Actual saved
+ Active bottom187 retained across normal Quit/build/relaunch; restore bottom origin,
+ native layout and keyboard focus PASS. Tab/Return ran onlybottom fixture button.
+ Legacy copied group/split fallback rendered/firstfocus; private entry absent/closed.
+ Screenshot reports/local/snapshot-active-188/restored-bottom-keyboard.png inspected.
+- App14940 exact owned port-156-80 profile remains original Research1824tabs/stacked
+ pair; restored copies/privateclosed. Fixture87856:53449 retained. No build/test/sync
+ running. Logs ~/project-l-work/logs/engine-156-80-snapshot-active-{187,188}-*;
+ latest stderr engine-port-test-port-156-80-gl0atdye.stderr.log outsideGit. Old
+ outputs/profiles/Keychain retained; no active pin, license, visibility/release change.
+- Follow-up actual GUI dedup PASS:4saved→3restored/1skipped; later active duplicate
+ transfers to retained bottom split URL/focus. Without dedup, ordinary fourthtab
+ remains active/focused among4; split remains inactive/available. Delete to recovery
+ and Recover retained all4URLs/group/split/active marker, opened no pages. Source
+ original4tabs unchanged. Only sanitized evidence/registry/handoff edits pending.
+- Next inspect existing SnapshotStore admission and available project-owned local
+ backup/recovery modules before adding preference backup: keep sensitive sessions
+ separate from appearance export, no external data/cost. Other independent fullmaster
+ work remains open. Do not repeat completed close/move/crash/active routing checks.
+- Exactlaunch onlywhenabsent:
+ python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —183 snapshot group/split recovery verified; space-reopen split gap next
+
+- Root0cd979f181 split checkpoint PUSH CONFIRMED. Native1833d238bf16d clean/captured
+  0182/0183; group v3 model/parser/adapter + localized review labels. Legacy v1/v2
+  admission retained; fresh native group IDs, expanded copies, no original space reuse.
+-48focused model/store tests PASS on182. Initial shadow compile failure and resource
+  bundle abort repaired, logs retained. Pure color validation + native color-map check.
+  Product1823steps25.25s and1833steps24.74s PASS2jobs. Exact183replay tree
+  1198c863fcef11216e1bae2d37e60bfb58902b65 PASS; project validator PASS.
+- Actual real Research182 space viaexistingcontroller, two real pages/split. Focused
+  group snapshot saved2, restored fresh named/color group +split in newwindow;
+  original selected space still2pages when copy closed. Normal Quit/relaunch retained
+  all5collections;183review Purple+side-by-side50%, restore rendered bothpages and
+  namedgroup. Private command excluded/closed. Screenshot inspected/ignored.
+- NEW OPEN GAP: original space's saved-group reopen returned2ordinary tabs after
+  normal quit/relaunch, losing split on that path. Explicit snapshot retains/restores
+  it. Do not declare whole session/space recovery complete. Next inspect saved-group
+  split persistence/support and fix only after architecture/lifecycle review.
+- App99734 exact owned port-156-80 profile running original-space window plus restored
+  grouped split. Fixture87856:53449 reused. No build/test/sync/replay active.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-{182,183}-*; latest stderr
+  engine-port-test-port-156-80-lrl_5i5z.stderr.log outsideGit. Screenshot ignored:
+  reports/local/session-group-183/grouped-split-restored.png. Root182/183 checkpoint
+  pending audit/push. Profiles/Keychain/old outputs preserved; no pin/release/license change.
+- Exactnext audit/push group checkpoint, then diagnose ordinary space reopen split
+  loss against upstream service model before adding any parallel tab store. Use
+  existing app/source/output, check processes, normalQuit before build. Launch onlyifidle:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —181 native session split recovery verified; organization next
+
+- Root32bd50e prior pushed. Native181 f338cfa93c clean/captured0181; exact181replay
+  c19ef9194aa60da028be6d4da5264379a177c9f8 PASS. Snapshot/review33 and store11 tests
+  PASS; product6steps21.91s2jobs PASS; project validator PASS.
+- Actual side-by-side and stacked pairs saved/reviewed/restored into new native
+  windows with both real pages. Existing3-tab collection retained through v2 writes.
+  Dedup of identical pair produced one ordinary rendered tab; saved pair unchanged.
+  Normal Quit/restart retained all4collections; stacked recovery rendered both
+  pages again. Private command excluded and private window closed normally.
+- Ratio50% actual; nondefault ratio model-tested only. Native Increment/automated
+  drag did not establish adjustment, not a pass. Broader layout/lifecycle/VoiceOver
+  remain open. Named native group/space recovery NOT implemented by181.
+- App95593 remains exact owned port-156-80 profile, original start window and restored
+  stacked2-tab window. Fixture87856:53449 retained; no build/test/sync/replay active.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-181-{build,tests,boundary-tests,
+  launch,restart,replay,sample,restart-sample} with .log/.json/.txt as appropriate.
+  Latest stderr engine-port-test-port-156-80-6763pxzm.stderr.log outsideGit. Screenshot
+  reports/local/session-split-181/stacked-restored.png ignored. No old output/data deletion.
+- User completed first launch local Keychain prompt; unchanged restart required no
+  additional prompt in observed scope. General development authorization remains
+  unqualified. Root181 checkpoint pending audit/push. No release/pin/visibility/license change.
+- Next: checkpoint181 then implement native group/space organization through existing
+  controller, fresh restored identities, no movement/reuse of original groups.
+  Preserve v1/v2 collections and fail closed on malformed/future data. Recheck app
+  before builds; use normal Quit. Existing isolated launch if app absent:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+
+## Previous handoff —180 snapshot keyboard and integrated navigation verified
+
+- Root4032bb8 PUSH CONFIRMED for178–179 snapshot selection/preview.177 product
+  smoke f842f62 also pushed. Native180 now de103001e7 on existing156.80 port branch,
+  clean/captured0180. Product PASS3steps20.27s2jobs; exact180replay and validator PASS.
+  Model28tests passed178; unchanged model not needlessly rerun for UI focus/label.
+-179 actual keyboard test FAILED: Tab skipped new checkbox.180 explicitly keeps
+  native checkbox in Tab order. Actual Tab→saved choice/Space→planned URLs→checkbox/
+  Space updated2rows/1skip, focus retained; nextTab reachedRestore, Space created
+  a new2-tab native window. Singular count wording repaired. No broad VoiceOver pass.
+- App90042 remains exact owned engine-product-156.0.8078.80-test-port-156-80, original
+  start window plus restored2-tab window. User completed local prompt; existing
+  process rendered both fixture URLs with distinct snapshot=one/two queries. No
+  restart/reload/rebuild needed. Reopened panel retained saved3-entry collection
+  and unchecked default; Escape returned page focus. Repeated Keychain prompts
+  remain unresolved; no general encryption/authorization-persistence pass claimed.
+- No builds/tests/sync/replay active. Existing fixture87856:53449 retained; no duplicate.
+  Logs ~/project-l-work/logs/engine-156-80-snapshot-180-{build,launch,sample}.txt/log
+  (sample.txt; build.log/launch.log); replay -180-replay.json. Latest stderr:
+  engine-port-test-port-156-80-harw7i6r.stderr.log, outsideGit. All data/profiles/
+  Keychain/old outputs/new clean checkpoint retained;131GiB lastfree. No pin/release.
+- Root180 UI-fix checkpoint11e6e21 PUSH CONFIRMED. Independent docs/evidence work done.
+  Navigation followup now verified; checkpoint report/status changes for push.
+  Next independent requirement: continue session organization/split recovery and
+  full assistive matrix from existing registry; do not repeat180 basic qualification.
+  Full26 master remains incomplete.
+  Only if normally quit, isolated launch command is:
+  python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile port-156-80 --capture-test-stderr
+  Root branch codex/l-browser-native-redesign; no history rewrite/visibility/license
+  change or old-output removal. Old regular app/provenance references still retained.
+
+## Previous handoff —174 native prefill verified; checkpoint preparation
+
+- Rootc2f5782 composer pushed. Continue fullmaster, no stop merely aftermilestones;
+  preserve private/license/profile/Keychain/security/Macarm64/twojobs boundaries.
+- Native174743d62f912 clean/captured0174;21tests PASS3ms, product5steps22.55s PASS,
+  exactreplay204007d61f2e15170f332378fb744764fcac8064; validator PASS.
+- Actual prior174 compatiblepicker excluded advancedchains, prefilled allfields;
+  explicitreplacement guard and focus-only clearing passed. Edited2URLs+Save
+  Nothingran. Interrupted aftersplit command focus trouble; causeunproven, no pass.
+- October30 resumed: no oldbuild/app/fixture running. Reused verified174 without
+  rebuild. App8434 exactownedquick-peek-134; fixture53445 restarted onlyafterabsent.
+  SavededitedURL/name/ID retained. Run5/5 rendered bothprefill174 pages in native
+  split; prior6tabs retained→8tabs. No newKeychainprompt observed.
+- App8434 remains synthetic splitowner withreviewopen, fixture53445 retained.
+  No build/test/replay/download active. Logs engine-156-chain-prefill-174-resume-
+  launch.log, prefill-174-resume-fixture.log; latest stderr quick-peek-134-5t46sy92
+  outsideGit. Oldunnamed AXlabel/restoration and commandfocus matrix remain open.
+- Exactnext audit/push174checkpoint; then inspect next planned capability in existing
+  registry, preserving source/evidence. Missing-target form disable remains unverified.
+  Full26 productunfinished; no signing/release/visibility/pin changes.
+
+## Previous handoff —173 native chain composer verified; checkpoint preparation
+
+- Rootbfad051 priorpush; private branch/licenses/profile/Keychain/security/Macarm64/
+  twojobs boundaries unchanged. User requests sustained implementation afterpush.
+- Native1730ad213c34f clean/captured0173;20tests PASS4ms, product5steps24.61s PASS,
+  exactreplay dfd662e1efebb0e69390e51547f4445b9af5bf2f; validator PASS.
+- Actual60130 exactownedquick-peek-134: Cancel retained old8chains; implicitreplace
+  and javascriptURL refused. Existing-space picker populated stableID; explicit
+  replacement built exactdraft. TabURL→splitcheckbox passed. ClosewithoutSave
+  retained priorstore; explicitSave of produceddraft Nothingran; laterreview/Run5/5
+  rendered2realpages in group native split; oldtabs retained. Privateentry absent.
+  Composer screenshot chain-composer-173.png inspected/ignored. Initial attempt
+  duringstartupchangedfrontwindow; only settledowner checks counted. No fresh
+  Keychainprompt observed. AX old restoredtab label 'unnamed group' remains open.
+- App60130 remains synthetic normalowner split with6group tabs;8chains retained,
+  eighthWorkspaceflowfixture now composer-produced (recoverable priorversion).
+  Fixture52867:53445 retained. No running builds/tests/downloads/replays.
+- Logs ~/project-l-work/logs/engine-156-chain-composer-173-{build,tests,launch}.log
+  and -173-replay.json; stderr quick-peek-134-jmrfor8c.stderr.log outsideGit.
+- Exactnext audit/push173checkpoint then native form prefill for compatible chains,
+  preserving advanced orderings and explicitdraft/Save/Run boundaries. Continue
+  remaining registry requirements; full26 brief unfinished.159GiB lastchecked.
+
+## Previous handoff —172 selection and composed workflows verified and pushed
+
+- Prior rootb8d8994 pushed; private redesign/license/profile/Keychain/security and
+  Macarm64/two-job/no release boundaries unchanged. Full26 brief unfinished.
+- Native1728c7d5c3bd28e0cd0e00a08b5d80095cbfdb7ef39 clean/captured0172patch;
+ 18tests PASS7ms, product9steps30.18s PASS, exactreplay tree
+ 4ff8d464b51d7ed6a1432d920f9f74c928abca24; projectvalidator PASS.
+- Actual56550 ownedquick-peek-134: editor readonly names/IDs; seventhchain Save
+  preserved6prior. Review exacttarget. Otherwindow Run refused; ownertarget Run3/3
+  added realURL to existinggroup (3tabs). MissingID+correctname and correctID+wrong
+  name both Nothingran;3tabs retained. Incognito query excluded; private closed.
+  Screenshot command-chain-select-172.png inspected/ignored. No false passes for
+  actual concurrent rename/shared/closedgroup/policy/VoiceOver/teardown cases.
+- NormalQuit56550 exited; restart56869 exactownedprofile retained exact chain and
+ 3-tab group, fixture rendered. No fresh Keychain prompt observed. App56869 open
+  originalspace after saved-group reopen; both spaces retained; fixture52867:53445 retained. No builds/tests/replays/downloads.
+- Logs ~/project-l-work/logs/engine-156-command-chain-select-172-{build,tests,launch,
+  restart}.log and -172-replay.json; latest stderr quick-peek-134-zqrj7pih.stderr.log
+  outsideGit. Source/profile data and logs not staged. Free storage159GiB.
+- Root497d10a selectioncheckpoint PUSH CONFIRMED. Additional composition PASS:
+  firstspace+2URLs+split+focus dispatched5/5; bothpages rendered in native group.
+  Exitfocus retained draft/restored3tabs; originalspace still3tabs after switching.
+  Source unchanged172, no unnecessary rebuild. Test eighth mismatch fixture
+  replaced by composedworkflow via recoverable savedchain editor;7others retained.
+- Roote1cdb6a composition evidence PUSH CONFIRMED. Additional closedgroup PASS:
+  recoverable native Closegroup (not Ungroup/Delete) stashed original3tabs; explicit
+  Selectfixture Run3/3 reopened samegroup and appendedURL (4tabs), other space kept.
+  App remains on reopened originalspace. No new source/build;172 provenance retained.
+- Exactnext: audit/push closedgroup evidence, then implement next outstanding
+  command usability requirement: native chain editing with safe space selection
+  controls instead of requiring manual JSON; reuse schema/store/review controller.
+  Keep advanced JSON adapter; no automatic run/import. Current8synthetic chains
+  retained with recoverable prior version. Reuse current app/source/output; keep other
+  master requirements in existing registry, no duplicate setup/features.
+  Launchonlyabsent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff —171 bounded space-chain verified and pushed
+
+- Prior verified split/focus integration3c3d137 PUSH CONFIRMED on private redesign
+  branch. All prior license/profile/Keychain/security boundaries retained.
+- Native170507c2dac63 captured in0170patch: first-step-only create_space with name,
+  existing saved-group adapter, non-mutating preflight and duplicate/capacity/
+  recovery/managed/private admission. No second space registry or tab list.
+- Initial focused test compile failed Chromium raw-pointer auto style; corrected
+  before commit. Retry17 tests PASS6ms. 170 exact replay PASS; product170 FAILED non-void WeakPtr method binding.
+ 171 explicit weak-receiver check retains bool result safely;171 build/replay passed;
+  logs ~/project-l-work/logs/engine-156-command-chain-space-170-{build,tests-retry}.log
+  and -170-replay.json. No duplicate setup/download. Free storage151GiB.
+-171 build PASS4steps23.58s; exact replay PASS treec4a02ee2152b679ef425b8f679ce4f0d676aedee.
+  Actual52862 owned profile: sixthchain saved preservingfive; review name/URL/profile
+  scope correct. Run3/3 created/selected real Chain Research171 native group; real
+  URL member rendered. Native group has initialNewtab + explicitURL tab. Duplicate
+  rerun refused Nothing ran. Incognito search excluded chain; privatewindow closed.
+- NormalQuit confirmed52862 exit; restart53217 exact quick-peek-134. User completed
+  local Keychain prompt. Actual recovery completed; selecting saved space retained
+  exact2-tab group and rendered fixtureURL. Savedchain review preserved3actions;
+  rerun refused Nothing ran afterrestart. Broader crash/race/a11y remain unqualified.
+- No build/test/replay/download running. App53217 on ownedtestprofile, restored selected
+  space/fixture page open; duplicate review closed. Fixture on53445 retained; log space-chain-171-fixture.log outsideGit.
+  Latest stderr quick-peek-134-a4526vxc.stderr.log; restart log
+  engine-156-command-chain-space-171-restart.log. Native source clean/captured171.
+- Root58a12c2 verified space checkpoint PUSH CONFIRMED on existing private branch.
+- Exact next: bounded existing
+  space selection by stable ID through same controller. Do not reuse by ambiguous
+  name or mutate/delete spaces automatically. Full26 product brief unfinished.
+  No licensing/profile/signing/visibility/release/
+  activepin changes. Launch only absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff —169 command-chain split verified and pushed
+
+- Root7425842 split checkpoint PUSH CONFIRMED; private redesign branch and all license/profile/Keychain/
+  security/Macarm64/two-job boundaries retained. Full26 brief remains unfinished.
+- Native169e6638ae2a55ae26df9af2315db203a155c3810de clean, ordered167–169 captured.
+ 167 WeakPtr comparison and168 exhaustive metrics switch compile failures repaired
+  normally; no history rewrite/warning suppression.169 build PASS8steps33.25s,
+ 16 focused tests PASS7ms;169 exact replay treeb41df96331cedb18261d946cb2cb6973630be419;
+  project validator PASS. No active build/test/download/replay.
+- Actual44911 exact owned quick-peek-134: Save retained3prior chains; fourthreview
+  retained3actions/fullURLs. Run created2real pages and split only those, original
+  tab retained. Left focus updated actual address; Separate Views kept both and
+  left draft. OriginalURL independently retained. ActualIncognito search excluded
+  chain; privatewindow closed. Screenshot command-chain-split-169.png inspected,
+  ignored locally. Broader permissions/extensions/VoiceOver/crash/race unqualified.
+- App44911 stays on test profile, normal Focus chain fixture with5tabs and active combined split; synthetic
+  draft retained in secondtab. Fixtures11930:53441/16463:53445 retained. No changes
+  to regular profile/signing/secrets. Logs ~/project-l-work/logs/
+  engine-156-command-chains-169-{build,launch}.log and -169-replay.json;
+  stderr engine-port-test-quick-peek-134-t51up1i0.stderr.log outsideGit.
+- Additional composed workflow PASS: fifthchain2URLs+split+focus dispatched4/4,
+  both realpages rendered with tablist hidden; Exit restored all5tabs and split.
+  No fresh Keychain prompt observed in169 checks. Source unchanged since build.
+- Space adapter inspected: existing Perform(create) validates registry/name/style,
+  creates/selects persisted native group; command-facing API currently only exposes
+  search/select/manage. Reuse that adapter; do not introduce another registry.
+- Exact next: extend existing space controller
+  and command registry for bounded create-space chain action; avoid duplicate tab
+  or space state. Keep unsupported actions hidden; broader registry items remain.
+  Launch only absent: `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous checkpoint — repair156 preserved; feature priority accepted
+
+
+- Latest direction: prioritize remaining master features; defer non-blocking bugs/
+  polish, retain necessary data/security/feature acceptance checks. Do not restart
+  or recreate implemented functionality. Private codex/l-browser-native-redesign,
+  rootb3e97ea prior push; all prior license/profile/Keychain/security boundaries.
+- Native156aee70de622ce9ab38cc9314c75172edffad3a33e/tree
+  8a445261a63d076baa4c048e237da921799e3b29 clean/captured156patch.17 native tests
+  PASS1s, focused build6steps7.33s, product21steps49.85s, exact replay PASS,
+  validator/focused engine-port tests PASS. No repeats needed.
+- Reproduced AX order defect fixed in actual normal pin/unpin and middle insertion;
+  same-capture screenshot/AX now match. Native CmdOption Left/Right tab switch
+  order passed bounded. Group header/two children order observed. Direct drag
+  actual AX/visual proof, full VoiceOver/split/private matrix unfinished/deferred.
+  User physical-drag report not matched by later same-window screenshot; no false
+  pass. F6 automation did not qualify pane traversal. See dated evidence.
+- Ownedapp14277 exact quick-peek-134 args confirmed; user completed local Keychain
+  prompt after relink. Fixture11930:53441 running. No builds/tests/replay/download
+  active. New two-tab unnamed saved fixture group and directory tab remain in
+  test window; Ungroup warned permanent deletion, so Cancel preserved it.
+- Root156 patch/manifest, dated report, feature inventory/status ready for audit/
+  commit/push. Native clean; originals/copyright intact, no user data staged.
+- Next substantial feature selected from unfinished master §9: Quick Peek promotion
+  into split beside original source tab, preserving live WebContents. Inspect
+  source ownership and transfer APIs first; capture exact context-menu source,
+  weak lifecycle/profile boundaries, refuse closed/pinned/already-split targets.
+  No external service/license/cost decision needed; retain standalone promotion.
+- Native maps: views/frame/l_browser_peek.{h,cc}, renderer_context_menu/
+  render_view_context_menu.cc, browser_commands::MoveTabsToExistingWindow and
+  TabStripModel::AddToNewSplit. Do not fabricate split via iframe/URL clone.
+- Logs ~/project-l-work/logs/engine-156-tab-accessibility-{tests-build,tests-run,
+  product-build,launch,tool-tests}.log,replay.json. Screenshots ignored local
+  tab-ax-{before,after,user-reorder}-156.png. Newest launch stderr quick-peek-134-
+  0kx3hksj.stderr.log. Recheck processes before build/launch. Launch when absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Verified checkpoint — native155 resource command,27 October
+
+
+- Continue full26 brief on private codex/l-browser-native-redesign; full product
+  remains partial. Preserve active155 pin/candidate156/source/data/Keychain/license/
+  security; Macarm64/two jobs, no release/signing/visibility/service decisions.
+- Root5ae7268 selected-tab checkpoint PUSH CONFIRMED,916d8b8 Xcode/extension156
+  pushed. Completed Xcode/180tests and popup/tab checks below; do not repeat them.
+- Native15501a993292630975f1cf06050ee6936957f7444fc/tree
+  b1874500e1ecf34a872864a5c114d1ba65b1b097 clean/captured155patch+manifest.
+  Product build3steps27.20s PASS, exact155 replay PASS, validator PASS.
+  One regular-only command route to existing IDC_TASK_MANAGER; all-windows label,
+  native enablement/dispatch, no duplicate meter/caps/sampler or new product-owned
+  telemetry. Existing upstream action/lifecycle hooks retained/audit open.
+- Launcher exit0 and exact quick-peek-134 profile confirmed BEFORE bindingPID11061.
+  Normal cpu query/Return opened actual Task Manager; native CPU/memory/network/
+  PID rows populated. Read only, never End Task. Existing CtrlW closed inspector.
+  Actual local capture task-manager-155.png inspected; not a controlled benchmark.
+  Four normal start windows existed; instantaneous numbers not battery/idle proof.
+- Private full All action list omitted browser-wide Task Manager and regular-only
+  editors. Filtered private cpu input dismissed/expired across tool interactions;
+  NOT passed or diagnosed as browser bug. Temporary private window closed.
+  Fresh normal HTTPS example.com rendered; new smoke tab closed. No Keychain
+  wait observed this relink/launch, not a universal authorization-persistence pass.
+- Current ownedapp11061 remains on existing test start window. No build/test/
+  download/replay/fixture server active. Original windows preserved; newly created
+  fixture/merge/manager/private/smoke tabs/windows cleaned up normally.
+- Root source checkpoint5ecb048 PUSH CONFIRMED, feature branch0/0 with origin;
+  private visibility/staged safety scan verified. Native source clean, all155
+  modifications captured/replayed. Final handoff-only commit follows; git log -1
+  identifies latest handoff. No unfinished source edits. Logs outsideGit ~/project-l-work/
+  logs/engine-156-task-manager-155-{build,launch}.log,replay.json;
+  launch stderr engine-port-test-quick-peek-134-3gljaou8.stderr.log.
+- Next independent acceptance: native tab accessibility traversal/keyboard reading
+  order after selected pin/unpin (visual order retained, AX enumeration differed),
+  plus prior-Allow sensor revocation only with explicit sensor-grant decision.
+  Continue maintained filtering-data/license decision and protected lifecycle/
+  snapshot/appearance crash cases from FEATURE-STATUS; no need to recreate existing
+  media/widgets/Quick Peek. Broad VoiceOver/services/security/release gates open.
+- Launch only if absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+  Verify last command/process result before any duplicate build/launch.
+
+## Verified checkpoint — Xcode repaired;154 build and156 popup checks passed
+
+
+- Continue all26 sections/current private branch, Macarm64/two jobs, no release/
+  promotion/license/Keychain/data/security changes. Root916d8b8 PUSH CONFIRMED.
+- User reported Xcode setup complete; recheck still69. Actual Xcode dialog showed
+  required system-wide components. Native Install→waiting→Welcome observed; no
+  license accepted/password entered by agent. First-launch0/preflight PASS.
+  Improved preflight diagnostic distinguishes selected-but-incomplete setup from
+  missing Xcode, retaining refusal. Focused workflow tests and180 root tests PASS
+  (12.862s), project validator PASS. No component/source download workaround.
+- Guarded154 product build PASS0 compile actions/4.47s, full provenance. Native
+  head131a9fde1a/tree2442bcd584f0cd2ba404c9c0bde479ecf33aee7e unchanged/clean.
+  Nine native race tests and154 replay already passed; do not repeat them.
+- Launcher exit0/exact ownedquick-peek-134 profile confirmed before app binding;
+  currentPID8838. Actual normal local pages render; no Keychain wait observed this
+  launch (not a broad persistence fix). Existing test windows/profiles preserved.
+- Original no-permission MV3 popup: normal/collapsed/focus/narrow menu overflow/
+  native fullscreen/left+right split/stacked bottom keyboard interaction and Escape
+  focus return PASS; both fixture inputs retained. Private page rendered with no
+  fixture. Manager no special permissions/site access; private off, default file
+  toggle restricted to off. Fixture removed, manager empty/Developer mode off,
+  manager tab closed, fullscreen/focus exited and window Fill restored.
+  No general extension/marketplace/API/private opt-in/VoiceOver qualification.
+- Real popup captures inspected (normal/narrow readable/focus/no clipping), stacked
+  page shows actual retained documents/origin. Popup crop limits absolute anchoring
+  proof. Screenshots stay ignored reports/local/engine-156-product/extension-156-*.
+- Extension156/preflight milestone916d8b8 pushed privately;180 project tests and
+  validator passed. New tab qualification: Shift selected only two fixtures;
+  plural context move to new window and separate owned existing target retained
+  both actual inputs. Multi-pin/unpin retained data/visual order. AX enumeration
+  differed from visual order; actual VoiceOver order remains open, no blind rewrite.
+  All newly created fixture/target tabs closed normally; original windows retained.
+- Tab lifecycle report/inventory checkpoint pending review/commit/push. Next small
+  implementation: expose existing native browser-wide Task Manager in command
+  search, clearly scoped/all-windows and regular-only; inspect command enablement
+  and privacy boundary before editing. No duplicate resource meter/limit sliders.
+- Running: ownedapp8838 on retained test start window. Both loopback servers
+ 8271/8272 stopped by SIGINT after exact owned commands verified. No build/test/
+  download active. Extension removed/private window closed/new fixture tabs closed.
+- Logs ~/project-l-work/logs/: engine-156-xcode-setup-{recheck,ready}.json,
+  engine-156-reviewed-target-154-product-retry.log,
+  engine-156-xcode-preflight-{tests,root-tests}.log,
+  engine-156-extension-154-launch.log; stderr quick-peek-134-83raejqx.stderr.log;
+  engine-156-extension-split-{left,right}.log. No raw logs/profiles/media inGit.
+- Launch only when absent:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+
+## Previous handoff — native154 tests passed; Xcode setup initially blocked build
+
+
+- Objective/constraints unchanged: all26 sections, nativeMacarm64/two jobs,
+  preserve155 pin/156 candidate/source/data/Keychain/licenses/security/privateGit.
+- Root `64bd56c` permission/tab lifecycle milestone PUSH CONFIRMED to private
+  codex/l-browser-native-redesign. Native153 runtime and seven tests completed;
+  do not repeat them. Details in dated reports and checkpoint below.
+- Native154 `131a9fde1a7f8f941714b59fa7cf5247e46bc1c5`, tree
+  `2442bcd584f0cd2ba404c9c0bde479ecf33aee7e`, clean and captured/replayed exactly.
+  Test-only follow-up adds pending redirected navigation and renderer cancellation
+  cases. Incremental test build2steps7.47s, all9 PASS3seconds; validator PASS.
+  No shipped browser behavior changed, no new app runtime claim needed for tests.
+- Guarded product build REFUSED before compilation: selected Xcode27.1/27A9275
+  has first-launch check exit69. SDK27.0/Metal run, but readiness gate remains.
+  Asked user to open Xcode/complete required setup, review any license/password
+  locally. No acceptance/bypass or reinstall/download performed. Product record
+  still153; do not infer154 build/provenance from native test compilation.
+- Owned isolated app3947 quit normally through native application menu (first
+  CmdQ only opened menu/no exit, not counted). No browser/build/test/fixture server
+  now running. Check actual processes before next operation. No profile discarded.
+- Logs ~/project-l-work/logs/engine-156-reviewed-target-pending-navigation.log,
+  engine-156-reviewed-target-154-product.log (preflight refusal),
+  engine-156-reviewed-target-154-replay.json. No logs/screenshots/user data inGit.
+- Root source checkpoint `d3dd4cc` PUSH CONFIRMED, feature branch0/0 with origin.
+  Includes154 test patch/manifest, dated report and corrected inventory (Quick
+  Peek/widget partial status;155 extension evidence not156). No unrelated remote
+  main changes merged. Private visibility rechecked; staged secret/artifact scan
+  PASS. Final handoff-only commit follows; `git log -1` identifies latest handoff.
+- Final process audit: no app/build/test/replay/download/fixture server active.
+  Xcode first-launch exit69 reconfirmed; user setup question remains pending.
+  Native source clean. Do not retry the same failing build before setup completes.
+- Exact dependent next: after user completes Xcode setup, run
+  `python3 scripts/preflight.py --mode build` then
+  `python3 scripts/engine_port.py build` (two jobs, expected no product source
+  changes), then only when absent
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`.
+  Verify actual owned-profile arguments before UI binding. Next live qualification:
+  repeat existing no-permission extension popup layout fixture on156 (prior full
+  matrix was155); do not grant host/private/sensor permissions for convenience.
+- Remaining sensor prior-Allow revocation/TCC, pointer detach/merge, VoiceOver,
+  broader sessions/privacy/filter lists/services/security/release gates stay open.
+  Never describe all26 sections or full browser as complete.
+
+## Verified permission/tab checkpoint —27 October
+
+- Continue all26 sections on private `codex/l-browser-native-redesign`; full product
+  remains partial. Preserve active155/candidate156/data/Keychain/license/security;
+  Macarm64/two jobs, no download/new checkout/signing/release changes.
+- Native153 `9f8b249a75`, tree `d247257406628ba83672e73a1aec1b424f444d63`,
+  clean/captured in153 patch and manifest. ReviewedSiteTarget uses weak document,
+  contents and exact non-OTR context; refuses stale/replaced documents or tabs.
+  Seven actual native lifecycle tests PASS; focused retry build5steps7.70s,
+  product build3steps23.11s, exact153 replay PASS,179root tests12.449s/validator PASS.
+  First test-support build FAILED class-lifecycle style; fixed explicit out-of-line
+  methods without suppression, cached dependencies retained.
+- Live152 controlled fixture permission reset/re-prompt/denial, private denial
+  normal-setting isolation/fresh private prompt, originalBlock restoration PASS.
+  No location grant/read; previously granted sensor revocation not qualified.
+  New reviewed-tab close refused refresh; native-menu move retained page and fresh
+  exact-origin review in new owner. Timed navigation dismissed bubble, not counted
+  as proof of internal guard execution. See dated permission-tab-lifecycle report.
+- Integrated153 HTTP/HTTPS commands opened correct origin settings. Actual saved
+  HTTPS capture inspected without overlap; raw screenshot ignored/local only.
+  User completed local Keychain prompt. On resume previous app/fixtures/builds
+  were absent; guarded launch exit0 then exact owned-profile PID3947 checked
+  before UI binding. Private HTTPS rendered; settled permissions query showed
+  No matching results/private-only placeholder. Temporary private window closed.
+  No permissions changed in153 checks; restart restoration not qualified.
+- Current owned app3947 uses test-profile quick-peek-134; no build/download/test
+  running and no fixture servers remain. Normal window on start page. Recheck
+  actual processes before any further action. Native source clean.
+- Logs outsideGit under ~/project-l-work/logs/: engine-156-reviewed-target-tests
+  {,-retry}.log, engine-156-reviewed-target-product-build.log, replay.json, launch.log;
+  newest launch stderr engine-port-test-quick-peek-134-cfrpz5rr.stderr.log.
+  Fixture /review-race fixed8s/local target safety checks PASS; fixture servers
+  need starting only when required, never assume prior PIDs survived interruption.
+- Root checkpoint review/commit/push pending (prior pushed rootbe01dac).
+  Next: stage/audit153 patch, fixture, docs/evidence then normal commit/push; continue
+  focused native lifecycle coverage for pending/cancelled navigation if worthwhile,
+  then broader permission/extension/tab matrix. No repeat153 build or seven tests.
+- Launch when absent only:
+  `python3 scripts/engine_port.py launch --test-profile quick-peek-134 --capture-test-stderr`
+  Release/security/Keychain persistence and broader master gaps remain documented
+  in FEATURE-STATUS. Never infer all26 complete from this bounded checkpoint.
 
 ## Previous checkpoint — named looks pushed; model and identity refresh checkpoint
 
@@ -1733,3 +2199,117 @@ and pending edits retained across deactivation; explicit Cancel/Close/Escape sti
 end editing. Command search keeps deactivation dismissal. App quit; build log
 refinement-shortcut-activation-build.log. Final keyboard check/evidence/root commit
 remain pending. Recovered tabs/groups remain preserved; no server is running.
+
+### Resume point — Metal installed; long GPC rebuild active
+
+- Confirmed push: `1b39cf56b753cc1bfdafc1ea2bfbc781d20979e2`, private feature
+  branch `codex/l-browser-native-redesign`; remote matches. Fixture tests passed,
+  including fresh frame off/on/off protocol; browser GPC remains unverified.
+- Running build: supervisor11374 → engine_port14134 → siso14832, two jobs. Latest
+  observation 3,650/64,042 steps, no reported failure. Metal download is complete.
+  Native source clean at176; don't edit inputs, resync, duplicate or launch stale
+  output during this SDK-triggered rebuild. Previous app remains quit.
+- Build log: `~/project-l-work/logs/engine-156-gpc-176-after-metal.log`; prerequisite
+  log: `~/project-l-work/logs/xcode-27B47-metal-component-download.log`.
+- Uncommitted: native175/176 exported patches + series, GPC architecture/network/
+  capability notes and this final status update. No user data or secrets staged.
+- Exact first action: `ps -p 11374,14134,14832 -o pid,etime,command` and
+  `tail -n 30 "$HOME/project-l-work/logs/engine-156-gpc-176-after-metal.log"`.
+  If still active, monitor; if stopped, verify final success/provenance or repair
+  actual failure. Then use the fixture and guarded gpc-176 launch commands above.
+  Perform native default-off/on/off, live frame/worker, restart/private checks,
+  capture evidence and commit/push the GPC adapter only after qualification.
+- Current native verification blocker is build duration, not missing authorization.
+  New upstream releases require advisory review after this bounded qualification;
+  do not start another sync/build or promote a pin automatically. No publication.
+
+### Latest resume observation — GPC176 build restarted once
+
+Old build had exited without a success/failure footer; no duplicate was running.
+Guarded resumed process25305 has passed preflight/source cleanliness/GN generation/
+GNcheck and is compiling with siso26100, two jobs. Last observed602 tasks completed
+at56s; graph currently67,083 tasks (dynamic graph counts are not a percentage or
+completion estimate). No GPC app/runtime pass; old174 build record remains until
+success. New log: `~/project-l-work/logs/engine-156-gpc-176-resume-build.log`.
+
+Exact resume checks:
+```sh
+ps -p 25305,26100 -o pid,etime,command
+tail -n 30 "$HOME/project-l-work/logs/engine-156-gpc-176-resume-build.log"
+```
+Do not restart while active. Once exited, require final success and matching176
+provenance before the isolated launch/fixture commands in the live handoff. No new
+commit/push this resume: GPC remains unqualified. Latest confirmed push1b39cf5;
+uncommitted native patches175/176/series and GPC docs preserved. No user action
+currently required; build duration is the active verification blocker.
+
+### Final checkpoint —31October GPC and follow-up qualification
+
+Confirmed normal push6688d3f on codex/l-browser-native-redesign (prior19dfe2e
+cross-site/composer,0f419cb GPC). Native177 source and patches clean/captured;
+no build/download/test running. App86629 remains owned gpc-176 profile with
+fixture/settings tabs, GPC restoredOFF; no private window or saved syntheticchain.
+Fixture87856 listens127.0.0.1:53449; log gpc-177-cross-site-fixture.log outsideGit.
+Only this final handoff edit is uncommitted; no private data/artifact included.
+
+Next exact engineering action: read scripts/engine_update.py candidate(),
+write_state(),validate_state(),sync() and tests/test_engine_update.py; add tested,
+versioned candidate recovery/state handling while preserving the existing156.48
+marker/output/baseline association. Current mismatch refusal must remain safe.
+Do not simply change config/engine-update-candidate.json or overwrite its state.
+The reviewed next stable candidate/tag/resources are in
+reports/verified/2026-10-31-engine-security-review.json; source object not fetched.
+After tooling checks, inspect process/disk/budget again before authorized new sync
+and clean-baseline drill. Keep current177 app/output/profile recoverable. No lock
+promotion or public release until security and runtime gates pass.
+
+Existing candidate launch, only if app is absent:
+`python3 scripts/engine_port.py launch --test-profile gpc-176 --capture-test-stderr`.
+Do not repeat GPC build/qualification merely on resume. Open qualifications include
+DevTools override/reset, sharedworkers/redirects/crash/restarts, native C++ suites,
+command keyboard focus/retarget-save, wider accessibility and remainingmaster.
+
+### Resume checkpoint — reviewed 156.80 clean build active
+
+Branch `codex/l-browser-native-redesign`, confirmed push `bee07bf` (preceded by
+`69dd5cd`, `87066da`). Acquisition, sync and dry patch assessment are checkpointed.
+Only this final handoff update is uncommitted. No native product port is applied
+to156.80; source branch is `codex/engine-baseline-156.0.8078.80`. Prior177 remains
+on `codex/l-browser-port-156.0.8078.48`, with its output/profile/recovery preserved.
+
+One detached baseline build: supervisor96769 → siso98567, two jobs. Last observed
+4,592/~84,120 tasks after5m03s, no completion result. Fixture87856 remains53449;
+no browser or sync process active. Do not edit/switch source or start a duplicate.
+
+First action:
+```sh
+ps -p 96769,98567 -o pid,etime,command
+tail -n 30 "$HOME/project-l-work/logs/engine-156-80-baseline-build.log"
+python3 scripts/engine_update.py inspect --candidate-version 156.0.8078.80
+```
+If running, monitor. If stopped, inspect actual final result and build provenance;
+repair only a real failure. After success, launch the isolated clean baseline with
+`python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80` and
+verify actual rendering/version/profile/security before any product patching.
+Then capture a new177-patch port and baseline association; do not reuse old report
+as new acceptance. The dry index assessment succeeded but is not runtime proof.
+
+Logs are under `~/project-l-work/logs/engine-156-80-*`; local versioned recovery
+record is `.project-l-engine-update-156.0.8078.80.json`. No current failure or user
+decision pending; native continuation is waiting for the clean build. Fullmaster,
+security applicability, compatibility/accessibility, signing/updater and release
+gates remain open. No publication, visibility or license change.
+
+### Build status check —31 October, same 156.80 process retained
+
+Existing supervisor96769/siso98567 are still active with two jobs; no duplicate
+started. Last log observation7,293 tasks at9m53s of compilation, dynamic graph
+~83,632. Recovery state remainsbuilding; no completed-baseline provenance record
+exists yet. No launch, runtime acceptance or product port attempted. No new
+verified milestone or push in this check; latest confirmed root pushbee07bf.
+
+Continue monitoring `~/project-l-work/logs/engine-156-80-baseline-build.log`.
+After actual completion, verify the final result and matching build record before
+`python3 scripts/engine_update.py launch --candidate-version 156.0.8078.80`.
+Do not switch/edit source or apply product patches while this build is running.
+Existing local status edits remain preserved; no native/source/data changes made.

@@ -1,0 +1,45 @@
+From 21b47ab1b71dc8cc2b2d0863574d609d87c75315 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:21:46 +0530
+Subject: [PATCH] Initialize Chromium test support for restoration task tests
+
+---
+ project_l/BUILD.gn                  | 6 ++++--
+ project_l/restore_quit_test_main.cc | 5 +++++
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+ create mode 100644 project_l/restore_quit_test_main.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index b6a5de1f23..449470ddd4 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -229,11 +229,13 @@ source_set("restore_quit_deferral") {
+ 
+ executable("restore_quit_deferral_tests") {
+   testonly = true
+-  sources = [ "restore_quit_deferral_unittest.cc" ]
++  sources = [
++    "restore_quit_deferral_unittest.cc",
++    "restore_quit_test_main.cc",
++  ]
+   deps = [
+     ":restore_quit_deferral",
+     "//base/test:test_support",
+     "//testing/gtest",
+-    "//testing/gtest:gtest_main",
+   ]
+ }
+diff --git a/project_l/restore_quit_test_main.cc b/project_l/restore_quit_test_main.cc
+new file mode 100644
+index 0000000000..0155b72041
+--- /dev/null
++++ b/project_l/restore_quit_test_main.cc
+@@ -0,0 +1,5 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "base/test/test_suite.h"
++int main(int argc, char** argv) {
++  return base::TestSuite(argc, argv).Run();
++}
+-- 
+2.54.0 (Apple Git-157)
+

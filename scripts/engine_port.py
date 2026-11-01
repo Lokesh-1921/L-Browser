@@ -72,7 +72,7 @@ def require_output_idle(output):
 
 
 def context(work, data):
-    state = engine_update.validate_state(json.loads((work / engine_update.STATE).read_text()), data)
+    state = engine_update.read_state(work, data)
     if state['stage'] != 'built':
         raise ValueError('Complete the clean candidate build first')
     pins = browser.lock()
@@ -211,15 +211,18 @@ def test_stderr_file(work, test_label):
         return Path(stream.name)
 
 
-def launch(work, data, test_label=None, capture_test_stderr=False):
-    if capture_test_stderr and test_label is None:
-        raise ValueError('Diagnostic capture is restricted to separately marked synthetic profiles')
-    engine_update.require_idle(work)
+def compiled_context(work, data):
+    """Validate compiled recovery bytes without launching or modifying a profile."""
     src, output, manifest, series = context(work, data)
     configuration = product.product_config()
     app = output / configuration['mac_app_name']
     executable = app / 'Contents/MacOS' / configuration['display_name']
-    record = json.loads((output / RECORD).read_text())
+    record_path = output / RECORD
+    if record_path.is_symlink():
+        raise ValueError('Candidate product build record symlink refused')
+    record = json.loads(record_path.read_text())
+    if not isinstance(record, dict):
+        raise ValueError('Candidate product build record is not an object')
     args = (ROOT / 'config/gn/macos-product-dev.gn').read_text()
     expected = {'kind': 'candidate_native_product_not_promoted', 'upstream_commit': data['chromium_commit'],
                 'native_head': series[-1]['commit'], 'native_tree': series[-1]['tree'],
@@ -233,6 +236,16 @@ def launch(work, data, test_label=None, capture_test_stderr=False):
             (output / 'args.gn').read_text() != args or
             browser.run(['xcrun', 'lipo', '-archs', str(executable)], src, capture=True).strip() != 'arm64'):
         raise ValueError('Candidate product build record or executable differs')
+    return src, output, manifest, series, record
+
+
+def launch(work, data, test_label=None, capture_test_stderr=False):
+    if capture_test_stderr and test_label is None:
+        raise ValueError('Diagnostic capture is restricted to separately marked synthetic profiles')
+    engine_update.require_idle(work)
+    src, output, manifest, series, record = compiled_context(work, data)
+    configuration = product.product_config()
+    app = output / configuration['mac_app_name']
     processes = subprocess.check_output(['ps', '-axo', 'command='], text=True)
     suffix = '/' + configuration['mac_app_name'] + '/Contents/MacOS/' + configuration['display_name']
     if any(suffix in line for line in processes.splitlines()):
@@ -254,21 +267,68 @@ def launch(work, data, test_label=None, capture_test_stderr=False):
     print('Candidate product launch requested via Launch Services with owned profile. Verify actual window/version/path and regressions; no runtime pass or active-pin change recorded.')
 
 
+def prepare_update(work, data, prior_data):
+    """Record a new baseline transition from a validated existing product port."""
+    engine_update.require_idle(work)
+    if data['chromium_version'] == prior_data['chromium_version']:
+        raise ValueError('Choose a different reviewed target candidate')
+    report = browser.guard(work, 'build')
+    if shutil.disk_usage(work).free < 120 * 1024**3:
+        raise ValueError('Update planning needs120GiB free; preserve existing outputs')
+    engine_update.check_candidate_sdk(report, data)
+    src, output, manifest, series, record = compiled_context(work, prior_data)
+    require_output_idle(output)
+    state = {'schema_version': 1, 'candidate_commit': data['chromium_commit'],
+             'candidate_version': data['chromium_version'],
+             'branch': 'codex/engine-baseline-' + data['chromium_version'],
+             'output': 'out/UpstreamArm64-' + data['chromium_version'],
+             'prior_native_head': series[-1]['commit'],
+             'prior_native_branch': 'codex/l-browser-port-' + prior_data['chromium_version'],
+             'prior_lock_commit': browser.lock()['chromium_commit'],
+             'gclient_sha256': browser.sha256_file(work / 'chromium/.gclient'),
+             'stage': 'prepared', 'created_utc': browser.now(),
+             'prior_candidate': {'version': prior_data['chromium_version'],
+                                 'commit': prior_data['chromium_commit'],
+                                 'product_record_sha256': browser.sha256_file(output / RECORD),
+                                 'series_sha256': browser.sha256_file(manifest),
+                                 'executable_sha256': record['executable_sha256']}}
+    existing = engine_update.read_state(work, data, required=False)
+    if existing is not None:
+        if existing['stage'] != 'prepared' or any(
+                existing.get(k) != state.get(k) for k in engine_update.recovery.IDENTITY_FIELDS):
+            raise ValueError('Existing candidate transition differs or advanced; preserve it')
+        print('Matching transition already prepared; no record changed.')
+        return
+    if (src / state['output']).exists() or (src / state['output']).is_symlink():
+        raise ValueError('Unowned target output exists; preserve it')
+    if subprocess.run(['git', 'show-ref', '--verify', '--quiet',
+                       'refs/heads/' + state['branch']], cwd=src).returncode == 0:
+        raise ValueError('Unowned target branch exists; preserve it')
+    engine_update.write_state(work, state)
+    print('Candidate recovery prepared from validated port. No source switch, fetch, sync, build, launch or pin promotion.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['inspect', 'build', 'launch'])
+    parser.add_argument('action', choices=['inspect', 'build', 'launch', 'prepare-update'])
     parser.add_argument('--work', type=Path, default=Path.home() / 'project-l-work')
+    parser.add_argument('--candidate-version', help='Explicit reviewed candidate version; no source or pin switch')
+    parser.add_argument('--from-candidate-version', help='prepare-update only: validated predecessor port version')
     parser.add_argument('--test-profile', help='Launch only: separately marked synthetic-test profile label; never copies the existing profile')
     parser.add_argument('--capture-test-stderr', action='store_true', help='Launch only: owner-only local stderr file for a separately marked synthetic profile; never uploaded')
     args = parser.parse_args()
     try:
+        if (args.from_candidate_version is not None) != (args.action == 'prepare-update'):
+            raise ValueError('--from-candidate-version is required only for prepare-update')
+        if args.action == 'prepare-update' and args.candidate_version is None:
+            raise ValueError('prepare-update requires an explicit --candidate-version')
         if args.capture_test_stderr and (args.action != 'launch' or args.test_profile is None):
             raise ValueError('--capture-test-stderr requires launch and --test-profile')
         if args.test_profile is not None and args.action != 'launch':
             raise ValueError('--test-profile is for launch only')
         if (platform.system(), platform.machine()) != ('Darwin', 'arm64'):
             raise ValueError('Native macOS arm64 required')
-        work, data = args.work.expanduser().resolve(), engine_update.candidate()
+        work, data = args.work.expanduser().resolve(), engine_update.candidate(args.candidate_version)
         if args.action == 'inspect':
             src, output, manifest, series = context(work, data)
             print(json.dumps({'candidate': data['chromium_version'], 'native_head': series[-1]['commit'],
@@ -279,6 +339,8 @@ def main():
             with engine_update.operation_lock(work):
                 if args.action == 'build':
                     build(work, data)
+                elif args.action == 'prepare-update':
+                    prepare_update(work, data, engine_update.candidate(args.from_candidate_version))
                 else:
                     launch(work, data, args.test_profile, args.capture_test_stderr)
         return 0

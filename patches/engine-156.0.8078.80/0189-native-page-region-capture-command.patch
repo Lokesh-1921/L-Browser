@@ -1,0 +1,24 @@
+From 434601b672500c1f524cb5c11026a24f1f606ef2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 17:00:29 +0530
+Subject: [PATCH] Expose native page region capture through command search
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 0ed4f96b81..5696bf2f24 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -80,6 +80,7 @@ constexpr auto kCommands = std::to_array<Command>({
+     {u"Downloads", IDC_SHOW_DOWNLOADS},
+     {u"Find in page", IDC_FIND},
+     {u"Print or save as PDF", IDC_PRINT},
++    {u"Capture page region (copies image)", IDC_SHARING_HUB_SCREENSHOT, true},
+     {u"Zoom in", IDC_ZOOM_PLUS},
+     {u"Zoom out", IDC_ZOOM_MINUS},
+     {u"Reset page zoom", IDC_ZOOM_NORMAL},
+-- 
+2.54.0 (Apple Git-157)
+

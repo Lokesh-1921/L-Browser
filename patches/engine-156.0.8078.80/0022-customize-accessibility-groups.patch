@@ -1,0 +1,43 @@
+From a0eb406612ab30813991eac7afac492edc128da4 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 03:46:10 +0530
+Subject: [PATCH] Give named Customize sections valid accessibility group roles
+
+---
+ .../new_tab_page_third_party/new_tab_page_third_party.html  | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 453bc702ee..5ea8d31623 100644
+--- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
++++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+@@ -100,7 +100,7 @@
+   </main>
+   <dialog id="studio" aria-labelledby="studio-title">
+     <header class="studio-header"><div><h2 id="studio-title">Customize</h2><p>Shape a browser that feels like yours.</p></div></header>
+-    <div class="presets" aria-label="Starting presets">
++    <div class="presets" role="group" aria-label="Starting presets">
+       <button data-preset="essential"><strong>Essential</strong><span>Quiet and compact</span></button>
+       <button data-preset="workspace"><strong>Workspace</strong><span>Tabs and tools in reach</span></button>
+       <button data-preset="personal"><strong>Personal</strong><span>Your place to begin</span></button>
+@@ -112,7 +112,7 @@
+     </nav>
+     <section id="panel-appearance" role="tabpanel" aria-labelledby="section-appearance">
+       <fieldset class="schemes"><legend>Appearance</legend><label><input id="scheme-system" type="radio" name="scheme" value="0">System</label><label><input id="scheme-light" type="radio" name="scheme" value="1">Light</label><label><input id="scheme-dark" type="radio" name="scheme" value="2">Dark</label></fieldset>
+-      <div class="swatches" aria-label="Accent palette"><button data-accent="#7462b8">Iris</button><button data-accent="#497a66">Fern</button><button data-accent="#a06d55">Clay</button><button data-accent="#497887">Lagoon</button></div>
++      <div class="swatches" role="group" aria-label="Accent palette"><button data-accent="#7462b8">Iris</button><button data-accent="#497a66">Fern</button><button data-accent="#a06d55">Clay</button><button data-accent="#497887">Lagoon</button></div>
+       <label class="field">Custom accent<input id="accent" type="color" value="#7462b8"></label>
+       <div class="actions"><button id="neutral">Default iris</button></div>
+       <fieldset class="schemes"><legend>Content corners</legend><label><input type="radio" name="radius" value="0">Square</label><label><input type="radio" name="radius" value="8">Subtle</label><label><input type="radio" name="radius" value="12">Soft</label></fieldset>
+@@ -127,7 +127,7 @@
+       <label class="field">Label optional toolbar actions<input id="toolbar-labels" type="checkbox"></label>
+       <div class="actions"><button id="edit-layout" aria-pressed="false">Edit layout</button><button id="restore-layout">Restore Essential layout</button></div>
+       <div id="layout-editor" hidden>
+-        <div class="layout-map" aria-label="Supported layout zones"><span>Navigation &amp; site identity · fixed</span><strong>Optional actions · editable</strong></div>
++        <div class="layout-map" role="group" aria-label="Supported layout zones"><span>Navigation &amp; site identity · fixed</span><strong>Optional actions · editable</strong></div>
+         <p class="notice">The iris outline marks the editable native toolbar zone. Drag its buttons, or use Move earlier / Move later below. Other pinned actions are preserved.</p>
+         <h3>Your toolbar</h3><ol id="toolbar-order" aria-label="Toolbar action order"></ol>
+         <h3>Available actions</h3><div id="toolbar-palette" class="actions"></div>
+-- 
+2.54.0 (Apple Git-157)
+

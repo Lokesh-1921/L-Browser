@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "candidate_extension_popup_layout",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "131a9fde1a7f8f941714b59fa7cf5247e46bc1c5",
+  "scope": "Original no-permission MV3 fixture loaded only in marked disposable candidate profile; original regular profile untouched.",
+  "observed": {
+    "load": "Native manager Developer mode and Load unpacked, directory chosen through native file panel. Details explicitly no special permissions/no additional site access.",
+    "access": "Allow in Incognito remained off. Unpacked default file-URL toggle was on; restricted it to off and confirmed before removal. No host/private/sensor grants.",
+    "normal": "Actual popup document, Tab to input, artificial text, Tab/Return button -> Popup interaction works; Escape restored webpage input.",
+    "collapsed_and_focus": "Both layouts repeated actual popup typing/keyboard action/Escape. Focus and collapsed state restored.",
+    "split": "Explicit link Open Link in Split View, different port origins. Both inputs retained; focusing each pane updated omnibox URL. Each popup keyboard action/Escape restored corresponding input. Stacked bottom pane repeated; Separate Views retained both documents/inputs.",
+    "narrow": "Native Window Move & Resize Left; pinned action overflowed. Extensions menu No access needed entry opened popup; typing/action/Escape passed.",
+    "fullscreen": "Native View Enter Full Screen; popup keyboard action/Escape passed; View Exit Full Screen.",
+    "private": "New private fixture rendered with Incognito; no fixture action or extension menu. Private access not enabled. Temporary private window closed.",
+    "cleanup": "Fixture removed with native confirmation; manager empty and Developer mode off observed. Manager tab closed; original tabs retained, new two fixture tabs kept for next non-destructive multi-selection check.",
+    "visual": "Actual normal/narrow popup screenshots inspected: text/input/button/focus visible without clipping. Stacked page screenshot inspected, both real pages and native origin visible. Captures remain ignored/local. Popup-only crops do not prove full-window anchoring geometry."
+  },
+  "input_limits": [
+    "Early clipboard path submissions did not change file-panel path; native PathTextField setValue then observed correct folder before selecting.",
+    "Transient menu/confirmation indices expired across calls; no-op attempts not counted as browser bugs or passes. Fresh snapshot and observed screenshot-coordinate Remove completed cleanup.",
+    "A checked toolbar action alone not counted; popup HTML and resulting status required."
+  ],
+  "automated": "No extension-wide automated compatibility claim.180 project tests passed12.862s after preflight diagnostic change; native9 lifecycle tests and154 replay separately recorded.",
+  "build": "Xcode component installation completed through native UI, welcome screen observed. First-launch0/preflightPASS. Guarded154 product build0compilation steps4.47s/full provenance; exact isolated process arguments confirmed before binding.",
+  "references": [
+    {
+      "url": "https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked",
+      "checked_on": "2026-10-27",
+      "scope": "Desktop upstream development loading/pinning; not product test proof."
+    },
+    {
+      "url": "https://developer.chrome.com/docs/extensions/reference/manifest/incognito",
+      "checked_on": "2026-10-27",
+      "scope": "Upstream extension incognito modes; no private opt-in or storage API qualification."
+    }
+  ],
+  "remaining": [
+    "Marketplace/install/update routes, host/content-script APIs, private opt-in, extension commands, arbitrary popups and permission anchoring beyond these scopes.",
+    "VoiceOver, full OS accessibility/contrast, multiple displays, capture/media and renderer crashes.",
+    "No release/signing/Keychain persistence or full26-section completion claim."
+  ]
+}

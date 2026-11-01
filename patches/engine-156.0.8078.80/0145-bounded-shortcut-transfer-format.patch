@@ -1,0 +1,195 @@
+From 6eba19a11c1727f42edd8bf67a0ad711c744a173 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 19:37:13 +0530
+Subject: [PATCH] Define bounded non-sensitive shortcut transfer format
+
+---
+ project_l/BUILD.gn                      | 20 ++++++++
+ project_l/shortcut_transfer.cc          | 53 +++++++++++++++++++++
+ project_l/shortcut_transfer.h           | 17 +++++++
+ project_l/shortcut_transfer_unittest.cc | 61 +++++++++++++++++++++++++
+ 4 files changed, 151 insertions(+)
+ create mode 100644 project_l/shortcut_transfer.cc
+ create mode 100644 project_l/shortcut_transfer.h
+ create mode 100644 project_l/shortcut_transfer_unittest.cc
+
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 449470ddd4..438e7abe3d 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -239,3 +239,23 @@ executable("restore_quit_deferral_tests") {
+     "//testing/gtest",
+   ]
+ }
++
++source_set("shortcut_transfer") {
++  sources = [
++    "shortcut_transfer.cc",
++    "shortcut_transfer.h",
++  ]
++  public_deps = [ ":shortcut_settings_store" ]
++  deps = [ "//base" ]
++}
++
++executable("shortcut_transfer_tests") {
++  testonly = true
++  sources = [ "shortcut_transfer_unittest.cc" ]
++  deps = [
++    ":shortcut_transfer",
++    "//base",
++    "//testing/gtest",
++    "//testing/gtest:gtest_main",
++  ]
++}
+diff --git a/project_l/shortcut_transfer.cc b/project_l/shortcut_transfer.cc
+new file mode 100644
+index 0000000000..9b4674f149
+--- /dev/null
++++ b/project_l/shortcut_transfer.cc
+@@ -0,0 +1,53 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/shortcut_transfer.h"
++
++#include "base/json/json_reader.h"
++#include "base/json/json_writer.h"
++namespace l_browser {
++namespace {
++bool Valid(const ShortcutBindings& bindings) {
++  if (bindings[0] == bindings[1]) {
++    return false;
++  }
++  for (const auto& value : bindings) {
++    auto parsed = ParseShortcut(FormatShortcut(value));
++    if (!parsed || *parsed != value) {
++      return false;
++    }
++  }
++  return true;
++}
++}  // namespace
++std::optional<std::string> ExportShortcutBindings(
++    const ShortcutBindings& bindings) {
++  if (!Valid(bindings)) {
++    return std::nullopt;
++  }
++  base::DictValue doc;
++  doc.Set("kind", "l-browser-shortcuts");
++  doc.Set("version", 1);
++  doc.Set("commands", FormatShortcut(bindings[0]));
++  doc.Set("focus", FormatShortcut(bindings[1]));
++  return base::WriteJson(doc);
++}
++std::optional<ShortcutBindings> ImportShortcutBindings(std::string_view json) {
++  if (json.empty() || json.size() > kShortcutTransferByteLimit) {
++    return std::nullopt;
++  }
++  auto doc = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC, 4);
++  if (!doc || doc->size() != 4 || doc->FindInt("version") != 1) {
++    return std::nullopt;
++  }
++  const auto* kind = doc->FindString("kind");
++  const auto* commands = doc->FindString("commands");
++  const auto* focus = doc->FindString("focus");
++  if (!kind || *kind != "l-browser-shortcuts" || !commands || !focus) {
++    return std::nullopt;
++  }
++  auto a = ParseShortcut(*commands), b = ParseShortcut(*focus);
++  if (!a || !b || *a == *b) {
++    return std::nullopt;
++  }
++  return ShortcutBindings{*a, *b};
++}
++}  // namespace l_browser
+diff --git a/project_l/shortcut_transfer.h b/project_l/shortcut_transfer.h
+new file mode 100644
+index 0000000000..646f984355
+--- /dev/null
++++ b/project_l/shortcut_transfer.h
+@@ -0,0 +1,17 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SHORTCUT_TRANSFER_H_
++#define PROJECT_L_SHORTCUT_TRANSFER_H_
++#include <optional>
++#include <string>
++#include <string_view>
++
++#include "project_l/shortcut_settings_store.h"
++namespace l_browser {
++inline constexpr size_t kShortcutTransferByteLimit = 4096;
++// Only the two supported key bindings; never raw preferences, paths or user
++// data.
++std::optional<std::string> ExportShortcutBindings(
++    const ShortcutBindings& bindings);
++std::optional<ShortcutBindings> ImportShortcutBindings(std::string_view json);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/shortcut_transfer_unittest.cc b/project_l/shortcut_transfer_unittest.cc
+new file mode 100644
+index 0000000000..20673a3678
+--- /dev/null
++++ b/project_l/shortcut_transfer_unittest.cc
+@@ -0,0 +1,61 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/shortcut_transfer.h"
++
++#include "base/json/json_reader.h"
++#include "base/json/json_writer.h"
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++TEST(ShortcutTransfer, RoundTripExportsOnlySupportedNonSensitiveFields) {
++  auto keys = DefaultShortcutBindings();
++  keys[0] = *ParseShortcut("Cmd+Option+Shift+J");
++  auto encoded = ExportShortcutBindings(keys);
++  ASSERT_TRUE(encoded);
++  EXPECT_LT(encoded->size(), kShortcutTransferByteLimit);
++  auto doc = base::JSONReader::ReadDict(*encoded, base::JSON_PARSE_RFC);
++  ASSERT_TRUE(doc);
++  EXPECT_EQ(doc->size(), 4u);
++  EXPECT_EQ(*doc->FindString("kind"), "l-browser-shortcuts");
++  EXPECT_EQ(doc->FindInt("version"), 1);
++  auto decoded = ImportShortcutBindings(*encoded);
++  ASSERT_TRUE(decoded);
++  EXPECT_EQ(*decoded, keys);
++}
++TEST(ShortcutTransfer, UnknownFutureAndSensitiveFieldsAreRejected) {
++  auto encoded = ExportShortcutBindings(DefaultShortcutBindings());
++  ASSERT_TRUE(encoded);
++  auto doc = *base::JSONReader::ReadDict(*encoded, base::JSON_PARSE_RFC);
++  auto future = doc.Clone();
++  future.Set("version", 2);
++  EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(future)));
++  for (const char* field :
++       {"history", "cookies", "notes", "media_path", "script"}) {
++    auto extra = doc.Clone();
++    extra.Set(field, "synthetic");
++    EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(extra)));
++  }
++  doc.Set("kind", "appearance");
++  EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(doc)));
++}
++TEST(ShortcutTransfer, MalformedOversizedAndDeepDocumentsRefuse) {
++  for (const char* input : {"", "null", "[]", "{", "/*comment*/{}",
++                            "{\"version\":1,}", "{\"a\":[[[[[0]]]]]}"}) {
++    EXPECT_FALSE(ImportShortcutBindings(input));
++  }
++  EXPECT_FALSE(
++      ImportShortcutBindings(std::string(kShortcutTransferByteLimit + 1, ' ')));
++  EXPECT_FALSE(ImportShortcutBindings(std::string("\xff\xfe", 2)));
++}
++TEST(ShortcutTransfer, InvalidAndDuplicateBindingsNeverBecomeAValidImport) {
++  auto doc = *base::JSONReader::ReadDict(
++      *ExportShortcutBindings(DefaultShortcutBindings()), base::JSON_PARSE_RFC);
++  doc.Set("commands", "Cmd+L");
++  EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(doc)));
++  doc.Set("commands", kFocusShortcut);
++  EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(doc)));
++  doc.Set("commands", 9);
++  EXPECT_FALSE(ImportShortcutBindings(*base::WriteJson(doc)));
++  auto keys = DefaultShortcutBindings();
++  keys[0] = keys[1];
++  EXPECT_FALSE(ExportShortcutBindings(keys));
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+

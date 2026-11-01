@@ -64,6 +64,22 @@ class EnginePortSafetyTests(unittest.TestCase):
                 candidate.assert_not_called()
 
 
+    def test_compiled_context_rejects_bad_record_before_binary_checks(self):
+        output = self.root / 'output'
+        output.mkdir()
+        record = output / engine_port.RECORD
+        record.write_text('[]')
+        with patch.object(engine_port, 'context', return_value=(self.root, output, self.folder / 'series.json', [self.entry])), \
+             patch.object(engine_port.browser, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'not an object'):
+                engine_port.compiled_context(self.root, self.data)
+            run.assert_not_called()
+            record.unlink()
+            record.symlink_to(self.patch)
+            with self.assertRaisesRegex(ValueError, 'symlink'):
+                engine_port.compiled_context(self.root, self.data)
+            self.assertEqual(self.patch.read_text(), 'artificial fixture patch bytes\n')
+
     def test_exact_port_series_is_read_without_mutation(self):
         before = self.patch.read_bytes()
         manifest, entries = engine_port.reviewed_series(self.data, self.root)

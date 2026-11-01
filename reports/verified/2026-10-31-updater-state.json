@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-31",
+  "scope": "Manual engine build/update tooling; no browser build or runtime change",
+  "change": "Candidate-version recovery records with read-only legacy fallback and shared reader for baseline/product port",
+  "automated": {
+    "updater_safety_tests": 19,
+    "port_safety_tests": 21,
+    "candidate_launch_safety_tests": 8,
+    "full_project_tests": 191,
+    "full_project_elapsed_seconds": 10.459,
+    "project_validator": "PASS",
+    "diff_check": "PASS"
+  },
+  "covered": [
+    "Two candidate records coexist without changing legacy or prior version bytes.",
+    "Matching legacy read is non-mutating; first write creates owner-only version record.",
+    "Candidate commit, prior source checkpoint and gclient/active-lock identity cannot be replaced.",
+    "Conflicting/corrupt/unknown-schema/oversized/symlink/nonregular records refuse.",
+    "Interrupted replacement preserves previous complete record and cleans temporary file.",
+    "Global updater lock prevents concurrent work.",
+    "Launch request remains separate from browser runtime acceptance."
+  ],
+  "actual_workspace_observation": "Read-only engine_update inspect and engine_port inspect succeeded for156.48. Legacy marker and compiled177 product record SHA256 unchanged; no versioned record created.",
+  "initial_failure": "Full suite initially had one stale launch-test filename assumption. Updated assertion to shared state contract; focused8 and full191 rerun passed.",
+  "not_performed": [
+    "No actual workspace state migration/write, source switch, sync/download or compilation.",
+    "No new browser launch or repeat GPC qualification.",
+    "No active pin/visibility/license/public release change."
+  ],
+  "remaining": "Explicit reviewed candidate selection and verified predecessor transition before new156.80 sync."
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_task_manager_command_discovery",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "01a993292630975f1cf06050ee6936957f7444fc",
+  "native_tree": "b1874500e1ecf34a872864a5c114d1ba65b1b097",
+  "patch_count": 155,
+  "series_sha256": "19e7d641e8fcc437a0af2ed01f8d48163121cdcdde7b42272ed5c67d135d5768",
+  "implementation": "One regular-only command registry entry, Task manager: memory and CPU (all windows), reuses IDC_TASK_MANAGER/upstream command enablement/dispatch. Native task manager is browser-wide. No independent meter, fake limit, stored sample or polling added. Existing upstream task-manager action/lifecycle metrics hooks remain; this is not a completed network/telemetry audit.",
+  "build": {
+    "product": "PASS3steps27.20s/two jobs/full GN/provenance.",
+    "replay": "155 patches exact tree PASS.",
+    "validator": "PASS.",
+    "tests": "180 root tests passed12.862s for preceding preflight tooling change. No extra static array-mirroring test or full Chromium suite claim."
+  },
+  "observed": {
+    "normal_command": "Actual focused cpu query returned scoped Task manager action; same-interaction Return opened native Task Manager. Earlier separate-call Return only dismissed popup/not counted.",
+    "resource_view": "Default Tabs & extensions showed actual rows; All tasks displayed native CPU/memory/network/process-ID columns with populated Browser/GPU/utility/renderer values. No End Task, process kill or page activation used.",
+    "example_sample": "One screenshot while four normal test start windows and inspector were open, shortly after launch: Browser memory179MB/CPU1.5; GPU565MB/CPU21.1 as displayed. Later values changed. Instantaneous illustrative readings only, not idle/performance/animation/battery benchmark, aggregate memory guarantee or limit enforcement.",
+    "visual": "Actual native Task Manager screenshot inspected: real rows and readable controls/focus; tab titles elided by native column width and table scroll remains available. Saved local/ignored.",
+    "private": "Private All action list contained private-only categories and omitted task-manager, performance/settings editors. Filtered cpu query could not be qualified because popup dismissed/element ID expired; not marked passed. Private check window closed.",
+    "closing": "Existing inspector Ctrl+W accelerator closed it; no underlying tab closed by this action.",
+    "browsing": "New normal HTTPS example.com rendered after relink; smoke tab closed normally. No Keychain waiting observed this launch; no broad authorization persistence claim."
+  },
+  "remaining": [
+    "Filtered private-query interaction and full VoiceOver/OS keyboard matrix remain unqualified; private list omission is the bounded pass.",
+    "Task Manager is global within the browser process; it is not a profile-isolated meter. Existing native menu access remains upstream.",
+    "No resource limits, automatic discard/archiving, controlled benchmark or protected-activity qualification added.",
+    "Full26 product/security/signing/Keychain persistence gates remain open."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-01",
+  "feature": "Session snapshot native split recovery",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "f338cfa93ce1d8d83dd1064953e0be5d5bac483a",
+  "native_tree": "c19ef9194aa60da028be6d4da5264379a177c9f8",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "patch": 181,
+  "automated": {
+    "snapshot_review_model": "33tests PASS",
+    "store_admission": "11tests PASS",
+    "product_build": "6steps21.91s PASS,2jobs",
+    "exact_replay": "181patches PASS, exact native tree",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "legacy": "Existing three-tab collection remained readable, and persisted alongside new split collections after explicit v2 saves.",
+    "side_by_side": "Two real loopback pages captured with side-by-side50% review; explicit restore created new native split with both pages rendered.",
+    "stacked": "Native layout switch changed top/bottom orientation; review captured stacked50%; saved snapshot restored as real stacked split with both pages rendered.",
+    "dedup_orphan": "Saved split with two exact duplicate URLs; checked restore preview removed split metadata, and restored one ordinary rendered tab. Original saved pair retained.",
+    "restart": "Normal menu Quit exited. Same build/profile relaunched; all four collections retained. Stacked restore rendered both original query URLs in native top/bottom panes.",
+    "private": "Incognito command search Session snapshots returned no matching results; private window closed normally.",
+    "screenshots": "Actual restored stacked screenshot inspected; local ignored capture retained."
+  },
+  "limitations": [
+    "Native divider Increment and automated drag did not establish a ratio change; only50% exercised in runtime. Nondefault ratio roundtrip covered by focused model test.",
+    "Named native groups/spaces are not captured yet; current UI explicitly discloses this.",
+    "Full split media/permission/extension/renderer-crash/policy/race/VoiceOver matrix remains open.",
+    "User completed local Keychain prompt before first fixture navigation. Subsequent unchanged restart required no additional prompt in this observed run; no general authorization persistence claim.",
+    "Snapshot recovery stores URLs/pins/layout only; no forms, login/page state or private-window persistence.",
+    "No active pin promotion, old-output cleanup or public release."
+  ]
+}

@@ -1,0 +1,40 @@
+From de103001e7029229663fed966416d37721318aaa Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 31 Oct 2026 20:26:05 +0530
+Subject: [PATCH] Keep snapshot repeat selection keyboard focusable
+
+---
+ chrome/browser/ui/views/frame/l_browser_sessions_view.cc | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 2063793cd4..b0cdb5d2de 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -198,6 +198,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     saved_list_ = List(body, u"Pages to open in new window");
+     skip_repeated_ = body->AddChildView(std::make_unique<views::Checkbox>(
+         u"Skip repeated URLs in this restore"));
++    skip_repeated_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     skip_repeated_->SetCallback(base::BindRepeating(
+         &SessionsBubble::UpdateRestorePreview, base::Unretained(this)));
+     restore_summary_ = Label(body, u"");
+@@ -318,11 +319,13 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+                                   item->tabs, skip_repeated_->GetChecked())
+                             : std::vector<SnapshotTab>{};
+     URLs(saved_list_, pages);
++    const size_t skipped = item ? item->tabs.size() - pages.size() : 0;
+     restore_summary_->SetText(
+         item ? base::NumberToString16(pages.size()) +
+                    (pages.size() == 1 ? u" tab will open" : u" tabs will open") +
+-                   u" · " + base::NumberToString16(item->tabs.size() - pages.size()) +
+-                   u" repeated URLs skipped"
++                   u" · " + base::NumberToString16(skipped) +
++                   (skipped == 1 ? u" repeated URL skipped"
++                                 : u" repeated URLs skipped")
+              : u"Select a snapshot to review pages to open.");
+     if (GetWidget()) {
+       SizeToContents();
+-- 
+2.54.0 (Apple Git-157)
+

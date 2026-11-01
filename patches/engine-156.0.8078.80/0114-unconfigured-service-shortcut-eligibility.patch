@@ -1,0 +1,330 @@
+From 29868e27f8c0319f917bd2e3e494920b6306a777 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 25 Oct 2026 16:30:17 +0530
+Subject: [PATCH] Gate unconfigured built-in Gemini shortcuts while retaining
+ user engines
+
+---
+ chrome/browser/autocomplete/BUILD.gn          |   1 +
+ .../chrome_autocomplete_provider_client.cc    |   4 +-
+ chrome/browser/ui/webui/settings/BUILD.gn     |   1 +
+ .../webui/settings/search_engines_handler.cc  |  13 ++
+ .../omnibox/browser/keyword_provider.cc       |  16 +++
+ project_l/BUILD.gn                            |  14 +++
+ project_l/service_capabilities.h              |   6 +
+ project_l/service_shortcuts_unittest.cc       | 118 ++++++++++++++++++
+ 8 files changed, 172 insertions(+), 1 deletion(-)
+ create mode 100644 project_l/service_shortcuts_unittest.cc
+
+diff --git a/chrome/browser/autocomplete/BUILD.gn b/chrome/browser/autocomplete/BUILD.gn
+index defa0fde2a..99abbb22f7 100644
+--- a/chrome/browser/autocomplete/BUILD.gn
++++ b/chrome/browser/autocomplete/BUILD.gn
+@@ -69,6 +69,7 @@ source_set("impl") {
+     "zero_suggest_cache_service_factory.cc",
+   ]
+   deps = [
++    "//project_l:identity",
+     ":aim_eligibility_service",
+     ":autocomplete",
+     "//chrome/app:command_ids",
+diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
+index 18fc0f6191..cb7ada41be 100644
+--- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
++++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
+@@ -104,6 +104,7 @@
+ #include "extensions/buildflags/buildflags.h"
+ #include "net/base/url_util.h"
+ #include "net/traffic_annotation/network_traffic_annotation.h"
++#include "project_l/service_capabilities.h"
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ #include "third_party/blink/public/common/storage_key/storage_key.h"
+ #include "third_party/blink/public/mojom/permissions/permission_status.mojom.h"
+@@ -738,7 +739,8 @@ bool ChromeAutocompleteProviderClient::IsOmniboxNextAimPopupEnabled() const {
+ }
+ 
+ bool ChromeAutocompleteProviderClient::IsGeminiStarterPackEnabled() const {
+-  return AutocompleteProviderClient::IsGeminiStarterPackEnabled() &&
++  return l_browser::services::GeminiShortcutConfigured() &&
++         AutocompleteProviderClient::IsGeminiStarterPackEnabled() &&
+          profile_->GetPrefs()->GetInteger(
+              optimization_guide::prefs::kGeminiSettings) == 0;
+ }
+diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
+index 321973594d..0665098013 100644
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -182,6 +182,7 @@ source_set("impl") {
+   ]
+ 
+   deps = [
++    "//project_l:identity",
+     ":settings",
+     "//chrome/app:command_ids",
+     "//chrome/app:generated_resources",
+diff --git a/chrome/browser/ui/webui/settings/search_engines_handler.cc b/chrome/browser/ui/webui/settings/search_engines_handler.cc
+index eb3319301c..ea318f9857 100644
+--- a/chrome/browser/ui/webui/settings/search_engines_handler.cc
++++ b/chrome/browser/ui/webui/settings/search_engines_handler.cc
+@@ -52,6 +52,7 @@
+ #include "extensions/browser/extension_system.h"
+ #include "extensions/browser/management_policy.h"
+ #include "extensions/common/extension.h"
++#include "project_l/service_capabilities.h"
+ #include "ui/base/l10n/l10n_util.h"
+ 
+ #if BUILDFLAG(FULL_SAFE_BROWSING)
+@@ -63,6 +64,13 @@
+ #endif
+ 
+ namespace {
++bool ProductEngineAvailable(const TemplateURL* engine) {
++  // Only the built-in provider entry is gated. A user's independently created
++  // engine (including one with the same display name) remains untouched.
++  return engine->starter_pack_id() !=
++             template_url_starter_pack_data::StarterPackId::kGemini ||
++         l_browser::services::GeminiShortcutConfigured();
++}
+ // The following strings need to match with the IDs of the text input elements
+ // at settings/search_engines_page/search_engine_edit_dialog.html.
+ const char kSearchEngineField[] = "searchEngine";
+@@ -194,6 +202,7 @@ base::DictValue SearchEnginesHandler::GetCategorizedTemplateUrls() {
+   bool ai_mode_enabled = OmniboxFieldTrial::IsAimStarterPackEnabled(
+       AimEligibilityServiceFactory::GetForProfile(profile));
+   bool gemini_enabled =
++      l_browser::services::GeminiShortcutConfigured() &&
+       base::FeatureList::IsEnabled(omnibox::kStarterPackExpansion) &&
+       profile->GetPrefs()->GetInteger(
+           optimization_guide::prefs::kGeminiSettings) == 0;
+@@ -240,6 +249,7 @@ base::DictValue SearchEnginesHandler::GetSearchEnginesList() {
+   for (size_t i = 0; i < last_default_engine_index; ++i) {
+     // Third argument is false, as the engine is not from an extension.
+     TemplateURL* turl = list_controller_.GetTemplateURLForIndex(i);
++    if (!ProductEngineAvailable(turl)) continue;
+     defaults.Append(CreateDictionaryForEngine(turl));
+     displayed_engines.push_back(turl);
+   }
+@@ -253,6 +263,7 @@ base::DictValue SearchEnginesHandler::GetSearchEnginesList() {
+   for (size_t i = last_default_engine_index; i < last_active_engine_index;
+        ++i) {
+     TemplateURL* turl = list_controller_.GetTemplateURLForIndex(i);
++    if (!ProductEngineAvailable(turl)) continue;
+     actives.Append(CreateDictionaryForEngine(turl));
+     displayed_engines.push_back(turl);
+   }
+@@ -267,6 +278,7 @@ base::DictValue SearchEnginesHandler::GetSearchEnginesList() {
+ 
+   for (size_t i = last_active_engine_index; i < last_other_engine_index; ++i) {
+     TemplateURL* turl = list_controller_.GetTemplateURLForIndex(i);
++    if (!ProductEngineAvailable(turl)) continue;
+     others.Append(CreateDictionaryForEngine(turl));
+     displayed_engines.push_back(turl);
+   }
+@@ -279,6 +291,7 @@ base::DictValue SearchEnginesHandler::GetSearchEnginesList() {
+ 
+   for (size_t i = last_other_engine_index; i < engine_count; ++i) {
+     TemplateURL* turl = list_controller_.GetTemplateURLForIndex(i);
++    if (!ProductEngineAvailable(turl)) continue;
+     extensions.Append(CreateDictionaryForEngine(turl));
+     displayed_engines.push_back(turl);
+   }
+diff --git a/components/omnibox/browser/keyword_provider.cc b/components/omnibox/browser/keyword_provider.cc
+index 9bcd92b7bd..e12f265394 100644
+--- a/components/omnibox/browser/keyword_provider.cc
++++ b/components/omnibox/browser/keyword_provider.cc
+@@ -110,6 +110,14 @@ const TemplateURL* KeywordProvider::GetTemplateUrlForText(
+     return nullptr;
+   }
+ 
++  // Apply the same provider eligibility to exact keyword lookup as featured
++  // suggestions. A disabled built-in service must not remain enterable via Tab.
++  if (template_url->starter_pack_id() ==
++          template_url_starter_pack_data::StarterPackId::kGemini &&
++      !client_->IsGeminiStarterPackEnabled()) {
++    return nullptr;
++  }
++
+   // Don't provide a keyword for inactive/disabled extension keywords.
+   if (template_url->type() == TemplateURL::OMNIBOX_API_EXTENSION &&
+       extensions_delegate_ &&
+@@ -229,6 +237,14 @@ void KeywordProvider::Start(const AutocompleteInput& input,
+   for (auto i(turls.begin()); i != turls.end();) {
+     const TemplateURL* template_url = *i;
+ 
++    // Keep exact/partial keyword suggestions consistent with service eligibility.
++    if (template_url->starter_pack_id() ==
++            template_url_starter_pack_data::StarterPackId::kGemini &&
++        !client_->IsGeminiStarterPackEnabled()) {
++      i = turls.erase(i);
++      continue;
++    }
++
+     // Prune any extension keywords that are disallowed in incognito mode (if
+     // we're incognito), or disabled.
+     if (template_url->type() == TemplateURL::OMNIBOX_API_EXTENSION &&
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index e02a5f7966..eaa290dc11 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -98,3 +98,17 @@ executable("session_snapshot_store_tests") {
+     "//testing/gtest:gtest_main",
+   ]
+ }
++
++executable("service_shortcuts_tests") {
++  testonly = true
++  sources = [ "service_shortcuts_unittest.cc" ]
++  data_deps = [ "//components/strings:components_strings" ]
++  deps = [
++    "//base/test:test_support",
++    "//components/omnibox/browser",
++    "//components/omnibox/browser:test_support",
++    "//components/search_engines:test_support",
++    "//testing/gtest",
++    "//ui/base",
++  ]
++}
+diff --git a/project_l/service_capabilities.h b/project_l/service_capabilities.h
+index b7cf2752ea..9434dc4776 100644
+--- a/project_l/service_capabilities.h
++++ b/project_l/service_capabilities.h
+@@ -11,6 +11,12 @@ inline bool GoogleLensConfigured() {
+   return false;
+ }
+ 
++// No Gemini provider/account/terms or browser AI data-sharing integration has
++// been selected. Keep built-in service shortcuts separate from user engines.
++inline bool GeminiShortcutConfigured() {
++  return false;
++}
++
+ }  // namespace l_browser::services
+ 
+ #endif  // PROJECT_L_SERVICE_CAPABILITIES_H_
+diff --git a/project_l/service_shortcuts_unittest.cc b/project_l/service_shortcuts_unittest.cc
+new file mode 100644
+index 0000000000..7c6bf22d15
+--- /dev/null
++++ b/project_l/service_shortcuts_unittest.cc
+@@ -0,0 +1,118 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "base/base_paths.h"
++#include "base/files/file_util.h"
++#include "base/functional/bind.h"
++#include "base/path_service.h"
++#include "base/test/launcher/unit_test_launcher.h"
++#include "base/test/task_environment.h"
++#include "base/test/test_suite.h"
++#include "components/omnibox/browser/autocomplete_input.h"
++#include "components/omnibox/browser/keyword_provider.h"
++#include "components/omnibox/browser/mock_autocomplete_provider_client.h"
++#include "components/omnibox/browser/test_scheme_classifier.h"
++#include "components/search_engines/search_engines_test_environment.h"
++#include "components/search_engines/template_url.h"
++#include "components/search_engines/template_url_service.h"
++#include "components/search_engines/template_url_starter_pack_data.h"
++#include "testing/gtest/include/gtest/gtest.h"
++#include "ui/base/resource/resource_bundle.h"
++namespace {
++using Id = template_url_starter_pack_data::StarterPackId;
++const TemplateURLService::Initializer kSeed[] = {
++    {"seed", "https://seed.test/?q={searchTerms}", "seed"}};
++class Client : public MockAutocompleteProviderClient {
++ public:
++  bool configured = false;
++  bool IsGeminiStarterPackEnabled() const override { return configured; }
++};
++class ServiceShortcuts : public testing::Test {
++ protected:
++  ServiceShortcuts() {
++    client_.set_template_url_service(environment_.template_url_service());
++    provider_ = new KeywordProvider(&client_, nullptr);
++  }
++  const TemplateURL* Add(std::u16string keyword, Id id) {
++    TemplateURLData data;
++    data.SetShortName(u"Gemini");
++    data.SetKeyword(keyword);
++    data.SetURL("https://example.test/?q={searchTerms}");
++    data.starter_pack_id = static_cast<int>(id);
++    data.is_active = TemplateURLData::ActiveStatus::kTrue;
++    return client_.GetTemplateURLService()->Add(
++        std::make_unique<TemplateURL>(data));
++  }
++  const TemplateURL* Lookup(std::u16string text) {
++    return provider_->GetTemplateUrlForText(text,
++                                            client_.GetTemplateURLService());
++  }
++  base::test::TaskEnvironment tasks_;
++  search_engines::SearchEnginesTestEnvironment environment_{
++      {.template_url_service_initializer = kSeed}};
++  Client client_;
++  scoped_refptr<KeywordProvider> provider_;
++};
++TEST_F(ServiceShortcuts, BuiltInServiceCannotEnterKeywordModeWhenUnconfigured) {
++  const auto* original = Add(u"@gemini", Id::kGemini);
++  EXPECT_FALSE(Lookup(u"@gemini"));
++  EXPECT_FALSE(Lookup(u"@gemini synthetic query"));
++  EXPECT_EQ(
++      client_.GetTemplateURLService()->GetTemplateURLForKeyword(u"@gemini"),
++      original);
++  client_.configured = true;
++  EXPECT_EQ(Lookup(u"@gemini synthetic query"), original);
++  client_.configured = false;
++  EXPECT_FALSE(Lookup(u"@gemini"));
++}
++TEST_F(ServiceShortcuts, UserEngineWithSameNameAndKeywordRemainsUsable) {
++  const auto* custom = Add(u"@gemini", Id::kNone);
++  EXPECT_EQ(Lookup(u"@gemini"), custom);
++  EXPECT_EQ(Lookup(u"@gemini synthetic query"), custom);
++}
++TEST_F(ServiceShortcuts, LocalTabBookmarkHistoryScopesRemainUsable) {
++  const auto* tabs = Add(u"@tabs", Id::kTabs);
++  const auto* bookmarks = Add(u"@bookmarks", Id::kBookmarks);
++  const auto* history = Add(u"@history", Id::kHistory);
++  EXPECT_EQ(Lookup(u"@tabs"), tabs);
++  EXPECT_EQ(Lookup(u"@bookmarks"), bookmarks);
++  EXPECT_EQ(Lookup(u"@history"), history);
++}
++TEST_F(ServiceShortcuts, ExactAndPartialSuggestionsRespectProviderEligibility) {
++  Add(u"@gemini", Id::kGemini);
++  for (auto text : {u"@gemini", u"@gem"}) {
++    AutocompleteInput input(text, metrics::OmniboxEventProto::OTHER,
++                            TestSchemeClassifier());
++    input.set_allow_exact_keyword_match(true);
++    client_.configured = true;
++    provider_->Start(input, false);
++    ASSERT_FALSE(provider_->matches().empty());
++    client_.configured = false;
++    provider_->Start(input, false);
++    EXPECT_TRUE(provider_->matches().empty());
++  }
++}
++class ShortcutSuite : public base::TestSuite {
++ public:
++  ShortcutSuite(int argc, char** argv) : base::TestSuite(argc, argv) {}
++
++ protected:
++  void Initialize() override {
++    base::TestSuite::Initialize();
++    base::FilePath directory;
++    CHECK(base::PathService::Get(base::DIR_EXE, &directory));
++    const auto strings = directory.AppendASCII(
++        "gen/components/strings/components_strings_en-US.pak");
++    CHECK(base::PathExists(strings));
++    ui::ResourceBundle::InitSharedInstanceWithPakPath(strings);
++  }
++  void Shutdown() override {
++    ui::ResourceBundle::CleanupSharedInstance();
++    base::TestSuite::Shutdown();
++  }
++};
++}  // namespace
++int main(int argc, char** argv) {
++  ShortcutSuite suite(argc, argv);
++  return base::LaunchUnitTestsSerially(
++      argc, argv,
++      base::BindOnce(&base::TestSuite::Run, base::Unretained(&suite)));
++}
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,33 @@
+From cf161eae58c17158e823e71100c342c7cb2163ad Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 20:13:54 +0530
+Subject: [PATCH] Make shortcut transfer actions reachable with keyboard focus
+
+---
+ chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+index eee6d09138..a0f49bd12f 100644
+--- a/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_shortcuts_view.cc
+@@ -157,6 +157,7 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+         base::BindRepeating(&ShortcutsBubble::ToggleTransfer,
+                             base::Unretained(this)),
+         u"Import or export shortcuts"));
++    transfer_toggle_->SetFocusBehavior(views::View::FocusBehavior::ALWAYS);
+     transfer_area_ = body->AddChildView(std::make_unique<views::View>());
+     transfer_area_->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 6));
+@@ -185,6 +186,8 @@ class ShortcutsBubble : public views::BubbleDialogDelegate,
+               base::BindRepeating(&ShortcutsBubble::Transfer,
+                                   base::Unretained(this), i),
+               i == 0 ? u"Copy saved JSON" : u"Preview JSON"));
++      transfer_buttons_[i]->SetFocusBehavior(
++          views::View::FocusBehavior::ALWAYS);
+     }
+     transfer_area_->SetVisible(false);
+     Load();
+-- 
+2.54.0 (Apple Git-157)
+

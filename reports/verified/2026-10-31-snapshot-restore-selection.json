@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "feature": "Restore-only exact URL deduplication with native preview",
+  "chromium_version": "156.0.8078.80",
+  "native_head": "fe206238e3c8c746ce56f4b59fd883be08b25c76",
+  "native_tree": "2d23dd263fcd4fbea44084a0e6c5730d0a3251b8",
+  "executable_sha256": "b8e702f31ebe19e262b119771a1ec5d01ac666e43088f7c7cea860cdd5a6e71f",
+  "patches": [
+    178,
+    179
+  ],
+  "acceptance": {
+    "default": "Keep duplicates; unchecked on each panel opening.",
+    "opt_in": "Compare exact canonical saved URLs including query/fragment, retain first occurrence and its pin state.",
+    "data_safety": "No library mutation, no changes to existing windows, no comparison against other open tabs.",
+    "preview": "Show actual planned URLs and open/skipped counts before explicit new-window restore."
+  },
+  "automated": {
+    "native_tests": "28 PASS,29ms on178; includes three new selection/immutability/query-fragment tests.179 only changes native preview UI; model unchanged.",
+    "product_178": "PASS6steps18.77s,2jobs",
+    "product_179": "PASS3steps23.97s,2jobs",
+    "exact_replay": "PASS179patches, exact native tree",
+    "project_validator": "PASS"
+  },
+  "observed": {
+    "save": "Three real loopback pages reviewed/saved: two same exact URL, one distinct query.",
+    "opted_in": "New window rendered two tabs, including distinct query. Original three-tab owner and saved three-entry snapshot retained.",
+    "default": "Reopened panel unchecked; restore created three-tab window.",
+    "restart": "Normal menu Quit exited; relaunch retained three-entry snapshot. Checked restore again created two tabs.",
+    "private": "Private command search Session snapshots showed No matching results; private window closed.",
+    "final_preview": "179 checkbox produced two exact planned URL rows,2willopen/1skipped; actual restore created two tabs. Screenshot inspected.",
+    "cleanup": "Only disposable profile used. Saved fixture snapshot retained locally; normal synthetic owner and restored window remain open."
+  },
+  "limitations": [
+    "Pinned-first and query/fragment selection boundaries have model-test evidence; runtime pin and fragment matrix not repeated.",
+    "VoiceOver, international keyboard and narrow-window matrix remain open.",
+    "Future-schema/stale write and interrupted restore coverage is inherited, not newly runtime qualified.",
+    "Preview count uses plural URLs at count1; minor text polish remains.",
+    "No full-session page-state/group/split recovery claim, engine pin promotion or public release."
+  ],
+  "private_data": "No snapshot contents or profile/media/log files added to repository; report describes synthetic fixture conditions only."
+}

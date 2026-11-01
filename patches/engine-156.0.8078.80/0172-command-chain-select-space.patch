@@ -1,0 +1,346 @@
+From 70c214bf5471373a7098cb847704fbd2cab53873 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 28 Oct 2026 13:25:02 +0530
+Subject: [PATCH] Select reviewed existing spaces by stable identity in chains
+
+---
+ .../ui/views/frame/l_browser_chains_view.cc   | 42 +++++++++++++++++
+ .../ui/views/frame/l_browser_rail_view.cc     | 46 +++++++++++++++++++
+ .../ui/views/frame/l_browser_rail_view.h      |  8 ++++
+ .../ui/views/frame/l_browser_spaces_view.cc   | 24 ++++++++++
+ .../ui/views/frame/l_browser_spaces_view.h    |  3 ++
+ project_l/command_chains.cc                   | 22 +++++++--
+ project_l/command_chains.h                    |  1 +
+ project_l/command_chains_unittest.cc          | 24 ++++++++++
+ 8 files changed, 166 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_chains_view.cc b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+index 90e445a0fe..cd1bbf5871 100644
+--- a/chrome/browser/ui/views/frame/l_browser_chains_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_chains_view.cc
+@@ -59,6 +59,10 @@ std::u16string ReviewText(const l_browser::CommandChain& chain) {
+       text += u"Open new tab · " +
+               base::UTF8ToUTF16(url::Origin::Create(destination).Serialize()) +
+               u"\n" + base::UTF8ToUTF16(destination.spec());
++    } else if (step.action == "select_space") {
++      text += u"Select existing space · " + base::UTF8ToUTF16(step.space_name) +
++              u"\nID: " + base::UTF8ToUTF16(step.space_id) +
++              u"\nSame-profile organization; no account isolation";
+     } else if (step.action == "create_space") {
+       text += u"Create and select space · " +
+               base::UTF8ToUTF16(step.space_name) +
+@@ -103,6 +107,24 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     help->SetMultiLine(true);
+     help->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+     help->SetMaximumWidth(500);
++    if (name_.empty()) {
++      auto* references =
++          body->AddChildView(std::make_unique<views::Textarea>());
++      references->SetReadOnly(true);
++      references->SetPreferredSize(gfx::Size(500, 72));
++      references->SetTextColorId(ui::kColorTextfieldForeground);
++      references->SetBackgroundColor(
++          ui::ColorVariant(ui::kColorTextfieldBackground));
++      references->GetViewAccessibility().SetName(
++          u"Existing space references (name and stable ID)");
++      std::u16string text =
++          u"select_space: first step with name and id. Missing, renamed, "
++          u"shared or other-window targets refuse.\n";
++      for (const auto& space : LBrowserChainSpaceReferences(browser)) {
++        text += space.name + u" · " + base::UTF8ToUTF16(space.id) + u"\n";
++      }
++      references->SetText(text);
++    }
+     input_ = body->AddChildView(std::make_unique<views::Textarea>());
+     input_->SetPreferredSize(gfx::Size(500, 220));
+     input_->GetViewAccessibility().SetName(
+@@ -232,6 +254,17 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+     // Check layout-sensitive entry before any step opens a page. Never switch
+     // the user's tab layout to make an unsupported focus action work.
+     for (const auto& step : doc->chains[0].steps) {
++      if (step.action == "select_space") {
++        if (!LBrowserChainSelectSpace(
++                BrowserView::GetBrowserViewForBrowser(owner_.get()),
++                step.space_id, base::UTF8ToUTF16(step.space_name), false)) {
++          status_->SetText(
++              u"Existing space unavailable, renamed or in another window. "
++              u"Nothing ran.");
++          return;
++        }
++        continue;
++      }
+       if (step.action == "create_space") {
+         if (!LBrowserChainSpace(
+                 BrowserView::GetBrowserViewForBrowser(owner_.get()),
+@@ -267,6 +300,15 @@ class ChainsBubble : public views::BubbleDialogDelegate {
+           owner->GetProfile() != profile || profile->IsOffTheRecord()) {
+         break;
+       }
++      if (step.action == "select_space") {
++        if (!LBrowserChainSelectSpace(
++                BrowserView::GetBrowserViewForBrowser(owner.get()),
++                step.space_id, base::UTF8ToUTF16(step.space_name), true)) {
++          break;
++        }
++        ++dispatched;
++        continue;
++      }
+       if (step.action == "create_space") {
+         if (!LBrowserChainSpace(
+                 BrowserView::GetBrowserViewForBrowser(owner.get()),
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index 73e5b0ebb2..b57d2883b8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -61,6 +61,9 @@ struct RailWindowActions {
+   base::RepeatingClosure open;
+   base::RepeatingClosure enter_focus;
+   base::RepeatingCallback<bool(const std::u16string&, bool)> chain_space;
++  base::RepeatingCallback<std::vector<LBrowserSpaceResult>()> space_references;
++  base::RepeatingCallback<bool(const std::string&, const std::u16string&, bool)>
++      select_space;
+ };
+ }  // namespace
+ DEFINE_UI_CLASS_PROPERTY_TYPE(RailWindowActions*)
+@@ -109,6 +112,19 @@ class LBrowserRail : public views::View {
+         [](base::WeakPtr<LBrowserRail> rail, const std::u16string& name,
+            bool execute) { return rail && rail->ChainSpace(name, execute); },
+         weak_factory_.GetWeakPtr());
++    action->space_references = base::BindRepeating(
++        [](base::WeakPtr<LBrowserRail> rail) {
++          return rail && rail->spaces_ ? rail->spaces_->SearchableSpaces()
++                                       : std::vector<LBrowserSpaceResult>();
++        },
++        weak_factory_.GetWeakPtr());
++    action->select_space = base::BindRepeating(
++        [](base::WeakPtr<LBrowserRail> rail, const std::string& id,
++           const std::u16string& name, bool execute) {
++          return rail && rail->spaces_ &&
++                 rail->spaces_->SelectChainSpace(id, name, execute);
++        },
++        weak_factory_.GetWeakPtr());
+     browser_->SetProperty(kRailWindowActions, std::move(action));
+   }
+   void OnThemeChanged() override {
+@@ -458,3 +474,33 @@ bool LBrowserChainSpace(BrowserView* browser,
+   auto callback = actions->chain_space;
+   return callback.Run(name, execute);
+ }
++
++std::vector<LBrowserSpaceResult> LBrowserChainSpaceReferences(
++    BrowserView* browser) {
++  if (!browser || browser->GetProfile()->IsOffTheRecord() ||
++      browser->GetProfile()->IsGuestSession()) {
++    return {};
++  }
++  auto* action = browser->GetProperty(kRailWindowActions);
++  if (!action || action->space_references.is_null()) {
++    return {};
++  }
++  auto callback = action->space_references;
++  return callback.Run();
++}
++bool LBrowserChainSelectSpace(BrowserView* browser,
++                              const std::string& id,
++                              const std::u16string& name,
++                              bool execute) {
++  if (!browser || browser->browser()->IsDeleteScheduled() ||
++      browser->GetProfile()->IsOffTheRecord() ||
++      browser->GetProfile()->IsGuestSession()) {
++    return false;
++  }
++  auto* action = browser->GetProperty(kRailWindowActions);
++  if (!action || action->select_space.is_null()) {
++    return false;
++  }
++  auto callback = action->select_space;
++  return callback.Run(id, name, execute);
++}
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.h b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+index 26181f565b..66a39ba81c 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.h
+@@ -3,8 +3,10 @@
+ #define CHROME_BROWSER_UI_VIEWS_FRAME_L_BROWSER_RAIL_VIEW_H_
+ #include <memory>
+ #include <string>
++#include <vector>
+ 
+ #include "base/functional/callback_forward.h"
++#include "chrome/browser/ui/views/frame/l_browser_spaces_view.h"
+ namespace views {
+ class View;
+ }
+@@ -20,4 +22,10 @@ bool EnterLBrowserFocusMode(BrowserView* browser_view);
+ bool LBrowserChainSpace(BrowserView* browser_view,
+                         const std::u16string& name,
+                         bool execute);
++std::vector<LBrowserSpaceResult> LBrowserChainSpaceReferences(
++    BrowserView* browser);
++bool LBrowserChainSelectSpace(BrowserView* browser,
++                              const std::string& id,
++                              const std::u16string& name,
++                              bool execute);
+ #endif
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+index 4164602b49..e1daf5ed46 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.cc
+@@ -248,6 +248,30 @@ class SpacesView : public LBrowserSpacesView,
+   bool CreateChainSpace(const std::u16string& name) override {
+     return CanCreateChainSpace(name) && Perform(0, {}, name, 0, 0);
+   }
++  bool SelectChainSpace(const std::string& id,
++                        const std::u16string& name,
++                        bool execute) override {
++    if (!ready_ || !service_ || !model_ || RecoveryPending() ||
++        browser_->GetProfile()->IsOffTheRecord() ||
++        browser_->GetProfile()->IsGuestSession() ||
++        prefs_->IsManagedPreference(l_browser::prefs::kSelectedSpace) ||
++        !ReadSpaces(prefs_)) {
++      return false;
++    }
++    for (const auto& space : Spaces()) {
++      if (space.id != id || space.name != name) {
++        continue;
++      }
++      auto group = service_->GetGroup(base::Uuid::ParseLowercase(space.group));
++      if (!group || group->is_shared_tab_group() ||
++          (group->local_group_id() && !model_->group_model()->ContainsTabGroup(
++                                          *group->local_group_id()))) {
++        return false;
++      }
++      return !execute || (Select(id) && Selected() == id);
++    }
++    return false;
++  }
+   void OpenManager() override { ShowManager(); }
+   std::string Selected() const {
+     if (!model_ || !model_->GetFocusedGroup()) {
+diff --git a/chrome/browser/ui/views/frame/l_browser_spaces_view.h b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+index 649fe6c85e..06cb38649a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_spaces_view.h
++++ b/chrome/browser/ui/views/frame/l_browser_spaces_view.h
+@@ -26,6 +26,9 @@ class LBrowserSpacesView : public views::View {
+   virtual bool CanManageSpaces() const = 0;
+   virtual bool CanCreateChainSpace(const std::u16string& name) const = 0;
+   virtual bool CreateChainSpace(const std::u16string& name) = 0;
++  virtual bool SelectChainSpace(const std::string& id,
++                                const std::u16string& name,
++                                bool execute) = 0;
+   virtual void OpenManager() = 0;
+ };
+ 
+diff --git a/project_l/command_chains.cc b/project_l/command_chains.cc
+index 519b5d506c..4aa5b70687 100644
+--- a/project_l/command_chains.cc
++++ b/project_l/command_chains.cc
+@@ -8,6 +8,7 @@
+ #include "base/json/json_writer.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "base/uuid.h"
+ #include "components/prefs/pref_service.h"
+ #include "project_l/preference_names.h"
+ #include "url/gurl.h"
+@@ -58,9 +59,12 @@ base::DictValue Dict(const ChainDocument& doc) {
+       if (step.action == "open_url") {
+         value.Set("url", step.url);
+       }
+-      if (step.action == "create_space") {
++      if (step.action == "create_space" || step.action == "select_space") {
+         value.Set("name", step.space_name);
+       }
++      if (step.action == "select_space") {
++        value.Set("id", step.space_id);
++      }
+       steps.Append(std::move(value));
+     }
+     base::DictValue value;
+@@ -125,6 +129,12 @@ std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
+                  step->size() == 2 && step->FindString("name") &&
+                  Name(*step->FindString("name"))) {
+         members += 2;
++      } else if (*action == "select_space" && result.steps.empty() &&
++                 step->size() == 3 && step->FindString("name") &&
++                 Name(*step->FindString("name")) && step->FindString("id") &&
++                 base::Uuid::ParseLowercase(*step->FindString("id"))
++                     .is_valid()) {
++        members += 3;
+       } else if (*action == "split_opened_urls" && step->size() == 1 &&
+                  opened_urls >= 2 && !used_split) {
+         used_split = true;
+@@ -137,8 +147,10 @@ std::optional<ChainDocument> ParseChainDocument(std::string_view json) {
+         return std::nullopt;
+       }
+       const auto* space_name = step->FindString("name");
+-      result.steps.push_back({*action, url ? *url : std::string(),
+-                              space_name ? *space_name : std::string()});
++      result.steps.push_back(
++          {*action, url ? *url : std::string(),
++           space_name ? *space_name : std::string(),
++           step->FindString("id") ? *step->FindString("id") : std::string()});
+     }
+     doc.chains.push_back(std::move(result));
+   }
+@@ -167,7 +179,9 @@ std::optional<std::string> WriteChainDocument(const ChainDocument& doc) {
+   for (const auto& chain : doc.chains) {
+     for (const auto& step : chain.steps) {
+       if ((step.action != "open_url" && !step.url.empty()) ||
+-          (step.action != "create_space" && !step.space_name.empty())) {
++          (step.action != "create_space" && step.action != "select_space" &&
++           !step.space_name.empty()) ||
++          (step.action != "select_space" && !step.space_id.empty())) {
+         return std::nullopt;
+       }
+     }
+diff --git a/project_l/command_chains.h b/project_l/command_chains.h
+index 3f9fee0469..51434b1ae0 100644
+--- a/project_l/command_chains.h
++++ b/project_l/command_chains.h
+@@ -14,6 +14,7 @@ struct ChainStep {
+   std::string action;
+   std::string url;
+   std::string space_name;
++  std::string space_id;
+ };
+ struct CommandChain {
+   std::string name;
+diff --git a/project_l/command_chains_unittest.cc b/project_l/command_chains_unittest.cc
+index 11cf26ef4c..e744a9e498 100644
+--- a/project_l/command_chains_unittest.cc
++++ b/project_l/command_chains_unittest.cc
+@@ -81,6 +81,30 @@ TEST(CommandChains, CreateSpaceIsNamedFirstAndBounded) {
+   copy.chains[0].steps[1].space_name = "Hidden";
+   EXPECT_FALSE(WriteChainDocument(copy));
+ }
++TEST(CommandChains, SelectSpaceRequiresCanonicalIDNameAndFirstPosition) {
++  const auto valid = ParseChainDocument(
++      R"({"version":1,"chains":[{"name":"Select","steps":[{"action":"select_space","id":"12345678-1234-4234-8234-123456789abc","name":"Research"},{"action":"focus_address"}]}]})");
++  ASSERT_TRUE(valid);
++  EXPECT_TRUE(WriteChainDocument(*valid));
++  auto doc = *valid;
++  EXPECT_EQ(doc.chains[0].steps[0].space_id,
++            "12345678-1234-4234-8234-123456789abc");
++  for (const auto* bad :
++       {"", "invalid", "12345678-1234-4234-8234-123456789ABC"}) {
++    doc = *valid;
++    doc.chains[0].steps[0].space_id = bad;
++    EXPECT_FALSE(WriteChainDocument(doc));
++  }
++  doc = *valid;
++  doc.chains[0].steps[0].space_name = "";
++  EXPECT_FALSE(WriteChainDocument(doc));
++  doc = *valid;
++  std::swap(doc.chains[0].steps[0], doc.chains[0].steps[1]);
++  EXPECT_FALSE(WriteChainDocument(doc));
++  doc = *valid;
++  doc.chains[0].steps[1].space_id = "12345678-1234-4234-8234-123456789abc";
++  EXPECT_FALSE(WriteChainDocument(doc));
++}
+ TEST(CommandChains, UnknownExecutableAndDestructiveActionsRefused) {
+   for (auto action : {"shell", "javascript", "close_tab", "clear_data",
+                       "download", "reader_mode"}) {
+-- 
+2.54.0 (Apple Git-157)
+

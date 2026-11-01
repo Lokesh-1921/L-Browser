@@ -1,0 +1,49 @@
+From 63781538be1d6e11d356287750d43f25a2d68c25 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 10:00:50 +0530
+Subject: [PATCH] Keep spaces and global tools reachable beside compact tabs
+
+---
+ .../browser/ui/views/frame/vertical_tab_strip_region_view.cc  | 4 ++--
+ .../browser/ui/views/frame/vertical_tab_strip_region_view.h   | 3 ++-
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 835548f824..3c40dcc414 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -425,7 +425,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+           std::max(tab_strip_size.height(), organizer_panel_size.height()) +
+           vertical_padding));
+   gfx::Rect available(layout.host_size);
+-  const int rail_width = target_collapse_state_.collapsed ? 0 : l_browser::design::kRailWidth;
++  const int rail_width = l_browser::design::kRailWidth;
+   available.Inset(gfx::Insets::TLBR(0, rail_width, 0, 0));
+ 
+   // There's a bit of padding at the bottom of the tabstrip.
+@@ -465,7 +465,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+ }
+ 
+ void VerticalTabStripRegionView::Layout(PassKey) {
+-  l_browser_rail_->SetVisible(!target_collapse_state_.collapsed);
++  l_browser_rail_->SetVisible(true);
+   LayoutSuperclass<BaseTabStripRegionView>(this);
+ 
+   // When animating the organizer panel in, as soon as it is visible, focus it.
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+index 4051bdd001..46e8474b63 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+@@ -70,7 +70,8 @@ class VerticalTabStripRegionView final
+   // TODO(crbug.com/465832180): Replace constant based width final max width for
+   // view.
+   static constexpr int kUncollapsedMaxWidth = 400;
+-  static constexpr int kCollapsedWidth = 56;
++  // Compact composition: 44-point utility rail plus 56-point native tabs.
++  static constexpr int kCollapsedWidth = 100;
+   // TODO(crbug.com/465833741): Determine snapping behavior.
+   static constexpr int kCollapseSnapWidth =
+       (kUncollapsedMinWidth + kCollapsedWidth) / 2;
+-- 
+2.54.0 (Apple Git-157)
+

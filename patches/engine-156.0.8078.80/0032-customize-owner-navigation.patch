@@ -1,0 +1,135 @@
+From 0e7ef7afcc0cbb9778a9019dca00ff73ff997664 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 09:55:45 +0530
+Subject: [PATCH] Return Customize controls to the live preview across spaces
+ and windows
+
+---
+ chrome/browser/ui/BUILD.gn                    |  1 +
+ .../ui/views/frame/l_browser_rail_view.cc     | 46 ++++++++++++++++++-
+ .../new_tab_page_third_party_handler.cc       |  6 +++
+ .../new_tab_page_third_party_handler.h        |  4 ++
+ 4 files changed, 56 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 5bfb8652e5..20c765a5ee 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -3637,6 +3637,7 @@ static_library("ui") {
+       "//chrome/browser/ui/views/apps/app_info_dialog:impl",
+       "//chrome/browser/ui/views/autofill:address_editor_view",
+       "//chrome/browser/ui/views/autofill:at_memory_promo_bubble_view",
++      "//chrome/browser/ui/webui/new_tab_page_third_party",
+       "//components/saved_tab_groups/public",
+ 
+       # at_memory_promo_bubble_view_impl includes browser_view.h.
+diff --git a/chrome/browser/ui/views/frame/l_browser_rail_view.cc b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+index c27d212196..4b343e4d8a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_rail_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_rail_view.cc
+@@ -16,15 +16,21 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+ #include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h"
+ #include "components/vector_icons/vector_icons.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/browser/navigation_controller.h"
++#include "content/public/browser/referrer.h"
+ #include "project_l/design_tokens.h"
+ #include "ui/base/accelerators/accelerator.h"
++#include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/events/event.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+@@ -194,9 +200,47 @@ class LBrowserRail : public views::View {
+     commands_widget_->Show();
+   }
+   void ShowAppearance() {
++    const GURL studio_url("chrome://new-tab-page-third-party/#appearance");
++    auto* collection = ProfileBrowserCollection::GetForProfile(browser_->GetProfile());
++    auto* target = NewTabPageThirdPartyHandler::GetCustomizationOwner(
++        browser_->GetProfile());
++    const bool live_preview = target != nullptr;
++    if (!target) {
++      // A refused/finished route can remain in another tab. Reuse that exact
++      // route, without treating every ordinary start tab as the same studio.
++      collection->ForEach([&](BrowserWindowInterface* window) {
++        for (auto* tab : *window->GetTabStripModel()) {
++          if (tab->GetContents()->GetLastCommittedURL() == studio_url) {
++            target = tab->GetContents();
++            return false;
++          }
++        }
++        return true;
++      });
++    }
++    if (target) {
++      if (auto* owner = collection->FindBrowserWithTab(target)) {
++        auto* model = owner->GetTabStripModel();
++        const int index = model->GetIndexOfWebContents(target);
++        if (model->ContainsIndex(index)) {
++          if (model->GetFocusedGroup() &&
++              model->GetFocusedGroup() != model->GetTabGroupForTab(index)) {
++            model->SetFocusedGroup(model->GetTabGroupForTab(index));
++          }
++          model->ActivateTabAt(index);
++          owner->GetWindow()->Activate();
++          if (!live_preview) {
++            target->GetController().LoadURL(studio_url, content::Referrer(),
++                                            ui::PAGE_TRANSITION_AUTO_BOOKMARK, "");
++          }
++          target->Focus();
++          return;
++        }
++      }
++    }
+     NavigateParams params = GetSingletonTabNavigateParams(
+         browser_->browser(),
+-        GURL("chrome://new-tab-page-third-party/#appearance"));
++        studio_url);
+     params.path_behavior = NavigateParams::IGNORE_AND_NAVIGATE;
+     Navigate(&params);
+     // The new-tab URL normally transfers focus to the omnibox. This action
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index f488655ba3..5f83c87ea7 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+@@ -75,6 +75,12 @@ constexpr auto kPreviewPrefs = std::to_array<const char*>({
+     l_browser::prefs::kStartGreeting, l_browser::prefs::kStartBackground});
+ }  // namespace
+ 
++content::WebContents* NewTabPageThirdPartyHandler::GetCustomizationOwner(
++    Profile* profile) {
++  const auto it = CustomizeOwners().find(profile);
++  return it == CustomizeOwners().end() ? nullptr : it->second->web_contents_.get();
++}
++
+ NewTabPageThirdPartyHandler::NewTabPageThirdPartyHandler(
+     mojo::PendingReceiver<new_tab_page_third_party::mojom::PageHandler>
+         pending_page_handler,
+diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
+index 55ea5099c9..ff6e42b957 100644
+--- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
++++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
+@@ -45,6 +45,10 @@ class NewTabPageThirdPartyHandler
+ 
+   ~NewTabPageThirdPartyHandler() override;
+ 
++  // UI-thread-only lookup for returning native controls to the one live preview.
++  // Owned by the handler; never retained across event-loop turns by callers.
++  static content::WebContents* GetCustomizationOwner(Profile* profile);
++
+   // new_tab_page_third_party::mojom::PageHandler:
+   void UpdateTheme() override;
+   void GetAppearance(GetAppearanceCallback callback) override;
+-- 
+2.54.0 (Apple Git-157)
+

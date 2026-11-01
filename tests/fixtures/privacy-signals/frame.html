@@ -1,0 +1,20 @@
+<!-- Copyright 2026 Lokesh. Original contributions: all rights reserved. -->
+<!doctype html><meta charset="utf-8"><title>Signal frame</title><p>Local signal frame</p>
+<script>
+const navigationSignal = NAVIGATION_SIGNAL;
+const parentOrigin = PARENT_ORIGIN;
+addEventListener('message', async e => {
+ if (e.origin !== parentOrigin || e.source !== parent ||
+     e.data !== 'check' || !e.ports[0]) return;
+ const port = e.ports[0];
+ try {
+  const header = await (await fetch('/echo')).json();
+  port.postMessage({api: navigator.globalPrivacyControl ?? 'unavailable',
+                    navigationHeader: navigationSignal, header});
+ } catch (error) {
+  port.postMessage({error: error.message});
+ } finally {
+  port.close();
+ }
+});
+</script>

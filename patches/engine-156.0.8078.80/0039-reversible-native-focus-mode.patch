@@ -1,0 +1,211 @@
+From 0fa8cb60ecd349c1792815caa9c9ce72cc361eb5 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Wed, 21 Oct 2026 16:28:17 +0530
+Subject: [PATCH] Add reversible per-window focus layout without changing
+ sidebar preferences
+
+---
+ chrome/browser/ui/views/frame/browser_view.cc | 10 ++++++++
+ chrome/browser/ui/views/frame/browser_view.h  |  3 +++
+ .../ui/views/frame/l_browser_commands_view.cc |  5 ++--
+ .../layout/browser_view_tabbed_layout_impl.cc |  2 ++
+ .../frame/vertical_tab_strip_region_view.cc   | 23 +++++++++++++++----
+ .../frame/vertical_tab_strip_region_view.h    |  4 ++++
+ 6 files changed, 41 insertions(+), 6 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index b15d52a01d..d3c554c77a 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -1362,6 +1362,16 @@ views::View* BrowserView::contents_container() {
+   return multi_contents_view_;
+ }
+ 
++void BrowserView::ToggleLBrowserFocusMode() {
++  auto* controller = tabs::VerticalTabStripStateController::From(browser_);
++  if (vertical_tab_strip_region_view_ && controller && controller->ShouldDisplayVerticalTabs()) {
++    vertical_tab_strip_region_view_->SetLBrowserFocusMode(!IsLBrowserFocusMode());
++  }
++}
++bool BrowserView::IsLBrowserFocusMode() const {
++  return vertical_tab_strip_region_view_ && vertical_tab_strip_region_view_->IsLBrowserFocusMode();
++}
++
+ TabStripRegionView* BrowserView::tab_strip_view() const {
+   auto* controller = tabs::VerticalTabStripStateController::From(browser_);
+   if (vertical_tab_strip_region_view_ && controller &&
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index 6c4807bbaa..cb10b27f65 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -273,6 +273,9 @@ class BrowserView : public BrowserWindow,
+   // Returns either the Horizontal or Vertical TabStrip.
+   TabStripRegionView* tab_strip_view() const;
+ 
++  void ToggleLBrowserFocusMode();
++  bool IsLBrowserFocusMode() const;
++
+   // Test only function. When the VerticalTabs feature is enabled,
+   // `vertical_tab_strip_container_` will have a value for normal tabbed
+   // browsers even if it is not the active TabStrip. Prefer to use
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 1a51c3f027..f12b69dc22 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -87,6 +87,7 @@ struct Result {
+   base::WeakPtr<content::WebContents> tab;
+   int command = 0;  // -1 Customize, -2 shortcuts, -3 focus.
+   bool enabled = true;
++  bool is_tab = false;
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -192,7 +193,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     auto display_url = url_formatter::FormatUrl(url);
+     results_.push_back({std::u16string(category) + u" · " +
+         Display(title.empty() ? display_url : title, 46) + u" — " +
+-        Display(display_url, 72), url, std::move(tab)});
++        Display(display_url, 72), url, tab, 0, true, !!tab});
+   }
+   void Search() {
+     tracker_.TryCancelAll();
+@@ -331,7 +332,7 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     } else if (result.command == 0) {
+       // A dead weak tab must not turn into navigation. URL-only rows originate
+       // exclusively from the two bounded saved-page providers.
+-      if (result.label.starts_with(u"Tab · ")) { Search(); return; }
++      if (result.is_tab) { Search(); return; }
+       if (!SafeDestination(result.url)) return;
+       executed_ = true;
+       GetWidget()->Close();
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index 389c6f8c6e..2a13bf11f1 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -666,6 +666,8 @@ BrowserViewTabbedLayoutImpl::GetVerticalTabStripCollapsedState() const {
+   if (!views().vertical_tab_strip_region_view) {
+     return VerticalTabStripCollapsedState::kExpanded;
+   }
++  if (views().vertical_tab_strip_region_view->IsLBrowserFocusMode())
++    return VerticalTabStripCollapsedState::kCollapsed;
+   const auto motion = delegate().GetAnimationController()->GetCurrentMotion(
+       TabStripAnimations::kVerticalTabStrip);
+   if (motion == TabStripAnimations::kCollapse) {
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 3c40dcc414..0836ce5b5c 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -391,6 +391,15 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
+   BaseTabStripRegionView::RemovedFromWidget();
+ }
+ 
++void VerticalTabStripRegionView::SetLBrowserFocusMode(bool enabled) {
++  if (l_browser_focus_mode_ == enabled) return;
++  l_browser_focus_mode_ = enabled;
++  ResetExpandOnHoverTimers();
++  if (auto* page = browser_view()->GetActiveWebContents()) page->Focus();
++  PreferredSizeChanged();
++  browser_view()->InvalidateLayout();
++}
++
+ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+     const views::SizeBounds& size_bounds) const {
+   views::ProposedLayout layout;
+@@ -434,7 +443,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+   // Lay out the top button container.
+   layout.child_layouts.push_back(
+       {.child_view = top_button_container_.get(),
+-       .visible = true,
++       .visible = !l_browser_focus_mode_,
+        .bounds =
+            gfx::Rect(available.x() + horizontal_padding, 0,
+                      std::max(0, available.width() - 2 * horizontal_padding),
+@@ -453,11 +462,11 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+   contents_bounds.Offset(-adjustment, 0);
+   organizer_bounds.Offset(available.width() - adjustment, 0);
+   layout.child_layouts.push_back({.child_view = content_area_view_.get(),
+-                                  .visible = adjustment < available.width(),
++                                  .visible = !l_browser_focus_mode_ && adjustment < available.width(),
+                                   .bounds = contents_bounds});
+   if (organizer_panel_view_) {
+     layout.child_layouts.push_back({.child_view = organizer_panel_view_.get(),
+-                                    .visible = adjustment > 0,
++                                    .visible = !l_browser_focus_mode_ && adjustment > 0,
+                                     .bounds = organizer_bounds});
+   }
+ 
+@@ -465,6 +474,8 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+ }
+ 
+ void VerticalTabStripRegionView::Layout(PassKey) {
++  resize_area_->SetVisible(!l_browser_focus_mode_ &&
++      (!state_controller_->IsCollapsed() || !state_controller_->IsExpandOnHoverEnabled()));
+   l_browser_rail_->SetVisible(true);
+   LayoutSuperclass<BaseTabStripRegionView>(this);
+ 
+@@ -495,6 +506,7 @@ void VerticalTabStripRegionView::Layout(PassKey) {
+ }
+ 
+ views::View* VerticalTabStripRegionView::GetDefaultFocusableChild() {
++  if (l_browser_focus_mode_) return l_browser_rail_;
+   tabs::TabInterface* active_tab = tab_strip_model()->GetActiveTab();
+   if (active_tab) {
+     return GetTabAnchorView(active_tab->GetHandle());
+@@ -504,6 +516,7 @@ views::View* VerticalTabStripRegionView::GetDefaultFocusableChild() {
+ }
+ 
+ gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {
++  if (l_browser_focus_mode_) return gfx::Size(l_browser::design::kRailWidth, 0);
+   auto min_size = BaseTabStripRegionView::GetMinimumSize();
+   min_size.set_width((state_controller_->IsCollapsed() || IsAnimatingSize())
+                          ? kCollapsedWidth
+@@ -513,6 +526,7 @@ gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {
+ 
+ gfx::Size VerticalTabStripRegionView::CalculatePreferredSize(
+     const views::SizeBounds& available_size) const {
++  if (l_browser_focus_mode_) return gfx::Size(l_browser::design::kRailWidth, 0);
+   auto size = BaseTabStripRegionView::CalculatePreferredSize(available_size);
+   const auto* controller =
+       BrowserAnimationController::From(browser_view()->browser());
+@@ -712,6 +726,7 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
+ 
+ void VerticalTabStripRegionView::OnResize(int resize_amount,
+                                           bool done_resizing) {
++  if (l_browser_focus_mode_) return;
+   CHECK(tab_strip_view());
+   tab_strip_view()->SetIsAnimatingSize(!done_resizing);
+   if (!starting_width_on_resize_.has_value()) {
+@@ -974,7 +989,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+     std::optional<bool> hovered) {
+   // If not collapsed, then we shouldn't be in or entering the expand on hover
+   // state.
+-  if (!state_controller_->ShouldDisplayVerticalTabs() ||
++  if (l_browser_focus_mode_ || !state_controller_->ShouldDisplayVerticalTabs() ||
+       !state_controller_->IsCollapsed()) {
+     ResetExpandOnHoverTimers();
+     is_expanded_on_hover_ = false;
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+index 46e8474b63..3de92e50cd 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
+@@ -93,6 +93,9 @@ class VerticalTabStripRegionView final
+     return bottom_button_container_;
+   }
+ 
++  // Temporary per-window focus layout; never rewrites profile/sidebar state.
++  void SetLBrowserFocusMode(bool enabled);
++  bool IsLBrowserFocusMode() const { return l_browser_focus_mode_; }
+   bool IsPositionInWindowCaption(const gfx::Point& point) override;
+ 
+   // These methods provide the toolbar height and exclusion width, before the
+@@ -266,6 +269,7 @@ class VerticalTabStripRegionView final
+   raw_ptr<ShadowFrameView> shadow_frame_ = nullptr;
+   raw_ptr<views::View> l_browser_rail_ = nullptr;
+   int l_toolbar_height_ = 48;
++  bool l_browser_focus_mode_ = false;
+   int resize_area_width_;
+ 
+   const raw_ptr<tabs::VerticalTabStripStateController> state_controller_;
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,69 @@
+From 32c563445d38b031161b82c5c9ac51c167431642 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 18:49:03 +0530
+Subject: [PATCH] Bound snapshot editor height and expose selection
+ descriptions
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc | 20 +++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 406d5159bb..8b6f55da9b 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -32,6 +32,7 @@
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+ #include "ui/color/color_id.h"
++#include "ui/display/screen.h"
+ #include "ui/gfx/range/range.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+@@ -148,7 +149,16 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+     SetShowCloseButton(true);
+     set_margins(gfx::Insets(16));
+-    auto* body = SetContentsView(std::make_unique<views::View>());
++    auto* viewport = SetContentsView(std::make_unique<views::ScrollView>());
++    const int available_height =
++        display::Screen::Get()
++            ->GetDisplayNearestWindow(browser_->GetWidget()->GetNativeWindow())
++            .work_area()
++            .height();
++    viewport->ClipHeightTo(0, std::clamp(available_height - 160, 240, 680));
++    viewport->SetHorizontalScrollBarMode(
++        views::ScrollView::ScrollBarMode::kDisabled);
++    auto* body = viewport->SetContents(std::make_unique<views::View>());
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+         views::BoxLayout::Orientation::kVertical, gfx::Insets(), 8));
+     Label(
+@@ -294,10 +304,16 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   }
+   void UpdateChoiceStyles() {
+     for (const auto& [button, id] : saved_buttons_) {
++      button->GetViewAccessibility().SetDescription(
++          id == selected_id_ ? u"Selected saved snapshot"
++                             : u"Select saved snapshot");
+       button->SetStyle(id == selected_id_ ? ui::ButtonStyle::kTonal
+                                           : ui::ButtonStyle::kDefault);
+     }
+     for (const auto& [button, id] : deleted_buttons_) {
++      button->GetViewAccessibility().SetDescription(
++          id == deleted_id_ ? u"Selected recovery snapshot"
++                            : u"Select recovery snapshot");
+       button->SetStyle(id == deleted_id_ ? ui::ButtonStyle::kTonal
+                                          : ui::ButtonStyle::kDefault);
+     }
+@@ -309,7 +325,7 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     buttons.clear();
+     auto* body = list->SetContents(std::make_unique<views::View>());
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(), 4));
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(4), 4));
+     if (items.empty()) {
+       Label(body, deleted ? u"No recently deleted snapshots."
+                           : u"No saved snapshots.");
+-- 
+2.54.0 (Apple Git-157)
+

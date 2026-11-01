@@ -1,0 +1,138 @@
+From ddd096766d3cf77483cb260e6a6e599a71bc6bb2 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 31 Oct 2026 11:38:35 +0530
+Subject: [PATCH] Preserve embedder GPC choice through renderer preference
+ resolution
+
+---
+ .../global_privacy_control_browsertest.cc     | 30 +++++++++++++++++++
+ .../browser/global_privacy_control_util.cc    |  6 ++--
+ content/browser/global_privacy_control_util.h |  6 ++--
+ .../renderer_host/render_view_host_impl.cc    |  3 +-
+ content/browser/renderer_preferences_util.cc  |  8 ++---
+ 5 files changed, 42 insertions(+), 11 deletions(-)
+
+diff --git a/content/browser/global_privacy_control_browsertest.cc b/content/browser/global_privacy_control_browsertest.cc
+index 90ea8da386..1481e01be6 100644
+--- a/content/browser/global_privacy_control_browsertest.cc
++++ b/content/browser/global_privacy_control_browsertest.cc
+@@ -7,7 +7,9 @@
+ #include "base/test/metrics/histogram_tester.h"
+ #include "base/test/scoped_feature_list.h"
+ #include "build/build_config.h"
++#include "content/browser/global_privacy_control_util.h"
+ #include "content/public/browser/web_contents.h"
++#include "third_party/blink/public/common/renderer_preferences/renderer_preferences.h"
+ #include "content/public/common/content_switches.h"
+ #include "content/public/test/browser_test.h"
+ #include "content/public/test/browser_test_utils.h"
+@@ -300,3 +302,31 @@ INSTANTIATE_TEST_SUITE_P(All,
+ 
+ }  // namespace
+ }  // namespace content
++
++namespace content {
++class LBrowserProfileGPCBrowserTest : public ContentBrowserTest {
++ public:
++  LBrowserProfileGPCBrowserTest() {
++    features_.InitWithFeatures({blink::features::kGlobalPrivacyControlTest},
++                              {blink::features::kGlobalPrivacyControlForce});
++  }
++ private:
++  base::test::ScopedFeatureList features_;
++};
++
++IN_PROC_BROWSER_TEST_F(LBrowserProfileGPCBrowserTest, PreserveEmbedderPreference) {
++  auto* contents = shell()->web_contents();
++  ASSERT_TRUE(NavigateToURL(contents, GURL("about:blank")));
++  for (bool enabled : {false, true, false}) {
++    contents->GetMutableRendererPrefs()
++        ->is_global_privacy_control_setting_enabled = enabled;
++    contents->SyncRendererPrefs();
++    EXPECT_EQ(enabled, EvalJs(contents, "navigator.globalPrivacyControl"));
++  }
++  EXPECT_TRUE(IsGlobalPrivacyControlSettingEnabled(true));
++  UpdateGlobalPrivacyControlDevToolsOverride(false);
++  EXPECT_FALSE(IsGlobalPrivacyControlSettingEnabled(true));
++  ResetGlobalPrivacyControlDevToolsOverride();
++  EXPECT_TRUE(IsGlobalPrivacyControlSettingEnabled(true));
++}
++}  // namespace content
+diff --git a/content/browser/global_privacy_control_util.cc b/content/browser/global_privacy_control_util.cc
+index af4e170a71..8d78f19fbc 100644
+--- a/content/browser/global_privacy_control_util.cc
++++ b/content/browser/global_privacy_control_util.cc
+@@ -35,15 +35,13 @@ void ResetGlobalPrivacyControlDevToolsOverride() {
+   SyncRendererPrefs();
+ }
+ 
+-bool IsGlobalPrivacyControlSettingEnabled() {
++bool IsGlobalPrivacyControlSettingEnabled(bool profile_setting) {
+   std::optional<bool> global_privacy_control_devtools_override =
+       g_global_privacy_control_devtools_override.load();
+   if (global_privacy_control_devtools_override) {
+     return *global_privacy_control_devtools_override;
+   }
+-  // TODO(crbug.com/40745270): This is where a profile setting would be returned
+-  // if it existed.
+-  return false;
++  return profile_setting;
+ }
+ 
+ }  // namespace content
+diff --git a/content/browser/global_privacy_control_util.h b/content/browser/global_privacy_control_util.h
+index 4583afe01b..56757db51b 100644
+--- a/content/browser/global_privacy_control_util.h
++++ b/content/browser/global_privacy_control_util.h
+@@ -17,11 +17,13 @@ CONTENT_EXPORT void UpdateGlobalPrivacyControlDevToolsOverride(bool new_gpc);
+ // session disconnects.
+ CONTENT_EXPORT void ResetGlobalPrivacyControlDevToolsOverride();
+ 
+-// Returns true if the profile setting (or DevTools setting override) is
++// Resolves the supplied embedder profile setting, with an explicit DevTools
++// override (including false) taking precedence. Returns true if that choice is
+ // enabled, but does not depend on the feature. Use this to determine the
+ // setting sent down to the renderer only. Do not gate feature access or headers
+ // using this, use `IsGlobalPrivacyControlFeature(AndSetting)Enabled` instead.
+-CONTENT_EXPORT bool IsGlobalPrivacyControlSettingEnabled();
++CONTENT_EXPORT bool IsGlobalPrivacyControlSettingEnabled(
++    bool profile_setting = false);
+ 
+ }  // namespace content
+ 
+diff --git a/content/browser/renderer_host/render_view_host_impl.cc b/content/browser/renderer_host/render_view_host_impl.cc
+index 512116f099..29a3d1fa96 100644
+--- a/content/browser/renderer_host/render_view_host_impl.cc
++++ b/content/browser/renderer_host/render_view_host_impl.cc
+@@ -287,7 +287,8 @@ void RenderViewHostImpl::GetPlatformSpecificPrefs(
+           ui::ClipboardBuffer::kSelection);
+ #endif
+   prefs->is_global_privacy_control_setting_enabled =
+-      IsGlobalPrivacyControlSettingEnabled();
++      IsGlobalPrivacyControlSettingEnabled(
++          prefs->is_global_privacy_control_setting_enabled);
+ }
+ 
+ // static
+diff --git a/content/browser/renderer_preferences_util.cc b/content/browser/renderer_preferences_util.cc
+index e0c7b3df98..77bda26ef1 100644
+--- a/content/browser/renderer_preferences_util.cc
++++ b/content/browser/renderer_preferences_util.cc
+@@ -17,10 +17,10 @@ void UpdateRendererPreferencesForWorkerHelper(
+   CHECK(preferences);
+   GetContentClient()->browser()->UpdateRendererPreferencesForWorker(
+       context, preferences);
+-  // TODO(crbug.com/40745270): Rename IsGlobalPrivacyControlSettingEnabled to
+-  // IsGlobalPrivacyControlDevToolsOverrideEnabled
+-  preferences->is_global_privacy_control_setting_enabled |=
+-      IsGlobalPrivacyControlSettingEnabled();
++  // Preserve the embedder choice, while allowing either explicit DevTools value.
++  preferences->is_global_privacy_control_setting_enabled =
++      IsGlobalPrivacyControlSettingEnabled(
++          preferences->is_global_privacy_control_setting_enabled);
+ }
+ 
+ }  // namespace content
+-- 
+2.54.0 (Apple Git-157)
+

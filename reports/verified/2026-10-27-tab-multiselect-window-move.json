@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "native_selected_tab_window_lifecycle",
+  "chromium_version": "156.0.8078.48",
+  "native_head": "131a9fde1a7f8f941714b59fa7cf5247e46bc1c5",
+  "changes": "Runtime qualification only; no new product code/build. Reused154 guarded build and disposable profile.",
+  "observed": {
+    "selection": "Clicked Orchard then Shift-clicked Harbor: both actual tabs selected, other NewTab unselected.",
+    "new_window": "Selected-tab context menu Move Tabs to Another Window / New Window moved both into a real two-tab window. Each synthetic input retained original text; no URL-only reopening.",
+    "pinning": "Context Pin marked both selected tabs Pinned. Context Unpin restored both; input retained. Screenshot showed visual order Orchard then Harbor. AX child traversal temporarily listed opposite order; no physical reorder or VoiceOver acceptance inferred.",
+    "existing_window": "Created a separate empty target, navigated its own tab to the controlled fixture directory index for a unique target title. Selected-tab menu moved both into that exact target. Three tabs observed (directory index plus original two), Harbor and Orchard inputs retained. Source emptied normally.",
+    "cleanup": "Closed only the newly created three-tab target window normally; pre-existing test windows/tabs retained. No private windows or extension fixture remain. Stopped only the two loopback servers started for this check.",
+    "limits": "Native application-menu Tab / Move Tab to New Window was not used as proof of multi-selection; explicit plural context action used. Failed menu naming/expired input attempts not counted."
+  },
+  "remaining": [
+    "Pointer drag/detach/merge, large collections, concurrent renderer failures, protected activity and full session/crash matrix.",
+    "Accessibility child traversal differs from visual order after pin/unpin. Upstream collection uses explicit focus-list order and z-order independently; actual VoiceOver reading/selection still needs qualification. No untested painting/focus rewrite made."
+  ],
+  "screenshots": "Actual visual order inspected; merged-page capture retained only in ignored local reports. No profile/session/input data committed."
+}

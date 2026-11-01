@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-10-31",
+  "native_patch": 177,
+  "native_head": "efb0024d87d7e6eac5840fc35a199113f796f9c3",
+  "scope": "Existing built app; normal/private owned synthetic profile; loopback127.0.0.1 parent and localhost child. No new native code or rebuild.",
+  "fixture_change": "Bounded cross-site frame route, exact parent/target origins and MessageChannel; CSP admits only same origin and localhost on fixture port.",
+  "observations": {
+    "normal_disabled": "Cross-site child APIfalse, navigation/fetch header absent; same-origin page/frame and workers also disabled.",
+    "normal_live_enable": "Existing cross-site frame APItrue/fetch1 without reload; historic navigation value staysnull.",
+    "normal_enabled_reload": "Cross-site navigation/fetch1 and APItrue; same-origin page/frame/worker/serviceworker also true/1.",
+    "private_enabled": "Incognito identity visible; localhost child navigation/fetch1/APItrue; parent/frame/workers also true/1.",
+    "normal_live_disable": "Cross-site frame APIfalse/fetch absent; historic navigation1 retained. Same-origin contexts also disabled.",
+    "cleanup": "Private testwindow closed normally, normal testprofile GPC restoredoff, two original testtabs retained."
+  },
+  "tests": {
+    "fixture_http": "PASS; allowed routes/template substitution/actual headers/escaping/no-store/404",
+    "frame_protocol": "3 PASS; fresh observations and exact parent/source checks",
+    "project_validator": "PASS"
+  },
+  "limits": [
+    "Distinct loopback sites only; does not independently prove renderer PID assignment or full site-isolation coverage.",
+    "Private disabled cross-site case not exercised; prior same-origin private disabled qualification remains separate.",
+    "No redirect/shared-worker/DevTools/crash/new restart coverage added.",
+    "Signal behavior is not site honoring, legal compliance, blocking or anonymity."
+  ]
+}

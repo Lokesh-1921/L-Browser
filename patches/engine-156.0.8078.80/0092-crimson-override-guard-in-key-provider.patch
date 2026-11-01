@@ -1,0 +1,42 @@
+From de95906b87bb6b1b5696d09c3dcb726231b54e23 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 00:13:27 +0530
+Subject: [PATCH] Scope the palette override guard to the color-provider key
+
+---
+ chrome/browser/ui/views/frame/browser_widget.cc | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
+index af00e82146..82c5a04f81 100644
+--- a/chrome/browser/ui/views/frame/browser_widget.cc
++++ b/chrome/browser/ui/views/frame/browser_widget.cc
+@@ -337,11 +337,7 @@ const ui::ThemeProvider* BrowserWidget::GetThemeProvider() const {
+   // If there is a user color override (e.g., Focus Mode is active),
+   // fallback to the un-themed baseline provider so custom extension
+   // theme images are suppressed.
+-  // Focused tab groups supply a temporary window color. Crimson uses the
+-  // profile's chosen accent across its native surfaces; group color metadata
+-  // remains unchanged. Other themes/private/policy windows keep upstream rules.
+-  if (user_color_override().has_value() &&
+-      key.custom_theme != GetLBrowserCrimsonThemeSupplier()) {
++  if (user_color_override().has_value()) {
+     Profile* profile = browser_view_->browser()->GetProfile();
+     return &ThemeServiceFactory::GetForProfile(profile)
+                 ->GetDefaultThemeProvider();
+@@ -509,7 +505,11 @@ ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
+   if (color_mode_override().has_value()) {
+     key.color_mode = color_mode_override().value();
+   }
+-  if (user_color_override().has_value()) {
++  // Focused tab groups supply a temporary window color. Crimson uses the
++  // profile's chosen accent across its native surfaces; group color metadata
++  // remains unchanged. Other themes/private/policy windows keep upstream rules.
++  if (user_color_override().has_value() &&
++      key.custom_theme != GetLBrowserCrimsonThemeSupplier()) {
+     key.user_color = user_color_override().value();
+     key.user_color_source = ui::ColorProviderKey::UserColorSource::kAccent;
+   }
+-- 
+2.54.0 (Apple Git-157)
+

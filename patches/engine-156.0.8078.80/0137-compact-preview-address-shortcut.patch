@@ -1,0 +1,98 @@
+From a344bbc29ad378328a208301659b9605ea3db026 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 26 Oct 2026 15:01:02 +0530
+Subject: [PATCH] Preserve native address shortcut from compact preview
+ controls
+
+---
+ .../browser/ui/views/frame/l_browser_peek.cc  | 45 +++++++++++++++----
+ 1 file changed, 37 insertions(+), 8 deletions(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_peek.cc b/chrome/browser/ui/views/frame/l_browser_peek.cc
+index 7005cfcedb..5119eef6bd 100644
+--- a/chrome/browser/ui/views/frame/l_browser_peek.cc
++++ b/chrome/browser/ui/views/frame/l_browser_peek.cc
+@@ -5,6 +5,7 @@
+ #include <memory>
+ 
+ #include "base/functional/bind.h"
++#include "base/functional/callback.h"
+ #include "base/memory/weak_ptr.h"
+ #include "base/scoped_observation.h"
+ #include "base/task/single_thread_task_runner.h"
+@@ -38,6 +39,23 @@
+ #include "ui/views/widget/widget_observer.h"
+ 
+ namespace {
++// Controls are a native utility bubble, not a second navigation surface. Keep
++// the established address shortcut usable when a button in this bubble owns
++// focus; the browser's real command still selects its real omnibox.
++class PeekControlsView : public views::View {
++ public:
++  explicit PeekControlsView(base::RepeatingCallback<bool()> focus_navigation)
++      : focus_navigation_(std::move(focus_navigation)) {
++    AddAccelerator(ui::Accelerator(ui::VKEY_L, ui::EF_COMMAND_DOWN));
++  }
++  bool AcceleratorPressed(const ui::Accelerator&) override {
++    return focus_navigation_.Run();
++  }
++
++ private:
++  base::RepeatingCallback<bool()> focus_navigation_;
++};
++
+ class PeekController : public ui::AcceleratorTarget,
+                        public views::WidgetObserver {
+  public:
+@@ -109,6 +127,15 @@ class PeekController : public ui::AcceleratorTarget,
+     return !(modal && modal->IsDialogActive()) &&
+            !(permissions && permissions->IsRequestInProgress());
+   }
++  bool FocusNavigation() {
++    if (!browser_ || browser_->IsDeleteScheduled() ||
++        !chrome::IsCommandEnabled(browser_.get(), IDC_FOCUS_LOCATION)) {
++      return false;
++    }
++    browser_->GetWindow()->Activate();
++    chrome::ExecuteCommand(browser_.get(), IDC_FOCUS_LOCATION);
++    return true;
++  }
+   void Dismiss() {
+     if (!browser_) {
+       return;
+@@ -177,22 +204,24 @@ class PeekController : public ui::AcceleratorTarget,
+           return false;
+         }, weak_factory_.GetWeakPtr()));
+     delegate_->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-    auto* body = delegate_->SetContentsView(std::make_unique<views::View>());
++    auto* body = delegate_->SetContentsView(std::make_unique<PeekControlsView>(
++        base::BindRepeating(&PeekController::FocusNavigation,
++                            weak_factory_.GetWeakPtr())));
+     body->SetLayoutManager(std::make_unique<views::BoxLayout>(
+-        views::BoxLayout::Orientation::kVertical, gfx::Insets(12), 8));
++        views::BoxLayout::Orientation::kVertical, gfx::Insets(8), 6));
+     auto* scope = body->AddChildView(
+         std::make_unique<views::Label>(
+             is_private
+-                ? u"Private preview · same private profile. Site identity stays "
+-                  u"in the address bar."
+-                : u"Temporary window · same profile. Site identity stays in "
+-                  u"the address bar."));
++                ? u"Same private profile · temporary preview. "
++                  u"Site identity is in the address bar."
++                : u"Same profile · temporary preview. "
++                  u"Site identity is in the address bar."));
+     scope->SetMultiLine(true);
+-    scope->SizeToFit(280);
++    scope->SizeToFit(240);
+     body->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&PeekController::Promote,
+                             weak_factory_.GetWeakPtr()),
+-        u"Open as tab in new window"));
++        u"Open tab in new window"));
+     body->AddChildView(std::make_unique<views::MdTextButton>(
+         base::BindRepeating(&PeekController::Dismiss,
+                             weak_factory_.GetWeakPtr()),
+-- 
+2.54.0 (Apple Git-157)
+

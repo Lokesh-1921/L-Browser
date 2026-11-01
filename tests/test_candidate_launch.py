@@ -139,7 +139,8 @@ class CandidateLaunchSafetyTests(unittest.TestCase):
         self.assertFalse(record['window_verified']); self.assertFalse(record['browsing_verified'])
         self.assertEqual(record['pid'], 1234)
         self.assertEqual(stat.S_IMODE(request.stat().st_mode), 0o600)
-        self.assertEqual(json.loads((self.work / update.STATE).read_text()), self.state)
+        self.assertEqual(update.read_state(self.work, self.data), self.state)
+        self.assertFalse((self.work / update.STATE).exists())
         self.assertEqual(json.loads(self.record_path.read_text()), self.record)
         self.assertEqual(self.run.call_args.args[0][:3], ['xcrun', 'lipo', '-archs'])
 

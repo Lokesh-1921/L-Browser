@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-27",
+  "kind": "permission_reset_private_denial_and_tab_lifecycle",
+  "chromium_version": "156.0.8078.48",
+  "tested_native_head": "f090770c7329330cb61b0f5a36d1e336df70c8e6",
+  "scope": "Existing candidate152 in marked disposable regular/private profiles; no normal user profile or location grant",
+  "observed": {
+    "regular_permission": "53445 location initiallyBlock. Native site settings Block\u2192Ask, reload, explicit fixture request, origin-labelled prompt with AllowWhileVisiting/AllowThisTime/NeverAllow. NeverAllow gave denied/unavailable and savedBlock confirmed on newly opened settings.",
+    "private_parent_inheritance": "Private fixture inherited restrictive normalBlock; private permissions are not described as wholly independent settings.",
+    "private_override": "With controlled normalAsk, explicit private request prompted; NeverAllow denied. After closing private, regular site settings remainedAsk.",
+    "private_lifetime": "New private window after prior closed prompted again for same origin. Denied without grant; private window closed.",
+    "cleanup": "Original normalBlock restored and confirmed on reopened site settings. No ResetAll or other permission/data action. Some selector navigation attempts had no effect/produced explicitAsk; not passed until settled savedBlock verified.",
+    "closed_review": "Newlocalhost fixture tab, custom network review open, nativeFileCloseTab, explicitRefreshCount\u2192ReviewedPageChanged and disabled count refresh. No crash or retarget to newly active tab. Policy stayedOff.",
+    "move": "Second newly created fixture tab moved via nativeTabMoveToNewWindow. Actual one-tab owner retained real page; fresh site-review query/Return opened correct localhost+port native settings in new owner. Original tabs retained.",
+    "timed_navigation": "New fixed8second loopback Refresh fixture127\u2192localhost while review result pending. Actual destination rendered with bubble dismissed. This does not independently prove stale guard branch because automation can deactivate popup.",
+    "input_limits": "Native popup indices stale across separate calls. Fresh same-call AX+action/explicit selector keyboard focus enabled bounded checks. No browser failure inferred solely from invalid-index/no-change results."
+  },
+  "unverified": [
+    "Revoking a previously granted location permission: no location grant authorized or performed.",
+    "Direct document races now covered separately by seven executed native content-harness tests in the reviewed-site-target report; full live renderer/window-race matrix remains open.",
+    "Pointer drag/detach/merge, renderer crash, full permission types/TCC/VoiceOver and broader profile lifecycle."
+  ],
+  "product_changes": "These live observations used candidate152. Subsequent helper extraction/native153 tests and integration are separately recorded in reviewed-site-target report."
+}

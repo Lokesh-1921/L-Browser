@@ -1,0 +1,54 @@
+From 131a9fde1a7f8f941714b59fa7cf5247e46bc1c5 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Tue, 27 Oct 2026 10:13:40 +0530
+Subject: [PATCH] Cover pending redirect and cancelled navigation review races
+
+---
+ project_l/reviewed_site_target_unittest.cc | 31 ++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/project_l/reviewed_site_target_unittest.cc b/project_l/reviewed_site_target_unittest.cc
+index 62db09124b..87443429c1 100644
+--- a/project_l/reviewed_site_target_unittest.cc
++++ b/project_l/reviewed_site_target_unittest.cc
+@@ -38,6 +38,37 @@ TEST_F(ReviewedSiteTargetTest, CrossOriginReplacementInvalidatesReview) {
+   NavigateAndCommit(GURL("https://two.test/"));
+   EXPECT_FALSE(review->Resolve(browser_context()));
+ }
++TEST_F(ReviewedSiteTargetTest, PendingRedirectUsesOnlyCommittedDocument) {
++  NavigateAndCommit(GURL("https://one.test/original"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  auto navigation = content::NavigationSimulator::CreateRendererInitiated(
++      GURL("https://two.test/pending"), main_rfh());
++  navigation->Start();
++  navigation->Redirect(GURL("https://three.test/final"));
++  EXPECT_EQ(web_contents(), review->Resolve(browser_context()));
++  auto during = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(during);
++  EXPECT_EQ(GURL("https://one.test/"), during->origin());
++  navigation->Commit();
++  EXPECT_FALSE(review->Resolve(browser_context()));
++  EXPECT_FALSE(during->Resolve(browser_context()));
++  auto committed = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(committed);
++  EXPECT_EQ(GURL("https://three.test/"), committed->origin());
++}
++TEST_F(ReviewedSiteTargetTest, CancelledNavigationKeepsOriginalReview) {
++  NavigateAndCommit(GURL("https://one.test/original"));
++  auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
++  ASSERT_TRUE(review);
++  auto navigation = content::NavigationSimulator::CreateRendererInitiated(
++      GURL("https://two.test/pending"), main_rfh());
++  navigation->Start();
++  navigation->AbortFromRenderer();
++  EXPECT_EQ(web_contents(), review->Resolve(browser_context()));
++  EXPECT_EQ(GURL("https://one.test/original"),
++            web_contents()->GetLastCommittedURL());
++}
+ TEST_F(ReviewedSiteTargetTest, SameDocumentFragmentRetainsReview) {
+   NavigateAndCommit(GURL("https://one.test/"));
+   auto review = ReviewedSiteTarget::Capture(web_contents(), browser_context());
+-- 
+2.54.0 (Apple Git-157)
+

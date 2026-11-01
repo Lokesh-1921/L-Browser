@@ -1,0 +1,140 @@
+From 94b8319aa053889c338218c4025c8071a10fe9c6 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Fri, 30 Oct 2026 21:42:18 +0530
+Subject: [PATCH] Expose explicit opt-in GPC through upstream signal and
+ preference paths
+
+---
+ .../metrics/chrome_feature_list_creator.cc    | 19 ++++++++++++++-----
+ chrome/browser/renderer_preferences_util.cc   | 13 ++++---------
+ .../renderer_preferences_util_unittest.cc     | 16 ++++++++++++++++
+ .../browser/ui/webui/settings/settings_ui.cc  | 14 ++++++++++++++
+ 4 files changed, 48 insertions(+), 14 deletions(-)
+
+diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
+index 90e572fe4e..27adc66581 100644
+--- a/chrome/browser/metrics/chrome_feature_list_creator.cc
++++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
+@@ -39,6 +39,7 @@
+ #include "content/public/common/content_switches.h"
+ #include "services/network/public/cpp/network_switches.h"
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
++#include "third_party/blink/public/common/features.h"
+ #include "ui/base/resource/resource_bundle.h"
+ 
+ #if BUILDFLAG(IS_WIN)
+@@ -224,6 +225,7 @@ void ChromeFeatureListCreator::SetUpFieldTrials() {
+ 
+   metrics_services_manager_->InstantiateFieldTrialList();
+   auto feature_list = std::make_unique<base::FeatureList>();
++
+ #if BUILDFLAG(IS_CHROMEOS)
+   // On ChromeOS, the platform needs to be able to access the
+   // FeatureList::Accessor. On other platforms, this API should not be used.
+@@ -238,11 +240,18 @@ void ChromeFeatureListCreator::SetUpFieldTrials() {
+ 
+   variations::VariationsService* variations_service =
+       metrics_services_manager_->GetVariationsService();
+-  variations_service->SetUpFieldTrials(
+-      variation_ids,
+-      content::GetSwitchDependentFeatureOverrides(
+-          *base::CommandLine::ForCurrentProcess()),
+-      std::move(feature_list), browser_field_trials_.get());
++  auto overrides = content::GetSwitchDependentFeatureOverrides(
++      *base::CommandLine::ForCurrentProcess());
++#if BUILDFLAG(IS_MAC)
++  // Product availability, not a forced signal. Explicit profile choice remains
++  // off by default; normal command-line feature override precedence is
++  // retained.
++  overrides.emplace_back(blink::features::kGlobalPrivacyControlTest,
++                         base::FeatureList::OVERRIDE_ENABLE_FEATURE);
++#endif
++  variations_service->SetUpFieldTrials(variation_ids, overrides,
++                                       std::move(feature_list),
++                                       browser_field_trials_.get());
+   variations::InitCrashKeys();
+ }
+ 
+diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
+index 680a3df2d5..54cba2e18e 100644
+--- a/chrome/browser/renderer_preferences_util.cc
++++ b/chrome/browser/renderer_preferences_util.cc
+@@ -155,15 +155,10 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+   prefs->enable_referrers = pref_service->GetBoolean(prefs::kEnableReferrers);
+   prefs->enable_do_not_track =
+       pref_service->GetBoolean(prefs::kEnableDoNotTrack);
+-  // TODO(crbug.com/40745270): Clean up kGlobalPrivacyControlForce &
+-  // kGlobalPrivacyControlDevToolsOverridest.
+-  if (base::FeatureList::IsEnabled(
+-          universal_optout::features::kUniversalOptOut) &&
+-      base::FeatureList::IsEnabled(
+-          universal_optout::features::kUniversalOptOutSettings)) {
+-    prefs->is_global_privacy_control_setting_enabled = pref_service->GetBoolean(
+-        universal_optout::prefs::kUniversalOptOutEnabled);
+-  }
++  // L Browser exposes an explicit, off-by-default GPC choice. Do not enable
++  // geographic eligibility/history collection merely to make this choice work.
++  prefs->is_global_privacy_control_setting_enabled = pref_service->GetBoolean(
++      universal_optout::prefs::kUniversalOptOutEnabled);
+   prefs->enable_encrypted_media =
+       pref_service->GetBoolean(prefs::kEnableEncryptedMedia);
+ 
+diff --git a/chrome/browser/renderer_preferences_util_unittest.cc b/chrome/browser/renderer_preferences_util_unittest.cc
+index 48625f4eea..5234824ecb 100644
+--- a/chrome/browser/renderer_preferences_util_unittest.cc
++++ b/chrome/browser/renderer_preferences_util_unittest.cc
+@@ -200,3 +200,19 @@ TEST_F(RendererPreferencesUtilTest, GlobalPrivacyControlSettingEnabled) {
+   EXPECT_EQ(renderer_preferences.is_global_privacy_control_setting_enabled,
+             true);
+ }
++
++TEST_F(RendererPreferencesUtilTest,
++       LBrowserExplicitGPCWithoutEligibilityService) {
++  base::test::ScopedFeatureList features;
++  features.InitWithFeatures(
++      {}, {universal_optout::features::kUniversalOptOut,
++           universal_optout::features::kUniversalOptOutSettings});
++  for (bool enabled : {false, true, false}) {
++    pref_service_->SetBoolean(universal_optout::prefs::kUniversalOptOutEnabled,
++                              enabled);
++    blink::RendererPreferences preferences;
++    renderer_preferences_util::UpdateFromSystemSettings(&preferences,
++                                                        &profile_);
++    EXPECT_EQ(preferences.is_global_privacy_control_setting_enabled, enabled);
++  }
++}
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index c1bb5d445e..11ddd35b2b 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -704,6 +704,19 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+       "webuiRefresh2026",
+       features::IsWebuiRefresh2026Enabled() ? "webui-refresh-2026" : "");
+ 
++#if BUILDFLAG(IS_MAC)
++  // GPC is a deliberate user choice. No geographic eligibility service is
++  // required, and no existing choice is changed by exposing the control.
++  html_source->AddBoolean("showUniversalOptOutSettings", true);
++  html_source->AddString("universalOptOutLabel",
++                         "Global Privacy Control (GPC)");
++  html_source->AddString(
++      "universalOptOutSubLabel",
++      "Send an opt-out preference signal to websites. This does not block "
++      "requests or guarantee that a website will honor the signal.");
++  html_source->AddString("universalOptOutLearnMoreURL",
++                         "https://globalprivacycontrol.org/");
++#else
+   html_source->AddBoolean(
+       "showUniversalOptOutSettings",
+       base::FeatureList::IsEnabled(
+@@ -714,6 +727,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+                universal_optout::prefs::kUniversalOptOutEnabled) ||
+            profile->GetPrefs()->GetBoolean(
+                universal_optout::prefs::kUniversalOptOutEligible)));
++#endif
+ 
+   ui::TrackedElementHandlerDocumentSingleton::Register(
+       this, std::vector<ui::ElementIdentifier>{
+-- 
+2.54.0 (Apple Git-157)
+

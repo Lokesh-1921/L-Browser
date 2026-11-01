@@ -366,3 +366,143 @@ opened in stacked view, handled keyboard input/activation and dismissed to the
 active document. This does not qualify other extension APIs or lifecycle paths.
 The fixture was removed and Developer mode restored afterward. See the dated
 retest evidence; previous failure records remain intact.
+
+### Command chains: first bounded native workflow (candidate164)
+
+Open **Commands → Manage command chains**. The initial Writing tab entry is an
+unsaved starter draft. Save explicitly, close the editor, search for the saved
+name in Commands, inspect the numbered action review, then choose **Run reviewed
+chain**. Saving or pasting a definition never runs it.
+
+The advanced editor accepts this versioned declarative format:
+
+```json
+{
+  "version": 1,
+  "chains": [
+    {
+      "name": "Reading start",
+      "steps": [
+        {"action": "open_url", "url": "https://example.com/"},
+        {"action": "focus_address"}
+      ]
+    }
+  ]
+}
+```
+
+The initial actions are `new_tab`, `open_url` and `focus_address`. Candidate166
+also supports `enter_focus`: idempotent focus entry through the existing rail,
+available only with vertical tabs. Run preflights layout before any earlier
+tab-opening step; it never changes the tab layout to enable focus.
+`open_url` always opens a new foreground tab in the original normal window; it
+never replaces an existing page. Up to eight chains with eight actions each are
+accepted within32KiB. Names must be distinct and visible. URL steps require full
+HTTP/HTTPS URLs without credentials. Unknown actions, fields, versions and duplicate
+JSON keys are refused. These definitions cannot run shell commands, scripts,
+permission changes, tab closing or browsing-data removal.
+
+**Load previous as draft** restores one prior saved configuration for review;
+Save keeps the draft. Closing without saving leaves the saved version intact.
+A stale editor or run review must be reopened after another window changes the
+saved configuration. One previous version is kept; this is not unlimited history.
+There is no file-import/export button in this first stage. Pasting JSON is an
+explicit editor operation; manually copying it includes any URLs it contains.
+
+Definitions and their prior version are profile-local sensitive configuration.
+They are excluded from appearance/shortcut exports and Git, and this feature adds
+no encryption or cloud backup. Private and guest windows do not expose them.
+Actions are dispatched without waiting for website loading; normal redirects,
+download handling and permission prompts remain Chromium's responsibility. If
+the original window becomes unavailable, dispatch stops and keeps existing work.
+Space creation, split layouts, arbitrary shortcuts and website
+interaction are not supported chain actions yet. Dated evidence distinguishes
+native tests, observed browser behavior and still-open qualification.
+
+### Command-chain split integration (candidate169, bounded runtime verified)
+
+The pending `split_opened_urls` action pairs the last two pages opened by earlier
+`open_url` actions in the same run. It uses Chromium's tab/split model and native
+side-by-side layout, retaining existing tabs. The schema requires two earlier URL
+steps and allows at most one split action. New-tab placeholders do not qualify.
+
+The adapter refuses destroyed, moved, cross-profile, pinned, already-split or
+incompatibly grouped pages. It records actual navigation outputs rather than
+inferring page ownership from active selection. Partial work stays open on refusal.
+Compiler failures and repairs are recorded in STATUS. Sixteen native tests,
+169 exact replay and product build passed. Actual fourth-chain Run rendered both
+pages in native split, preserved the original tab, updated the focused address,
+and retained a typed draft through Separate Views. Private search excluded it.
+Broader split permissions, extensions, fullscreen and crash coverage is unchanged.
+
+### Bounded space chain action (candidate171, bounded verification passed)
+
+`{"action":"create_space","name":"Research"}` may appear only as the first
+step. It creates/selects a space through the existing native saved-group adapter;
+subsequent URL actions retain Chromium navigation/group semantics. Names are
+bounded visible text. Duplicate names, full capacity, pending recovery, private
+profiles and managed space preferences refuse before any step executes.
+The Run review names the space and explains that spaces do not isolate accounts.
+Save never executes. This action does not rename, delete or reuse an existing space.
+Schema/store17 tests, product build and exact replay pass. Native creation, URL
+membership, duplicate refusal and private exclusion received bounded checks.
+After local macOS authorization, restart retained the two-tab group and fixture
+URL; duplicate-run refusal persisted. This does not qualify all crash/race paths.
+
+### Existing-space selection in chains (candidate172, bounded verification passed)
+
+`select_space` is a first step with an exact `name` and canonical lowercase UUID
+`id`. The advanced editor supplies read-only current name/ID references from the
+existing space adapter. Review includes both values. Rename or deletion makes an
+old definition refuse until explicitly edited; selection never falls back by name.
+It refuses shared groups and spaces currently open in another window, preserving
+the chain's original owner. A closed saved group may reopen through the existing
+controller in that owner. Private/guest profiles cannot use saved chains.
+The parser preserves the bounded version1 schema and rejects extra fields,
+noncanonical IDs and selection after another step.18 native tests, product build
+and exact replay passed. Actual original-owner selection/new URL membership,
+other-window/missing-ID/name-mismatch refusals, private exclusion and normal restart
+received bounded checks. Recoverable native Close group followed by explicit Run
+also reopened the saved members before appending its URL. Concurrent rename remains open.
+No space/tab copy is stored in chains.
+
+Candidate172 also received an actual composed-workflow check: first-step space
+creation, two explicit URL tabs, native split and focus entry dispatched5/5.
+Both pages rendered inside the new group; Exit focus retained the typed draft and
+restored its three-tab presentation (including the native initial New Tab).
+Switching back retained the original three-tab space. No new rebuild was needed
+for this integration check; the source matched the verified172 build.
+
+### Native draft composer (candidate173)
+
+Commands → Manage command chains → Compose chain without JSON opens native name,
+space, URL and option controls. Existing-space choices carry stable IDs. Update
+draft runs the same strict schema; it does not save or execute. Cancel retains the
+previous draft. A matching name only replaces when the replacement checkbox is
+explicitly enabled. Save, numbered review and explicit Run remain separate.
+The advanced JSON editor remains available for supported noncanonical sequences.
+20 focused tests/build/replay and bounded actual Cancel/validation/keyboard/Save/
+Run/private checks passed. Existing-chain form prefilling remains the next change;
+this first composer requires entering fields when replacing an existing chain.
+
+Candidate174 adds a compatible-draft picker to the native composer. Loading restores
+all represented fields and resets replacement permission. Advanced new-tab or
+interleaved orderings are excluded rather than silently normalized. Loading a
+focus-only chain clears stale URLs and split/address options. After explicit
+replacement and Save, the edited chain survived restart and dispatched its five
+actions with real page rendering.21 tests/build/replay passed. Missing-target form
+disabling is implemented but still needs its dedicated runtime case.
+
+
+### Snapshot restore selection —156.80 patches178–179
+
+Session snapshots now offer “Skip repeated URLs in this restore”. This defaults
+off and is a temporary choice for the panel, not a saved profile preference.
+The existing snapshot parser/store remains the source of truth; a bounded
+restore-selection helper preserves the first occurrence and its pin state for
+exact repeated URLs. Query strings and fragments are retained. Native preview
+shows the actual planned rows and counts; restore uses the same helper.
+Only the copied restore plan changes. New-window ownership, profile admission,
+stale-library guards and original snapshot data are preserved. Checked/unchecked,
+persistence and private exclusion have bounded evidence; full assistive and split/
+organization restoration matrices remain open.

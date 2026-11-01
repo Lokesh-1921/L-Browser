@@ -1,0 +1,411 @@
+From 1f4951e77806f7f7c5b2a4716bbfb55af2bde6f8 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sat, 24 Oct 2026 19:30:20 +0530
+Subject: [PATCH] Review selected tabs and focused groups for session snapshots
+
+---
+ .../ui/views/frame/l_browser_sessions_view.cc |  98 ++++++++++------
+ project_l/BUILD.gn                            |   7 +-
+ project_l/session_snapshot_review.cc          |  40 +++++++
+ project_l/session_snapshot_review.h           |  31 +++++
+ project_l/session_snapshot_review_unittest.cc | 107 ++++++++++++++++++
+ 5 files changed, 246 insertions(+), 37 deletions(-)
+ create mode 100644 project_l/session_snapshot_review.cc
+ create mode 100644 project_l/session_snapshot_review.h
+ create mode 100644 project_l/session_snapshot_review_unittest.cc
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+index 3cdf3758bb..c82c92334a 100644
+--- a/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_sessions_view.cc
+@@ -28,6 +28,7 @@
+ #include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/web_contents.h"
+ #include "project_l/preference_names.h"
++#include "project_l/session_snapshot_review.h"
+ #include "project_l/session_snapshots.h"
+ #include "ui/base/base_window.h"
+ #include "ui/base/mojom/dialog_button.mojom.h"
+@@ -53,30 +54,27 @@ using l_browser::SnapshotTab;
+ bool Regular(Profile* profile) {
+   return profile && !profile->IsOffTheRecord() && !profile->IsGuestSession();
+ }
+-struct WindowReview {
+-  std::vector<SnapshotTab> pages;
+-  int omitted = 0;
+-  bool bounded = true;
+-};
+-WindowReview Review(BrowserView* view) {
+-  WindowReview result;
++using l_browser::SnapshotReview;
++using l_browser::SnapshotReviewScope;
++SnapshotReview Review(BrowserView* view, SnapshotReviewScope scope) {
+   auto* model = view->browser()->tab_strip_model();
+-  // Refuse a partial scan, rather than silently truncating a large window.
+-  if (model->count() > 256) {
++  if (model->count() > static_cast<int>(l_browser::kSnapshotReviewScanLimit)) {
++    SnapshotReview result;
+     result.bounded = false;
+     return result;
+   }
++  const auto focused = model->GetFocusedGroup();
++  std::vector<l_browser::SnapshotCandidate> candidates;
++  candidates.reserve(model->count());
+   for (int i = 0; i < model->count(); ++i) {
+     auto* page = model->GetWebContentsAt(i);
+-    const auto& url = page->GetLastCommittedURL();
+-    if (!l_browser::IsSnapshotUrlValid(url) ||
+-        page->GetController().GetPendingEntry()) {
+-      ++result.omitted;
+-      continue;
+-    }
+-    result.pages.push_back({url, model->IsTabPinned(i)});
++    candidates.push_back({page->GetLastCommittedURL(), model->IsTabPinned(i),
++                          model->IsTabSelected(i),
++                          focused && model->GetTabGroupForTab(i) == focused,
++                          page->GetController().GetPendingEntry() != nullptr});
+   }
+-  return result;
++  return l_browser::ReviewSnapshotCandidates(candidates, scope,
++                                             focused.has_value());
+ }
+ void RestorePages(SessionSnapshot snapshot,
+                   base::FilePath expected_profile,
+@@ -165,17 +163,23 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+         gfx::Insets::TLBR(0, 0, 0, 12), 8));
+     Label(
+         body,
+-        u"Local URL collections, within this profile. Save a reviewed window; "
+-        u"restore into a new window without replacing your current pages.");
++        u"Local URL collections within this profile. Review a window, selected "
++        u"tabs or a focused space/group. Restore into a new window without "
++        u"replacing your pages.");
+     name_ = body->AddChildView(std::make_unique<views::Textfield>());
+     name_->SetPlaceholderText(u"Snapshot name (up to 48 characters)");
+     name_->GetViewAccessibility().SetName(u"Snapshot name");
+     name_->SetPreferredSize(gfx::Size(448, 32));
++    auto* scopes = Row(body);
++    for (const auto* label : {u"Window", u"Selected tabs", u"Focused group"}) {
++      scope_buttons_.push_back(
++          Button(scopes, label, 6 + scope_buttons_.size()));
++    }
+     current_ = Label(body, u"");
+-    review_list_ = List(body, u"Reviewed current window URLs");
++    review_list_ = List(body, u"Reviewed scope URLs");
+     auto* row = Row(body);
+-    Button(row, u"Review current window", 0);
+-    save_ = Button(row, u"Save reviewed window", 1);
++    Button(row, u"Refresh review", 0);
++    save_ = Button(row, u"Save reviewed tabs", 1);
+     Label(body, u"Saved snapshots");
+     chooser_ = List(body, u"Saved snapshots");
+     saved_list_ = List(body, u"Selected saved snapshot URLs");
+@@ -378,17 +382,28 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     }
+   }
+   void ReviewCurrent() {
+-    review_ = Review(browser_);
++    review_ = Review(browser_, scope_);
++    for (size_t i = 0; i < scope_buttons_.size(); ++i) {
++      const bool chosen = static_cast<size_t>(scope_) == i;
++      scope_buttons_[i]->SetStyle(chosen ? ui::ButtonStyle::kTonal
++                                         : ui::ButtonStyle::kDefault);
++      scope_buttons_[i]->GetViewAccessibility().SetDescription(
++          chosen ? u"Selected review scope" : u"Choose review scope");
++    }
++    scope_buttons_[2]->SetEnabled(
++        browser_->browser()->tab_strip_model()->GetFocusedGroup().has_value());
+     URLs(review_list_, review_.pages);
+-    current_->SetText(!review_.bounded
+-                          ? u"Review is limited to windows with 256 tabs. "
+-                            u"Nothing will be saved."
+-                          : base::NumberToString16(review_.pages.size()) +
+-                                u" web tabs reviewed · " +
+-                                base::NumberToString16(review_.omitted) +
+-                                u" tabs excluded");
+-    save_->SetEnabled(library_.has_value() && review_.bounded &&
+-                      !review_.pages.empty() &&
++    current_->SetText(
++        !review_.available
++            ? u"No focused space/group. Choose Window or Selected tabs."
++        : !review_.bounded
++            ? u"Review is limited to windows with 256 tabs. "
++              u"Nothing will be saved."
++            : base::NumberToString16(review_.pages.size()) +
++                  u" web tabs reviewed · " +
++                  base::NumberToString16(review_.omitted) + u" tabs excluded");
++    save_->SetEnabled(library_.has_value() && review_.available &&
++                      review_.bounded && !review_.pages.empty() &&
+                       review_.pages.size() <= l_browser::kSnapshotTabLimit &&
+                       library_->saved.size() < l_browser::kSnapshotCountLimit);
+     if (GetWidget()) {
+@@ -407,6 +422,14 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     if (!Regular(browser_->GetProfile())) {
+       return;
+     }
++    if (action >= 6 && action <= 8) {
++      scope_ = static_cast<SnapshotReviewScope>(action - 6);
++      ReviewCurrent();
++      Note(
++          u"Review the selected scope before saving. Only its eligible URLs "
++          u"and pins are included.");
++      return;
++    }
+     if (action == 0) {
+       ReviewCurrent();
+       return;
+@@ -467,15 +490,16 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+     }
+     std::optional<SnapshotLibrary> changed;
+     if (action == 1) {
+-      const auto live = Review(browser_);
+-      if (!live.bounded || live.omitted != review_.omitted ||
++      const auto live = Review(browser_, scope_);
++      if (!live.available || !live.bounded || live.omitted != review_.omitted ||
+           !std::ranges::equal(live.pages, review_.pages,
+                               [](const auto& a, const auto& b) {
+                                 return a.url == b.url && a.pinned == b.pinned;
+                               })) {
+         ReviewCurrent();
+         Note(
+-            u"The window changed. Review its current URLs before saving "
++            u"The selected scope changed. Review its current URLs before "
++            u"saving "
+             u"again.");
+         return;
+       }
+@@ -518,7 +542,9 @@ class SessionsBubble : public views::BubbleDialogDelegate {
+   raw_ptr<PrefService> prefs_;
+   views::ViewTracker previous_focus_;
+   std::optional<SnapshotLibrary> library_;
+-  WindowReview review_;
++  SnapshotReview review_;
++  SnapshotReviewScope scope_ = SnapshotReviewScope::kWindow;
++  std::vector<raw_ptr<views::MdTextButton>> scope_buttons_;
+   raw_ptr<views::Checkbox> expire_ = nullptr;
+   raw_ptr<views::Textfield> name_ = nullptr;
+   raw_ptr<views::Label> current_ = nullptr;
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 33e2993e6b..b88f5ab4ac 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -51,6 +51,8 @@ executable("tab_duplicates_tests") {
+ 
+ source_set("session_snapshots") {
+   sources = [
++    "session_snapshot_review.cc",
++    "session_snapshot_review.h",
+     "session_snapshots.cc",
+     "session_snapshots.h",
+   ]
+@@ -62,7 +64,10 @@ source_set("session_snapshots") {
+ 
+ executable("session_snapshots_tests") {
+   testonly = true
+-  sources = [ "session_snapshots_unittest.cc" ]
++  sources = [
++    "session_snapshot_review_unittest.cc",
++    "session_snapshots_unittest.cc",
++  ]
+   deps = [
+     ":session_snapshots",
+     "//testing/gtest",
+diff --git a/project_l/session_snapshot_review.cc b/project_l/session_snapshot_review.cc
+new file mode 100644
+index 0000000000..609bd21ae8
+--- /dev/null
++++ b/project_l/session_snapshot_review.cc
+@@ -0,0 +1,40 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshot_review.h"
++namespace l_browser {
++SnapshotReview ReviewSnapshotCandidates(
++    base::span<const SnapshotCandidate> pages,
++    SnapshotReviewScope scope,
++    bool focused_group_available) {
++  SnapshotReview result;
++  if (pages.size() > kSnapshotReviewScanLimit) {
++    result.bounded = false;
++    return result;  // Never produce a silently partial collection.
++  }
++  switch (scope) {
++    case SnapshotReviewScope::kWindow:
++    case SnapshotReviewScope::kSelected:
++      break;
++    case SnapshotReviewScope::kFocusedGroup:
++      result.available = focused_group_available;
++      break;
++    default:
++      result.available = false;
++  }
++  if (!result.available) {
++    return result;
++  }
++  for (const auto& page : pages) {
++    if ((scope == SnapshotReviewScope::kSelected && !page.selected) ||
++        (scope == SnapshotReviewScope::kFocusedGroup &&
++         !page.in_focused_group)) {
++      continue;
++    }
++    if (page.pending_navigation || !IsSnapshotUrlValid(page.url)) {
++      ++result.omitted;
++      continue;
++    }
++    result.pages.push_back({page.url, page.pinned});
++  }
++  return result;
++}
++}  // namespace l_browser
+diff --git a/project_l/session_snapshot_review.h b/project_l/session_snapshot_review.h
+new file mode 100644
+index 0000000000..b3fd3d8d29
+--- /dev/null
++++ b/project_l/session_snapshot_review.h
+@@ -0,0 +1,31 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SESSION_SNAPSHOT_REVIEW_H_
++#define PROJECT_L_SESSION_SNAPSHOT_REVIEW_H_
++#include <vector>
++
++#include "base/containers/span.h"
++#include "project_l/session_snapshots.h"
++namespace l_browser {
++constexpr size_t kSnapshotReviewScanLimit = 256;
++enum class SnapshotReviewScope { kWindow, kSelected, kFocusedGroup };
++// Ephemeral copy of real owner TabStripModel metadata; never persisted. Caller
++// must refuse private/guest contexts before collecting any candidates.
++struct SnapshotCandidate {
++  GURL url;
++  bool pinned = false;
++  bool selected = false;
++  bool in_focused_group = false;
++  bool pending_navigation = false;
++};
++struct SnapshotReview {
++  std::vector<SnapshotTab> pages;
++  int omitted = 0;
++  bool bounded = true;
++  bool available = true;
++};
++SnapshotReview ReviewSnapshotCandidates(
++    base::span<const SnapshotCandidate> pages,
++    SnapshotReviewScope scope,
++    bool focused_group_available);
++}  // namespace l_browser
++#endif
+diff --git a/project_l/session_snapshot_review_unittest.cc b/project_l/session_snapshot_review_unittest.cc
+new file mode 100644
+index 0000000000..13dd7283b7
+--- /dev/null
++++ b/project_l/session_snapshot_review_unittest.cc
+@@ -0,0 +1,107 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#include "project_l/session_snapshot_review.h"
++
++#include "testing/gtest/include/gtest/gtest.h"
++namespace l_browser {
++namespace {
++SnapshotCandidate Page(const char* url,
++                       bool selected = false,
++                       bool group = false) {
++  return {GURL(url), false, selected, group, false};
++}
++}  // namespace
++TEST(SessionSnapshotReview, WindowPreservesOrderDuplicateAddressesAndPins) {
++  std::vector<SnapshotCandidate> input = {Page("https://one.test/a?q=1#x"),
++                                          Page("https://two.test/"),
++                                          Page("https://one.test/a?q=1#x")};
++  input[0].pinned = true;
++  const auto review =
++      ReviewSnapshotCandidates(input, SnapshotReviewScope::kWindow, false);
++  ASSERT_EQ(review.pages.size(), 3u);
++  EXPECT_TRUE(review.bounded);
++  EXPECT_TRUE(review.available);
++  EXPECT_EQ(review.omitted, 0);
++  EXPECT_TRUE(review.pages[0].pinned);
++  EXPECT_FALSE(review.pages[1].pinned);
++  EXPECT_EQ(review.pages[0].url, input[0].url);
++  EXPECT_EQ(review.pages[1].url, input[1].url);
++  EXPECT_EQ(review.pages[2].url, input[2].url);
++}
++TEST(SessionSnapshotReview, SelectedScopeCannotIncludeOtherTabs) {
++  std::vector<SnapshotCandidate> input = {
++      Page("https://unselected.test/"),
++      Page("https://chosen.test/a?x=2#s", true), Page("chrome://newtab/", true),
++      Page("https://user:pass@excluded.test/", true)};
++  const auto review =
++      ReviewSnapshotCandidates(input, SnapshotReviewScope::kSelected, false);
++  ASSERT_EQ(review.pages.size(), 1u);
++  EXPECT_EQ(review.pages[0].url, input[1].url);
++  EXPECT_EQ(review.omitted, 2);
++  EXPECT_FALSE(input[0].selected);  // The temporary input was not mutated.
++}
++TEST(SessionSnapshotReview, NoSelectionNeverFallsBackToWholeWindow) {
++  const std::vector input = {Page("https://unselected.test/")};
++  const auto review =
++      ReviewSnapshotCandidates(input, SnapshotReviewScope::kSelected, true);
++  EXPECT_TRUE(review.pages.empty());
++  EXPECT_EQ(review.omitted, 0);
++  EXPECT_TRUE(review.available);
++}
++TEST(SessionSnapshotReview, FocusedGroupExcludesOtherGroupsAndGlobalPins) {
++  std::vector input = {Page("https://global.test/", true),
++                       Page("https://group.test/", false, true),
++                       Page("https://other.test/", true)};
++  input[0].pinned = true;
++  const auto review =
++      ReviewSnapshotCandidates(input, SnapshotReviewScope::kFocusedGroup, true);
++  ASSERT_EQ(review.pages.size(), 1u);
++  EXPECT_EQ(review.pages[0].url, input[1].url);
++  EXPECT_EQ(review.omitted, 0);
++}
++TEST(SessionSnapshotReview, MissingFocusedGroupNeverFallsBackToWindow) {
++  const std::vector input = {Page("https://one.test/", true, true)};
++  const auto review = ReviewSnapshotCandidates(
++      input, SnapshotReviewScope::kFocusedGroup, false);
++  EXPECT_FALSE(review.available);
++  EXPECT_TRUE(review.pages.empty());
++}
++TEST(SessionSnapshotReview, PendingNavigationsAreExcludedInEveryScope) {
++  auto page = Page("https://committed.test/", true, true);
++  page.pending_navigation = true;
++  for (auto scope :
++       {SnapshotReviewScope::kWindow, SnapshotReviewScope::kSelected,
++        SnapshotReviewScope::kFocusedGroup}) {
++    const std::vector input = {page};
++    const auto review = ReviewSnapshotCandidates(input, scope, true);
++    EXPECT_TRUE(review.pages.empty());
++    EXPECT_EQ(review.omitted, 1);
++  }
++}
++TEST(SessionSnapshotReview, OverlargeWindowIsRefusedWithoutPartialCapture) {
++  std::vector input(kSnapshotReviewScanLimit + 1,
++                    Page("https://one.test/", true, true));
++  for (auto scope :
++       {SnapshotReviewScope::kWindow, SnapshotReviewScope::kSelected,
++        SnapshotReviewScope::kFocusedGroup}) {
++    auto review = ReviewSnapshotCandidates(input, scope, true);
++    EXPECT_FALSE(review.bounded);
++    EXPECT_TRUE(review.pages.empty());
++  }
++  input.pop_back();
++  const auto review =
++      ReviewSnapshotCandidates(input, SnapshotReviewScope::kWindow, false);
++  EXPECT_TRUE(review.bounded);
++  EXPECT_EQ(review.pages.size(), kSnapshotReviewScanLimit);
++  // Review does not silently truncate to the smaller saved-collection limit.
++  EXPECT_FALSE(AddSessionSnapshot(
++      {}, 0,
++      {"11111111-1111-4111-8111-111111111111", u"Too many", review.pages}));
++}
++TEST(SessionSnapshotReview, InvalidScopeFailsClosed) {
++  const std::vector input = {Page("https://one.test/", true, true)};
++  const auto review = ReviewSnapshotCandidates(
++      input, static_cast<SnapshotReviewScope>(99), true);
++  EXPECT_FALSE(review.available);
++  EXPECT_TRUE(review.pages.empty());
++}
++}  // namespace l_browser
+-- 
+2.54.0 (Apple Git-157)
+
