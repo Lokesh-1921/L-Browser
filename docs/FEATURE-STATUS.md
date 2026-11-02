@@ -782,3 +782,17 @@ versus None in the synthetic clearing review.197actual deletion removed the visi
 and storage markers. No shared history-domain query changed. Counter remains a
 local-history usability limitation; registered-domain/time-boundary qualification
 is still open. [Source investigation](../reports/verified/2026-11-02-history-counter-scope.json).
+
+### COMMAND-ALIAS-01 —native configured engine aliases200–201,2 November2026
+
+Command input `@shortcut terms` resolves an eligible configured normal GET engine
+through TemplateURLService, with upstream escaping. No engine list or preference
+system duplicated. Rejects internal/starter, extension-handled, inactive, unsafe
+and POST destinations. Destination re-resolved before selection.17parser cases
+pass. Actual native-settings alias, reserved/Unicode terms, no request until
+selection, deactivation refusal, private routing and no normal private-token result
+passed bounded tests.200cold startup missed persisted alias until service load;
+201registers load completion, loads and refreshes automatically. Actual201first
+command after startup worked without Settings. Both builds/exact replay passed.
+POST/extensions/stale-edit/close-load races and full accessibility remain unqualified.
+[Evidence](../reports/verified/2026-11-02-command-search-alias.json).

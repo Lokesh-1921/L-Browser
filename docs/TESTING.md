@@ -908,3 +908,13 @@ excluding loopback IPs and localhost-style names. The clearing dialog can show
 None while local fixture visits exist. Compare actual History before/after and
 inspect fixture markers; do not use that counter alone as a deletion assertion.
 Registered-domain and time-boundary checks remain separate requirements.
+
+Command aliases: compile `tests/native_search_alias_test.cc` against existing
+Chromium source with `xcrun clang++ -std=c++20 -Wall -Wextra -Werror -I <src>`.
+In the owned test profile, add an active Site search shortcut `fixture` through
+native Settings, using the local fixture URL with `?q=%s`. Observe `/query-state`: no
+query until explicit result selection. Check reserved and Unicode input (paste
+exact Unicode if key simulation cannot enter it), inactive/unknown/internal alias
+rejection, private destination and absence from normal history search. Restart and
+make alias search the first action; do not open Settings to initialize the service.
+Do not include test profile databases or request logs in Git.

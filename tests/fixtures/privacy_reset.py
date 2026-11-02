@@ -2,6 +2,9 @@
 # Copyright 2026 Lokesh. Original contributions: all rights reserved.
 """Loopback-only synthetic storage fixture. No real accounts or user files."""
 import argparse
+import json
+from threading import Lock
+from urllib.parse import parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PAGE = b'''<!doctype html><meta charset="utf-8"><title>Privacy reset fixture</title>
@@ -42,11 +45,30 @@ document.querySelector('#inspect').onclick=()=>inspect().catch(e=>output.textCon
 </script>'''
 
 class Handler(BaseHTTPRequestHandler):
+    query_lock = Lock()
+    query_count = 0
+    last_terms = ''
+
     def do_GET(self):
         path = self.path.split('?', 1)[0]
         headers = {}
         if path == '/':
+            try:
+                query = parse_qs(self.path.partition('?')[2], max_num_fields=16)
+            except ValueError:
+                self.send_error(400)
+                return
+            if 'q' in query:
+                with Handler.query_lock:
+                    Handler.query_count += 1
+                    Handler.last_terms = query['q'][0][:256]
             body, mime = PAGE, 'text/html; charset=utf-8'
+        elif path == '/query-state':
+            # Test-only, loopback-only evidence: never reads browser databases.
+            with Handler.query_lock:
+                body = json.dumps({'queries': Handler.query_count,
+                                   'last_terms': Handler.last_terms}).encode()
+            mime = 'application/json'
         elif path == '/seed':
             body, mime = b'seeded', 'text/plain'
             headers['Set-Cookie'] = 'l_browser_reset_marker=fixture196; Path=/; SameSite=Lax'

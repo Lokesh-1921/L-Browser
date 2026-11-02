@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-02",
+  "native_head": "c6c0f5a004b3b2014291c1fca9fca8fb2cb6b056",
+  "native_tree": "a327662bd15900fb9f9d74ef0b2b5c58bae0a87e",
+  "patches": [
+    200,
+    201
+  ],
+  "automated": [
+    "17 exact native alias grammar cases PASS",
+    "200 initial build safely refused insufficient free space; user freed disk personally",
+    "200 resumed build PASS 3 steps 19.22s 2 jobs",
+    "201 repair build PASS 3 steps 18.83s 2 jobs",
+    "Exact201 replay PASS",
+    "Loopback counter decoding and non-query exclusion PASS"
+  ],
+  "observed_200": [
+    "Native Settings created local GET alias",
+    "Counter 0 while result displayed; 1 after explicit selection, reserved characters decoded intact",
+    "Unicode query through clipboard paste decoded intact; counter 2",
+    "Private alias stayed in Incognito; after close, regular query search found no private token; counter 3",
+    "Incomplete, unknown, internal-history and unconfigured-Gemini inputs produced no engine result",
+    "Native deactivate removed result; reactivate restored engine eligibility",
+    "Restart exposed missing result until native engine service loaded; saved engine remained in Settings"
+  ],
+  "repair_201": "Register native engine loaded callback, start Load, refresh current query; subscription removed on close. No reload or arbitrary delay.",
+  "observed_201": [
+    "First command alias after startup appeared without visiting Settings",
+    "Counter remained 3 while result displayed, became 4 after selection and real fixture rendered",
+    "Private final query remained Incognito; after closing private, regular command search found no matching token"
+  ],
+  "limits": [
+    "POST and extension-handler exclusions source-inspected, not runtime exercised",
+    "Stale engine mutation and close-during-load races not deterministically tested",
+    "Full accessibility and upstream search-provider compatibility suites not run",
+    "Unicode native key simulation mangled input; exact paste used for valid browser test"
+  ],
+  "data": "Known synthetic local fixtures only; no actual profile/engine database/query log/media committed",
+  "preservation": "User freed disk personally; agent removed no build outputs, profiles, or Keychain entries"
+}

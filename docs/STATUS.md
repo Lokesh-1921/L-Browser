@@ -5,9 +5,36 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
+## Live handoff —201 command aliases qualified; audit/push pending
+
+Root73414d1 latest confirmed push. Native201c6c0f5a004b3b2014291c1fca9fca8fb2cb6b056 clean,
+0200/0201/series captured.200build PASS3steps19.22s;201PASS3steps18.83s2jobs;
+exact201replay PASS treea327662bd15900fb9f9d74ef0b2b5c58bae0a87e.17native parser cases PASS.
+User freed disk personally to124GiB; no output deletion by agent. Current app60377
+owned privacy-reset-196, normal fixture/newtab only; private final window closed.
+Actual200alias via nativeSettings: querycount0while visible,1ASCIIselection,
+2Unicodepaste,3private. Rejected unknown/incomplete/internal/inactive no request.
+Regular search after private close returned no token. Engine restored active.
+200restart exposed service-not-loaded failure; engine persisted inSettings.
+201registers callback/loads/refreshes and unsubscribes on close. Actual201first
+command after launch found alias withoutSettings, count3untilselection then4;
+final private query stayedIncognito, normalsearch no private token. No claim of
+POST/extension/staleedit/close-load race or full assistive verification.201fixture
+rendered. Native key simulation mangledUnicode; exactpaste used for validtest.
+No build/replay active. Fixture57129/session51519:59880 retained; querycount5.
+Logs outsideGit: ~/project-l-work/logs/engine-156-80-alias-200-{resumed-build,launch,restart}.log,
+engine-156-80-alias-201-{build,replay,launch}.log; alias-200-fixture.log;
+lateststderr engine-port-test-privacy-reset-196-kta5xl91.stderr.log.
+Root nativepatches/series/parser-test/fixture/evidence/docs pending privacy/diff/
+remote review and normal commit/push. Sourceprivateprofiles/queries/media staylocal.
+Next push bounded checkpoint; then next remaining independent master requirement,
+keeping protection-list license/format/data-update decision open. No release/pin/
+visibility/license/Keychain changes. Launch onlyifabsent:
+`python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
+
 ## Live handoff —199 History gate pushed; counter scope understood
 
-Root1d03163 PUSH CONFIRMED. Native19933908dfa406ee4b1f45b643005e88a8180191115
+Root73414d1 PUSH CONFIRMED (preceded by1d03163 History gate). Native19933908dfa406ee4b1f45b643005e88a8180191115
 clean/captured0198–0199/series.198failed WebUI lint (if in template);199corrected to
 conditional template, no lint/security suppression.199build PASS22steps27.95s2jobs;
 exact199replay PASS treea357fae7bb165ef7d019bc89e667d6899412b431. check_project PASS.
@@ -26,14 +53,23 @@ succeeded, so do not claim every operation blocked or Keychain persistence fixed
 Next continue remaining master items. Counter discrepancy source-confirmed:
 HistoryCounter uses GetUniqueDomainsVisited; HistoryDatabase intentionally excludes
 IP/empty/unregistered domains. LoopbackNone does not imply no history/deletion
-failure. Investigation report/registry/testing notes are pending documentationcommit.
+failure. Investigation report/registry/testing notes pushed73414d1.
 Registered-domain/timeboundary qualification remains open; do not alter shared
 domain-count query casually. Password retention/timeboundaries/HTTPcache exceptions
 remain unqualified; no repeated synthetic deletion or new media/accounts/services.
-No build/replay active. Source199patches/series/evidence/docs pushed1d03163; only follow-up counter docs
-are uncommitted. Next concrete engineering action: review protection-center registry
-and existing network policy/compiler/license constraints before selecting the next
-small protection milestone. Do not repeat completed privacy deletion tests.
+No build/replay active. Source199patches/series/evidence/docs pushed1d03163; counter docs pushed73414d1.
+This final handoff confirmation is the only uncommitted change. Protection source
+review confirms current network policy is browser-owned custom domains only, with
+no maintained list/cosmetics/private support. Existing UI has actual custom-rule
+block snapshots. Next concrete action: inspect source module
+chrome/browser/ui/views/frame/l_browser_network_rules_view.cc (mode review and
+BlockedRequestCount) plus project_l/network_protection_policy.{h,cc} and
+scripts/filter_pack.py before extending the protection center. Preserve existing
+counts; do not relabel custom rules as ad/tracker classifications. A maintained
+pack still needs exact license/provenance/conversion coverage; architecture has
+a prior DNR/CC-BY-SA assessment, no data incorporated. No new key/service chosen.
+Do not repeat completed privacy deletion tests. Output size audit only: old
+output folders12–13GiB each, current156.80output12GiB; nothing removed.
 No release, active-pin promotion, visibility/license change. Launch onlyifabsent:
 `python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
 

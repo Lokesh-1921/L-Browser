@@ -1391,5 +1391,19 @@
     "tree": "a357fae7bb165ef7d019bc89e667d6899412b431",
     "sha256": "d72dfac2463f952a124b5803505ae442399a313b4709de3d73523edf884350fd",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0200-command-search-engine-aliases.patch",
+    "commit": "020821d0fb6d5ed99ad87c9349b7986ac817b9f9",
+    "tree": "13367119a7db2a7451ad4c6854b6cb0f6c56829f",
+    "sha256": "c520519a8e9a423f8756726e82a8aedf2fb1079cac969e3f9092b4213e4f46d8",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0201-command-alias-load-lifecycle.patch",
+    "commit": "c6c0f5a004b3b2014291c1fca9fca8fb2cb6b056",
+    "tree": "a327662bd15900fb9f9d74ef0b2b5c58bae0a87e",
+    "sha256": "5babffe75a6f3807e13a57537707a3f1eb49879b33779bb8dc19dfff498f6446",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

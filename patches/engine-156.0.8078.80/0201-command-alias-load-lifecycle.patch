@@ -1,0 +1,74 @@
+From c6c0f5a004b3b2014291c1fca9fca8fb2cb6b056 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 2 Nov 2026 10:50:47 +0530
+Subject: [PATCH] Load configured search engines and refresh cold command
+ results
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc  | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index a7fc6843e8..ab16d5ed00 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -9,6 +9,7 @@
+ #include <vector>
+ 
+ #include "base/functional/bind.h"
++#include "base/callback_list.h"
+ #include "base/i18n/case_conversion.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+@@ -208,10 +209,19 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+           ? u"Private tabs and actions only · ↑ ↓ select · Return open"
+           : u"Local results · ↑ ↓ select · Return open · Esc return"));
+     hint->SetHorizontalAlignment(gfx::ALIGN_LEFT);
++    auto* engines = TemplateURLServiceFactory::GetForProfile(browser_->GetProfile());
++    if (engines && !engines->loaded()) {
++      engines_loading_ = true;
++      engine_load_subscription_ = engines->RegisterOnLoadedCallback(
++          base::BindOnce(&CommandsBubble::SearchEnginesLoaded,
++                         weak_factory_.GetWeakPtr()));
++      engines->Load();
++    }
+     Search();
+   }
+   views::View* GetInitiallyFocusedView() override { return search_; }
+   void WindowClosing() override {
++    engine_load_subscription_ = {};
+     tracker_.TryCancelAll();
+     timer_.Stop();
+     // Restore only explicit dismissal in the still-active owner. Losing focus
+@@ -322,6 +332,10 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       ++count;
+     }
+   }
++  void SearchEnginesLoaded() {
++    engines_loading_ = false;
++    Search();
++  }
+   std::optional<Result> SearchAlias(const std::u16string& query) const {
+     auto parsed = l_browser::ParseSearchAlias(query);
+     if (!parsed) return std::nullopt;
+@@ -548,6 +562,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     else if (!results_.empty() && !results_.front().alias_query.empty())
+       message = u"Configured search engine · Select to send this query · GET engines only";
+     else if (history_pending_) message = u"Searching local history…";
++    else if (results_.empty() && engines_loading_ && query_.starts_with(u"@"))
++      message = u"Loading configured search engines…";
+     else if (results_.empty()) message = u"No matching results";
+     else if (IsPrivateContext()) message = u"Private tabs and browser actions";
+     else if (query_.empty()) message = u"Use @shortcut terms for a configured search engine · Up to 8 results per source";
+@@ -759,6 +775,8 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   bool executed_ = false;
+   base::OnceClosure after_close_;
+   bool history_pending_ = false;
++  bool engines_loading_ = false;
++  base::CallbackListSubscription engine_load_subscription_;
+   base::CancelableTaskTracker tracker_;
+   base::OneShotTimer timer_;
+   base::WeakPtrFactory<CommandsBubble> weak_factory_{this};
+-- 
+2.54.0 (Apple Git-157)
+

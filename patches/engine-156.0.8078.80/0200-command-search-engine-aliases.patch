@@ -1,0 +1,168 @@
+From 020821d0fb6d5ed99ad87c9349b7986ac817b9f9 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 2 Nov 2026 09:28:48 +0530
+Subject: [PATCH] Resolve explicit command search aliases through native
+ engines
+
+---
+ .../ui/views/frame/l_browser_commands_view.cc | 50 ++++++++++++++++++-
+ project_l/BUILD.gn                            |  1 +
+ project_l/search_alias.h                      | 28 +++++++++++
+ 3 files changed, 77 insertions(+), 2 deletions(-)
+ create mode 100644 project_l/search_alias.h
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index 8f034efbae..a7fc6843e8 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -22,6 +22,11 @@
+ #include "chrome/browser/bookmarks/bookmark_model_factory.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/search_engines/template_url_service_factory.h"
++#include "components/search_engines/template_url.h"
++#include "components/search_engines/template_url_service.h"
++#include "components/search_engines/template_url_starter_pack_data.h"
++#include "project_l/search_alias.h"
+ #include "chrome/browser/ui/browser.h"
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+@@ -125,6 +130,7 @@ struct Result {
+   std::optional<l_browser::ReviewedSiteTarget> site_review{};
+   std::string chain{};
+   bool capture_visible_page = false;
++  std::u16string alias_query;
+ };
+ 
+ class CommandsBubble : public views::BubbleDialogDelegate,
+@@ -316,6 +322,31 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       ++count;
+     }
+   }
++  std::optional<Result> SearchAlias(const std::u16string& query) const {
++    auto parsed = l_browser::ParseSearchAlias(query);
++    if (!parsed) return std::nullopt;
++    auto* service = TemplateURLServiceFactory::GetForProfile(browser_->GetProfile());
++    if (!service || !service->loaded()) return std::nullopt;
++    const auto keyword = base::i18n::ToLower(parsed->keyword);
++    auto* engine = service->GetTemplateURLForKeyword(u"@" + keyword);
++    if (!engine) engine = service->GetTemplateURLForKeyword(keyword);
++    if (!engine || engine->type() != TemplateURL::NORMAL ||
++        engine->starter_pack_id() != template_url_starter_pack_data::StarterPackId::kNone ||
++        !engine->CanBeUsedForKeywordMatching() ||
++        !engine->SupportsReplacement(service->search_terms_data()) ||
++        engine->url_ref().UsesPOSTMethod(service->search_terms_data())) {
++      return std::nullopt;
++    }
++    const GURL destination(engine->url_ref().ReplaceSearchTerms(
++        TemplateURLRef::SearchTermsArgs(parsed->terms), service->search_terms_data()));
++    if (!SafeDestination(destination)) return std::nullopt;
++    Result result{u"Search · " + Display(engine->short_name(), 36) + u" · " +
++                      Display(parsed->terms, 60) + u" — " +
++                      base::UTF8ToUTF16(url::Origin::Create(destination).Serialize()),
++                  destination};
++    result.alias_query = query;
++    return result;
++  }
+   void Search() {
+     tracker_.TryCancelAll();
+     timer_.Stop();
+@@ -326,6 +357,13 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+     history_pending_ = false;
+     if (query_.size() > 256) { Render(u"Use 256 characters or fewer"); return; }
+     auto* profile = browser_->GetProfile();
++    if (!duplicate_search_ && Scope(4)) {
++      if (auto alias = SearchAlias(query_)) {
++        results_.push_back(std::move(*alias));
++        Render();
++        return;
++      }
++    }
+     if (duplicate_search_) {
+       SearchDuplicates();
+     } else if (Scope(1)) {
+@@ -507,10 +545,12 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+           (duplicate_truncated_ ? u" (limit reached)" : u"") +
+           u"\nNo tabs closed · Up to 8 matches · Choose a category to leave";
+     }
++    else if (!results_.empty() && !results_.front().alias_query.empty())
++      message = u"Configured search engine · Select to send this query · GET engines only";
+     else if (history_pending_) message = u"Searching local history…";
+     else if (results_.empty()) message = u"No matching results";
+     else if (IsPrivateContext()) message = u"Private tabs and browser actions";
+-    else if (query_.empty()) message = u"Start typing to include history · Up to 8 results per source";
++    else if (query_.empty()) message = u"Use @shortcut terms for a configured search engine · Up to 8 results per source";
+     else message = u"Matching tabs, spaces, actions and saved pages · Up to 8 per source";
+     status_->SetText(message);
+     PaintSelection();
+@@ -531,6 +571,10 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+   void Execute(size_t index) {
+     if (index >= results_.size() || !results_[index].enabled) return;
+     const Result result = results_[index];
++    if (!result.alias_query.empty()) {
++      const auto current = SearchAlias(result.alias_query);
++      if (!current || current->url != result.url) { Search(); return; }
++    }
+     if (result.command == -13 || result.command == -14) {
+       if (IsPrivateContext()) {
+         return;
+@@ -620,7 +664,9 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       if (!SafeDestination(result.url)) return;
+       executed_ = true;
+       GetWidget()->Close();
+-      NavigateParams params(browser_->browser(), result.url, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
++      NavigateParams params(browser_->browser(), result.url,
++          result.alias_query.empty() ? ui::PAGE_TRANSITION_AUTO_BOOKMARK
++                                     : ui::PAGE_TRANSITION_GENERATED);
+       params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+       Navigate(&params);
+     } else {
+diff --git a/project_l/BUILD.gn b/project_l/BUILD.gn
+index 95e5cce8c6..7588b67383 100644
+--- a/project_l/BUILD.gn
++++ b/project_l/BUILD.gn
+@@ -6,6 +6,7 @@ source_set("identity") {
+     "preference_names.h",
+     "protection_component_identity.h",
+     "service_capabilities.h",
++    "search_alias.h",
+   ]
+ }
+ 
+diff --git a/project_l/search_alias.h b/project_l/search_alias.h
+new file mode 100644
+index 0000000000..f3175c9152
+--- /dev/null
++++ b/project_l/search_alias.h
+@@ -0,0 +1,28 @@
++// Copyright 2026 Lokesh. Original contributions: all rights reserved.
++#ifndef PROJECT_L_SEARCH_ALIAS_H_
++#define PROJECT_L_SEARCH_ALIAS_H_
++#include <optional>
++#include <string>
++#include <string_view>
++namespace l_browser {
++struct SearchAliasQuery {
++  std::u16string keyword;
++  std::u16string terms;
++};
++// Explicit command syntax only. URL expansion remains TemplateURLService's job.
++inline std::optional<SearchAliasQuery> ParseSearchAlias(std::u16string_view text) {
++  if (text.size() > 256 || text.empty() || text.front() != u'@') return std::nullopt;
++  for (char16_t c : text) {
++    if (c < 0x20 || c == 0x7f || (c >= 0x202a && c <= 0x202e) ||
++        (c >= 0x2066 && c <= 0x2069)) return std::nullopt;
++  }
++  const auto split = text.find(u' ');
++  if (split == std::u16string_view::npos || split < 2) return std::nullopt;
++  const auto begin = text.find_first_not_of(u' ', split);
++  if (begin == std::u16string_view::npos) return std::nullopt;
++  const auto end = text.find_last_not_of(u' ');
++  return SearchAliasQuery{std::u16string(text.substr(1, split - 1)),
++                         std::u16string(text.substr(begin, end - begin + 1))};
++}
++}  // namespace l_browser
++#endif
+-- 
+2.54.0 (Apple Git-157)
+
