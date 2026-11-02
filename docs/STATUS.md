@@ -5,31 +5,32 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —201 command aliases qualified; audit/push pending
+## Live handoff —202 native exit-controls route verified; decisions pending
 
-Root73414d1 latest confirmed push. Native201c6c0f5a004b3b2014291c1fca9fca8fb2cb6b056 clean,
-0200/0201/series captured.200build PASS3steps19.22s;201PASS3steps18.83s2jobs;
-exact201replay PASS treea327662bd15900fb9f9d74ef0b2b5c58bae0a87e.17native parser cases PASS.
-User freed disk personally to124GiB; no output deletion by agent. Current app60377
-owned privacy-reset-196, normal fixture/newtab only; private final window closed.
-Actual200alias via nativeSettings: querycount0while visible,1ASCIIselection,
-2Unicodepaste,3private. Rejected unknown/incomplete/internal/inactive no request.
-Regular search after private close returned no token. Engine restored active.
-200restart exposed service-not-loaded failure; engine persisted inSettings.
-201registers callback/loads/refreshes and unsubscribes on close. Actual201first
-command after launch found alias withoutSettings, count3untilselection then4;
-final private query stayedIncognito, normalsearch no private token. No claim of
-POST/extension/staleedit/close-load race or full assistive verification.201fixture
-rendered. Native key simulation mangledUnicode; exactpaste used for validtest.
-No build/replay active. Fixture57129/session51519:59880 retained; querycount5.
-Logs outsideGit: ~/project-l-work/logs/engine-156-80-alias-200-{resumed-build,launch,restart}.log,
-engine-156-80-alias-201-{build,replay,launch}.log; alias-200-fixture.log;
-lateststderr engine-port-test-privacy-reset-196-kta5xl91.stderr.log.
-Root nativepatches/series/parser-test/fixture/evidence/docs pending privacy/diff/
-remote review and normal commit/push. Sourceprivateprofiles/queries/media staylocal.
-Next push bounded checkpoint; then next remaining independent master requirement,
-keeping protection-list license/format/data-update decision open. No release/pin/
-visibility/license/Keychain changes. Launch onlyifabsent:
+Rootc272720 PUSH CONFIRMED (200–201 aliases). Native202cb5a235f526610ef235a0b2fe50d2f782b921f65
+clean/captured0202/series; build PASS3steps17.62s2jobs; exact202replay PASS tree
+5bfccfd0055175a14d054fabb151a908d15d0dc7. check_project/diffcheck PASS. Only new route, no new
+clearing backend. Actual command opens native site-data controls; default Allow
+selected. Exact127.0.0.1:59880 exception editor accepts input, then Cancelled;
+NO exception applied. Private command absent, private window closed. Current app
+62407 owned privacy-reset-196 only, Settings tab plus pending fixture/newtab.
+Fixture62168/session14165:59880 with explicit persistent-cookie checkbox. Default
+session behavior preserved; cookie-header test PASS. No new synthetic data seeded
+for this test yet. Two user requests pending: authorize scoped exit-cleanup test
+(target versus localhost control), and complete local Keychain prompt for202.
+Owned-app1second stack sample confirmed GetKeyTask→KeychainPassword::GetPassword→
+FindGenericPassword→SecItemCopyMatching wait; no secrets read. Raw sample outsideGit
+site-data-202-keychain-wait.sample.txt. Backend source shows startup retry and
+crash-restoration exceptions; no immediate/crash secure-erasure guarantee.
+No build/replay active. Logs ~/project-l-work/logs/engine-156-80-site-data-202-{build,replay,launch}.log;
+site-data-202-fixture.log; lateststderr engine-port-test-privacy-reset-196-obdjg_x2.stderr.log.
+122GiB free; no output removal by agent.202patch/series/fixture/evidence/docs root
+pending review/commit/push for non-destructive discovery only. Next after approval/
+Keychain: seed persistent markers on IP and localhost control; add scoped target,
+normal Quit/relaunch, inspect without reseed, remove test exception; qualify result.
+Do not repeat prior alias/clearing tests. Preserve default/global policy and other
+profiles; no signing keys/API/provider/visibility/license/release changes.
+Launch onlyifabsent:
 `python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
 
 ## Live handoff —199 History gate pushed; counter scope understood

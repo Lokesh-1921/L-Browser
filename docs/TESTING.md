@@ -918,3 +918,11 @@ exact Unicode if key simulation cannot enter it), inactive/unknown/internal alia
 rejection, private destination and absence from normal history search. Restart and
 make alias search the first action; do not open Settings to initialize the service.
 Do not include test profile databases or request logs in Git.
+
+Scoped exit cleanup: use the explicit one-hour cookie checkbox on both synthetic
+loopback origin and distinct localhost control; verify all markers before quitting.
+With required approval, add only the exact target to native Always-delete-on-exit
+exceptions, preserving default Allow. Quit normally, relaunch the same owned test
+profile, inspect both origins without reseeding, and remove the synthetic exception
+through native settings after the test. Record whether cleanup is observed only
+after startup; do not claim crash cleanup or secure erasure.

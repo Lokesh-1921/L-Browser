@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-02",
+  "native_patch": 202,
+  "native_head": "cb5a235f526610ef235a0b2fe50d2f782b921f65",
+  "native_tree": "5bfccfd0055175a14d054fabb151a908d15d0dc7",
+  "automated": [
+    "Build PASS 3 steps 17.62s 2 jobs",
+    "Exact202 replay PASS",
+    "Project validator PASS",
+    "Synthetic fixture default-session and explicit one-hour-cookie headers PASS"
+  ],
+  "observed": [
+    "Command search clear on exit opens native chrome settings site-data route",
+    "Default allow remains selected; no global policy changed",
+    "Exact synthetic origin accepted in exception editor, then Cancelled without adding rule",
+    "Private command search returned no matching action; private window closed"
+  ],
+  "pending": [
+    "Scoped exit cleanup requires requested explicit user approval",
+    "Fixture navigation waits on rebuilt-app Keychain authorization",
+    "No seeded exit-cleanup result or allowed-control preservation pass claimed"
+  ],
+  "source_inspection": [
+    "SessionDataDeleter clears matching origin storage separately from session-only cookies",
+    "SessionDataService may resume skipped cleanup at next startup; crash recovery can preserve session data"
+  ],
+  "keychain_evidence": "Owned-app local stack sample showed GetKeyTask -> KeychainPassword::GetPassword -> FindGenericPassword -> SecItemCopyMatching. No secret values read; raw sample excluded from Git.",
+  "preservation": "No exception applied, no global setting changed, no new site-data deletion performed, no build outputs removed"
+}

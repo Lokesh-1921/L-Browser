@@ -1,0 +1,50 @@
+From cb5a235f526610ef235a0b2fe50d2f782b921f65 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Mon, 2 Nov 2026 10:57:27 +0530
+Subject: [PATCH] Expose native site data and exit controls through commands
+
+---
+ chrome/browser/ui/views/frame/l_browser_commands_view.cc | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/chrome/browser/ui/views/frame/l_browser_commands_view.cc b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+index ab16d5ed00..e5e8eb74ba 100644
+--- a/chrome/browser/ui/views/frame/l_browser_commands_view.cc
++++ b/chrome/browser/ui/views/frame/l_browser_commands_view.cc
+@@ -20,6 +20,7 @@
+ #include "base/task/single_thread_task_runner.h"
+ #include "base/timer/timer.h"
+ #include "chrome/app/chrome_command_ids.h"
++#include "chrome/common/webui_url_constants.h"
+ #include "chrome/browser/bookmarks/bookmark_model_factory.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -448,11 +449,13 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+                                    {u"Manage spaces", -10},
+                                    {u"Custom network rules", -11},
+                                    {u"Review site permissions and data", -12},
+-                                   {u"Manage command chains", -13}})) {
++                                   {u"Manage command chains", -13},
++                                   {u"Site data and clear on exit controls", -15}})) {
+         const bool available =
+             extra.id == -1 ? !customize_.is_null() && !profile->IsOffTheRecord()
+             : extra.id == -2  ? !shortcuts_.is_null()
+             : extra.id == -3  ? !focus_.is_null()
++            : extra.id == -15 ? !IsPrivateContext()
+             : extra.id == -13 ? !IsPrivateContext()
+             : extra.id == -12
+                 ? !IsPrivateContext() && browser_->GetActiveWebContents() &&
+@@ -717,6 +720,10 @@ class CommandsBubble : public views::BubbleDialogDelegate,
+       else if (result.command == -9) sessions_.Run();
+       else if (result.command == -10) manage_spaces_.Run();
+       else if (result.command == -11) network_rules_.Run();
++      else if (result.command == -15) {
++        if (!IsPrivateContext()) chrome::ShowSettingsSubPage(
++            browser_->browser(), chrome::kOnDeviceSiteDataSubpage);
++      }
+       else if (result.command <= -4) RunSplitAction(result.command);
+       else if (chrome::IsCommandEnabled(browser_->browser(), result.command))
+         chrome::ExecuteCommand(browser_->browser(), result.command);
+-- 
+2.54.0 (Apple Git-157)
+

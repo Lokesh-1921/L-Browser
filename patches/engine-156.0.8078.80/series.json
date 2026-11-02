@@ -1405,5 +1405,12 @@
     "tree": "a327662bd15900fb9f9d74ef0b2b5c58bae0a87e",
     "sha256": "5babffe75a6f3807e13a57537707a3f1eb49879b33779bb8dc19dfff498f6446",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0202-site-data-command.patch",
+    "commit": "cb5a235f526610ef235a0b2fe50d2f782b921f65",
+    "tree": "5bfccfd0055175a14d054fabb151a908d15d0dc7",
+    "sha256": "611978b9d1261890c84d0461dd3a0f978719afe022b352172cf038005a3b60e2",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

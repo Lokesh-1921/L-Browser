@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PAGE = b'''<!doctype html><meta charset="utf-8"><title>Privacy reset fixture</title>
 <style>body{font:18px system-ui;max-width:760px;margin:48px auto;padding:16px}button,a{margin:8px;padding:8px}pre{white-space:pre-wrap}</style>
 <h1>Privacy reset fixture</h1><p>Synthetic local data only. Seeding is explicit.</p>
+<label><input id="persistent" type="checkbox">Keep test cookie for one hour</label>
 <button id="seed">Seed disposable site data</button>
 <button id="inspect">Inspect stored markers</button>
 <a href="/download" download="l-browser-reset-fixture.txt">Download preservation marker</a>
@@ -27,7 +28,7 @@ async function inspect(){
  cacheStorage:keys.includes('l-browser-reset-fixture')},null,2);
 }
 document.querySelector('#seed').onclick=async()=>{try{
- await fetch('/seed',{cache:'no-store'});
+ await fetch(document.querySelector('#persistent').checked ? '/seed?persistent=1' : '/seed',{cache:'no-store'});
  localStorage.setItem('reset-marker','fixture196');
  await new Promise((resolve,reject)=>{
   const r=indexedDB.open('l-browser-reset-fixture',1);
@@ -71,7 +72,8 @@ class Handler(BaseHTTPRequestHandler):
             mime = 'application/json'
         elif path == '/seed':
             body, mime = b'seeded', 'text/plain'
-            headers['Set-Cookie'] = 'l_browser_reset_marker=fixture196; Path=/; SameSite=Lax'
+            headers['Set-Cookie'] = ('l_browser_reset_marker=fixture196; Path=/; SameSite=Lax' +
+                                     ('; Max-Age=3600' if self.path.partition('?')[2] == 'persistent=1' else ''))
         elif path == '/inspect':
             present = 'l_browser_reset_marker=fixture196' in self.headers.get('Cookie', '')
             body, mime = (b'{"present":true}' if present else b'{"present":false}'), 'application/json'

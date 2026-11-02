@@ -796,3 +796,14 @@ passed bounded tests.200cold startup missed persisted alias until service load;
 command after startup worked without Settings. Both builds/exact replay passed.
 POST/extensions/stale-edit/close-load races and full accessibility remain unqualified.
 [Evidence](../reports/verified/2026-11-02-command-search-alias.json).
+
+### PRIVACY-SITE-DATA-01 —native site-data control discovery202
+
+Command search exposes the existing site-data and clear-on-exit controls with
+regular-profile entry and execution checks. Actual native route/default allow
+observed; exact synthetic-origin exception editor accepted input then Cancelled.
+Private command excluded. Build/replay PASS. Fixture adds explicit one-hour cookie
+option for a valid persistence control; default remains session cookie. Actual
+automatic cleanup/control preservation remains pending authorization/Keychain.
+Upstream SessionDataService can resume skipped cleanup at startup and intentionally
+preserve crash sessions; no immediate secure-erasure promise.
