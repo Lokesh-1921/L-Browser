@@ -1,0 +1,41 @@
+From 33908dfa406ee4b1f45b643005e88a8180191115 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 20:10:03 +0530
+Subject: [PATCH] Use conditional templates for History service availability
+
+---
+ .../resources/history/synced_device_manager.html.ts      | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/chrome/browser/resources/history/synced_device_manager.html.ts b/chrome/browser/resources/history/synced_device_manager.html.ts
+index 10ac8e5622..d199f5620a 100644
+--- a/chrome/browser/resources/history/synced_device_manager.html.ts
++++ b/chrome/browser/resources/history/synced_device_manager.html.ts
+@@ -12,12 +12,12 @@ import {HistorySignInState} from './constants.js';
+ import type {HistorySyncedDeviceManagerElement} from './synced_device_manager.js';
+ 
+ export function getHtml(this: HistorySyncedDeviceManagerElement) {
+-  if (!loadTimeData.getBoolean('historySyncConfigured')) {
+-    return html`<div class="centered-message" role="status">${
+-        loadTimeData.getString('historySyncUnavailable')}</div>`;
+-  }
+   // clang-format off
+   return html`<!--_html_template_start_-->
++${!loadTimeData.getBoolean('historySyncConfigured') ? html`
++  <div class="centered-message" role="status">${
++      loadTimeData.getString('historySyncUnavailable')}</div>
++` : html`
+ <div id="synced-device-list" class="history-cards"
+     ?hidden="${!this.syncedDevices_.length}">
+   ${this.syncedDevices_.map((syncedDevice, index) => html`
+@@ -158,6 +158,7 @@ ${this.shouldShowHistorySyncOptIn_() ? html`
+       </cr-action-menu>
+     `}">
+ </cr-lazy-render-lit>
++`}
+ <!--_html_template_end_-->`;
+   // clang-format on
+ }
+-- 
+2.54.0 (Apple Git-157)
+

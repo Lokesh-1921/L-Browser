@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-02",
+  "native_head": "33908dfa406ee4b1f45b643005e88a8180191115",
+  "native_tree": "a357fae7bb165ef7d019bc89e667d6899412b431",
+  "patches": [
+    198,
+    199
+  ],
+  "automated": [
+    "198 failed template lint; corrected without suppressing lint",
+    "199 build PASS 22 steps 27.95s 2 jobs",
+    "Exact199 replay PASS",
+    "Project validator PASS"
+  ],
+  "observed": [
+    "Local fixture visit rendered in History with no sync promotion",
+    "Other-device route shows unavailable message; screenshot inspected",
+    "Actual fixture webpage rendered",
+    "Privacy review Tab focus and Escape smoke passed"
+  ],
+  "limits": [
+    "Backend guards source-inspected; direct handler invocation not tested",
+    "Full upstream WebUI tests not run",
+    "Keychain authorization request unconfirmed; rendering succeeded later",
+    "No cloud service implemented; remaining service surfaces need audit"
+  ],
+  "preservation": "Existing profile, files, Keychain and outputs retained; no new clearing"
+}

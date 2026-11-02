@@ -1,0 +1,179 @@
+From 21e9f78b415a6c0959239fe27e070ee8db331869 Mon Sep 17 00:00:00 2001
+From: Lokesh <luckyjangra.1984@gmail.com>
+Date: Sun, 1 Nov 2026 20:08:17 +0530
+Subject: [PATCH] Gate unavailable History sync promotions and entry points
+
+---
+ .../resources/history/synced_device_manager.html.ts      | 5 +++++
+ chrome/browser/ui/webui/history/BUILD.gn                 | 1 +
+ .../browser/ui/webui/history/browsing_history_handler.cc | 6 ++++++
+ .../history/history_cross_device_signin_promo_handler.cc | 9 +++++++++
+ chrome/browser/ui/webui/history/history_login_handler.cc | 2 ++
+ chrome/browser/ui/webui/history/history_ui.cc            | 6 ++++++
+ project_l/service_capabilities.h                         | 6 ++++++
+ 7 files changed, 35 insertions(+)
+
+diff --git a/chrome/browser/resources/history/synced_device_manager.html.ts b/chrome/browser/resources/history/synced_device_manager.html.ts
+index c90fceabdb..10ac8e5622 100644
+--- a/chrome/browser/resources/history/synced_device_manager.html.ts
++++ b/chrome/browser/resources/history/synced_device_manager.html.ts
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
++import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ 
+ // <if expr="not is_chromeos">
+ import {HistorySignInState} from './constants.js';
+@@ -11,6 +12,10 @@ import {HistorySignInState} from './constants.js';
+ import type {HistorySyncedDeviceManagerElement} from './synced_device_manager.js';
+ 
+ export function getHtml(this: HistorySyncedDeviceManagerElement) {
++  if (!loadTimeData.getBoolean('historySyncConfigured')) {
++    return html`<div class="centered-message" role="status">${
++        loadTimeData.getString('historySyncUnavailable')}</div>`;
++  }
+   // clang-format off
+   return html`<!--_html_template_start_-->
+ <div id="synced-device-list" class="history-cards"
+diff --git a/chrome/browser/ui/webui/history/BUILD.gn b/chrome/browser/ui/webui/history/BUILD.gn
+index 5a9192a454..16c80852d1 100644
+--- a/chrome/browser/ui/webui/history/BUILD.gn
++++ b/chrome/browser/ui/webui/history/BUILD.gn
+@@ -26,6 +26,7 @@ source_set("history") {
+ 
+   public_deps = [ "//chrome/browser:browser_public_dependencies" ]
+   deps = [
++    "//project_l:identity",
+     "//base",
+     "//chrome/app:generated_resources",
+     "//chrome/browser/bookmarks",
+diff --git a/chrome/browser/ui/webui/history/browsing_history_handler.cc b/chrome/browser/ui/webui/history/browsing_history_handler.cc
+index b834f476a2..8695d05441 100644
+--- a/chrome/browser/ui/webui/history/browsing_history_handler.cc
++++ b/chrome/browser/ui/webui/history/browsing_history_handler.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/history/browsing_history_handler.h"
+ 
++#include "project_l/service_capabilities.h"
+ #include <stddef.h>
+ 
+ #include <optional>
+@@ -682,6 +683,7 @@ void BrowsingHistoryHandler::OpenClearBrowsingDataDialog() {
+ 
+ void BrowsingHistoryHandler::TurnOnHistorySync(
+     history::mojom::AccessPoint access_point) {
++  if (!l_browser::services::HistorySyncConfigured()) return;
+ #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+   BrowserWindowInterface* browser =
+       GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(web_contents_);
+@@ -724,6 +726,10 @@ void BrowsingHistoryHandler::IncrementHistoryPageHistorySyncPromoShownCount() {}
+ #elif !BUILDFLAG(IS_CHROMEOS)
+ void BrowsingHistoryHandler::ShouldShowHistoryPageHistorySyncPromo(
+     ShouldShowHistoryPageHistorySyncPromoCallback callback) {
++  if (!l_browser::services::HistorySyncConfigured()) {
++    std::move(callback).Run(false);
++    return;
++  }
+   const int promo_shown_count = GetHistoryPageHistorySyncPromoShownCount();
+ 
+   // If the promo has been shown more than the threshold, the promo should not
+diff --git a/chrome/browser/ui/webui/history/history_cross_device_signin_promo_handler.cc b/chrome/browser/ui/webui/history/history_cross_device_signin_promo_handler.cc
+index 41b53ef8d3..5f1b9d3abc 100644
+--- a/chrome/browser/ui/webui/history/history_cross_device_signin_promo_handler.cc
++++ b/chrome/browser/ui/webui/history/history_cross_device_signin_promo_handler.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/history/history_cross_device_signin_promo_handler.h"
+ 
++#include "project_l/service_capabilities.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/signin/cross_device_signin_promo_manager.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -21,6 +22,10 @@ HistoryCrossDeviceSigninPromoHandler::~HistoryCrossDeviceSigninPromoHandler() =
+ 
+ void HistoryCrossDeviceSigninPromoHandler::ShouldShowPromoCard(
+     ShouldShowPromoCardCallback callback) {
++  if (!l_browser::services::HistorySyncConfigured()) {
++    std::move(callback).Run(false);
++    return;
++  }
+   bool should_show = ShouldShowCrossDeviceSigninPromo(
+       CrossDeviceSigninPromoEntryPoint::kHistoryPage,
+       Profile::FromBrowserContext(web_contents_->GetBrowserContext()));
+@@ -41,6 +46,10 @@ void HistoryCrossDeviceSigninPromoHandler::OnPromoCardDismissed() {
+ 
+ void HistoryCrossDeviceSigninPromoHandler::OnPromoCardActionClicked(
+     OnPromoCardActionClickedCallback callback) {
++  if (!l_browser::services::HistorySyncConfigured()) {
++    std::move(callback).Run();
++    return;
++  }
+   BrowserWindowInterface* browser =
+       GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(web_contents_);
+   OpenSigninToPhoneQrCodeBubble(
+diff --git a/chrome/browser/ui/webui/history/history_login_handler.cc b/chrome/browser/ui/webui/history/history_login_handler.cc
+index dbcb78b8e5..67a6c539c1 100644
+--- a/chrome/browser/ui/webui/history/history_login_handler.cc
++++ b/chrome/browser/ui/webui/history/history_login_handler.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/history/history_login_handler.h"
+ 
++#include "project_l/service_capabilities.h"
+ #include "base/functional/bind.h"
+ #include "base/functional/callback.h"
+ #include "base/functional/callback_helpers.h"
+@@ -90,6 +91,7 @@ void HistoryLoginHandler::IdentityStateChanged() {
+ 
+ void HistoryLoginHandler::HandleTurnOnSyncFlow(
+     const base::ListValue& /*args*/) {
++  if (!l_browser::services::HistorySyncConfigured()) return;
+ #if !BUILDFLAG(IS_ANDROID)
+   Profile* profile = Profile::FromWebUI(web_ui());
+   signin::IdentityManager* identity_manager =
+diff --git a/chrome/browser/ui/webui/history/history_ui.cc b/chrome/browser/ui/webui/history/history_ui.cc
+index 9891bee001..89aedf69df 100644
+--- a/chrome/browser/ui/webui/history/history_ui.cc
++++ b/chrome/browser/ui/webui/history/history_ui.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/history/history_ui.h"
+ 
++#include "project_l/service_capabilities.h"
+ #include <memory>
+ #include <string>
+ #include <utility>
+@@ -56,6 +57,11 @@ namespace {
+ content::WebUIDataSource* CreateAndAddHistoryUIHTMLSource(Profile* profile) {
+   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
+       profile, chrome::kChromeUIHistoryHost);
++  source->AddBoolean("historySyncConfigured",
++                     l_browser::services::HistorySyncConfigured());
++  source->AddString("historySyncUnavailable",
++                    "Cross-device history is not configured in L Browser. "
++                    "Your local history remains available in this profile.");
+ 
+   source->AddBoolean("replaceSyncPromosWithSignInPromos",
+                      syncer::IsReplaceSyncPromosWithSignInPromosEnabled());
+diff --git a/project_l/service_capabilities.h b/project_l/service_capabilities.h
+index 9434dc4776..ae8b0d7455 100644
+--- a/project_l/service_capabilities.h
++++ b/project_l/service_capabilities.h
+@@ -17,6 +17,12 @@ inline bool GeminiShortcutConfigured() {
+   return false;
+ }
+ 
++// No account provider, Google API entitlement or maintained sync backend has
++// been selected. History browsing must not advertise unavailable cloud sync.
++inline bool HistorySyncConfigured() {
++  return false;
++}
++
+ }  // namespace l_browser::services
+ 
+ #endif  // PROJECT_L_SERVICE_CAPABILITIES_H_
+-- 
+2.54.0 (Apple Git-157)
+

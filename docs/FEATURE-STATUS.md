@@ -762,3 +762,14 @@ download record; actual downloaded file and bookmark remain. Other categories of
 Saved-password retention not proven by empty store. HTTP diskcache/time boundaries/
 exceptions and broad accessibility unqualified. History counter reportedNone despite
 a visible visit; deletion itself passed. [Evidence](../reports/verified/2026-11-01-privacy-reset-clearing.json).
+
+### SERVICE-HISTORY-01 —unconfigured sync gate198–199,2 November2026
+
+Shared service-capability gate closes History sync/cross-device promo eligibility
+and History sign-in action handlers. Other-device route shows unavailable text
+instead of working-looking cloud controls.199fixed a template lint failure through
+Chromium's conditional-rendering convention. Build/exact replay PASS; actual local
+visit appears in History, sync promo absent, other-device message visually inspected,
+fixture rendered and privacy review keyboard smoke passed. Backend entry guards
+source-inspected; direct handler tests and full WebUI suites not run. This is not
+a sync implementation or a complete audit of every upstream service surface.

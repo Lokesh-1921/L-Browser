@@ -1377,5 +1377,19 @@
     "tree": "1b8bfe3598e765f5d818d38cdab72a490937de2e",
     "sha256": "b91fc9139e28139e1cc9a6c79941e96247a1f8e42f71fed126e229e84c82c8ec",
     "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0198-history-service-capability.patch",
+    "commit": "21e9f78b415a6c0959239fe27e070ee8db331869",
+    "tree": "fdd849b4dc583b7c3db0eb6b51742158bc214bad",
+    "sha256": "8ae0225eae86405cdc8d18aa56cc84c4f7ad07d5acda11beac760bd68456131f",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
+  },
+  {
+    "file": "0199-history-conditional-template.patch",
+    "commit": "33908dfa406ee4b1f45b643005e88a8180191115",
+    "tree": "a357fae7bb165ef7d019bc89e667d6899412b431",
+    "sha256": "d72dfac2463f952a124b5803505ae442399a313b4709de3d73523edf884350fd",
+    "identity_inputs_sha256": "7e02d5dbe40dc3d7d707391b4b1c7b3e44269a617746a3a4e8e87bd043dddf38"
   }
 ]

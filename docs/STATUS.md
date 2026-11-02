@@ -1,9 +1,35 @@
 # Current progress — L Browser
 
-Updated **2026-11-01**. Native macOS Apple Silicon only. Android/Play, other desktop
+Updated **2026-11-02**. Native macOS Apple Silicon only. Android/Play, other desktop
 OS, Intel and universal builds remain deferred. **The full redesign is unfinished.**
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
+
+## Live handoff —199 History service gate verified; audit/push pending
+
+Root3c1bcaf last confirmed push. Native19933908dfa406ee4b1f45b643005e88a8180191115
+clean/captured0198–0199/series.198failed WebUI lint (if in template);199corrected to
+conditional template, no lint/security suppression.199build PASS22steps27.95s2jobs;
+exact199replay PASS treea357fae7bb165ef7d019bc89e667d6899412b431. check_project PASS.
+Nov2resume found build/replay stopped successfully; no duplicate started.50GiB free,
+down from132GiB prior day. No outputs/profiles removed; check before more largebuilds.
+Owned app53704 fresh privacy-reset-196 retained. Fixture53427/session63755:59880;
+old fixtures were not running, so no duplicates. Launch74402 completed; logs outsideGit
+~/project-l-work/logs/engine-156-80-history-199-{build,replay,launch}.log, fixture
+privacy-reset-199-fixture.log; stderr engine-port-test-privacy-reset-196-pm51obdu.stderr.log.
+Actual History local fixture visit rendered; sync promo absent. Other-device route
+shows honest unavailable text, screenshot inspected. Fixture itself rendered and
+privacy review Tab focus/Escape smoke passed. Backend gating source inspected;
+direct Mojo/legacy invocation and full WebUI tests not executed. SecurityAgent53719
+appeared; local user authorization requested, still unconfirmed. Rendering later
+succeeded, so do not claim every operation blocked or Keychain persistence fixed.
+Next commit/push199 verified checkpoint after diff/privacy/remote review; then
+investigate history counter discrepancy (visible visit but None in clearingcounter)
+and remaining master items. Password retention/timeboundaries/HTTPcache exceptions
+remain unqualified; no repeated synthetic deletion or new media/accounts/services.
+No build/replay active. Source199patches/series/evidence/docs root uncommitted.
+No release, active-pin promotion, visibility/license change. Launch onlyifabsent:
+`python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
 
 ## Live handoff —197 focus and authorized synthetic clearing verified
 
