@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-11-02",
+  "native_revision": "33908dfa406ee4b1f45b643005e88a8180191115",
+  "finding": "Native clearing History counter counts registrable domains and intentionally excludes IP addresses, empty or unregistered TLDs",
+  "source": [
+    "components/browsing_data/core/counters/history_counter.cc: HistoryCounter::Count calls GetUniqueDomainsVisited",
+    "components/history/core/browser/history_database.cc: HistoryDatabase::GetUniqueDomainsVisited skips empty GetDomainAndRegistry results"
+  ],
+  "observed_evidence": "197 synthetic loopback URL appeared in History and was removed after authorized profile clearing; all four storage markers absent afterward",
+  "interpretation": "The loopback counter None is consistent with the pinned upstream count scope, not proof of missing stored history or failed deletion",
+  "limits": [
+    "No modification to shared domain-count query",
+    "Registered-domain counter and time-boundary tests not run",
+    "User-facing counter can underdescribe local history; retain as usability limitation"
+  ]
+}

@@ -902,3 +902,9 @@ After required deletion approval, clear current-site data and inspect all marker
 then reseed and clear selected profile categories/time scope. Inspect bookmark,
 download record, actual downloaded file and password fixtures independently. Do
 not infer password retention from an empty store. Never run this on a real profile.
+
+Counter scope: the pinned upstream HistoryCounter counts registrable domains,
+excluding loopback IPs and localhost-style names. The clearing dialog can show
+None while local fixture visits exist. Compare actual History before/after and
+inspect fixture markers; do not use that counter alone as a deletion assertion.
+Registered-domain and time-boundary checks remain separate requirements.

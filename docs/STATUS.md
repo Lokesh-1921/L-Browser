@@ -5,9 +5,9 @@ OS, Intel and universal builds remain deferred. **The full redesign is unfinishe
 The native rail, real vertical tabs, commands, local start page and appearance studio
 have compiled and received the bounded runtime checks below. No public release.
 
-## Live handoff —199 History service gate verified; audit/push pending
+## Live handoff —199 History gate pushed; counter scope understood
 
-Root3c1bcaf last confirmed push. Native19933908dfa406ee4b1f45b643005e88a8180191115
+Root1d03163 PUSH CONFIRMED. Native19933908dfa406ee4b1f45b643005e88a8180191115
 clean/captured0198–0199/series.198failed WebUI lint (if in template);199corrected to
 conditional template, no lint/security suppression.199build PASS22steps27.95s2jobs;
 exact199replay PASS treea357fae7bb165ef7d019bc89e667d6899412b431. check_project PASS.
@@ -23,11 +23,17 @@ privacy review Tab focus/Escape smoke passed. Backend gating source inspected;
 direct Mojo/legacy invocation and full WebUI tests not executed. SecurityAgent53719
 appeared; local user authorization requested, still unconfirmed. Rendering later
 succeeded, so do not claim every operation blocked or Keychain persistence fixed.
-Next commit/push199 verified checkpoint after diff/privacy/remote review; then
-investigate history counter discrepancy (visible visit but None in clearingcounter)
-and remaining master items. Password retention/timeboundaries/HTTPcache exceptions
+Next continue remaining master items. Counter discrepancy source-confirmed:
+HistoryCounter uses GetUniqueDomainsVisited; HistoryDatabase intentionally excludes
+IP/empty/unregistered domains. LoopbackNone does not imply no history/deletion
+failure. Investigation report/registry/testing notes are pending documentationcommit.
+Registered-domain/timeboundary qualification remains open; do not alter shared
+domain-count query casually. Password retention/timeboundaries/HTTPcache exceptions
 remain unqualified; no repeated synthetic deletion or new media/accounts/services.
-No build/replay active. Source199patches/series/evidence/docs root uncommitted.
+No build/replay active. Source199patches/series/evidence/docs pushed1d03163; only follow-up counter docs
+are uncommitted. Next concrete engineering action: review protection-center registry
+and existing network policy/compiler/license constraints before selecting the next
+small protection milestone. Do not repeat completed privacy deletion tests.
 No release, active-pin promotion, visibility/license change. Launch onlyifabsent:
 `python3 scripts/engine_port.py launch --candidate-version 156.0.8078.80 --test-profile privacy-reset-196 --capture-test-stderr`.
 

@@ -773,3 +773,12 @@ visit appears in History, sync promo absent, other-device message visually inspe
 fixture rendered and privacy review keyboard smoke passed. Backend entry guards
 source-inspected; direct handler tests and full WebUI suites not run. This is not
 a sync implementation or a complete audit of every upstream service surface.
+
+### PRIVACY-RESET-04 —counter scope investigation,2 November2026
+
+Pinned HistoryCounter calls GetUniqueDomainsVisited; HistoryDatabase intentionally
+excludes IP addresses and empty/unregistered TLDs. This explains loopback visit
+versus None in the synthetic clearing review.197actual deletion removed the visit
+and storage markers. No shared history-domain query changed. Counter remains a
+local-history usability limitation; registered-domain/time-boundary qualification
+is still open. [Source investigation](../reports/verified/2026-11-02-history-counter-scope.json).
